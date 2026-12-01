@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PPO-Clip · Интерактивный график</title>
+<style>
+  body { margin: 2rem auto; max-width: 46rem; padding: 0 1rem; font: 1rem/1.5 system-ui, sans-serif; color: #172534; background: #f7fafc; }
+  canvas { display: block; width: 100%; background: white; border: 1px solid #d5dee7; }
+  label { display: block; margin-top: .75rem; }
+  input[type=range] { display: block; width: 100%; accent-color: #007460; }
+  fieldset { margin: 1rem 0; border: 1px solid #d5dee7; }
+  fieldset label { display: inline-block; margin: 0 1rem 0 0; }
+  output { font-variant-numeric: tabular-nums; }
+  .clipped { color: #007460; }
+  .unclipped { color: #46596c; }
+</style>
+<main>
+  <h1>Целевая функция PPO-Clip</h1>
+  <fieldset>
+    <legend>Advantage</legend>
+    <label><input type="radio" name="advantage" value="1" checked> +1</label>
+    <label><input type="radio" name="advantage" value="-1"> −1</label>
+  </fieldset>
+  <label for="ratio">Отношение вероятностей (ratio) <output id="ratio-value" for="ratio"></output></label>
+  <input id="ratio" type="range" min="0" max="2" step="0.01" value="1.40">
+  <label for="epsilon">Epsilon (ε) <output id="epsilon-value" for="epsilon"></output></label>
+  <input id="epsilon" type="range" min="0" max="0.5" step="0.01" value="0.20">
+  <p><span class="clipped">Сплошная — PPO-Clip</span> · <span class="unclipped">Пунктир — без clipping</span> · Голубая область — интервал clipping</p>
+  <canvas id="graph" width="720" height="340" role="img" aria-label="График целевой функции от отношения вероятностей"></canvas>
+  <p aria-live="polite">
+    Без clipping <output id="plain-value"></output> · PPO-Clip <output id="clipped-value"></output><br>
+    <span id="gradient"></span>
+  </p>
+  <p><a href="README.md">Урок 254</a></p>
+</main>
+<script>
+  const ratioInput = document.getElementById("ratio");
+  const epsilonInput = document.getElementById("epsilon");
+  const canvas = document.getElementById("graph");
+  const context = canvas.getContext("2d");
+
+  function draw() {
+    const advantage = Number(document.querySelector('input[name="advantage"]:checked').value);
+    const ratio = Number(ratioInput.value);
+    const epsilon = Number(epsilonInput.value);
+    const low = 1 - epsilon;
+    const high = 1 + epsilon;
+    const threshold = advantage > 0 ? high : low;
+    const plainObjective = (r) => r * advantage;
+    // The minimum is taken after multiplication because the sign matters.
+    const objective = (r) => Math.min(plainObjective(r), Math.max(low, Math.min(high, r)) * advantage);
+
+    const left = 54, right = 692, top = 18, bottom = 290;
+    const x = (r) => left + r / 2 * (right - left);
+    const y = (value) => bottom - (value + 2.2) / 4.4 * (bottom - top);
+    function line(points, color, width, dash = []) {
+      context.setLineDash(dash);
+      context.strokeStyle = color;
+      context.lineWidth = width;
+      context.beginPath();
+      context.moveTo(x(points[0][0]), y(points[0][1]));
+      for (const [r, value] of points.slice(1)) context.lineTo(x(r), y(value));
+      context.stroke();
+      context.setLineDash([]);
+    }
+
+    context.clearRect(0, 0, canvas.width, canvas.height);
+    context.fillStyle = "#def2fb";
+    context.fillRect(x(low), top, x(high) - x(low), bottom - top);
+    context.font = "16px system-ui";
+    for (const value of [-2, -1, 0, 1, 2]) {
+      line([[0, value], [2, value]], "#cbd5df", value === 0 ? 2 : 1);
+      context.fillStyle = "#46596c";
+      context.fillText(String(value), 16, y(value) + 5);
+    }
+    for (const r of [0, 0.5, 1, 1.5, 2]) {
+      context.fillText(String(r), x(r) - 7, bottom + 20);
+    }
+    context.fillText("Отношение вероятностей", x(1) - 97, bottom + 44);
+    line([[ratio, -2.2], [ratio, 2.2]], "#8b9aaa", 1, [4, 4]);
+    line([0, threshold, 2].map((r) => [r, objective(r)]), "#007460", 4);
+    line([0, 2].map((r) => [r, plainObjective(r)]), "#46596c", 2, [7, 6]);
+    context.beginPath();
+    context.arc(x(ratio), y(objective(ratio)), 6, 0, 2 * Math.PI);
+    context.fillStyle = "#007460";
+    context.fill();
+
+    document.getElementById("ratio-value").value = ratio.toFixed(2);
+    document.getElementById("epsilon-value").value = epsilon.toFixed(2);
+    document.getElementById("plain-value").value = plainObjective(ratio).toFixed(3);
+    document.getElementById("clipped-value").value = objective(ratio).toFixed(3);
+    document.getElementById("gradient").textContent =
+      (advantage > 0 ? ratio > threshold : ratio < threshold)
+        ? "Clipping активен. Градиент этого слагаемого равен нулю."
+        : ratio === threshold
+          ? "На границе clipping реализация использует градиент линейной ветви."
+          : "Слагаемое обновляет политику по линейной ветви.";
+  }
+
+  document.querySelectorAll("input").forEach((input) => input.addEventListener("input", draw));
+  draw();
+</script>
+</html>

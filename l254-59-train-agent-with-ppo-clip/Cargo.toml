@@ -1,0 +1,4 @@
+[package]
+name = "l254-59-train-agent-with-ppo-clip"
+version = "0.1.0"
+edition = "2024"

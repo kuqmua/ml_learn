@@ -1001,3 +1001,7 @@
 ## 58. GPT на Rust: обучение decoder Transformer
 
 [Урок 253](l253-58-build-gpt-from-scratch/README.md) переносит `karpathy/ng-video-lecture`: Tiny Shakespeare, символьный словарь, сдвинутые targets, causal self-attention, Q/K/V, несколько голов, FF, residual и pre-LayerNorm, dropout, autograd, AdamW, train/validation loss и авторегрессионная генерация. Все настройки задаются в начале main через TryFrom с проверкой значений; маленькая GPT запускается на CPU без Python и CUDA, а таблица в README содержит также размеры оригинала. Команда: `cargo run --release -p l253-58-build-gpt-from-scratch`.
+
+## 59. Обучение с подкреплением: PPO-Clip
+
+[254 · PPO-Clip на чистом Rust](l254-59-train-agent-with-ppo-clip/README.md) обучает табличного Actor-Critic в мире из пяти клеток и разбирает rollout, GAE, clipping и ручные градиенты.

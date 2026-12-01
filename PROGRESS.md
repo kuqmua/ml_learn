@@ -416,3 +416,7 @@
 ## 58. GPT на Rust: обучение decoder Transformer
 
 - [ ] [253 · Обучение GPT с нуля на Tiny Shakespeare](l253-58-build-gpt-from-scratch/README.md)
+
+## 59. Обучение с подкреплением: PPO-Clip
+
+- [ ] [254 · PPO-Clip на чистом Rust](l254-59-train-agent-with-ppo-clip/README.md)

@@ -213,7 +213,7 @@
 2. [ ] Bellman equations, dynamic programming, Monte Carlo, temporal difference, Q-learning.
 3. [ ] Policy gradients, REINFORCE, actor-critic, advantage estimation и exploration.
 4. [ ] On-policy/off-policy, importance sampling, offline RL и distribution mismatch.
-5. [ ] PPO: clipped objective, value loss, KL control и типичные нестабильности.
+5. [ ] PPO: clipped objective, value loss, KL control и типичные нестабильности. [Урок 254](l254-59-train-agent-with-ppo-clip/README.md).
 6. [ ] Supervised fine-tuning: instruction data, chat format, loss masking, data quality.
 7. [ ] Full fine-tuning, adapters, LoRA и quantized adaptation; стоимость и ограничения.
 8. [ ] Preference data, reward modeling, pairwise objectives и annotator disagreement.

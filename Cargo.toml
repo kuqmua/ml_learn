@@ -257,6 +257,7 @@ members = [
     "l251-56-tokenize-by-byte-pair-merges",
     "l252-57-tokenize-with-sentencepiece-unigram",
     "l253-58-build-gpt-from-scratch",
+    "l254-59-train-agent-with-ppo-clip",
 ]
 resolver = "3"
 
