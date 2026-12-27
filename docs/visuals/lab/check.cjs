@@ -358,3 +358,126 @@ assert.equal(ds.blocks[0], 13754511990)
 assert.equal(ds.blocks[14], 112230825718)
 assert.equal(ds.blocks[20], 13762606326)
 assert.equal(ds.blocks[24] - ds.blocks[25], 5406720)
+
+// The printed second cases are static exercises, separate from the sliders.
+const secondCases = run('extraExamples')
+assert.equal(secondCases.size, 369)
+assert.equal(new Set([...secondCases.values()].map(([q]) => q)).size, 369)
+for (const n of Object.keys(inventory.course)) {
+  const fields = secondCases.get(+n)
+  assert.equal(fields?.length, 3, n)
+  assert.ok(fields[0].includes('?') && fields.every((t) => t.length >= 18 && !/[<>]/.test(t)), n)
+}
+function checkPrinted(id, value, precision = 0) {
+  const number = value.toFixed(precision).replace('.', ',').replace('-', '−')
+  assert.ok(secondCases.get(id).slice(1).join(' ').includes(number), `${id} missing ${number}`)
+}
+checkPrinted(11, 2 * 0 + 3 * 2)
+checkPrinted(17, 2 * 0.8 - 3 * 1.3, 1)
+checkPrinted(55, 1 - 0.1 * 2 * (1 - 5), 1)
+checkPrinted(57, -Math.log(0.01), 3)
+checkPrinted(58, 1 / (1 + Math.exp(-2)), 3)
+checkPrinted(66, 2 / (1 / 0.2 + 1 / 0.8), 2)
+checkPrinted(104, (4 + 5 + 20) / 3, 2)
+checkPrinted(131, 3 - 0.1 * (0.8 + 1), 2)
+checkPrinted(141, 0.75 * 0.8 - 0.25 * 0.4, 1)
+checkPrinted(172, 100 / (2 * Math.E + 1), 1)
+checkPrinted(173, (2 + 6 + 100) / 3)
+checkPrinted(178, 2 / Math.sqrt(4))
+checkPrinted(186, 1 / (1 + Math.exp(-1)), 3)
+checkPrinted(203, Math.round(0.24 / 0.1) * 0.1, 1)
+checkPrinted(211, (4.6 - 0.6 * 0.5) / 0.8, 3)
+checkPrinted(261, (3 / 4) * 1.5 * 4, 1)
+checkPrinted(266, 2 * (1 - 0.1 * 0.2), 2)
+checkPrinted(293, (0.1 * (1 + Math.cos(Math.PI * 0.25))) / 2, 4)
+checkPrinted(298, (4 * (0.1 + 0.025)) / 2, 2)
+checkPrinted(324, 0.3 / (0.5 + 0.3), 3)
+checkPrinted(341, 2 * Math.tanh(2), 3)
+checkPrinted(346, 2 * 3 + 0.3 * 3, 1)
+checkPrinted(903, Math.abs(14 - 6 - 5))
+assert.deepEqual(run('deep(prefixRuns[0]).logits[3]'), run('deep(prefixRuns[2]).logits[3]'))
+assert.notDeepEqual(run('deep(prefixRuns[0]).logits[4]'), run('deep(prefixRuns[2]).logits[4]'))
+console.log('369 additional exercises, spot checks and DeepSeek prefix comparison OK')
+
+// The input trace is tested above. Check how it reaches the actual drawing too.
+ctx.URL = URL
+for (const name of ['sources', 'figures']) run(fs.readFileSync(__dirname + '/' + name + '.js', 'utf8'))
+const { figures, figureSources } = run('({figures,figureSources})')
+const courseIds = Object.keys(inventory.course).map(Number)
+assert.equal(figureSources.size, courseIds.length)
+assert.equal(figures.specs.size, courseIds.length)
+let renderedCases = 0
+for (const i of courseIds) {
+  const sources = figureSources.get(i)
+  assert.ok(sources.length, i)
+  for (const s of sources) assert.equal(new URL(s).protocol, 'https:', s)
+  const plots = new Set(),
+    range = run('ranges[' + i + ']')
+  for (const k of [0, 1, 2, ...(range ? ['v' + range[0], 'v' + range[1]] : [])]) {
+    const body = figures.html(i, k)
+    const drawing = body.match(/<svg[\s\S]*?<\/svg>/)[0]
+    assert.match(drawing, /<(path|rect|circle|ellipse)\b/, i)
+    assert.doesNotMatch(drawing, /="[^"]*(?:NaN|Infinity|undefined)/, i)
+    assert.match(body, /aria-label="[^"]+"/, i)
+    assert.ok(body.includes(`#${i}/compare/0/${k}`))
+    plots.add(drawing)
+    renderedCases++
+  }
+  assert.ok(plots.size > 1, `Figure ${i} does not react`)
+}
+const picture = (id, k) => [...figures.html(id, k).matchAll(/<text [^>]+>(.*?)<\/text>/g)].map((m) => m[1])
+function hasLabels(id, k, ...expected) {
+  const labels = picture(id, k)
+  for (const v of expected) assert.ok(labels.includes(String(v)), `${id} ${k} missing ${v} among ${labels}`)
+}
+hasLabels(1, 1, '[1, 2] · [−2, 1] = 0')
+hasLabels(3, 0, 'По осям 7   ·   прямо 5')
+hasLabels(11, 1, 10, 14, 24)
+hasLabels(12, 0, 'a = 2    b = 1')
+hasLabels(14, 1, 'Наклон отрезка 6.1')
+hasLabels(21, 1, 'Вес   0 → 7.2 → −2.88')
+hasLabels(27, 0, 9, 18)
+hasLabels(68, 1, 'Площадь под линией = 0.75')
+hasLabels(80, 0, 'Доля плюсов → энтропия, бит')
+hasLabels(116, 1, 'Граница при входе 2.5')
+hasLabels(132, 0, '−2', '−4')
+hasLabels(149, 1, '␣', 97, 32, 98)
+hasLabels(171, 0, '50 %')
+hasLabels(173, 2, '≈0.248', '≈0.503', '×')
+hasLabels(186, 0, 1001, '−1', '≈0.269', '≈0.731')
+hasLabels(193, 0, 'Признак → оценка после обновления')
+hasLabels(195, 1, 'Конец [0, 1] · угол ≈1.571 рад')
+hasLabels(203, 1, '≈−0.504')
+hasLabels(238, 1, 'От 1 до 100   ·   синие 22 нс, светлые 80 нс')
+hasLabels(243, 0, 0, 0.6)
+hasLabels(263, 0, '3', '8')
+hasLabels(300, 1, '90 %', '10 %')
+hasLabels(331, 0, '0 · блок 0')
+hasLabels(347, 1, 1.1)
+for (let layer = 0; layer < 40; layer++) {
+  const actual = labs[264].run(layer)
+  assert.equal(actual[2], layer < 2 ? 0 : layer < 20 ? 2 : 5)
+  if (layer < 2) hasLabels(264, 'v' + layer, 'Слой ' + layer + ' · только локальное окно')
+  else {
+    const kv = layer < 8 ? 2 : layer < 14 ? 8 : layer < 20 ? 14 : 20
+    const idx = layer < 24 ? kv : 4 * Math.floor(layer / 4)
+    hasLabels(264, 'v' + layer, 'KV · ' + kv, 'Адреса · ' + idx)
+  }
+}
+console.log(`${courseIds.length} figures, ${renderedCases} inputs, chart labels and 40 memory routes OK`)
+
+if (process.argv.includes('--figures-full')) {
+  let total = 0
+  for (const [key, [lo, hi, step]] of Object.entries(run('ranges'))) {
+    const i = +key,
+      compute = labs[i].run,
+      plot = figures.specs.get(i)
+    for (let j = 0; j <= Math.round((hi - lo) / step); j++) {
+      const x = +(lo + step * j).toFixed(3)
+      const drawing = plot.draw(x, compute(x), i, compute)
+      assert.doesNotMatch(drawing, /NaN|undefined|Infinity|(?:width|height|r)="-/, `figure ${i} at ${x}`)
+      total++
+    }
+  }
+  console.log(`Full slider drawing grid ${total} OK`)
+}

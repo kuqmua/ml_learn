@@ -36,6 +36,31 @@ const architecture = (() => {
     21: 'Самопроверка',
   }
   const prompts = ['Кот спит?', 'Кот спит.', 'С фото', '32 768 позиций']
+  // Follow a single position across boundaries. Actual sizes and selections
+  // come from the live tables above each transition.
+  const transitions = [
+    '',
+    'Теперь известны порядок и номера фрагментов. Номер сам по себе ничего не сообщает о содержимом. Для текста он указывает строку таблицы, а для кадра сначала нужно подготовить замену нескольким строкам.',
+    'Зрительная ветвь заканчивается там, где у каждого участка появляется столько же признаков, сколько у текстовой позиции. Поэтому после подстановки обе части можно читать как одну последовательность. В запросе без фото этот путь пропускается.',
+    'На входе у каждой позиции уже четыре копии одной строки. Пока они равны, выбор одной из них или их среднего даст одно число. После первых разных добавок выбор смеси станет существенным.',
+    'Номер слоя отвечает сразу на два вопроса. Из какого состояния считать новый запрос и где искать память? Даже если адреса унаследованы, запрос пересчитывается. Отдельно проверим, как в некоторых слоях сама последовательность ID меняет вход.',
+    'Два одинаковых последних токена могут получить разные добавки, если слева стояли разные ID. К этому моменту поправка уже попала в потоки, и её увидит следующий расчёт запроса.',
+    'Из четырёх строк получилась одна для чтения. Сами четыре строки остаются нужны на обратном пути. Если их потерять, при возврате результата внимания будет нечего смешивать и дополнять.',
+    'У каждой головы теперь свой запрос с учётом позиции. Его ещё не с чем сравнивать. Сначала найдём ближайшие доступные записи, затем разберём более далёкую память.',
+    'Когда всё начало уже помещается в окно, можно прочитать его напрямую. Как только левая граница сдвигается, ранняя позиция перестаёт быть локальным кандидатом. Дальняя ветвь даёт дополнительный путь к истории в слоях, где она есть.',
+    'У записи есть два разных свойства — её содержимое и её адрес. Сжатие определяет содержимое. Следующая операция определит, какие из готовых адресов попадут в расчёт.',
+    'Большой балл индексатора даёт право участвовать в следующем сравнении. Он ещё не задаёт долю внимания. Для выбранных записей каждая голова заново вычислит свои оценки.',
+    'Теперь у головы есть сумма вкладов. При усилении пустого вклада доля обычных записей падает. Дальше изменится сигнал, который ветвь вернёт в потоки, а сохранённый вход останется прежним.',
+    'После возврата у позиции снова четыре строки. Решение о выборе экспертов принимается уже по состоянию после чтения контекста. Поэтому одно и то же слово в двух фразах может попасть к разным экспертам.',
+    'Выбраны номера экспертов и множители их ответов. Они говорят, чьи результаты складывать. Чтобы узнать даже знак итоговой добавки, придётся посчитать сами ответы.',
+    'Эксперт преобразует признаки одной позиции. Между позициями информация уже прошла через внимание. Поэтому следующему слою достаётся строка, которая успела учесть и контекст, и местное преобразование.',
+    'Внутри цепочки блоков по-прежнему передаются признаки. Номер следующего токена возникнет позже, когда последнее состояние сравнят со строками словаря.',
+    'Есть по числу на каждого кандидата. Увеличение одного числа поднимает его относительно соседей, но окончательный выбор зависит ещё от способа декодирования.',
+    'Выбранный ID дописывается к префиксу. Поэтому первый же другой выбор меняет вход следующего вызова, даже если веса модели и все предыдущие строки одинаковы.',
+    'Обычная генерация закончена. Ниже вернёмся к промежуточным состояниям и посмотрим, как можно заранее предложить несколько следующих токенов.',
+    'Предложения готовы, но каждое продолжает предыдущие. Если один кандидат окажется неверным, следующие уже опираются на неподтверждённое начало. Проверять будем слева направо.',
+    'В продолжение переходит проверенный префикс с поправкой основной модели. Теперь можно собрать путь целиком и проверить, на каждом ли переходе совпадают размеры и позиции.',
+  ]
   const count = [1, 11, 2, 11, 2, 3, 2, 3, 2, 2, 2, 2, 2, 2, 2, 1, 3, 4, 3, 5, 3, 1]
   const last = titles.length - 1
   const pack = (l, p, o = 0) => l + 40 * p + 160 * o
@@ -48,7 +73,7 @@ const architecture = (() => {
   }
   const eq = (text) => `<div class="ds-eq">${text}</div>`
   const note = (title, text) => `<div class="ds-note"><b>${title}</b> ${text}</div>`
-  const more = (title, text) => `<details class="ds-more"><summary>${title}</summary>${text}</details>`
+  const more = (title, text) => `<section class="ds-more"><h4>${title}</h4>${text}</section>`
   const block = (...pairs) =>
     `<div class="ds-path">${pairs.map(([title, text]) => `<div><small>${title}</small><b>${text}</b></div>`).join('')}</div>`
   const rows = (headers, data) =>
@@ -57,7 +82,7 @@ const architecture = (() => {
     `<a href="${ds.ref + (file.includes('/') || file === 'tokenizer.json' ? file : 'inference/' + file)}${line ? '#L' + line : ''}" target="_blank" rel="noopener">${item || file} ↗</a>`
   const read = (n, name) => link(n, 'guide', 1, 0, `${n} · ${name}`)
   const question = (q, opts, right, hint, why, solution) =>
-    `<section class="ds-q"><h3>${q}</h3>${quiz(opts, right, hint, why, solution)}${more('Разобрать ответ', solution)}</section>`
+    `<section class="ds-q"><h3>${q}</h3>${quiz(opts, right, hint, why, solution)}${more('Почему так', solution)}</section>`
   const mark = (x) => `<strong class="ds-mark">${x}</strong>`
   function draw(s, k) {
     const l = k % 40,
@@ -75,7 +100,6 @@ const architecture = (() => {
       `<a href="${addr(n, layer, input, x)}">${label}</a>`
     const experiment = (label, list) =>
       `<div class="ds-selector"><b>${label}</b>${list.map((t, j) => `<a data-focus href="${addr(s, l, p, j)}" ${j === o ? 'aria-current="true"' : ''}>${t}</a>`).join('')}</div>`
-    const controls = `<nav class="controls" aria-label="Управление шагами"><a href="${addr(0, 25, 0)}">${icon('reset')} Сначала</a>${s ? `<a href="${addr(s - 1, l, p, [12, 14].includes(s) ? o : 0)}">${icon('back')} Назад</a>` : ''}${s === last ? link(264, 'story', 0, l + 160, `К макету Rust ${icon('arrow')}`) : `<a class="primary" href="${addr(s + 1, l, p, s === 17 ? ds.choose(o).winner : [11, 13].includes(s) ? o : 0)}">${s ? 'Дальше' : 'Начать с текста'} ${icon('arrow')}</a>`}</nav>`
     const rail = `<nav aria-label="Разделы архитектуры" class="ds-index steps">${titles.map((t, j) => `${groups[j] ? `<b>${groups[j]}</b>` : ''}<a href="${addr(j, l, p, s === j || (j === 11 && s === 12) || (j === 13 && s === 14) ? o : 0)}" ${j === s ? 'aria-current="step"' : ''}><span>${j ? pad(j) : '↰'}</span>${t}</a>`).join('')}</nav>`
     const switcher = `<div class="ds-switch"><b>Запрос (prompt)</b>${prompts.map((text, j) => `<a data-case="${j}" href="${addr(s, l, j, s === 1 || s === 3 ? 0 : o)}" ${p === j ? 'aria-current="true"' : ''}>${text}</a>`).join('')}<span>T = ${T} · последняя позиция ${T - 1}</span></div>`
     const layerBar = () =>
@@ -109,8 +133,8 @@ const architecture = (() => {
       <svg viewBox="0 0 300 25" preserveAspectRatio="none" aria-hidden="true" class="ds-join"><path d="M150 0V25 ${r ? 'M50 0V12H250V0' : 'M50 0V12H150'}"/></svg>`
     }
     function home() {
-      return `<div class="ds-home" tabindex="-1">
-      <div class="ds-lead"><div><h2>Как DeepSeek строит ответ?</h2>Выбери номер слоя или пройди весь путь по стрелкам.</div><a class="primary" href="${addr(1)}">Начать с текста ${icon('arrow')}</a></div>
+      return `<div class="ds-home" data-step="0" data-state="${k}" tabindex="-1">
+      <div class="ds-lead"><div><h2>Как DeepSeek строит ответ?</h2>Ниже разобран весь путь по стрелкам.</div><a class="primary" href="${addr(1)}">Начать с текста ${icon('arrow')}</a></div>
       ${switcher}
       <div class="ds-map">
       <div class="ds-circuit">
@@ -146,15 +170,15 @@ const architecture = (() => {
       </div>`
     }
     function page(q, intro, body, refs) {
-      return `<div class="ds-detail"><div class="ds-side">${rail}</div>
-      <article class="ds-stage" tabindex="-1">
-      <div class="ds-upper">${go(0, '← Вся карта')}<span>${pad(s)} / ${last} · ${titles[s]}</span></div>
+      return `<article class="ds-stage" data-step="${s}" data-state="${k}" tabindex="-1">
+      <div class="ds-upper">${go(0, '← Вся карта')}<span>${s === 4 && o ? 'Справочник · слой ' + l : pad(s) + ' / ' + last + ' · ' + titles[s]}</span></div>
       <h2>${q}</h2><p class="ds-intro">${intro}</p>
       ${!(s === 4 && o) && (s <= 5 || [7, 8, 9, 10, 11, 16, 18].includes(s)) ? switcher : ''}
       ${s >= 5 && s <= 15 && ![13, 14].includes(s) ? layerBar() : ''}
       ${body}
+      ${transitions[s] && !(s === 4 && o) ? `<div class="consequence"><b>${titles[s + 1]} ↓</b><p>${transitions[s]}</p></div>` : ''}
       <div class="ds-refs"><b>Сверить с реализацией</b> ${refs}</div>
-      ${controls}</article></div>`
+      </article>`
     }
     const model = (n, t) => source('model.py', n, t)
     const rust = (j, t) => link(264, 'story', j, 160 + l, t)
@@ -291,7 +315,7 @@ const architecture = (() => {
     }
 
     function inspect() {
-      const tabs = experiment('Показать', ['Вычисления', 'Матрицы и веса'])
+      const tabs = experiment('Перейти к разделу', ['Вычисления', 'Матрицы и веса'])
       if (o)
         return page(
           'Какие параметры принадлежат слою?',
@@ -760,7 +784,7 @@ const architecture = (() => {
     function recap() {
       return page(
         'Сможешь восстановить весь проход?',
-        'Проверь три границы. Сначала предскажи форму и владельца данных, потом раскрой расчёт. Для каждого ответа можно вернуться к соответствующему участку.',
+        'Проверь три границы. Сначала предскажи форму и владельца данных, затем сверься с расчётом ниже. Для каждого ответа можно вернуться к соответствующему участку.',
         question(
           'В кадре 14 × 14 зрительных ячеек. На сколько вырастет короткий запрос с фото перед текстом?',
           ['На 196', 'На 212', 'На 213'],
@@ -843,9 +867,29 @@ const architecture = (() => {
                                 : s <= 20
                                   ? draftPanel()
                                   : recap()
-    return `<section class="desk ds-body">${main}${s === 0 ? rail + controls : ''}</section>
+    if (s) return main
+    return `${main}${rail}
     <div class="legend">DeepSeek-V4.1-Flash-1214 · ${source('config.json', 0, 'Размеры выпуска')} · ${model(1245, 'Код модели')} · <a href="../../../l264-60-trace-deepseek-v41-flash/architecture.json">Размеры в Rust</a>
     <br>Размеры и ID фраз взяты из выпуска 1214. Числа для ручного счёта подобраны отдельно. Веса модели не загружаются. Знак ≈ означает округление.</div>`
   }
-  return { draw, parse, last, titles }
+  function chapter({ s, k }) {
+    // Layer and prompt are global. Experiments on a pair of successive pages
+    // use the same local option, e.g. routing and the selected expert.
+    const base = k % 160,
+      mode = floor(k / 160)
+    const shared = [
+      [1, 3],
+      [11, 12],
+      [13, 14],
+    ].find((ids) => ids.includes(s)) || [s]
+    const state = (j) => {
+      if (j === 4) return base
+      if (j === 18 && s === 17) return base + 160 * ds.choose(mode).winner
+      return shared.includes(j) ? k : base
+    }
+    const panels = titles.map((title, j) => draw(j, state(j)))
+    const weights = draw(4, base + 160).replace('data-step="4"', 'data-step="weights"')
+    return `<div class="ds-body">${panels.join('')}<h2 class="appendix">Справочник матриц и весов</h2>${weights}</div>`
+  }
+  return { draw, chapter, parse, last, titles }
 })()

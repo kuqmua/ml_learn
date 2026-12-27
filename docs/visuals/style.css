@@ -139,3 +139,23 @@ h1 .term-topic { font-size:clamp(17px,2vw,24px) }
 .term-key { margin-top:.8em; padding-top:.6em; border-top:1px solid var(--line); font-size:.91em }
 .term-key summary { color:var(--sea); cursor:pointer }
 .group > h2 .term-en { font-size:.75em }
+
+/* Each diagram is next to the instructions that use it, in source order. */
+.reading-stage { display:grid; grid-template-columns:minmax(0,.92fr) minmax(0,1.1fr); gap:clamp(15px,3vw,35px); padding:24px 0; border-top:1px solid var(--line) }
+.reading-stage .stage { min-height:0; align-self:start; position:sticky; top:14px }
+.reading-stage:nth-child(2) .stage { border-top-color:#db7734 }
+.reading-stage:last-child .stage { border-top-color:#128576 }
+.reading-stage .stage::after { display:none }
+.reading-stage .guide { margin:0; gap:16px }
+.reading-stage .guide li { padding:0; border:0; background:transparent }
+.reading-stage .guide:empty { display:none }
+.second-case { margin:24px 0; padding:clamp(17px,3vw,30px); background:#e2f5ef; border-radius:14px; font-size:1.05rem }
+.second-case .case-work { padding-left:18px; border-left:3px solid var(--sea); color:#075d51; font-weight:600 }
+.second-case a { font-weight:650 }
+.notation { margin:18px 0; padding:18px }
+.notation h3 { margin:0 }
+.source { margin-block:28px; border-top:2px solid var(--line) }
+@media(max-width:780px){
+ .reading-stage { grid-template-columns:minmax(0,1fr) }
+ .reading-stage .stage { position:static }
+}
