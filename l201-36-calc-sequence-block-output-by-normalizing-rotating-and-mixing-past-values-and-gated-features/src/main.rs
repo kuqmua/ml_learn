@@ -23,8 +23,8 @@ fn sequence_block_output<const POSITIONS: usize>(states: &[[f64; 2]; POSITIONS])
     });
     let keys: [[f64; 2]; POSITIONS] = std::array::from_fn(|position| {
         let input_value = &scaled_states[position];
-        let key: [f64; 2] = root_mean_square_normalization(input_value, &coordinate_scales, 1e-6).unwrap();
-        rotate_coordinate_pair([key[0], key[1]], position, 0.1)
+        let key_vector: [f64; 2] = root_mean_square_normalization(input_value, &coordinate_scales, 1e-6).unwrap();
+        rotate_coordinate_pair([key_vector[0], key_vector[1]], position, 0.1)
     });
     std::array::from_fn(|index| {
         let mut context: [f64; 2] = [0.0; 2];
@@ -34,12 +34,12 @@ fn sequence_block_output<const POSITIONS: usize>(states: &[[f64; 2]; POSITIONS])
             } else {
                 [scaled_states[index][1], -scaled_states[index][0]]
             };
-            let query: [f64; 2] = root_mean_square_normalization(&raw_query, &coordinate_scales, 1e-6).unwrap();
-            let query: [f64; 2] = rotate_coordinate_pair([query[0], query[1]], index, 0.1);
+            let query_vector: [f64; 2] = root_mean_square_normalization(&raw_query, &coordinate_scales, 1e-6).unwrap();
+            let query_vector: [f64; 2] = rotate_coordinate_pair([query_vector[0], query_vector[1]], index, 0.1);
 
             for (past, weight) in softmax_probabilities(
                 &(0..=index)
-                    .map(|past| (query[0] * keys[past][0] + query[1] * keys[past][1]) / 2.0_f64.sqrt())
+                    .map(|past| (query_vector[0] * keys[past][0] + query_vector[1] * keys[past][1]) / 2.0_f64.sqrt())
                     .collect::<Vec<_>>(),
             )
             .into_iter()

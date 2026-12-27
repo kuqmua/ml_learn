@@ -1,13 +1,13 @@
 //! Общий множитель для всех обучаемых параметров одного шага.
 pub fn clip_global(gradients: &mut [Vec<f64>], limit: f64) -> (f64, f64) {
     assert!(limit.is_finite() && limit > 0.);
-    let norm = gradients.iter().flatten().copied().fold(0.0_f64, f64::hypot);
-    assert!(norm.is_finite());
-    let scale = if norm > limit { limit / norm } else { 1. };
+    let global_gradient_norm = gradients.iter().flatten().copied().fold(0.0_f64, f64::hypot);
+    assert!(global_gradient_norm.is_finite());
+    let gradient_multiplier = if global_gradient_norm > limit { limit / global_gradient_norm } else { 1. };
     for value in gradients.iter_mut().flatten() {
-        *value *= scale;
+        *value *= gradient_multiplier;
     }
-    (norm, scale)
+    (global_gradient_norm, gradient_multiplier)
 }
 #[test]
 fn no_amplification() {

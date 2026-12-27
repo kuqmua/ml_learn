@@ -5,7 +5,7 @@
 // Представь: Если validation перестала улучшаться несколько эпох, продолжать обучение уже
 //   необязательно.
 //
-// Останавливаем обучение после двух подряд эпох без улучшения validation loss.
+// Останавливаем обучение после двух эпох подряд, за которые ошибка на проверочных данных не уменьшилась.
 // Улучшение сбрасывает счётчик; при постоянном улучшении остановки нет.
 
 fn main() {
@@ -19,15 +19,15 @@ fn main() {
         let mut best: f64 = f64::INFINITY;
         let mut consecutive_epochs_without_lower_validation_error: i32 = 0;
         let mut stopped_at: Option<usize> = None;
-        for (epoch, &loss) in validation_losses.iter().enumerate() {
-            if loss < best {
-                best = loss;
+        for (epoch_index, &prediction_loss) in validation_losses.iter().enumerate() {
+            if prediction_loss < best {
+                best = prediction_loss;
                 consecutive_epochs_without_lower_validation_error = 0;
             } else {
                 consecutive_epochs_without_lower_validation_error += 1;
             }
             if consecutive_epochs_without_lower_validation_error >= allowed_non_improving_epochs_before_stopping {
-                stopped_at = Some(epoch);
+                stopped_at = Some(epoch_index);
                 break;
             }
         }

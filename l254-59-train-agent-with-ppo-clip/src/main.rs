@@ -50,8 +50,8 @@ impl Environment {
             Action::Right => (self.state + 1).min(GOAL),
         };
         let done = self.state == GOAL;
-        let reward = if done { 1.0 } else { -0.02 };
-        (self.state, reward, done)
+        let action_reward = if done { 1.0 } else { -0.02 };
+        (self.state, action_reward, done)
     }
 
     fn reset(&mut self) {
@@ -62,12 +62,12 @@ impl Environment {
 struct Transition {
     state: usize,
     action: Action,
-    reward: f64,
+    action_reward: f64,
     done: bool,
     old_probability: f64,
     value: f64,
     next_value: f64,
-    advantage: f64,
+    estimated_action_advantage: f64,
     target_value: f64,
 }
 
@@ -79,8 +79,8 @@ struct Agent {
 
 // Градиент обнуляется только при выходе за границу в выгодную сторону.
 // При отрицательном преимуществе выгодно уменьшать вероятность действия.
-fn actor_gradient_is_clipped(ratio: f64, advantage: f64) -> bool {
-    (advantage > 0.0 && ratio > 1.0 + EPSILON) || (advantage < 0.0 && ratio < 1.0 - EPSILON)
+fn actor_gradient_is_clipped(ratio: f64, estimated_action_advantage: f64) -> bool {
+    (estimated_action_advantage > 0.0 && ratio > 1.0 + EPSILON) || (estimated_action_advantage < 0.0 && ratio < 1.0 - EPSILON)
 }
 
 impl Agent {
@@ -104,16 +104,16 @@ impl Agent {
             } else {
                 Action::Left
             };
-            let (next_state, reward, done) = environment.step(action);
+            let (next_state, action_reward, done) = environment.step(action);
             batch.push(Transition {
                 state,
                 action,
-                reward,
+                action_reward,
                 done,
                 old_probability: self.probability(state, action),
                 value: self.critic[state],
                 next_value: if done { 0.0 } else { self.critic[next_state] },
-                advantage: 0.0,
+                estimated_action_advantage: 0.0,
                 target_value: 0.0,
             });
             if done {
@@ -126,19 +126,25 @@ impl Agent {
     fn calculate_advantages(batch: &mut [Transition]) {
         let mut advantage_estimate = 0.0;
         for transition in batch.iter_mut().rev() {
-            let mask = if transition.done { 0.0 } else { 1.0 };
-            let delta = transition.reward + GAMMA * mask * transition.next_value - transition.value;
-            advantage_estimate = delta + GAMMA * LAMBDA * mask * advantage_estimate;
-            transition.advantage = advantage_estimate;
+            let continuation_multiplier = if transition.done { 0.0 } else { 1.0 };
+            let temporal_difference_error = transition.action_reward + GAMMA * continuation_multiplier * transition.next_value - transition.value;
+            advantage_estimate = temporal_difference_error + GAMMA * LAMBDA * continuation_multiplier * advantage_estimate;
+            transition.estimated_action_advantage = advantage_estimate;
             transition.target_value = advantage_estimate + transition.value;
         }
 
         let batch_size = batch.len() as f64;
-        let mean = batch.iter().map(|transition| transition.advantage).sum::<f64>() / batch_size;
-        let variance = batch.iter().map(|transition| (transition.advantage - mean).powi(2)).sum::<f64>() / batch_size;
-        let std = variance.sqrt() + 1e-8;
+        let average_advantage = batch.iter().map(|transition| transition.estimated_action_advantage).sum::<f64>() / batch_size;
+        let variance = batch
+            .iter()
+            .map(|transition| (transition.estimated_action_advantage - average_advantage).powi(2))
+            .sum::<f64>()
+            / batch_size;
+        let advantage_standard_deviation = variance.sqrt();
+        // Малое число защищает от деления на ноль, если все оценки одинаковы.
+        let advantage_normalization_divisor = advantage_standard_deviation + 1e-8;
         for transition in batch {
-            transition.advantage = (transition.advantage - mean) / std;
+            transition.estimated_action_advantage = (transition.estimated_action_advantage - average_advantage) / advantage_normalization_divisor;
         }
     }
 
@@ -150,12 +156,12 @@ impl Agent {
             for transition in batch {
                 let state = transition.state;
                 let ratio = self.probability(state, transition.action) / transition.old_probability;
-                let advantage = transition.advantage;
-                let clipped = actor_gradient_is_clipped(ratio, advantage);
+                let estimated_action_advantage = transition.estimated_action_advantage;
+                let clipped = actor_gradient_is_clipped(ratio, estimated_action_advantage);
 
                 if !clipped {
                     let log_probability_gradient = transition.action.number() - self.policy(state);
-                    actor_gradient[state] += ratio * advantage * log_probability_gradient;
+                    actor_gradient[state] += ratio * estimated_action_advantage * log_probability_gradient;
                 }
                 critic_gradient[state] += transition.target_value - self.critic[state];
             }
@@ -176,7 +182,7 @@ fn main() {
 
     for iteration in 0..ITERATIONS {
         let mut batch = agent.rollout(&mut environment, &mut random_generator);
-        let mean_reward = batch.iter().map(|transition| transition.reward).sum::<f64>() / batch.len() as f64;
+        let mean_reward = batch.iter().map(|transition| transition.action_reward).sum::<f64>() / batch.len() as f64;
         if iteration % 20 == 0 || iteration == ITERATIONS - 1 {
             println!(
                 "Iteration: {iteration:3} | Reward/step: {mean_reward:.4} | P(Right at 0): {:.4}",
@@ -213,9 +219,9 @@ mod tests {
         let mut batch = Agent::default().rollout(&mut Environment { state: 0 }, &mut RandomGenerator(42));
         batch.truncate(2);
         batch[0].done = true;
-        batch[0].reward = 1.0;
+        batch[0].action_reward = 1.0;
         batch[0].next_value = 10.0;
-        batch[1].reward = 100.0;
+        batch[1].action_reward = 100.0;
         Agent::calculate_advantages(&mut batch);
         assert_eq!(batch[0].target_value, 1.0);
     }

@@ -69,12 +69,12 @@ fn main() {
     let reference_shares = histogram(&reference);
     for (label, current, expected) in [("без сдвига", &reference, 0.0), ("со сдвигом", &shifted, 0.5)] {
         let current_shares = histogram(current);
-        let drift = (0..2)
+        let distribution_change = (0..2)
             .map(|bin_index| (reference_shares[bin_index] - current_shares[bin_index]).abs())
             .sum::<f64>()
             / 2.0;
-        assert_eq!(drift, expected);
-        println!("{label}, примеров={}: доли={current_shares:?}, сдвиг={drift}", current.len());
+        assert_eq!(distribution_change, expected);
+        println!("{label}, примеров={}: доли={current_shares:?}, сдвиг={distribution_change}", current.len());
     }
     println!("Малые группы показывают расчёт; по четырём наблюдениям нельзя уверенно судить о калибровке в целом.");
 }

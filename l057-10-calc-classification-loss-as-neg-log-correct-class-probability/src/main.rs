@@ -11,10 +11,10 @@ fn main() {
         ("отрицательный класс предсказан верно", 0.0, 0.1),
     ];
     let mut negative_log_correct_class_probabilities: [f64; 4] = [0.0; 4];
-    for (cases_index, (description, target, probability)) in cases.into_iter().enumerate() {
-        assert!(target == 0.0 || target == 1.0);
+    for (cases_index, (description, expected_output, probability)) in cases.into_iter().enumerate() {
+        assert!(expected_output == 0.0 || expected_output == 1.0);
         assert!(probability > 0.0 && probability < 1.0);
-        let probability_assigned_to_correct_class: f64 = if target == 1.0 { probability } else { 1.0 - probability };
+        let probability_assigned_to_correct_class: f64 = if expected_output == 1.0 { probability } else { 1.0 - probability };
         let loss = -probability_assigned_to_correct_class.ln();
         negative_log_correct_class_probabilities[cases_index] = loss;
         println!("{description}, вероятность верного класса {probability_assigned_to_correct_class:.2} → потеря {loss:.4}");

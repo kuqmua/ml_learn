@@ -4,14 +4,14 @@
 
 fn main() {
     let initial_parameter: f64 = 0.0;
-    let loss = |value: f64| (value - 3.0).powi(2);
-    let slope = 2.0 * (initial_parameter - 3.0);
+    let prediction_loss = |value: f64| (value - 3.0).powi(2);
+    let loss_derivative = 2.0 * (initial_parameter - 3.0);
     for learning_rate in [0.1, 1.0, 2.0] {
         // Каждый опыт начинается заново с 0; это сравнение скоростей, не три шага подряд.
         let mut parameter = initial_parameter;
-        let before = loss(parameter);
-        parameter -= learning_rate * slope;
-        let after = loss(parameter);
+        let before = prediction_loss(parameter);
+        parameter -= learning_rate * loss_derivative;
+        let after = prediction_loss(parameter);
         println!("Размер шага={learning_rate}: параметр {initial_parameter} -> {parameter}; ошибка {before} -> {after}");
         if learning_rate == 0.1 {
             assert!(after < before);

@@ -15,12 +15,12 @@ fn encode(text: &str, token_ranks: &BTreeMap<Vec<u8>, u32>, trace: bool) -> Vec<
             .enumerate()
             .filter_map(|(position, pair)| {
                 let joined = [pair[0].as_slice(), pair[1].as_slice()].concat();
-                token_ranks.get(&joined).map(|&rank| (rank, position, joined))
+                token_ranks.get(&joined).map(|&merge_rank| (merge_rank, position, joined))
             })
-            .min_by_key(|(rank, position, _)| (*rank, *position));
-        let Some((rank, position, joined)) = best else { break };
+            .min_by_key(|(merge_rank, position, _)| (*merge_rank, *position));
+        let Some((merge_rank, position, joined)) = best else { break };
         if trace {
-            println!("  ранг {rank}: {:?} + {:?} -> {:?}", parts[position], parts[position + 1], joined);
+            println!("  ранг {merge_rank}: {:?} + {:?} -> {:?}", parts[position], parts[position + 1], joined);
         }
         parts.splice(position..position + 2, [joined]);
     }

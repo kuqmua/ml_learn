@@ -21,13 +21,13 @@ struct AttentionCache<const DIMENSION: usize> {
 }
 
 impl<const DIMENSION: usize> AttentionCache<DIMENSION> {
-    fn step(&mut self, query: [f64; DIMENSION], key: [f64; DIMENSION], value: [f64; DIMENSION]) -> [f64; DIMENSION] {
+    fn step(&mut self, query_vector: [f64; DIMENSION], key_vector: [f64; DIMENSION], value_vector: [f64; DIMENSION]) -> [f64; DIMENSION] {
         assert!(DIMENSION > 0);
         // Позиция видит и саму себя, поэтому добавляем пару до softmax.
-        self.keys.push(key);
-        self.values.push(value);
+        self.keys.push(key_vector);
+        self.values.push(value_vector);
         // Урок 173 вычисляет ровно одну строку внимания. Историю Q хранить не нужно.
-        let (_, context) = attention_for_prefix(&query, &self.keys, &self.values);
+        let (_, context) = attention_for_prefix(&query_vector, &self.keys, &self.values);
         context
     }
 }

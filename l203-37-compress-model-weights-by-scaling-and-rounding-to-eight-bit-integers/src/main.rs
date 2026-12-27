@@ -9,25 +9,29 @@
 // Симметричная шкала использует диапазон от −127 до 127.
 // Для нулевого тензора любой положительный шаг точно восстанавливает нули.
 fn quantize<const COUNT: usize>(weights: [f64; COUNT]) -> ([i8; COUNT], f64) {
-    let peak = weights.iter().copied().map(f64::abs).fold(0.0, f64::max);
-    let scale = if peak == 0.0 { 1.0 } else { peak / 127.0 };
-    let codes = weights.map(|weight| (weight / scale).round().clamp(-127.0, 127.0) as i8);
-    (codes, scale)
+    let maximum_absolute_weight = weights.iter().copied().map(f64::abs).fold(0.0, f64::max);
+    let quantization_scale = if maximum_absolute_weight == 0.0 {
+        1.0
+    } else {
+        maximum_absolute_weight / 127.0
+    };
+    let codes = weights.map(|weight| (weight / quantization_scale).round().clamp(-127.0, 127.0) as i8);
+    (codes, quantization_scale)
 }
 
 fn main() {
     let weights = [-1.0, -0.5, 0.0, 0.25, 1.0];
-    let (codes, scale) = quantize(weights);
-    let restored = codes.map(|code| f64::from(code) * scale);
-    println!("Веса {weights:?} → коды {codes:?}, шаг {scale:.5} → восстановленные веса {restored:.5?}");
+    let (codes, quantization_scale) = quantize(weights);
+    let restored = codes.map(|code| f64::from(code) * quantization_scale);
+    println!("Веса {weights:?} → коды {codes:?}, шаг {quantization_scale:.5} → восстановленные веса {restored:.5?}");
     for (original, approximation) in weights.iter().zip(restored) {
-        assert!((original - approximation).abs() <= scale / 2.0 + 1e-12);
+        assert!((original - approximation).abs() <= quantization_scale / 2.0 + 1e-12);
     }
 }
 
 #[test]
 fn zeros_have_a_valid_scale() {
-    let (codes, scale) = quantize([0.0; 3]);
+    let (codes, quantization_scale) = quantize([0.0; 3]);
     assert_eq!(codes, [0; 3]);
-    assert!(scale > 0.0);
+    assert!(quantization_scale > 0.0);
 }

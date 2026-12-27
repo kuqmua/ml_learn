@@ -15,11 +15,11 @@ fn main() {
         ("разные веса", [0.2, -0.3], [-0.1, 0.4], false),
     ];
     for (description, neuron1, neuron2, should_match) in cases {
-        let output1: f64 = neuron1[0] * input[0] + neuron1[1] * input[1];
-        let output2: f64 = neuron2[0] * input[0] + neuron2[1] * input[1];
-        assert_eq!(output1 == output2, should_match);
+        let neuron1_output: f64 = neuron1[0] * input[0] + neuron1[1] * input[1];
+        let neuron2_output: f64 = neuron2[0] * input[0] + neuron2[1] * input[1];
+        assert_eq!(neuron1_output == neuron2_output, should_match);
 
-        println!("{description} — выходы нейронов {output1} и {output2}");
+        println!("{description} — выходы нейронов {neuron1_output} и {neuron2_output}");
     }
 }
 

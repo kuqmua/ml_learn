@@ -3,22 +3,22 @@
 use l173_31_practice_query_key_matching_and_weighted_sums_of_values::attention_for_prefix;
 
 fn layer_norm(input: [f64; 2]) -> [f64; 2] {
-    let mean = (input[0] + input[1]) / 2.0;
-    let centered = input.map(|coordinate| coordinate - mean);
+    let coordinate_average = (input[0] + input[1]) / 2.0;
+    let centered = input.map(|coordinate| coordinate - coordinate_average);
     let variance = centered.iter().map(|coordinate| coordinate.powi(2)).sum::<f64>() / 2.0;
     centered.map(|coordinate| coordinate / (variance + 1e-5).sqrt())
 }
 
 fn transformer_block(sequence: &[[f64; 2]]) -> Vec<[f64; 2]> {
     let mut outputs = Vec::new();
-    for (position, query) in sequence.iter().enumerate() {
-        let prefix = &sequence[..=position];
-        let (_, context) = attention_for_prefix(query, prefix, prefix);
-        let residual = std::array::from_fn(|index| query[index] + context[index]);
-        let normalized = layer_norm(residual);
+    for (position, query_vector) in sequence.iter().enumerate() {
+        let visible_sequence = &sequence[..=position];
+        let (_, context) = attention_for_prefix(query_vector, visible_sequence, visible_sequence);
+        let input_plus_attention_output = std::array::from_fn(|index| query_vector[index] + context[index]);
+        let normalized = layer_norm(input_plus_attention_output);
         let feed_forward = normalized.map(|coordinate| coordinate.max(0.0));
         let output = layer_norm(std::array::from_fn(|index| normalized[index] + feed_forward[index]));
-        println!("Позиция {position}, вход {query:?}, внимание {context:.3?}, сумма {residual:.3?}");
+        println!("Позиция {position}, вход {query_vector:?}, внимание {context:.3?}, сумма {input_plus_attention_output:.3?}");
         println!("После LayerNorm {normalized:.3?}, FFN {feed_forward:.3?}, выход {output:.3?}");
         outputs.push(output);
     }

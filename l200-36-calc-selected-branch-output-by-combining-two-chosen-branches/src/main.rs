@@ -6,20 +6,20 @@ use l186_35_calc_softmax_probability_weights_by_exponentiating_shifted_scores_th
 
 fn main() {
     let input: [f64; 2] = [0.8, 0.2];
-    let scores: [f64; 4] = [input[0], input[1], -input[0], -input[1]];
+    let expert_scores: [f64; 4] = [input[0], input[1], -input[0], -input[1]];
     let mut order: [usize; 4] = [0, 1, 2, 3];
-    order.sort_by(|&candidate1, &candidate2| scores[candidate2].total_cmp(&scores[candidate1]));
+    order.sort_by(|&candidate1, &candidate2| expert_scores[candidate2].total_cmp(&expert_scores[candidate1]));
     let selected: [usize; 2] = [order[0], order[1]];
     let expert_gain: [f64; 4] = [1.0, 2.0, -1.0, 0.5];
     assert_eq!(selected, [0, 1]);
 
-    let selected_weights = softmax_probabilities(&[scores[selected[0]], scores[selected[1]]]);
+    let selected_weights = softmax_probabilities(&[expert_scores[selected[0]], expert_scores[selected[1]]]);
     let output = selected
         .iter()
         .zip(&selected_weights)
         .map(|(&expert, &weight)| weight * expert_gain[expert] * input[0])
         .sum::<f64>();
-    println!("Оценки ветвей={scores:?}; выбраны={selected:?}; доли={selected_weights:?}; ответ={output}");
+    println!("Оценки ветвей={expert_scores:?}; выбраны={selected:?}; доли={selected_weights:?}; ответ={output}");
     assert!((0.8..=1.6).contains(&output));
 }
 

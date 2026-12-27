@@ -1,24 +1,27 @@
 // Урок 060. Логистическая регрессия. Сначала учим оценку вероятности,
 // затем сравниваем два порога решения при неизменных параметрах.
 
-fn sigmoid(score: f64) -> f64 {
+fn sigmoid(class_score: f64) -> f64 {
     // В обеих ветвях показатель экспоненты неположительный.
-    if score >= 0.0 {
-        1.0 / (1.0 + (-score).exp())
+    if class_score >= 0.0 {
+        1.0 / (1.0 + (-class_score).exp())
     } else {
-        let exponential = score.exp();
+        let exponential = class_score.exp();
         exponential / (1.0 + exponential)
     }
 }
 
-// Эквивалент −y ln(p) − (1−y) ln(1−p) при p = sigmoid(score).
+// Эквивалент −y ln(p) − (1−y) ln(1−p) при p = sigmoid(class_score).
 // ln_1p вычисляет ln(1 + число) и сохраняет точность при малой добавке.
-fn binary_loss(score: f64, target: f64) -> f64 {
-    score.max(0.0) - target * score + (-score.abs()).exp().ln_1p()
+fn binary_loss(class_score: f64, expected_output: f64) -> f64 {
+    class_score.max(0.0) - expected_output * class_score + (-class_score.abs()).exp().ln_1p()
 }
 
-fn mean_loss(examples: &[(f64, f64)], weight: f64, bias: f64) -> f64 {
-    let total: f64 = examples.iter().map(|&(feature, target)| binary_loss(weight * feature + bias, target)).sum();
+fn mean_loss(examples: &[(f64, f64)], input_weight: f64, output_bias: f64) -> f64 {
+    let total: f64 = examples
+        .iter()
+        .map(|&(feature, expected_output)| binary_loss(input_weight * feature + output_bias, expected_output))
+        .sum();
     total / examples.len() as f64
 }
 
@@ -26,29 +29,29 @@ fn main() {
     let training = [(-3.0, 0.0), (-2.0, 0.0), (-1.0, 0.0), (1.0, 1.0), (2.0, 1.0), (3.0, 1.0)];
     let validation = [(-1.5, 0.0), (-0.25, 0.0), (0.25, 1.0), (1.5, 1.0)];
     // При нулевых параметрах p = 0,5 для всех объектов. Это доля единиц в train.
-    let mut weight = 0.0;
-    let mut bias = 0.0;
-    let baseline = mean_loss(&validation, weight, bias);
+    let mut input_weight = 0.0;
+    let mut output_bias = 0.0;
+    let initial_validation_loss = mean_loss(&validation, input_weight, output_bias);
     for _ in 0..300 {
         let mut weight_gradient = 0.0;
         let mut bias_gradient = 0.0;
-        for (feature, target) in training {
+        for (feature, expected_output) in training {
             // Производная бинарной кросс-энтропии по логиту равна p − y.
-            let score_gradient = sigmoid(weight * feature + bias) - target;
+            let score_gradient = sigmoid(input_weight * feature + output_bias) - expected_output;
             weight_gradient += score_gradient * feature;
             bias_gradient += score_gradient;
         }
-        weight -= 0.1 * weight_gradient / training.len() as f64;
-        bias -= 0.1 * bias_gradient / training.len() as f64;
+        input_weight -= 0.1 * weight_gradient / training.len() as f64;
+        output_bias -= 0.1 * bias_gradient / training.len() as f64;
     }
 
-    let trained = mean_loss(&validation, weight, bias);
-    println!("Вес {weight:.4}, смещение {bias:.4}. Log-loss на validation до обучения {baseline:.4}, после {trained:.4}");
-    assert!(trained < baseline);
-    for (feature, target) in validation {
-        let probability = sigmoid(weight * feature + bias);
+    let trained = mean_loss(&validation, input_weight, output_bias);
+    println!("Вес {input_weight:.4}, смещение {output_bias:.4}. Log-loss на validation до обучения {initial_validation_loss:.4}, после {trained:.4}");
+    assert!(trained < initial_validation_loss);
+    for (feature, expected_output) in validation {
+        let probability = sigmoid(input_weight * feature + output_bias);
         println!(
-            "Признак {feature}, цель {target}, вероятность {probability:.4}, класс при пороге 0,5 → {}, при 0,8 → {}",
+            "Признак {feature}, цель {expected_output}, вероятность {probability:.4}, класс при пороге 0,5 → {}, при 0,8 → {}",
             u8::from(probability >= 0.5),
             u8::from(probability >= 0.8)
         );
@@ -64,8 +67,8 @@ fn confident_wrong_predictions_have_large_finite_loss() {
 #[test]
 fn gradient_matches_finite_difference() {
     let step = 1e-5;
-    for target in [0.0, 1.0] {
-        let numerical = (binary_loss(0.3 + step, target) - binary_loss(0.3 - step, target)) / (2.0 * step);
-        assert!((numerical - (sigmoid(0.3) - target)).abs() < 1e-9);
+    for expected_output in [0.0, 1.0] {
+        let numerical = (binary_loss(0.3 + step, expected_output) - binary_loss(0.3 - step, expected_output)) / (2.0 * step);
+        assert!((numerical - (sigmoid(0.3) - expected_output)).abs() < 1e-9);
     }
 }

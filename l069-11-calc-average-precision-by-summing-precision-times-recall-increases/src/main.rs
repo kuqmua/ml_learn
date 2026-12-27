@@ -8,10 +8,10 @@ fn main() {
         assert!(count > 0);
         let mut found = 0;
         let mut sum = 0.0;
-        for (rank, &target) in ranked.iter().enumerate() {
+        for (result_index, &target) in ranked.iter().enumerate() {
             if target {
                 found += 1;
-                sum += found as f64 / (rank + 1) as f64;
+                sum += found as f64 / (result_index + 1) as f64;
             }
         }
         sum / count as f64

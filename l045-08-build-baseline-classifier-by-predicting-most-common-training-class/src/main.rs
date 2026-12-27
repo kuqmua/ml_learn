@@ -3,7 +3,7 @@
 
 fn main() {
     let targets: [bool; 5] = [false, false, true, false, true];
-    assert!(!targets.is_empty(), "для baseline нужна хотя бы одна метка");
+    assert!(!targets.is_empty(), "для простого прогноза нужна хотя бы одна метка");
     let positive_count: usize = targets.iter().filter(|&&target| target).count();
     let majority_class: bool = positive_count * 2 > targets.len();
     let _: f64 = targets.iter().filter(|&&target| target == majority_class).count() as f64 / targets.len() as f64;

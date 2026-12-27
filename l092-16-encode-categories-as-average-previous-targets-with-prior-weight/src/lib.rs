@@ -1,44 +1,44 @@
 //! Урок 092. Кодирование категории: среднее предыдущих ответов без ответа текущей строки.
 
-/// Для строки i использует только метки предыдущих строк в заданном порядке.
-/// Упорядоченная статистика категории: (сумма предыдущих ответов + prior·strength) / (их число + strength).
-/// Массивы категорий и ответов содержат по `N` строк; это проверяет компилятор.
-
+/// Для каждой категории берём среднее по её предыдущим ответам.
+/// Начальное среднее с весом 2 учитываем как два условных ответа.
+/// Ответ текущей строки добавляем только после расчёта её признака.
 pub fn encode_from_previous_targets<const EXAMPLE_COUNT: usize>(
     categories: &[&str; EXAMPLE_COUNT],
     targets: &[f64; EXAMPLE_COUNT],
-    prior: f64,
-    strength: f64,
+    initial_target_average: f64,
+    initial_average_weight: f64,
 ) -> Result<[f64; EXAMPLE_COUNT], &'static str> {
-    if strength <= 0.0 || !strength.is_finite() {
-        return Err("strength должен быть положительным конечным числом");
+    if initial_average_weight <= 0.0 || !initial_average_weight.is_finite() {
+        return Err("Вес начального среднего должен быть положительным конечным числом");
     }
-    let mut stats: std::collections::BTreeMap<&str, (f64, usize)> = std::collections::BTreeMap::<&str, (f64, usize)>::new();
-    let mut category_target_mean_values: Vec<f64> = Vec::with_capacity(categories.len());
+    let initial_target_sum = initial_target_average * initial_average_weight;
+    let mut target_statistics_by_category = std::collections::BTreeMap::<&str, (f64, usize)>::new();
+    let mut category_averages: Vec<f64> = Vec::with_capacity(categories.len());
     for (&category, &target) in categories.iter().zip(targets) {
         if !target.is_finite() {
             return Err("метка должна быть конечным числом");
         }
-        let &(sum, count) = stats.get(category).unwrap_or(&(0.0, 0));
-        category_target_mean_values.push((sum + prior * strength) / (count as f64 + strength));
-        let entry: &mut (f64, usize) = stats.entry(category).or_default();
-        entry.0 += target;
-        entry.1 += 1;
+        let (previous_target_sum, previous_example_count) = target_statistics_by_category.entry(category).or_default();
+        let total_target_sum = initial_target_sum + *previous_target_sum;
+        let total_weight = initial_average_weight + *previous_example_count as f64;
+        category_averages.push(total_target_sum / total_weight);
+
+        *previous_target_sum += target;
+        *previous_example_count += 1;
     }
-    Ok(category_target_mean_values
-        .try_into()
-        .expect("ожидалось ровно N значений статистики по категориям"))
+    Ok(category_averages.try_into().expect("ожидалось по одному среднему на каждую строку"))
 }
 
 #[cfg(test)]
 mod tests {
     #[test]
     fn current_target_cannot_enter_own_encoding() {
-        let encoding1: [f64; 2] = super::encode_from_previous_targets(&["a", "a"], &[0.0, 1.0], 0.5, 1.0).unwrap();
-        assert_eq!(encoding1[0], 0.5);
-        assert_eq!(encoding1[1], 0.25);
+        let original_encoding: [f64; 2] = super::encode_from_previous_targets(&["a", "a"], &[0.0, 1.0], 0.5, 1.0).unwrap();
+        assert_eq!(original_encoding[0], 0.5);
+        assert_eq!(original_encoding[1], 0.25);
         assert_eq!(
-            encoding1[1],
+            original_encoding[1],
             super::encode_from_previous_targets(&["a", "a"], &[0.0, 0.0], 0.5, 1.0,).unwrap()[1]
         );
     }

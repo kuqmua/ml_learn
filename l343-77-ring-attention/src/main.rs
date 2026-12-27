@@ -8,10 +8,10 @@ fn main() {
         let mut numerator = 0.;
         for round in 0..keys.len() {
             let owner = (node + round) % keys.len();
-            let score = keys[owner] * query;
-            let next = maximum.max(score);
+            let attention_score = keys[owner] * query;
+            let next = maximum.max(attention_score);
             let correction = (maximum - next).exp();
-            let weight = (score - next).exp();
+            let weight = (attention_score - next).exp();
             sum = sum * correction + weight;
             numerator = numerator * correction + weight * values[owner];
             maximum = next;

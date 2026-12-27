@@ -1,8 +1,12 @@
 //! Жадная проверка черновика. Основная модель дала прогноз на каждый
 //! префикс черновика и ещё один прогноз после последнего предложения.
-pub fn verify_draft(draft: &[usize], predictions: &[usize]) -> Vec<usize> {
-    assert_eq!(predictions.len(), draft.len() + 1);
-    let matched = draft.iter().zip(predictions).take_while(|(proposal, verified)| proposal == verified).count();
+pub fn verify_draft(proposed_tokens: &[usize], predictions: &[usize]) -> Vec<usize> {
+    assert_eq!(predictions.len(), proposed_tokens.len() + 1);
+    let matched = proposed_tokens
+        .iter()
+        .zip(predictions)
+        .take_while(|(proposal, verified)| proposal == verified)
+        .count();
     predictions[..=matched].to_vec()
 }
 #[test]

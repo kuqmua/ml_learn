@@ -12,15 +12,12 @@ use l092_16_encode_categories_as_average_previous_targets_with_prior_weight::enc
 fn main() {
     let categories: [&str; 5] = ["A", "B", "A", "A", "B"];
     let targets: [f64; 5] = [1.0, 0.0, 0.0, 1.0, 1.0];
-    let values: [f64; 5] = encode_from_previous_targets(&categories, &targets, 0.5, 2.0).unwrap();
-    assert_eq!(values[0], 0.5);
-    assert_eq!(values[1], 0.5);
+    let initial_target_average = 0.5;
+    let initial_average_weight = 2.0;
+    let category_averages = encode_from_previous_targets(&categories, &targets, initial_target_average, initial_average_weight).unwrap();
+    assert_eq!(category_averages, [0.5, 0.5, 2.0 / 3.0, 0.5, 1.0 / 3.0]);
 
-    for (values_index, _value) in values.iter().enumerate() {
-        let _ = &(categories[values_index]);
-    }
-
-    println!("Категории {categories:?}, код по предыдущим ответам {values:?}");
+    println!("Категории {categories:?}, средние по предыдущим ответам {category_averages:?}");
 }
 
 // Чему учит этот урок:

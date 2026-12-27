@@ -8,8 +8,8 @@ fn main() {
             value * value
         };
         let (output, checkpoint) = {
-            let hidden = square(input);
-            (square(hidden), retain.then_some(hidden))
+            let hidden_layer_output = square(input);
+            (square(hidden_layer_output), retain.then_some(hidden_layer_output))
         };
         let restored = checkpoint.unwrap_or_else(|| square(input));
         let derivative = 2. * restored * 2. * input;

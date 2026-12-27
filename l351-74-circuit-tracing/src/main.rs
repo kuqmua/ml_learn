@@ -5,9 +5,9 @@ fn main() {
         println!("Вклады {contributions:?}");
         contributions.iter().sum::<i32>()
     };
-    let baseline = forward([true, true]);
-    let without = forward([false, true]);
-    println!("Логит {baseline} → {without}");
-    assert_eq!(baseline - without, 6);
+    let output_with_all_components = forward([true, true]);
+    let output_without_component1 = forward([false, true]);
+    println!("Логит {output_with_all_components} → {output_without_component1}");
+    assert_eq!(output_with_all_components - output_without_component1, 6);
     assert_eq!(forward([true, false]), 6);
 }

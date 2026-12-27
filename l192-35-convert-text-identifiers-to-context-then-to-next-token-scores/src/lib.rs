@@ -8,7 +8,7 @@ use l191_35_calc_text_context_vecs_by_adding_position_and_weighted_past_context:
 pub fn next_token_scores(text_unit_identifiers: &[usize]) -> Vec<[f64; 3]> {
     text_context_vectors(text_unit_identifiers)
         .into_iter()
-        .map(|hidden| [hidden[0], hidden[1], (hidden[0] + hidden[1]) * 0.5])
+        .map(|hidden_state| [hidden_state[0], hidden_state[1], (hidden_state[0] + hidden_state[1]) * 0.5])
         .collect()
 }
 

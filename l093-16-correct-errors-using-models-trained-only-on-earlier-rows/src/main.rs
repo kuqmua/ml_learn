@@ -9,36 +9,27 @@
 
 fn main() {
     let targets: [f64; 4] = [1.0, 0.0, 1.0, 1.0];
-    let prior: f64 = 0.5;
-    let mut prefix_sum: f64 = 0.0;
-    assert_eq!(
-        std::array::from_fn::<f64, 4, _>(|index| {
-            let target = targets[index];
-            let prediction: f64 = (prefix_sum + prior) / (index as f64 + 1.0);
-            let rate_of_change: f64 = prediction - target;
-            prefix_sum += target;
-            rate_of_change
-        })[0],
-        -0.5
-    );
+    let initial_target_average: f64 = 0.5;
 
-    fn errors_from_past(targets: &[f64]) -> Vec<f64> {
-        let mut sum = 0.0;
+    // Начальное среднее имеет вес одного условного ответа.
+    fn errors_from_past(targets: &[f64], initial_target_average: f64) -> Vec<f64> {
+        let mut previous_target_sum = 0.0;
         targets
             .iter()
             .enumerate()
             .map(|(example_index, &target)| {
-                let prediction = (sum + 0.5) / (example_index + 1) as f64;
+                let prediction = (previous_target_sum + initial_target_average) / (example_index + 1) as f64;
                 let error = prediction - target;
-                sum += target;
+                previous_target_sum += target;
                 error
             })
             .collect()
     }
-    let original = errors_from_past(&targets);
+    let original = errors_from_past(&targets, initial_target_average);
+    assert_eq!(original[0], -0.5);
     let mut changed = targets;
     changed[3] = 0.0;
-    let after = errors_from_past(&changed);
+    let after = errors_from_past(&changed, initial_target_average);
     println!("Ошибки по прошлым ответам={original:?}; после изменения последней метки={after:?}");
     assert_eq!(original[..3], after[..3]);
     assert_ne!(original[3], after[3]);

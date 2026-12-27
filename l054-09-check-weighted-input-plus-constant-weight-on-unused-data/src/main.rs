@@ -9,18 +9,18 @@ fn main() {
     assert_ne!(training[0].0, training[1].0, "обучающие точки должны иметь разные значения x");
     let test: [(f64, f64); 2] = [(3.0, 7.0), (4.0, 9.0)];
     assert!(!test.is_empty(), "для MSE нужен хотя бы один тестовый пример");
-    let weight: f64 = (training[1].1 - training[0].1) / (training[1].0 - training[0].0);
-    let constant_input_weight: f64 = training[0].1 - weight * training[0].0;
+    let input_weight: f64 = (training[1].1 - training[0].1) / (training[1].0 - training[0].0);
+    let constant_input_weight: f64 = training[0].1 - input_weight * training[0].0;
 
     let _: f64 = mean_squared_error(
-        &test.map(|(_, target)| target),
-        &test.map(|(feature, _)| weight * feature + constant_input_weight),
+        &test.map(|(_, expected_output)| expected_output),
+        &test.map(|(feature, _)| input_weight * feature + constant_input_weight),
     )
     .unwrap();
 
-    let predictions = test.map(|(feature, _)| weight * feature + constant_input_weight);
-    let error = mean_squared_error(&test.map(|(_, target)| target), &predictions).unwrap();
-    println!("Из обучающих точек нашли y={weight}*x+{constant_input_weight}; прогнозы теста={predictions:?}, ошибка={error}");
+    let predictions = test.map(|(feature, _)| input_weight * feature + constant_input_weight);
+    let error = mean_squared_error(&test.map(|(_, expected_output)| expected_output), &predictions).unwrap();
+    println!("Из обучающих точек нашли y={input_weight}*x+{constant_input_weight}; прогнозы теста={predictions:?}, ошибка={error}");
     assert_eq!(predictions, [7.0, 9.0]);
     assert_eq!(error, 0.0);
 }

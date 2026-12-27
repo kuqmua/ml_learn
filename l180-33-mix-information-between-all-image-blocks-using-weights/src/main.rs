@@ -24,8 +24,8 @@ fn main() {
         .expect("ожидалось четыре патча 1×1 из изображения 2×2");
     let patch1_representation: [f64; 2] = image_patch_representations[0];
     let weights: [f64; 4] = softmax_probabilities(&std::array::from_fn::<f64, 4, _>(|index| {
-        let key = image_patch_representations[index];
-        patch1_representation[0] * key[0] + patch1_representation[1] * key[1]
+        let patch_key_vector = image_patch_representations[index];
+        patch1_representation[0] * patch_key_vector[0] + patch1_representation[1] * patch_key_vector[1]
     }));
     assert!(weights[3] > 0.0);
 

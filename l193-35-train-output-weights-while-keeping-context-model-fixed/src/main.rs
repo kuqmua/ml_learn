@@ -1,11 +1,11 @@
 // Урок 35.9. Обучение выходных весов при неизменной модели построения контекста.
 // Зачем здесь эта тема: После проверки decoder можно отдельно убедиться, что его выходная голова
 //   обучается.
-// Почему код устроен так: Замораживаем decoder и меняем только веса readout, наблюдая уменьшение
-//   ошибки.
+// Почему код устроен так: Оставляем декодер без изменений и следим за снижением
+//   ошибки при обучении выходного слоя.
 // Представь: Если скрытые состояния уже фиксированы, можно обучить только последний слой, который
 //   читает их.
-// Фиксируем decoder и подгоняем только выходные веса на train; качество проверяем отдельно.
+// Подбираем выходные веса на обучающих примерах и проверяем качество на отдельных данных.
 
 /// Сигмоида: 1 / (1 + e^(−score)); число от 0 до 1 — вероятность класса или доля пропускаемого сигнала.
 use l191_35_calc_text_context_vecs_by_adding_position_and_weighted_past_context::text_context_vectors;
@@ -23,7 +23,7 @@ fn binary_prediction_loss(weight: &[f64; 2], sample: (&[usize], f64)) -> f64 {
 fn main() {
     let validation: [(&[usize], f64); 2] = [(&[0, 0][..], 1.0), (&[1, 1][..], 0.0)];
     let mut weight: [f64; 2] = [0.0; 2];
-    let baseline: f64 = validation.iter().map(|&sample| binary_prediction_loss(&weight, sample)).sum::<f64>() / validation.len() as f64;
+    let initial_validation_loss: f64 = validation.iter().map(|&sample| binary_prediction_loss(&weight, sample)).sum::<f64>() / validation.len() as f64;
     let training_data: [(&[usize], f64); 2] = [(&[0][..], 1.0), (&[1][..], 0.0)];
     for _ in 0..100 {
         let mut rate_of_change: [f64; 2] = [0.0; 2];
@@ -38,8 +38,8 @@ fn main() {
         }
     }
     let held_out: f64 = validation.iter().map(|&sample| binary_prediction_loss(&weight, sample)).sum::<f64>() / validation.len() as f64;
-    assert!(held_out < baseline);
-    println!("Потери на отложенных данных до обучения {baseline:.4}, после {held_out:.4}");
+    assert!(held_out < initial_validation_loss);
+    println!("Потери на отложенных данных до обучения {initial_validation_loss:.4}, после {held_out:.4}");
 }
 
 // Чему учит этот урок:

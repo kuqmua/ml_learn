@@ -9,8 +9,8 @@ fn main() {
     assert!(assignments.iter().all(|&index| index < centers.len()), "номер центра выходит за границы списка");
     let mut _total_squared_distance_to_cluster_centers: f64 = 0.0;
     for points_index in 0..points.len() {
-        let delta: f64 = points[points_index][0] - centers[assignments[points_index]][0];
-        _total_squared_distance_to_cluster_centers += delta * delta;
+        let coordinate_difference: f64 = points[points_index][0] - centers[assignments[points_index]][0];
+        _total_squared_distance_to_cluster_centers += coordinate_difference * coordinate_difference;
     }
 
     println!("Сумма квадратов расстояний до назначенных центров={_total_squared_distance_to_cluster_centers}");

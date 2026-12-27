@@ -81,9 +81,9 @@ pub(crate) fn run(settings: &Settings, character_vocabulary: &data::CharacterVoc
     }
     let mut model_parameters: ModelParameters = ModelParameters::new(settings.random_seed());
     let gpt_language_model: GptLanguageModel = GptLanguageModel::new(&mut model_parameters, character_vocabulary.characters_by_token_id.len(), settings)?;
-    println!("\nGPT seed={} device=CPU dtype=f32", settings.random_seed());
+    println!("\nGPT random_seed={} device=CPU data_type=f32", settings.random_seed());
     println!(
-        "B={} T={} steps={} lr={} weight_decay={}",
+        "batch_size={} sequence_length={} training_steps={} learning_rate={} weight_decay={}",
         settings.batch_size(),
         settings.block_size(),
         settings.training_step_count(),

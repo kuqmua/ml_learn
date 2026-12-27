@@ -20,15 +20,15 @@ fn main() {
             let positive_share = rows.iter().filter(|example| example.1).count() as f64 / rows.len() as f64;
             rows.len() as f64 * 2.0 * positive_share * (1.0 - positive_share)
         };
-        let cut = (1..sorted.len())
+        let best_split_index = (1..sorted.len())
             .min_by(|&first_cut, &second_cut| {
                 (mixing(&sorted[..first_cut]) + mixing(&sorted[first_cut..])).total_cmp(&(mixing(&sorted[..second_cut]) + mixing(&sorted[second_cut..])))
             })
             .unwrap();
         Tree::Split(
-            (sorted[cut - 1].0 + sorted[cut].0) / 2.0,
-            Box::new(fit(&sorted[..cut], depth - 1)),
-            Box::new(fit(&sorted[cut..], depth - 1)),
+            (sorted[best_split_index - 1].0 + sorted[best_split_index].0) / 2.0,
+            Box::new(fit(&sorted[..best_split_index], depth - 1)),
+            Box::new(fit(&sorted[best_split_index..], depth - 1)),
         )
     }
     fn predict(tree: &Tree, feature: f64) -> bool {

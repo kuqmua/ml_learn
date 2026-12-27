@@ -24,18 +24,18 @@ fn main() {
     ];
     let mut previous_loss = 0.0;
     for (description, probabilities) in cases {
-        let loss = mean_negative_log_probability(probabilities).unwrap();
-        println!("{description}, вероятности целей {probabilities:?} → средняя ошибка {loss:.4}");
-        assert!(loss >= previous_loss);
-        previous_loss = loss;
+        let prediction_loss = mean_negative_log_probability(probabilities).unwrap();
+        println!("{description}, вероятности целей {probabilities:?} → средняя ошибка {prediction_loss:.4}");
+        assert!(prediction_loss >= previous_loss);
+        previous_loss = prediction_loss;
     }
     assert_eq!(mean_negative_log_probability(&[0.0, 0.5]), None);
 }
 
 #[test]
 fn rare_token_and_invalid_inputs() {
-    let loss = mean_negative_log_probability(&[1e-100, 1.0]).unwrap();
-    assert!((loss - 50.0 * 10_f64.ln()).abs() < 1e-12);
+    let prediction_loss = mean_negative_log_probability(&[1e-100, 1.0]).unwrap();
+    assert!((prediction_loss - 50.0 * 10_f64.ln()).abs() < 1e-12);
     for invalid in [&[][..], &[0.0], &[-0.1], &[1.1], &[f64::NAN]] {
         assert_eq!(mean_negative_log_probability(invalid), None);
     }

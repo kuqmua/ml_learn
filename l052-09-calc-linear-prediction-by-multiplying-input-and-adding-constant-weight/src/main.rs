@@ -2,11 +2,11 @@
 // Это основа простой модели зависимости одного числового ответа от одного признака.
 
 fn main() {
-    for (weight, bias) in [(2.0, 1.0), (3.0, 1.0), (2.0, 5.0)] {
-        let predictions = [0.0, 1.0, 3.0].map(|feature| weight * feature + bias);
-        println!("y={weight}*x+{bias}: {predictions:?}");
-        assert_eq!(predictions[0], bias);
-        assert_eq!(predictions[1] - predictions[0], weight);
+    for (input_weight, output_bias) in [(2.0, 1.0), (3.0, 1.0), (2.0, 5.0)] {
+        let predictions = [0.0, 1.0, 3.0].map(|feature| input_weight * feature + output_bias);
+        println!("y={input_weight}*x+{output_bias}: {predictions:?}");
+        assert_eq!(predictions[0], output_bias);
+        assert_eq!(predictions[1] - predictions[0], input_weight);
     }
     println!("Вес меняет отклик на изменение входа, постоянная прибавка сдвигает все ответы.");
 }

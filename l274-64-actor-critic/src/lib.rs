@@ -1,9 +1,9 @@
 /// Один шаг подъёма по log π(выбранное действие) с фиксированной оценкой преимущества.
-pub fn actor_step(probability: f64, advantage: f64, learning_rate: f64) -> f64 {
-    assert!(probability > 0. && probability < 1.);
-    let logit = (probability / (1. - probability)).ln();
-    let updated = logit + learning_rate * advantage * (1. - probability);
-    1. / (1. + (-updated).exp())
+pub fn actor_step(action_probability: f64, estimated_action_advantage: f64, learning_rate: f64) -> f64 {
+    assert!(action_probability > 0. && action_probability < 1.);
+    let logit = (action_probability / (1. - action_probability)).ln();
+    let updated_logit = logit + learning_rate * estimated_action_advantage * (1. - action_probability);
+    1. / (1. + (-updated_logit).exp())
 }
 #[test]
 fn negative_advantage_discourages_action() {

@@ -13,13 +13,13 @@ pub fn causal_context<const DIMENSION: usize>(
     if DIMENSION == 0 {
         return Err("Размерность головы должна быть положительной");
     }
-    let scale = (DIMENSION as f64).sqrt();
+    let attention_score_divisor = (DIMENSION as f64).sqrt();
     if query_vector.len() != key_vector.len() || key_vector.len() != value_vectors.len() || query_vector.is_empty() {
         return Err("Q, K и V должны быть непустыми последовательностями одинаковой длины");
     }
     let mut output = Vec::with_capacity(query_vector.len());
     for (position, query) in query_vector.iter().enumerate() {
-        let scores: Vec<f64> = key_vector[..=position]
+        let attention_scores: Vec<f64> = key_vector[..=position]
             .iter()
             .map(|key| {
                 let dot_product: f64 = query
@@ -27,14 +27,14 @@ pub fn causal_context<const DIMENSION: usize>(
                     .zip(key)
                     .map(|(query_coordinate, key_coordinate)| query_coordinate * key_coordinate)
                     .sum();
-                dot_product / scale
+                dot_product / attention_score_divisor
             })
             .collect();
-        let weights = softmax_probabilities(&scores);
+        let weights = softmax_probabilities(&attention_scores);
         let mut context = [0.0; DIMENSION];
-        for (weight, value) in weights.iter().zip(&value_vectors[..=position]) {
-            for (coordinate, value_coordinate) in context.iter_mut().zip(value) {
-                *coordinate += weight * value_coordinate;
+        for (attention_weight, value_vector) in weights.iter().zip(&value_vectors[..=position]) {
+            for (coordinate, value_coordinate) in context.iter_mut().zip(value_vector) {
+                *coordinate += attention_weight * value_coordinate;
             }
         }
         output.push(context);

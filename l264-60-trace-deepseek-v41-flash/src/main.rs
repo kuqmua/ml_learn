@@ -113,12 +113,12 @@ fn toy_forward(model: &Architecture, tokens: &[usize]) -> Vec<[f64; 3]> {
             };
         }
         for (position, streams) in states.iter_mut().enumerate() {
-            let query = rotate_tail([0., 0., inputs[position], 0.], position as f64 * 0.1);
+            let query_vector = rotate_tail([0., 0., inputs[position], 0.], position as f64 * 0.1);
             if model.index_source_layers.contains(&layer) {
                 // Глобальная память собрана для всего текста. Читаем только законченные группы прошлого и настоящего.
                 let visible_count = (position + 1) / ratio;
-                let scores: Vec<_> = global[..visible_count].iter().map(|entry| query[2] * entry).collect();
-                selected[position] = select_positions(&scores, 1);
+                let position_scores: Vec<_> = global[..visible_count].iter().map(|entry| query_vector[2] * entry).collect();
+                selected[position] = select_positions(&position_scores, 1);
             }
             // Вместо обученного sparse attention берём простое среднее окна и одной выбранной записи.
             let local = &inputs[visible_window(position, 3)];
@@ -126,10 +126,10 @@ fn toy_forward(model: &Architecture, tokens: &[usize]) -> Vec<[f64; 3]> {
             let context = (local.iter().sum::<f64>() + retrieved) / (local.len() + selected[position].len()) as f64;
             let mixing = [[0.75, 0.25], [0.25, 0.75]];
             *streams = mix_streams(*streams, mixing, context * 0.01, [1., 0.5]);
-            let hidden = ((streams[0] + streams[1]) * 0.5).tanh();
-            let experts = route(&[hidden, -hidden, 0.], &[0.; 3], 2);
-            let outputs = [hidden, -hidden, hidden * 0.5];
-            let shared = hidden * 0.1;
+            let combined_hidden_state = ((streams[0] + streams[1]) * 0.5).tanh();
+            let experts = route(&[combined_hidden_state, -combined_hidden_state, 0.], &[0.; 3], 2);
+            let outputs = [combined_hidden_state, -combined_hidden_state, combined_hidden_state * 0.5];
+            let shared = combined_hidden_state * 0.1;
             let update = shared + experts.iter().map(|&(index, weight)| outputs[index] * weight).sum::<f64>();
             *streams = mix_streams(*streams, mixing, update * 0.01, [0.5, 1.]);
         }
@@ -137,8 +137,8 @@ fn toy_forward(model: &Architecture, tokens: &[usize]) -> Vec<[f64; 3]> {
     states
         .iter()
         .map(|streams| {
-            let hidden = (streams[0] + streams[1]) * 0.5;
-            [hidden, -hidden, 0.25]
+            let combined_hidden_state = (streams[0] + streams[1]) * 0.5;
+            [combined_hidden_state, -combined_hidden_state, 0.25]
         })
         .collect()
 }
@@ -146,11 +146,11 @@ fn toy_forward(model: &Architecture, tokens: &[usize]) -> Vec<[f64; 3]> {
 fn main() {
     let model = configuration();
     describe(&model);
-    let prefix = [7, 9, 2, 1, 3];
-    let logits = toy_forward(&model, &prefix);
+    let input_tokens = [7, 9, 2, 1, 3];
+    let logits = toy_forward(&model, &input_tokens);
     let last = logits.last().unwrap();
     let chosen = last.iter().enumerate().max_by(|left, right| left.1.total_cmp(right.1)).unwrap().0;
-    println!("Численный макет с условными весами. ID {prefix:?} → три логита {last:.4?} → ID {chosen}");
+    println!("Численный макет с условными весами. ID {input_tokens:?} → три логита {last:.4?} → ID {chosen}");
     // Отдельные необязательные ветви. Для них используем независимые входы.
     let patches = merge_patches(&[vec![1.; 3], vec![2.; 3], vec![3.; 3]]);
     println!("Пример до проектора изображения {patches:?}");

@@ -27,13 +27,13 @@ fn main() {
 
     let _ = (&values, arithmetic_mean(&values).unwrap(), median);
 
-    let mean = arithmetic_mean(&values).unwrap();
+    let average_value = arithmetic_mean(&values).unwrap();
     let variance = sample_variance(&values).unwrap();
     println!(
-        "Прочитано {} чисел: {values:?}; среднее={mean}, медиана={median}, разброс={variance}",
+        "Прочитано {} чисел: {values:?}; среднее={average_value}, медиана={median}, разброс={variance}",
         values.len()
     );
-    assert_eq!(mean, 5.0);
+    assert_eq!(average_value, 5.0);
     assert_eq!(median, 5.0);
 }
 

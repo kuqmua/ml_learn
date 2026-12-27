@@ -11,15 +11,15 @@ pub fn visible_context<const POSITION_COUNT: usize>(
         return Err("нужна непустая последовательность хотя бы с одной видимой позицией");
     }
     Ok(std::array::from_fn(|query_index| {
-        let query = states[query_index];
-        let scores: Vec<f64> = states
+        let query_vector = states[query_index];
+        let attention_scores: Vec<f64> = states
             .iter()
             .enumerate()
             .filter(|(item_index, _)| visible[*item_index])
-            .map(|(_, key)| (query[0] * key[0] + query[1] * key[1]) / 2.0_f64.sqrt())
+            .map(|(_, key_vector)| (query_vector[0] * key_vector[0] + query_vector[1] * key_vector[1]) / 2.0_f64.sqrt())
             .collect();
-        let maximum: f64 = scores.iter().copied().fold(f64::NEG_INFINITY, f64::max);
-        let exponential_values: Vec<f64> = scores.iter().map(|&input_value| (input_value - maximum).exp()).collect();
+        let maximum: f64 = attention_scores.iter().copied().fold(f64::NEG_INFINITY, f64::max);
+        let exponential_values: Vec<f64> = attention_scores.iter().map(|&input_value| (input_value - maximum).exp()).collect();
         let sum_of_exponential_values: f64 = exponential_values.iter().sum();
         let mut output: [f64; 2] = [0.0; 2];
         let mut index: usize = 0;

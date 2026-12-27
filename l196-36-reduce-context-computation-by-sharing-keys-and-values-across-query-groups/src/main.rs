@@ -13,11 +13,11 @@ fn main() {
     let values: [[[f64; 2]; 2]; 2] = [[[1.0, 0.0], [0.0, 1.0]], [[0.2, 0.8], [0.8, 0.2]]];
     let heads_per_group = queries.len() / keys.len();
     assert_eq!(queries.len() % keys.len(), 0);
-    let scale = (keys[0][0].len() as f64).sqrt();
-    for (head, query) in queries.iter().enumerate() {
+    let attention_score_divisor = (keys[0][0].len() as f64).sqrt();
+    for (head, query_vector) in queries.iter().enumerate() {
         let group = head / heads_per_group;
-        let scores = keys[group].map(|key| (query[0] * key[0] + query[1] * key[1]) / scale);
-        let weights = softmax_probabilities(&scores);
+        let attention_scores = keys[group].map(|key_vector| (query_vector[0] * key_vector[0] + query_vector[1] * key_vector[1]) / attention_score_divisor);
+        let weights = softmax_probabilities(&attention_scores);
         let context: [f64; 2] = std::array::from_fn(|coordinate| weights[0] * values[group][0][coordinate] + weights[1] * values[group][1][coordinate]);
         println!("Голова {head}, группа K/V {group}, веса {weights:.4?}, контекст {context:.4?}");
         // У третьего запроса обе оценки равны, значит получаем среднее двух V.

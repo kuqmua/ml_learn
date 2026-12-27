@@ -19,7 +19,7 @@ fn main() {
     for (description, raw_model_scores) in cases {
         // Общий сдвиг сокращается при делении. Все показатели теперь ≤ 0.
         let maximum = raw_model_scores[0].max(raw_model_scores[1]);
-        let exponentials = raw_model_scores.map(|score| (score - maximum).exp());
+        let exponentials = raw_model_scores.map(|attention_score| (attention_score - maximum).exp());
         let sum_of_exponentials: f64 = exponentials[0] + exponentials[1];
         assert!(sum_of_exponentials > 0.0, "сумма экспонент должна быть положительной");
         let attention_shares_summing_to_1: [f64; 2] = [exponentials[0] / sum_of_exponentials, exponentials[1] / sum_of_exponentials];

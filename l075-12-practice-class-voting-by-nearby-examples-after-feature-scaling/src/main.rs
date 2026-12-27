@@ -39,13 +39,13 @@ fn main() {
 
     // Признак 2 измерен в тысячных долях других единиц: без масштаба он подавляет признак 1.
     let examples = [([0.0_f64, 900.0], false), ([2.0, 1000.0], true)];
-    let query = [0.0_f64, 1000.0];
+    let query_point = [0.0_f64, 1000.0];
     for scales in [[1.0_f64, 1.0], [1.0, 1000.0]] {
         let mut distances: Vec<_> = examples
             .iter()
             .map(|(point, label)| {
                 (
-                    ((point[0] - query[0]) / scales[0]).powi(2) + ((point[1] - query[1]) / scales[1]).powi(2),
+                    ((point[0] - query_point[0]) / scales[0]).powi(2) + ((point[1] - query_point[1]) / scales[1]).powi(2),
                     *label,
                 )
             })

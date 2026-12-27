@@ -7,39 +7,39 @@ fn main() {
     }
     let mut embeddings = vec![[0.0_f64; 2]; vocabulary.len()];
     let training = [("кот", 1.0), ("пёс", 1.0), ("спит", 0.0)];
-    let readout = [0.7, -0.4];
+    let classification_weights = [0.7, -0.4];
     let probability = |row: [f64; 2]| {
-        let score = row[0] * readout[0] + row[1] * readout[1];
-        1.0 / (1.0 + (-score).exp())
+        let class_score = row[0] * classification_weights[0] + row[1] * classification_weights[1];
+        1.0 / (1.0 + (-class_score).exp())
     };
-    let loss = |table: &[[f64; 2]]| {
+    let prediction_loss = |table: &[[f64; 2]]| {
         training
             .iter()
-            .map(|&(word, target)| {
+            .map(|&(word, expected_output)| {
                 let predicted_probability = probability(table[vocabulary[word]]);
-                -(target * predicted_probability.ln() + (1.0 - target) * (1.0 - predicted_probability).ln())
+                -(expected_output * predicted_probability.ln() + (1.0 - expected_output) * (1.0 - predicted_probability).ln())
             })
             .sum::<f64>()
             / training.len() as f64
     };
-    let before = loss(&embeddings);
+    let before = prediction_loss(&embeddings);
     for _ in 0..100 {
-        for (word, target) in training {
+        for (word, expected_output) in training {
             let word_index = vocabulary[word];
-            let derivative_by_score = probability(embeddings[word_index]) - target;
+            let derivative_by_score = probability(embeddings[word_index]) - expected_output;
             // Обновляется только строка текущего слова. Оба её числа — параметры модели.
             for coordinate_index in 0..2 {
-                embeddings[word_index][coordinate_index] -= 0.2 * derivative_by_score * readout[coordinate_index];
+                embeddings[word_index][coordinate_index] -= 0.2 * derivative_by_score * classification_weights[coordinate_index];
             }
         }
     }
-    let after = loss(&embeddings);
+    let after = prediction_loss(&embeddings);
     assert!(after < before);
     println!("Ошибка задачи {before} -> {after}; словарь={vocabulary:?}");
-    for (word, target) in training {
+    for (word, expected_output) in training {
         let word_index = vocabulary[word];
         let predicted_probability = probability(embeddings[word_index]);
-        assert_eq!(predicted_probability >= 0.5, target == 1.0);
+        assert_eq!(predicted_probability >= 0.5, expected_output == 1.0);
         println!(
             "{word}: word_index={word_index}, вектор={:?}, вероятность животного={predicted_probability}",
             embeddings[word_index]

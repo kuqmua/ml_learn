@@ -28,7 +28,7 @@ fn fit_candidates(training: &[(f64, f64)]) -> (Line, Line) {
     let (features, targets): (Vec<_>, Vec<_>) = training.iter().copied().unzip();
     let feature_mean = arithmetic_mean(&features).unwrap();
     let target_mean = arithmetic_mean(&targets).unwrap();
-    let baseline = Line {
+    let constant_model = Line {
         weight: 0.0,
         bias: target_mean,
     };
@@ -41,11 +41,11 @@ fn fit_candidates(training: &[(f64, f64)]) -> (Line, Line) {
     }
     // При одинаковых признаках наклон по данным определить нельзя.
     if squared_sum == 0.0 {
-        return (baseline, baseline);
+        return (constant_model, constant_model);
     }
     let weight = cross_sum / squared_sum;
     (
-        baseline,
+        constant_model,
         Line {
             weight,
             bias: target_mean - weight * feature_mean,
@@ -53,11 +53,11 @@ fn fit_candidates(training: &[(f64, f64)]) -> (Line, Line) {
     )
 }
 
-fn select_model(baseline: Line, fitted: Line, validation: &[(f64, f64)]) -> Line {
-    let baseline_error = baseline.mean_absolute_error(validation);
-    let fitted_error = fitted.mean_absolute_error(validation);
+fn select_model(constant_model: Line, fitted_line: Line, validation: &[(f64, f64)]) -> Line {
+    let baseline_error = constant_model.mean_absolute_error(validation);
+    let fitted_error = fitted_line.mean_absolute_error(validation);
     println!("MAE на validation для среднего {baseline_error}, для прямой {fitted_error}");
-    if fitted_error < baseline_error { fitted } else { baseline }
+    if fitted_error < baseline_error { fitted_line } else { constant_model }
 }
 
 fn main() {
@@ -77,8 +77,8 @@ fn main() {
     let training = &EXAMPLE_DATA[..6];
     let validation = &EXAMPLE_DATA[6..8];
     let test = &EXAMPLE_DATA[8..];
-    let (baseline, fitted) = fit_candidates(training);
-    let selected = select_model(baseline, fitted, validation);
+    let (constant_model, fitted_line) = fit_candidates(training);
+    let selected = select_model(constant_model, fitted_line, validation);
     let final_error = selected.mean_absolute_error(test);
     println!("Выбрана модель {selected:?}, итоговая MAE на test {final_error}");
     println!("Прогноз для нового входа 10 → {}", selected.predict(10.0));
@@ -86,15 +86,15 @@ fn main() {
 
 #[test]
 fn validation_can_favor_either_model() {
-    let (baseline, fitted) = fit_candidates(&[(0.0, 1.0), (1.0, 3.0)]);
-    assert_eq!(select_model(baseline, fitted, &[(2.0, 2.0)]), baseline);
-    assert_eq!(select_model(baseline, fitted, &[(2.0, 5.0)]), fitted);
-    assert_eq!(fitted.predict(10.0), 21.0);
+    let (constant_model, fitted_line) = fit_candidates(&[(0.0, 1.0), (1.0, 3.0)]);
+    assert_eq!(select_model(constant_model, fitted_line, &[(2.0, 2.0)]), constant_model);
+    assert_eq!(select_model(constant_model, fitted_line, &[(2.0, 5.0)]), fitted_line);
+    assert_eq!(fitted_line.predict(10.0), 21.0);
 }
 
 #[test]
 fn constant_feature_falls_back_to_mean() {
-    let (baseline, fitted) = fit_candidates(&[(2.0, 1.0), (2.0, 3.0)]);
-    assert_eq!(fitted, baseline);
-    assert_eq!(fitted.predict(5.0), 2.0);
+    let (constant_model, fitted_line) = fit_candidates(&[(2.0, 1.0), (2.0, 3.0)]);
+    assert_eq!(fitted_line, constant_model);
+    assert_eq!(fitted_line.predict(5.0), 2.0);
 }

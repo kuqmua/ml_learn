@@ -8,8 +8,8 @@ fn main() {
         (|| -> (f64, bool) {
             let data: &[(f64, bool)] = &(|| -> Vec<(f64, bool)> {
                 let data: &[(f64, bool)] = &data;
-                let seed: u64 = (index + 1) as u64;
-                let mut generator_state: u64 = seed;
+                let random_seed: u64 = (index + 1) as u64;
+                let mut generator_state: u64 = random_seed;
                 (0..data.len())
                     .map(|_| {
                         generator_state = generator_state.wrapping_mul(6364136223846793005).wrapping_add(1);

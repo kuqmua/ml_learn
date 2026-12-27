@@ -4,11 +4,13 @@ fn verify(answer: &str) -> f64 {
 }
 fn main() {
     for answer in ["9", "8", "9 или 8"] {
-        let reward = verify(answer);
-        let advantage = reward - 0.5;
-        let updated = actor_step(0.5, advantage, 1.);
-        println!("Выбран ответ «{answer}», награда {reward}, преимущество {advantage}, вероятность выбранного ответа 0.5 → {updated:.3}");
-        assert_eq!(updated > 0.5, answer == "9");
+        let answer_reward = verify(answer);
+        let reward_above_expectation = answer_reward - 0.5;
+        let updated_answer_probability = actor_step(0.5, reward_above_expectation, 1.);
+        println!(
+            "Выбран ответ «{answer}», награда {answer_reward}, преимущество {reward_above_expectation}, вероятность выбранного ответа 0.5 → {updated_answer_probability:.3}"
+        );
+        assert_eq!(updated_answer_probability > 0.5, answer == "9");
     }
 }
 #[test]

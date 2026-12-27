@@ -465,7 +465,7 @@ fn main() -> Result<(), String> {
         let learning_rate: f32 = 0.001;
         let random_seed: u64 = 42;
         println!(
-            "Linear 784 -> 10: epochs={epoch_count}, batch={batch_size}, lr={learning_rate}, seed={random_seed}, data={}",
+            "Linear 784 -> 10: epochs={epoch_count}, batch_size={batch_size}, learning_rate={learning_rate}, random_seed={random_seed}, data={}",
             dataset_directory.display()
         );
         // Общий SplitMix64 для перемешивания и инициализации весов.
@@ -548,7 +548,7 @@ fn main() -> Result<(), String> {
                 measure_prediction_quality(&pixel_weights_and_biases_by_digit, &validation_images_with_actual_digits)?;
 
             println!(
-                "epoch=0 validation_loss={:.5} validation_accuracy={:.4}",
+                "epoch_index=0 validation_loss={:.5} validation_accuracy={:.4}",
                 initial_evaluation.mean_loss,
                 initial_evaluation.correct_prediction_fraction.value()
             );
@@ -573,8 +573,8 @@ fn main() -> Result<(), String> {
             let mut parameter_update_count: i32 = 0i32;
             // Одна эпоха: пройти все batch train, затем оценить validation без обновления весов.
             // Test подготовлен заранее, но до выбора лучшей эпохи не участвует в вычислениях.
-            // Типы переменных: epoch: usize.
-            for epoch in 1..=epoch_count {
+            // Типы переменных: epoch_index: usize.
+            for epoch_index in 1..=epoch_count {
                 // Меняем только порядок ссылок на обучающие записи. Генератор продолжает своё состояние,
                 // поэтому каждая эпоха имеет новый, но воспроизводимый при том же seed порядок.
                 shuffle_training_images(&mut training_image_order, &mut random_state);
@@ -700,11 +700,11 @@ fn main() -> Result<(), String> {
                 // Последняя эпоха не обязана быть лучшей, поэтому на test пойдут сохранённые best_pixel_weights_and_biases_by_digit.
                 if evaluation.mean_loss < best_validation_loss {
                     best_validation_loss = evaluation.mean_loss;
-                    best_epoch_number = epoch;
+                    best_epoch_number = epoch_index;
                     best_pixel_weights_and_biases_by_digit = pixel_weights_and_biases_by_digit.clone();
                 }
                 println!(
-                    "epoch={epoch} train_loss={:.5} validation_loss={:.5} validation_accuracy={:.4} elapsed={:.1}s",
+                    "epoch_index={epoch_index} train_loss={:.5} validation_loss={:.5} validation_accuracy={:.4} elapsed={:.1}s",
                     total_training_loss / training_image_order.len() as f32,
                     evaluation.mean_loss,
                     evaluation.correct_prediction_fraction.value(),

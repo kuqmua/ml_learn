@@ -6,9 +6,9 @@ use lesson_float_comparison::check_f64_eq_1e_minus_12;
 
 fn main() {
     for probability in [1.0_f64, 0.5, 0.25] {
-        let loss = -probability.ln();
-        let perplexity = loss.exp();
-        println!("Вероятность правильного токена={probability}: ошибка={loss:.4}, perplexity={perplexity:.4}");
+        let prediction_loss = -probability.ln();
+        let perplexity = prediction_loss.exp();
+        println!("Вероятность правильного токена={probability}: ошибка={prediction_loss:.4}, perplexity={perplexity:.4}");
         assert!(check_f64_eq_1e_minus_12(perplexity, 1.0 / probability));
     }
     println!("При равных шансах двух вариантов perplexity равна 2; меньшая оценка лучше на тех же данных.");

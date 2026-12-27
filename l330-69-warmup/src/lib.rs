@@ -1,9 +1,9 @@
 /// Линейный разогрев. При нулевой длительности сразу используем пик.
-pub fn warmup(step: u32, duration: u32, peak: f64) -> f64 {
+pub fn warmup(step: u32, duration: u32, maximum_learning_rate: f64) -> f64 {
     if duration == 0 {
-        return peak;
+        return maximum_learning_rate;
     }
-    peak * f64::from(step.min(duration)) / f64::from(duration)
+    maximum_learning_rate * f64::from(step.min(duration)) / f64::from(duration)
 }
 #[test]
 fn disabled() {

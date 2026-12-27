@@ -12,15 +12,15 @@ fn main() {
         ("признаки и метрики", "ml"),
     ];
 
-    assert!(!TRAINING_EXAMPLES.is_empty(), "для baseline нужны обучающие примеры");
+    assert!(!TRAINING_EXAMPLES.is_empty(), "для простого прогноза нужны обучающие примеры");
     const TEST_EXAMPLES: [(&str, &str); 2] = [("ошибка cargo", "code"), ("метрики модели", "ml")];
     assert!(!TEST_EXAMPLES.is_empty(), "для оценки нужны тестовые примеры");
 
     fn collect_unique_words_from_text(sample_text: &str) -> std::collections::BTreeSet<&str> {
         sample_text.split_whitespace().collect()
     }
-    fn choose_topic_and_count_matching_training_words(query: &str, training_examples: &[(&str, &str)]) -> (&'static str, usize) {
-        let query_text_units: std::collections::BTreeSet<&str> = collect_unique_words_from_text(query);
+    fn choose_topic_and_count_matching_training_words(query_text: &str, training_examples: &[(&str, &str)]) -> (&'static str, usize) {
+        let query_text_units: std::collections::BTreeSet<&str> = collect_unique_words_from_text(query_text);
         let mut scores: std::collections::BTreeMap<&str, usize> = std::collections::BTreeMap::from([("code", 0usize), ("ml", 0)]);
         for &(sample_text, target) in training_examples {
             *scores.get_mut(target).unwrap() += query_text_units.intersection(&collect_unique_words_from_text(sample_text)).count();

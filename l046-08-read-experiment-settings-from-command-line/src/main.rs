@@ -5,7 +5,7 @@
 fn main() {
     let parse_seed = |value: Option<&str>| -> Result<u64, &'static str> {
         value
-            .map(|seed_text| seed_text.parse().map_err(|_| "seed должен быть неотрицательным целым"))
+            .map(|seed_text| seed_text.parse().map_err(|_| "random_seed должен быть неотрицательным целым"))
             .unwrap_or(Ok(42))
     };
     for input in [None, Some("7"), Some("oops")] {
@@ -14,8 +14,8 @@ fn main() {
     assert_eq!(parse_seed(None), Ok(42));
     assert_eq!(parse_seed(Some("7")), Ok(7));
     assert!(parse_seed(Some("oops")).is_err());
-    let seed = parse_seed(std::env::args().nth(1).as_deref()).expect("неверный seed");
-    println!("Этот запуск использует seed={seed}");
+    let random_seed = parse_seed(std::env::args().nth(1).as_deref()).expect("неверный random_seed");
+    println!("Этот запуск использует random_seed={random_seed}");
 }
 
 // Чему учит этот урок:

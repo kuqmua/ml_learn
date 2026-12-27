@@ -11,17 +11,17 @@ use l192_35_convert_text_identifiers_to_context_then_to_next_token_scores::next_
 
 fn main() {
     // Маленький словарь из урока 191. Веса заданы вручную, осмысленного текста не ожидаем.
-    let mut prefix = vec![0, 1];
+    let mut token_history = vec![0, 1];
     let mut previous_scores = Vec::new();
     for step in 1..=3 {
-        let scores = next_token_scores(&prefix);
+        let token_scores = next_token_scores(&token_history);
         // Новый токен не может изменить логиты уже обработанных позиций.
-        assert_eq!(scores[..previous_scores.len()], previous_scores);
-        let last = scores.last().expect("для продолжения нужен хотя бы один токен");
+        assert_eq!(token_scores[..previous_scores.len()], previous_scores);
+        let last = token_scores.last().expect("для продолжения нужен хотя бы один токен");
         let (chosen, _) = last.iter().enumerate().max_by(|left, right| left.1.total_cmp(right.1)).unwrap();
-        println!("Шаг {step}, вход {prefix:?} → логиты последней позиции {last:.4?} → ID {chosen}");
-        prefix.push(chosen);
-        previous_scores = scores;
+        println!("Шаг {step}, вход {token_history:?} → логиты последней позиции {last:.4?} → ID {chosen}");
+        token_history.push(chosen);
+        previous_scores = token_scores;
     }
-    println!("После трёх шагов {prefix:?}");
+    println!("После трёх шагов {token_history:?}");
 }

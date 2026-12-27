@@ -59,7 +59,7 @@ fn main() {
 
             output_weights: [0.7, -0.8, 0.1],
         };
-        for epoch in 0..20_000 {
+        for epoch_index in 0..20_000 {
             for &(features, expected_output) in &XOR {
                 let hidden_outputs: [f64; 2] = [
                     sigmoid(network.hidden_weights[0][0] * features[0] + network.hidden_weights[0][1] * features[1] + network.hidden_weights[0][2]),
@@ -69,8 +69,8 @@ fn main() {
                     sigmoid(network.output_weights[0] * hidden_outputs[0] + network.output_weights[1] * hidden_outputs[1] + network.output_weights[2]);
                 let output_loss_rate_of_change: f64 = (|| -> f64 {
                     let prediction: f64 = output_probability;
-                    let target: f64 = expected_output;
-                    prediction - target
+                    let expected_output: f64 = expected_output;
+                    prediction - expected_output
                 })() * sigmoid_derivative(output_probability);
                 let hidden_layer_loss_rates_of_change: [f64; 2] = [
                     output_loss_rate_of_change * network.output_weights[0] * sigmoid_derivative(hidden_outputs[0]),
@@ -87,8 +87,8 @@ fn main() {
                 }
                 network.output_weights[2] -= learning_rate * output_loss_rate_of_change;
             }
-            if matches!(epoch, 0 | 1 | 9 | 99 | 999 | 9_999 | 19_999) {
-                let _ = &(epoch + 1);
+            if matches!(epoch_index, 0 | 1 | 9 | 99 | 999 | 9_999 | 19_999) {
+                let _ = &(epoch_index + 1);
             }
         }
         network
@@ -105,14 +105,15 @@ fn main() {
     }
 
     let mut correct = 0;
-    for (input, target) in XOR {
-        let hidden = network
+    for (input, expected_output) in XOR {
+        let hidden_layer_output = network
             .hidden_weights
             .map(|weights| sigmoid(weights[0] * input[0] + weights[1] * input[1] + weights[2]));
-        let probability = sigmoid(network.output_weights[0] * hidden[0] + network.output_weights[1] * hidden[1] + network.output_weights[2]);
+        let probability =
+            sigmoid(network.output_weights[0] * hidden_layer_output[0] + network.output_weights[1] * hidden_layer_output[1] + network.output_weights[2]);
         let predicted = probability >= 0.5;
-        println!("XOR {input:?}: вероятность={probability:.4}, ответ={predicted}, ожидаем={target}");
-        correct += usize::from(predicted == (target == 1.0));
+        println!("XOR {input:?}: вероятность={probability:.4}, ответ={predicted}, ожидаем={expected_output}");
+        correct += usize::from(predicted == (expected_output == 1.0));
     }
     assert_eq!(correct, 4);
 }

@@ -1,13 +1,13 @@
 // Урок 35.6. На позиции t предсказываем токен t+1.
-// Для конечных логитов считаем −ln softmax(target) сразу в логарифмах.
+// Для конечных логитов считаем −ln softmax(correct_token_index) сразу в логарифмах.
 // Если сначала получить вероятность, exp(−2000) округлится до нуля.
 #[cfg(test)]
 use l186_35_calc_softmax_probability_weights_by_exponentiating_shifted_scores_then_dividing_by_sum::softmax_probabilities;
 
-fn next_token_loss(raw_model_scores: &[f64], target: usize) -> f64 {
+fn next_token_loss(raw_model_scores: &[f64], correct_token_index: usize) -> f64 {
     let maximum = raw_model_scores.iter().copied().fold(f64::NEG_INFINITY, f64::max);
     let shifted_sum: f64 = raw_model_scores.iter().map(|score| (score - maximum).exp()).sum();
-    (maximum - raw_model_scores[target]) + shifted_sum.ln()
+    (maximum - raw_model_scores[correct_token_index]) + shifted_sum.ln()
 }
 
 fn main() {
@@ -34,9 +34,9 @@ fn large_gap_keeps_finite_loss() {
 
 #[test]
 fn agrees_with_negative_log_probability_for_small_scores() {
-    let scores = [1.0, 3.0, -2.0];
-    let probabilities = softmax_probabilities(&scores);
-    for (target, probability) in probabilities.iter().enumerate() {
-        assert!((next_token_loss(&scores, target) + probability.ln()).abs() < 1e-12);
+    let token_scores = [1.0, 3.0, -2.0];
+    let probabilities = softmax_probabilities(&token_scores);
+    for (correct_token_index, probability) in probabilities.iter().enumerate() {
+        assert!((next_token_loss(&token_scores, correct_token_index) + probability.ln()).abs() < 1e-12);
     }
 }

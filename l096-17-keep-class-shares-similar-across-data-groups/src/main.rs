@@ -11,20 +11,22 @@
 
 fn main() {
     let positive_examples: [i32; 4] = [1, 3, 5, 7];
-    let bad1: [i32; 4] = positive_examples;
+    let positive_only_group1: [i32; 4] = positive_examples;
     let negative_examples: [i32; 4] = [0, 2, 4, 6];
-    let bad2: [i32; 4] = negative_examples;
-    let fold1: [i32; 4] = [positive_examples[0], positive_examples[1], negative_examples[0], negative_examples[1]];
-    let fold2: [i32; 4] = [positive_examples[2], positive_examples[3], negative_examples[2], negative_examples[3]];
-    for (_description, fold1, fold2, expected_positive) in [("разбиение подряд", bad1, bad2, [4, 0]), ("стратификация", fold1, fold2, [2, 2])]
-    {
+    let negative_only_group2: [i32; 4] = negative_examples;
+    let balanced_group1: [i32; 4] = [positive_examples[0], positive_examples[1], negative_examples[0], negative_examples[1]];
+    let balanced_group2: [i32; 4] = [positive_examples[2], positive_examples[3], negative_examples[2], negative_examples[3]];
+    for (_description, group1, group2, expected_positive) in [
+        ("разбиение подряд", positive_only_group1, negative_only_group2, [4, 0]),
+        ("стратификация", balanced_group1, balanced_group2, [2, 2]),
+    ] {
         let counts: [usize; 2] = [
-            fold1.iter().filter(|&&value| value % 2 == 1).count(),
-            fold2.iter().filter(|&&value| value % 2 == 1).count(),
+            group1.iter().filter(|&&value| value % 2 == 1).count(),
+            group2.iter().filter(|&&value| value % 2 == 1).count(),
         ];
         assert_eq!(counts, expected_positive);
     }
-    println!("Выборки после стратификации {fold1:?} и {fold2:?}");
+    println!("Выборки после стратификации {balanced_group1:?} и {balanced_group2:?}");
 }
 
 // Чему учит этот урок:

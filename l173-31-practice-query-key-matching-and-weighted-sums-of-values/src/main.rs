@@ -4,15 +4,15 @@ use lesson_float_comparison::check_f64_eq_1e_minus_10;
 
 fn main() {
     let sequence = [[1.0, 0.0], [0.0, 1.0], [1.0, 1.0]];
-    for (position, query) in sequence.iter().enumerate() {
+    for (position, query_vector) in sequence.iter().enumerate() {
         // Будущие позиции исключены до нормировки. Их веса на диаграмме равны нулю.
         let visible = &sequence[..=position];
-        let (weights, context) = attention_for_prefix(query, visible, visible);
+        let (weights, context) = attention_for_prefix(query_vector, visible, visible);
         let mut row = vec![0.0; sequence.len()];
         row[..=position].copy_from_slice(&weights);
-        println!("Позиция {position}, запрос {query:?} → веса {row:.4?} → контекст {context:.4?}");
+        println!("Позиция {position}, запрос {query_vector:?} → веса {row:.4?} → контекст {context:.4?}");
         assert!(check_f64_eq_1e_minus_10(weights.iter().sum(), 1.0));
-        assert!(weights.iter().all(|weight| *weight >= 0.0));
+        assert!(weights.iter().all(|attention_weight| *attention_weight >= 0.0));
         if position == 0 {
             assert_eq!(context, sequence[0]);
         }

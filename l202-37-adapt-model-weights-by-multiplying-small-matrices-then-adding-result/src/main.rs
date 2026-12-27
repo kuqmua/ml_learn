@@ -21,7 +21,7 @@ fn main() {
         })
     };
     // Новая задача требует добавлять разные доли первой координаты к каждому выходу.
-    let target = |features: [f64; 4]| {
+    let expected_output = |features: [f64; 4]| {
         [
             2.0 * features[0],
             features[1] + 0.5 * features[0],
@@ -30,12 +30,12 @@ fn main() {
         ]
     };
     let training = [[1.0, 0.0, 0.0, 0.0], [0.0, 1.0, 0.0, 0.0], [0.0, 0.0, 1.0, 0.0], [0.0, 0.0, 0.0, 1.0]];
-    let loss = |down_projection, up_projection| {
+    let prediction_loss = |down_projection, up_projection| {
         training
             .iter()
             .map(|&input| {
                 let prediction = predict(input, down_projection, up_projection);
-                let expected = target(input);
+                let expected = expected_output(input);
                 (0..4)
                     .map(|first_dimension_index| (prediction[first_dimension_index] - expected[first_dimension_index]).powi(2))
                     .sum::<f64>()
@@ -47,14 +47,14 @@ fn main() {
     let initial_down_projection = [0.1, 0.2, -0.1, 0.05];
     let mut down_projection = initial_down_projection;
     let mut up_projection = [0.0; 4];
-    let before = loss(down_projection, up_projection);
+    let before = prediction_loss(down_projection, up_projection);
     let gradients = |down_projection: [f64; 4], up_projection: [f64; 4]| {
         let mut down_gradient = [0.0; 4];
         let mut up_gradient = [0.0; 4];
         for input in training {
             let projected = down_projection.iter().zip(input).map(|(weight, coordinate)| weight * coordinate).sum::<f64>();
             let prediction = predict(input, down_projection, up_projection);
-            let expected = target(input);
+            let expected = expected_output(input);
             for first_dimension_index in 0..4 {
                 let output_derivative = 2.0 * (prediction[first_dimension_index] - expected[first_dimension_index]) / 16.0;
                 up_gradient[first_dimension_index] += output_derivative * projected;
@@ -73,7 +73,7 @@ fn main() {
             |value| {
                 let mut changed = initial_down_projection;
                 changed[weights_index] = value;
-                loss(changed, sample_up_projection)
+                prediction_loss(changed, sample_up_projection)
             },
             initial_down_projection[weights_index],
             1e-4,
@@ -82,7 +82,7 @@ fn main() {
             |value| {
                 let mut changed = sample_up_projection;
                 changed[weights_index] = value;
-                loss(initial_down_projection, changed)
+                prediction_loss(initial_down_projection, changed)
             },
             sample_up_projection[weights_index],
             1e-4,
@@ -91,28 +91,28 @@ fn main() {
         assert!(check_f64_eq_1e_minus_7(up_derivatives[weights_index], numerical_up_gradient));
     }
     println!("Все 8 производных совпали с численной проверкой");
-    for epoch in 0..2000 {
+    for epoch_index in 0..2000 {
         let (down_gradient, up_gradient) = gradients(down_projection, up_projection);
         // Обе производные рассчитаны по одним старым весам; лишь теперь обновляем их.
         for weights_index in 0..4 {
             down_projection[weights_index] -= 0.1 * down_gradient[weights_index];
             up_projection[weights_index] -= 0.1 * up_gradient[weights_index];
         }
-        if matches!(epoch, 0 | 99 | 499 | 1999) {
-            println!("Шаг {}: ошибка={}", epoch + 1, loss(down_projection, up_projection));
+        if matches!(epoch_index, 0 | 99 | 499 | 1999) {
+            println!("Шаг {}: ошибка={}", epoch_index + 1, prediction_loss(down_projection, up_projection));
         }
     }
     assert_ne!(down_projection, initial_down_projection);
     assert_ne!(up_projection, [0.0; 4]);
     assert_eq!(frozen, original);
-    let after = loss(down_projection, up_projection);
+    let after = prediction_loss(down_projection, up_projection);
     assert!(after < before);
     assert!(after < 1e-8);
     // Новые сочетания координат не участвовали в обучении.
     for input in [[1.0, 2.0, 3.0, 4.0], [-2.0, 1.0, 0.5, -1.0]] {
         let base = predict(input, initial_down_projection, [0.0; 4]);
         let adapted = predict(input, down_projection, up_projection);
-        let expected = target(input);
+        let expected = expected_output(input);
         let base_error = (0..4).map(|output_index| (base[output_index] - expected[output_index]).powi(2)).sum::<f64>();
         let adapted_error = (0..4).map(|output_index| (adapted[output_index] - expected[output_index]).powi(2)).sum::<f64>();
         assert!(adapted_error < base_error);

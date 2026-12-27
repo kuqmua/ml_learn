@@ -4,8 +4,8 @@
 
 fn main() {
     let points: [[f64; 2]; 4] = [[0.0, 0.0], [0.1, 0.0], [5.0, 5.0], [5.1, 5.0]];
-    let start1: [[f64; 2]; 2] = [points[0], points[2]];
-    let start2: [[f64; 2]; 2] = [points[0], points[1]];
+    let initial_centers1: [[f64; 2]; 2] = [points[0], points[2]];
+    let initial_centers2: [[f64; 2]; 2] = [points[0], points[1]];
 
     let error = |centers: [[f64; 2]; 2]| {
         points
@@ -18,9 +18,9 @@ fn main() {
             })
             .sum::<f64>()
     };
-    println!("Центры из разных скоплений={start1:?}: начальная ошибка={}", error(start1));
-    println!("Оба центра рядом={start2:?}: начальная ошибка={}", error(start2));
-    assert!(error(start1) < error(start2));
+    println!("Центры из разных скоплений={initial_centers1:?}: начальная ошибка={}", error(initial_centers1));
+    println!("Оба центра рядом={initial_centers2:?}: начальная ошибка={}", error(initial_centers2));
+    assert!(error(initial_centers1) < error(initial_centers2));
 }
 
 // Чему учит этот урок:

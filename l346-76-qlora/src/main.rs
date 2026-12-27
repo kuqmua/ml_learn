@@ -1,8 +1,8 @@
 //! Адаптер поверх сжатой базы
 fn main() {
     let packed = 0xf7_u8;
-    let scale = 2.;
-    let base = [packed & 15, packed >> 4].map(|code| l347_76_normalfloat_4::decode(code, scale));
+    let quantization_scale = 2.;
+    let base = [packed & 15, packed >> 4].map(|code| l347_76_normalfloat_4::decode(code, quantization_scale));
     let input = [1., 3.];
     let frozen = base[0] * input[0] + base[1] * input[1];
     let rank_one = input[0];

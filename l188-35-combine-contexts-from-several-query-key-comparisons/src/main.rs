@@ -12,19 +12,19 @@ fn main() {
     let input: [[f64; 2]; 3] = [[1.0, 2.0], [3.0, 1.0], [2.0, 4.0]];
     let attention_head1: [[f64; 2]; 3] = input.map(|input_value| [input_value[0], 0.0]);
     let attention_head2: [[f64; 2]; 3] = input.map(|input_value| [0.0, input_value[1]]);
-    let output1: [[f64; 2]; 3] = causal_context(&attention_head1, &attention_head1, &attention_head1)
+    let attention_head1_output: [[f64; 2]; 3] = causal_context(&attention_head1, &attention_head1, &attention_head1)
         .unwrap()
         .try_into()
         .expect("ожидался один выход на каждую из трёх позиций");
-    let output2: [[f64; 2]; 3] = causal_context(&attention_head2, &attention_head2, &attention_head2)
+    let attention_head2_output: [[f64; 2]; 3] = causal_context(&attention_head2, &attention_head2, &attention_head2)
         .unwrap()
         .try_into()
         .expect("ожидался один выход на каждую из трёх позиций");
     assert_eq!(
-        std::array::from_fn::<[f64; 2], 3, _>(|index| [output1[index][0], output2[index][1],])[0],
+        std::array::from_fn::<[f64; 2], 3, _>(|index| [attention_head1_output[index][0], attention_head2_output[index][1],])[0],
         input[0]
     );
-    println!("Первая голова {output1:.3?}\nВторая голова {output2:.3?}");
+    println!("Первая голова {attention_head1_output:.3?}\nВторая голова {attention_head2_output:.3?}");
 }
 
 // Чему учит этот урок:

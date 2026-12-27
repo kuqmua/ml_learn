@@ -5,11 +5,11 @@
 use l187_35_calc_past_context_by_summing_current_and_past_values_weighted_by_query_key_matches::causal_context;
 
 fn normalize_coordinates(input_value: [f64; 2]) -> [f64; 2] {
-    let mean: f64 = (input_value[0] + input_value[1]) / 2.0;
-    let variance: f64 = ((input_value[0] - mean).powi(2) + (input_value[1] - mean).powi(2)) / 2.0;
+    let coordinate_average: f64 = (input_value[0] + input_value[1]) / 2.0;
+    let variance: f64 = ((input_value[0] - coordinate_average).powi(2) + (input_value[1] - coordinate_average).powi(2)) / 2.0;
     [
-        (input_value[0] - mean) / (variance + 1e-5).sqrt(),
-        (input_value[1] - mean) / (variance + 1e-5).sqrt(),
+        (input_value[0] - coordinate_average) / (variance + 1e-5).sqrt(),
+        (input_value[1] - coordinate_average) / (variance + 1e-5).sqrt(),
     ]
 }
 /// Учебный блок декодера: нормализуем вход, прибавляем причинный контекст, снова нормализуем и прибавляем 0.2·max(0, x).

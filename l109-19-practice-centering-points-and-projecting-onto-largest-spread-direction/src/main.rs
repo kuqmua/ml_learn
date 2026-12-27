@@ -31,50 +31,59 @@ fn main() {
     }
 
     let data: [[f64; 2]; 4] = [[1.0, 1.0], [2.0, 2.0], [3.0, 3.0], [4.0, 4.0]];
-    let (mean, unit_direction_of_largest_spread, _variance_share_explained_by_axis1): ([f64; 2], [f64; 2], f64) = (|| -> ([f64; 2], [f64; 2], f64) {
-        let data: &[[f64; 2]] = &data;
-        let sample_count: f64 = data.len() as f64;
-        let mut coordinate_sums: [f64; 2] = [0.0, 0.0];
-        for point in data {
-            coordinate_sums[0] += point[0];
-            coordinate_sums[1] += point[1];
-        }
-        let mean: [f64; 2] = [coordinate_sums[0] / sample_count, coordinate_sums[1] / sample_count];
-        let (mut variance1_sum, mut sum_after_multiplying_differences_from_mean, mut variance2_sum): (f64, f64, f64) = (0.0, 0.0, 0.0);
-        for point in data {
-            let centered1: f64 = point[0] - mean[0];
-            let centered2: f64 = point[1] - mean[1];
-            variance1_sum += square(centered1);
-            sum_after_multiplying_differences_from_mean += centered1 * centered2;
-            variance2_sum += square(centered2);
-        }
-        let discriminant: f64 = square(variance1_sum - variance2_sum) + 4.0 * square(sum_after_multiplying_differences_from_mean);
-        let largest_eigenvalue_as_squared_spread_along_principal_axis: f64 =
-            (variance1_sum + variance2_sum + approximate_square_root_by_repeated_averaging(discriminant)) / 2.0;
-        let unit_direction_of_largest_spread: [f64; 2] = if check_f64_eq_1e_minus_12(sum_after_multiplying_differences_from_mean, 0.0) {
-            if variance1_sum >= variance2_sum { [1.0, 0.0] } else { [0.0, 1.0] }
-        } else {
-            let unnormalized_axis: [f64; 2] = [
-                sum_after_multiplying_differences_from_mean,
-                largest_eigenvalue_as_squared_spread_along_principal_axis - variance1_sum,
-            ];
-            let axis_length: f64 = approximate_square_root_by_repeated_averaging(square(unnormalized_axis[0]) + square(unnormalized_axis[1]));
-            [unnormalized_axis[0] / axis_length, unnormalized_axis[1] / axis_length]
-        };
-        let fraction_of_total_squared_spread_preserved_by_projection: f64 =
-            largest_eigenvalue_as_squared_spread_along_principal_axis / (variance1_sum + variance2_sum);
-        (mean, unit_direction_of_largest_spread, fraction_of_total_squared_spread_preserved_by_projection)
-    })();
+    let (coordinate_means, unit_direction_of_largest_spread, _variance_share_explained_by_axis1): ([f64; 2], [f64; 2], f64) =
+        (|| -> ([f64; 2], [f64; 2], f64) {
+            let data: &[[f64; 2]] = &data;
+            let sample_count: f64 = data.len() as f64;
+            let mut coordinate_sums: [f64; 2] = [0.0, 0.0];
+            for point in data {
+                coordinate_sums[0] += point[0];
+                coordinate_sums[1] += point[1];
+            }
+            let coordinate_means: [f64; 2] = [coordinate_sums[0] / sample_count, coordinate_sums[1] / sample_count];
+            let (mut variance1_sum, mut sum_after_multiplying_differences_from_mean, mut variance2_sum): (f64, f64, f64) = (0.0, 0.0, 0.0);
+            for point in data {
+                let centered_coordinate1: f64 = point[0] - coordinate_means[0];
+                let centered_coordinate2: f64 = point[1] - coordinate_means[1];
+                variance1_sum += square(centered_coordinate1);
+                sum_after_multiplying_differences_from_mean += centered_coordinate1 * centered_coordinate2;
+                variance2_sum += square(centered_coordinate2);
+            }
+            let discriminant: f64 = square(variance1_sum - variance2_sum) + 4.0 * square(sum_after_multiplying_differences_from_mean);
+            let largest_eigenvalue_as_squared_spread_along_principal_axis: f64 =
+                (variance1_sum + variance2_sum + approximate_square_root_by_repeated_averaging(discriminant)) / 2.0;
+            let unit_direction_of_largest_spread: [f64; 2] = if check_f64_eq_1e_minus_12(sum_after_multiplying_differences_from_mean, 0.0) {
+                if variance1_sum >= variance2_sum { [1.0, 0.0] } else { [0.0, 1.0] }
+            } else {
+                let unnormalized_axis: [f64; 2] = [
+                    sum_after_multiplying_differences_from_mean,
+                    largest_eigenvalue_as_squared_spread_along_principal_axis - variance1_sum,
+                ];
+                let axis_length: f64 = approximate_square_root_by_repeated_averaging(square(unnormalized_axis[0]) + square(unnormalized_axis[1]));
+                [unnormalized_axis[0] / axis_length, unnormalized_axis[1] / axis_length]
+            };
+            let fraction_of_total_squared_spread_preserved_by_projection: f64 =
+                largest_eigenvalue_as_squared_spread_along_principal_axis / (variance1_sum + variance2_sum);
+            (
+                coordinate_means,
+                unit_direction_of_largest_spread,
+                fraction_of_total_squared_spread_preserved_by_projection,
+            )
+        })();
 
-    let _ = data.map(|point| (point[0] - mean[0]) * unit_direction_of_largest_spread[0] + (point[1] - mean[1]) * unit_direction_of_largest_spread[1]);
+    let _ = data.map(|point| {
+        (point[0] - coordinate_means[0]) * unit_direction_of_largest_spread[0] + (point[1] - coordinate_means[1]) * unit_direction_of_largest_spread[1]
+    });
 
-    let projections = data.map(|point| (point[0] - mean[0]) * unit_direction_of_largest_spread[0] + (point[1] - mean[1]) * unit_direction_of_largest_spread[1]);
-    println!("Среднее={mean:?}; направление={unit_direction_of_largest_spread:?}; новые координаты={projections:?}");
+    let projections = data.map(|point| {
+        (point[0] - coordinate_means[0]) * unit_direction_of_largest_spread[0] + (point[1] - coordinate_means[1]) * unit_direction_of_largest_spread[1]
+    });
+    println!("Среднее={coordinate_means:?}; направление={unit_direction_of_largest_spread:?}; новые координаты={projections:?}");
     assert!(check_f64_eq_1e_minus_10(_variance_share_explained_by_axis1, 1.0));
     for (point, projection) in data.iter().zip(projections) {
         let restored = [
-            mean[0] + projection * unit_direction_of_largest_spread[0],
-            mean[1] + projection * unit_direction_of_largest_spread[1],
+            coordinate_means[0] + projection * unit_direction_of_largest_spread[0],
+            coordinate_means[1] + projection * unit_direction_of_largest_spread[1],
         ];
         assert!(check_f64_eq_1e_minus_10(point[0], restored[0]));
         assert!(check_f64_eq_1e_minus_10(point[1], restored[1]));
