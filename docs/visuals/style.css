@@ -127,3 +127,15 @@ output { display:block; margin-top:18px; font-size:.94rem; overflow-wrap:anywher
  .tools { margin-bottom:10px }
  .tools .hint { font-size:.8rem }
 }
+
+.term-topic,.term-en,.term-translation { font-style:normal; letter-spacing:normal; font-weight:500; color:var(--muted); overflow-wrap:anywhere }
+.term-translation { font-size:.94em; color:inherit }
+h1 .term-en { font-size:.65em }
+.term-topic { display:block; line-height:1.4; margin-top:.3em }
+h1 .term-topic { font-size:clamp(17px,2vw,24px) }
+.term-topic .term-en { font-size:inherit }
+.links .term-topic,.links span > .term-en { font-size:.92em }
+.links span { min-width:0; overflow-wrap:anywhere }
+.term-key { margin-top:.8em; padding-top:.6em; border-top:1px solid var(--line); font-size:.91em }
+.term-key summary { color:var(--sea); cursor:pointer }
+.group > h2 .term-en { font-size:.75em }

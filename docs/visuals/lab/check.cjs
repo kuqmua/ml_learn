@@ -1,0 +1,360 @@
+const fs = require('node:fs'),
+  vm = require('node:vm'),
+  assert = require('node:assert/strict')
+const ctx = vm.createContext({ TextEncoder, TextDecoder })
+function run(code) {
+  return vm.runInContext(code, ctx)
+}
+for (let name of ['../ui', 'map', 'experiments', 'stories'])
+  run(fs.readFileSync(__dirname + '/' + name + '.js', 'utf8'))
+const { labs, inventory } = run('({labs,inventory})')
+const terms = run('courseTerms')
+assert.equal(terms.topics.size, Object.keys(inventory.course).length)
+assert.equal(terms.sections.length, inventory.groups.length)
+for (const [id, lesson] of Object.entries(inventory.course)) {
+  const [ru, en] = terms.topics.get(+id)
+  assert.match(ru, /[а-яё]/i, id)
+  assert.match(en, /[a-z]/i, id)
+  const title = terms.heading(+id, lesson.title)
+  assert.ok(title.includes(ru) && title.includes('lang="en"'), title)
+  for (const [label] of lesson.terms) assert.match(terms.notation(label, +id), /lang="en"/, id + ' ' + label)
+}
+assert.match(terms.notation('x и y', 12), /unknowns/)
+assert.match(terms.notation('x и y', 52), /target/)
+assert.match(terms.notation('Q, K и V', 173), /query, Q.*key, K.*value, V/)
+assert.equal(terms.meaning('TP', 61).en, 'true positive, TP')
+assert.equal(terms.meaning('TP', 316).en, 'tensor parallelism, TP')
+assert.equal(terms.meaning('Q', 220).en, 'action value, Q')
+assert.equal(terms.meaning('k', 73), undefined)
+assert.equal(terms.meaning('значение', 173), undefined)
+assert.equal(terms.normalize('КЕШ'), terms.normalize('кэш'))
+assert.match(terms.notation('UNK, PAD и MASK', 153), /unknown token, UNK.*padding token, PAD.*mask token, MASK/)
+assert.equal(terms.normalize('Key-Value cache'), terms.normalize('key value cache'))
+console.log('Bilingual concepts, notation and ambiguous symbols OK')
+const fmt = (v) => JSON.stringify(v, (_, x) => (typeof x === 'number' ? +x.toFixed(5) : x))
+const checked = {}
+for (const [id, m] of Object.entries(inventory.course)) {
+  const spec = labs[id]
+  if (!spec && process.argv.includes('--partial')) continue
+  assert.ok(spec, id)
+  let outputs = spec.inputs.map((x) => spec.run(x))
+  for (const o of outputs) {
+    assert.equal(o.length, spec.labels.length, id)
+    assert.ok(!JSON.stringify(o).includes('null'), id)
+  }
+  assert.ok(close(outputs[0].at(-1), spec.ref), id + ' ' + fmt(outputs[0].at(-1)))
+  assert.notEqual(fmt(outputs[0]), fmt(outputs[2]), id)
+  assert.ok(fs.existsSync(__dirname + '/../../../' + m.path), id)
+  for (let link of m.links) assert.ok(inventory.course[link], id)
+  checked[id] = m.scenarios
+}
+console.log(Object.keys(checked).length, 'reference outputs and trace shapes OK')
+assert.equal(run('axis(-4)'), 7)
+assert.equal(run('length2(-4)'), 5)
+function close(a, b) {
+  return Array.isArray(a)
+    ? Array.isArray(b) && a.length === b.length && a.every((n, i) => close(n, b[i]))
+    : typeof a === 'number'
+      ? Math.abs(a - b) < 0.000005
+      : a === b
+}
+
+if (!process.argv.includes('--partial')) {
+  assert.equal(Object.keys(checked).length, 369)
+  assert.equal(Object.keys(labs).length, 369)
+  assert.equal(Object.values(inventory.course).filter((d) => d.quiz).length, 224)
+  for (let route of run('routes')) {
+    for (let n of route) {
+      assert.equal(fmt(labs[n].inputs), fmt(labs[route[0]].inputs))
+      assert.equal(fmt(run(`ranges[${n}]`)), fmt(run(`ranges[${route[0]}]`)))
+    }
+  }
+  const finite = (a) =>
+    Array.isArray(a) ? a.every(finite) : typeof a === 'number' ? Number.isFinite(a) : typeof a === 'string'
+  for (let [i, [lo, hi, step]] of Object.entries(run('ranges'))) {
+    for (let n = 0; n <= (hi - lo) / step; n++) {
+      const x = +(lo + n * step).toFixed(3)
+      assert.ok(finite(labs[i].run(x)), `${i} x=${x}`)
+    }
+  }
+  // Reference fragments worked out separately. Four decimals for CLI output.
+  const expect = (expr, num, tol = 1e-10) => {
+    let actual = run(expr)
+    function same(a, b) {
+      return Array.isArray(b)
+        ? Array.isArray(a) && a.length === b.length && b.every((v, j) => same(a[j], v))
+        : typeof b === 'number'
+          ? Math.abs(a - b) < tol
+          : a === b
+    }
+    assert.ok(same(actual, num), expr + ' → ' + fmt(actual))
+  }
+  expect('matrices(0).C', [
+    [19, 22],
+    [43, 50],
+  ])
+  expect('matrices(1).C', [
+    [24, 28],
+    [43, 50],
+  ])
+  expect('matrices(2).C', [
+    [23, 34],
+    [31, 46],
+  ])
+  expect('matrices(3).C', [
+    [1, 2],
+    [3, 4],
+  ])
+  expect('learning(0).g', [4, 2])
+  expect('[learning(0).n,learning(0).p,learning(0).after]', [[2.6, 0.8], 6, 0.5])
+  expect('[learning(1).loss,learning(2).loss,learning(3).g]', [1.62, 1.805, [0, -4]])
+  expect('counts(.7).types', ['TP', 'TN', 'FN', 'TN'])
+  expect('counts(.3).types', ['TP', 'FP', 'TP', 'TN'])
+  expect('soft([0,0])', [0.5, 0.5])
+  expect('soft([1001,1001,-Infinity])', [0.5, 0.5, 0])
+  assert.throws(() => run('soft([-Infinity,-Infinity])'), /Нет открытых/)
+  for (let n = -30; n < 31; n++) {
+    expect(`sum(soft([${n},3,-Infinity]))`, 1)
+    expect(`soft([${n + 100},103])`, run(`soft([${n},3])`))
+  }
+  expect('add([2,3],[0,0])', [2, 3])
+  expect('cat(0).w', [0.5, 0.5])
+  expect('cat(0).parts', [
+    [1, 0],
+    [0, 1],
+  ])
+  expect('cat(0).context', [1, 1])
+  expect('cat(0).a', [1, 3])
+  expect('cat(0).out', [2, 3])
+  expect('cat(1).w', [0.5, 0.5])
+  expect('[cat(1).context,cat(1).a,cat(1).z,cat(1).out]', [[2, 1], [2, 3], -1, [2, 3]])
+  expect('cat(2).parts[2]', [0, 0])
+  expect('cat(2).context', [1, 1])
+  expect('cat(3).context', [4 / 3, 2 / 3])
+  expect('cat(4).w[2]', 0.1553624, 1e-7)
+  expect('[cat(5).context,cat(5).a,cat(5).out]', [
+    [1, 3],
+    [1, 5],
+    [4, 5],
+  ])
+  expect('causal(1)[2]', [0.3302, 0.6698], 0.00005)
+  expect(
+    'cached(2).map(row=>row[3])',
+    [
+      [2, 0],
+      [0.6605, 2.679],
+      [1, 2],
+    ],
+    0.00005,
+  )
+  expect('tokenize(phrases[4]).tokens', [267, 32, 240, 159, 144, 136, 266])
+  expect('tokenize("abab",0).tokens', [97, 98, 97, 98])
+  expect('phrases.every(t=>tokenize(t).restored===t)', true)
+  expect('bigram("пёс","ест").p', 1 / 6)
+  expect('perplexity(["пёс ест"])', 4.16, 0.0005)
+  expect('perplexity(train)', 2.953, 0.0005)
+  expect('perplexity(["пёс играет"])', null)
+  expect('decoder(0).predictions[0].h', [2, 0])
+  expect('decoder(1).predictions[1].h', run('decoder(0).predictions[1].h'))
+  expect('decoder(0).g[0][0]+decoder(0).g[1][0]', 0)
+  expect('origin(19)', [14, 14, 'Reuse'])
+  expect('origin(24)', [20, 24, 'Reindex'])
+  expect('origin(25)', [20, 24, 'Reuse'])
+  expect('deep(seq).logits.at(-1)', [0.5889, -0.5889, 0.25], 0.00005)
+  for (let p = 1; p <= 5; p++) expect(`deep(seq.slice(0,${p})).logits`, run(`deep(seq).logits.slice(0,${p})`))
+  console.log('Domains, course links, invariants, prefix causality and reference traces OK')
+}
+
+// Hand-worked first operations. Keep these out of the computation and rendering code.
+if (!process.argv.includes('--partial')) {
+  const yes = 'да',
+    no = 'нет',
+    pred = [1, 1, 0, 0],
+    common = ['А · Книги выдают на 30 дней.']
+  const rows = {
+    1: [2, 3, 7, [3, 4], [9, 16], 2, 25, yes, 4, [5, 12]],
+    11: [[5, 14], 4, [3, 7], 16, 7, 7, [-2, 1], 9.61, [12, 4], -6],
+    21: [0.6, -1.5, [-2, -4], 0.6, 0.1, 0.2, 9, 2, [1, 1, 0, 0], 12],
+    31: [[2, 4, 6], 4, 2, 0.2, [2, 4, 6], 4, ['feature', 'target'], ['3.5', 'red'], yes, [1, 3, 8, 9]],
+    41: [yes, 2, 3, 4, 3, yes, 9, 65, -6, [1, 4]],
+    51: [[1, 2], 4, [0, 0], 2, 7, 1, 0.5, 0, [0, 1, 1], -0.5],
+    61: [[1, 0, 0, 1], pred, pred, pred, pred, pred, pred, [1, 0], 1, 9],
+    71: [[1, 2], 100, [1], 20, [0, 6], 0.3, 6, 1, [0.125, 0.0625], [0.5, 0.5]],
+    81: [[0.25, 0.25], ['00', '11'], 0.3, -1, ['A', 'B', 'C'], [0, 0, 1], 3, 4, [1, 0, 0], [2, 4]],
+    91: [[0, 0], 1.5, 1, 5 / 6, [0, 3], 2, 1, 3, [2, 3], [4, 6]],
+    101: [[1, 25], [-1, 1], 1, [2, 8], 2, [2, 0, 2], 8, 5, [2, 2], 4],
+    111: [4, 4, 8, [1, 4], 7, [3, 5, 8], [2, 2], 6, [1, -1], 8],
+    121: [[3, 3], [2, 1], [1, 9], [19, 22], -2, 1.8, [0.2, 0.004], 20, 4, 3],
+    131: [-2, [1, -2, 3, -4], 2, 4, [4, 3], 1, [0, 1, 2, 3, 0], 0.761594, [0, 0], 0.5],
+    141: [0.5, 2, [0, 1, 2], 0.761594, 1, [1, 1], ['а'], ['ab', 'ba', 'ab'], ['ab'], 'привет'],
+    151: [2, ['кот', 'пёс'], yes, 1, [0.8, 0.2], 'кот', 4, [0.693147, 0.693147], 0.693147, [0.5, 0.8, 1]],
+    161: [yes, [yes, yes], 1, 0, ['В', 'А', 'Б'], 1, [1, 0], [1, 1], [1, 0], 3],
+    171: [[0, 0], [0.2, 0.3, 0], [0, 1], [0.8, 0.6], [1, 1], 2, [-2, 3], [2, 0], [1, 2, 5, 6], [0.5, 0.5]],
+    181: [2, [0, 1, 1], 104 / 3, 3, [0, 0], 1001, [1, 2], 2, [0.99998, -0.99998], [0, 1]],
+    191: [[1, 1], 2, 0.5, [1, 9], 0, 2, 1.414214, 0.5, 1, [0, 1]],
+    201: [
+      1,
+      0.2,
+      63.5,
+      common,
+      common,
+      'Б · Для редких изданий срок сокращён до 7 дней.',
+      0.1,
+      [no, yes],
+      [1, 0],
+      -0.42,
+    ],
+    211: [-0.56, 0.5, 5, 2, 3, 4, -0.03, 1, [yes, no, no], 1],
+    221: [2, 0.8, [1, 0], 9, 1, ['2', '1'], 'v1', 2, 'v1', 3],
+    231: ['prediction', [2, 4, 6], '2', 0.1, [1, 2], 2, [1, 0, 1], 95, -0.1, no],
+    241: [[4, 0], [0, 1], [0, -0.6], [0.75, 0.25], [-0.1, -0.4], 24, 24, 8, 3, 0],
+    251: [[2, 1], 0.16, ['a', 'b', 'a'], 1.4, [11, 12, 13], [2, 3], [1, 3], 20, [3, 5], 0],
+    261: [[1, 2], 18, 1, [14, 14, 'Reuse'], 5, 0.1, [0, 0, 1, 1], 16, [2, 4], no],
+    271: [[4.9, 5.1], [1, 5, 0], [4.9, 1.9, 0.2, 5.1], 1.9, [1, 3], [1, 2], [2, 6], [0.6, 7 / 30], 0.32, 2],
+    281: [6, 1, [1, -1], 0.081093, 3, 9, 3, 0.5, 8, 6],
+    291: [4, 2, 0, 90, [2, 3], [4, 2], 'БВГ', 0.625, 0, 1.098612],
+    301: [[0.6, 0.9, 1], 5, [0.8, 0.2], [0, 1, 0], 0.5, [0.8, 0.2], [1.5, 0.5], 0.5, yes, ['красный', 'R']],
+    311: [8, -1, 0.375, [0.8, 0.4], [2, 6], [5, 15], 6, ['А', 'Б', 'Б', 'Б'], 10, [0, 2]],
+    321: [[0, 1.098612], 2, [0.75, 0.25], [6, 3], [1, 2, 7, 3], 3, [6, 6], 16, 1 + 1 / 256, 0.25],
+    331: [1, 3, 3, 120, [0, 1], 8, [0.9, 0.1], 2, 4, 0.75],
+    341: [0, [2, 5], [0, 1.098612], [2, 2], 3, [0, 2], 10, [0.6, 0.8], [yes, yes, yes], [1, 2]],
+    351: [[6, -2], 2, 'первая больше', 1, [1, 2], 1, 10, 1, 3, ['add', '2', '3']],
+    361: [[5, 9], [2], 'А', 4, 3, no],
+    901: [[1, -3], no, 5],
+  }
+  let n = 0
+  for (const [index, values] of Object.entries(rows))
+    values.forEach((v, j) => {
+      let i = Number(index) + j,
+        t = labs[i]
+      assert.ok(close(t.run(t.inputs[0])[0], v), `first intermediate ${i}`)
+      n++
+    })
+  assert.equal(n, 369)
+  assert.ok(close(run('ppo(.7).raw'), [0.9205, 1]))
+  assert.equal(fmt(run('ppo(.7).cut')), fmt([false, true]))
+  assert.equal(fmt(run('ppo(.3).cut')), fmt([true, false]))
+  console.log(n, 'intermediate states OK')
+}
+
+assert.equal(labs[7].run(0)[1], 'направления нет')
+for (const [id, t] of Object.entries(labs)) {
+  if (run('ranges[' + id + ']')) for (let x of t.inputs) assert.ok(run('free(' + id + ',"v' + x + '")'), id)
+}
+
+for (let file of ['questions', 'diagrams']) run(fs.readFileSync(__dirname + '/' + file + '.js', 'utf8'))
+const { prompts, checkpoints } = run('({prompts,checkpoints})')
+assert.deepEqual(Object.keys(prompts), Object.keys(inventory.course))
+assert.equal(new Set(Object.values(prompts).map((t) => t.question)).size, 369)
+for (let [n, t] of Object.entries(prompts)) {
+  assert.ok(t.question.endsWith('?') && t.idea.length > 55, n)
+}
+for (const [, ids] of inventory.groups) assert.ok(checkpoints[ids.at(-1)])
+for (const [id, t] of Object.entries(checkpoints)) {
+  assert.equal(t.length, 5, id)
+  assert.notEqual(t[1], t[2])
+  assert.ok(inventory.course[id])
+}
+const start = run('fitLine(0)')
+assert.equal(start.gw, -28)
+assert.equal(start.gb, -10)
+assert.equal(start.loss, 33)
+assert.ok(close(start.next, [0.56, 0.2]))
+const second = run('fitLine(1)')
+assert.ok(close(second.rows[3], [3, 7, 1.88, -5.12, -6.144, -2.048]))
+const trained = run('fitLine(3000)')
+assert.ok(close([trained.w, trained.b], [2, 1]))
+assert.ok(trained.loss < 1e-12)
+assert.ok(close(run('causal(2)[3]'), [0.75174492, 0.75174492]))
+assert.equal(run('counts(.7).p'), 1)
+assert.equal(run('counts(.7).r'), 0.5)
+assert.equal(run('counts(.3).p'), 2 / 3)
+assert.equal(run('counts(.3).r'), 1)
+assert.equal(run('tokenize("кот играет").tokens.length'), 11)
+assert.equal(run('tokenize("🐈 спит").tokens.length'), 5)
+console.log('Introductions, section problems, regression, attention, thresholds and token counts OK')
+
+// Release 1214 fixtures, computed separately from the browser implementation.
+for (let file of ['deepseek', 'architecture']) run(fs.readFileSync(__dirname + '/' + file + '.js', 'utf8'))
+const { ds, architecture } = run('({ds,architecture})')
+const equalValues = (a, b) => assert.equal(fmt(a), fmt(b))
+equalValues(
+  ds.prompt(0).rows.map((t) => t.n),
+  [0, 128803, 7725, 2825, 8994, 23493, 33, 128804, 128822],
+)
+equalValues(
+  ds.prompt(2).rows.map((t) => t.n),
+  [0, 128803, 129264, 271, 7725, 2825, 8994, 23493, 33, 128804, 128822],
+)
+equalValues(ds.vision(), { patch: 42, side: 14, cells: 196, span: 212 })
+equalValues(
+  [0, 1, 2, 3].map((p) => ds.prompt(p).T),
+  [9, 9, 222, 32768],
+)
+for (const [l, expected] of [
+  [1, [6145177, 135836708, 268535832]],
+  [14, [13564020, 135921241, 270519460]],
+]) {
+  const h = ds.hashes(l, 0).rows,
+    changed = ds.hashes(l, 1).rows
+  equalValues([h[0].index, h[8].index, h[16].index], expected)
+  for (const [j, row] of h.entries()) {
+    assert.equal(row.index === changed[j].index, j < 8)
+    assert.ok(row.index >= row.base && row.index < row.base + row.p)
+  }
+  assert.equal(h.at(-1).p + h.at(-1).base, l === 1 ? 384006168 : 384016682)
+}
+for (let l = 0; l < 40; l++) {
+  for (const t of [1, 2, 3, 9, 127, 128, 129, 222, 1024, 1025, 32768]) {
+    const a = ds.memory(l, t)
+    const key = l < 2 ? '—' : l < 8 ? 2 : l < 14 ? 8 : l < 20 ? 14 : 20
+    const ix = l < 20 ? key : Math.floor(l / 4) * 4
+    equalValues([a.kv, a.ix], [key, ix])
+    assert.equal(a.g, l < 2 ? 0 : l < 20 ? Math.floor(t / 2) : t)
+    assert.equal(a.take, Math.min(512, a.g))
+    assert.ok(a.seen <= 640)
+    assert.equal(a.left + a.local, t)
+    assert.equal(ds.memory(l, t + 128).slot, a.slot)
+    for (let j = 0; j < 32; j++) {
+      const v = ds.rope(l, t - 1, j)
+      assert.ok(Math.abs(v.x * v.x + v.y * v.y - 1) < 1e-12)
+    }
+  }
+}
+assert.equal(ds.rope(0, 8, 0).a, 8)
+assert.ok(close(ds.rope(0, 8, 16).a, 0.08))
+assert.ok(close(ds.rope(2, 8, 31).omega, 160000 ** (-62 / 64) / 16))
+assert.ok(close(ds.pool(0).y, [5, 4]))
+assert.ok(close(ds.pool(1).y, [4, 4]))
+equalValues(ds.shortlist(0).chosen, [1, 2])
+equalValues(ds.shortlist(1).chosen, [4, 5])
+const attn = ds.attention(true, 0)
+assert.ok(close(attn.weights, [0.4, 0.2, 0.2, 0.2]))
+assert.ok(close(attn.parts, [0.8, 0.8, 1.2, 0]))
+assert.ok(close(attn.y, 2.8))
+assert.ok(close(attn.out, [5.8, 6.4, 5.8, 6.4]))
+assert.ok(close(ds.attention(true, 1).y, 14 / 6))
+assert.ok(close(ds.attention(false, 0).y, 2))
+assert.ok(close(ds.experts(0).y, 4.2897636))
+assert.ok(close(ds.experts(1).y, 2.09658787))
+equalValues(
+  [0, 1, 2, 3].map((n) => ds.choose(n).winner),
+  [0, 0, 1, 1],
+)
+assert.ok(close(ds.choose(1).prob, [0.66524096, 0.24472847, 0.09003057]))
+assert.ok(close(ds.choose(2).prob, ds.choose(1).prob))
+equalValues(
+  [0, 1, 2].map((n) => ds.verify(n).output),
+  [[3, 8], [8], [3, 4, 5, 6, 7, 9]],
+)
+assert.equal(architecture.last, 21)
+console.log('DeepSeek-V4.1-Flash-1214 architecture fixtures, all 40 layers OK')
+equalValues(ds.parts, [1323832320, 472050891448, 275119961016, 485268480, 14225362530])
+assert.equal(
+  ds.parts.reduce((n, x) => n + x),
+  763205315794,
+)
+assert.equal(ds.blocks[0], 13754511990)
+assert.equal(ds.blocks[14], 112230825718)
+assert.equal(ds.blocks[20], 13762606326)
+assert.equal(ds.blocks[24] - ds.blocks[25], 5406720)
