@@ -1,0 +1,27 @@
+//! Замена запроса между шагами
+fn main() {
+    let requests = [('А', 1), ('Б', 3), ('В', 2)];
+    let mut waiting = requests.into_iter();
+    let mut slots = [None, None];
+    let mut ticks = 0;
+    loop {
+        for slot in &mut slots {
+            if slot.is_none() {
+                *slot = waiting.next();
+            }
+        }
+        if slots.iter().all(Option::is_none) {
+            break;
+        }
+        ticks += 1;
+        println!("Такт {ticks}: {slots:?}");
+        for slot in &mut slots {
+            if let Some((id, left)) = *slot {
+                *slot = (left > 1).then_some((id, left - 1));
+            }
+        }
+    }
+    let fixed = requests.chunks(2).map(|batch| batch.iter().map(|row| row.1).max().unwrap()).sum::<i32>();
+    println!("Фиксированный батч {fixed}, динамический {ticks}");
+    assert_eq!((fixed, ticks), (5, 3));
+}

@@ -1,0 +1,4 @@
+[package]
+name = "l315-77-data-parallelism"
+version = "0.1.0"
+edition = "2024"

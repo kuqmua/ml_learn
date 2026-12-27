@@ -25,4 +25,4 @@ cargo lesson 261
 
 </details>
 
-Сопоставь пример с реализацией DeepSeek в [разделе Gate и MoE](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214/blob/1589ebaad349c28fa53ee02584ff0b48c1728522/inference/model.py). [Следующий урок](../l262-60-merge-image-patches/README.md).
+Сопоставь пример с реализацией DeepSeek в [разделе Gate и MoE](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214/blob/1589ebaad349c28fa53ee02584ff0b48c1728522/inference/model.py). [Следующий урок](../l294-77-active-parameters/README.md).

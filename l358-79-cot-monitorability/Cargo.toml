@@ -1,0 +1,7 @@
+[package]
+name = "l358-79-cot-monitorability"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+l354_79_process_outcome_supervision.workspace = true

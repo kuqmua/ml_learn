@@ -1,0 +1,4 @@
+[package]
+name = "l316-77-tensor-parallelism"
+version = "0.1.0"
+edition = "2024"

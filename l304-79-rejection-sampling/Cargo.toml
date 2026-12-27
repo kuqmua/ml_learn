@@ -1,0 +1,7 @@
+[package]
+name = "l304-79-rejection-sampling"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+l280_67_supervised_fine_tuning.workspace = true

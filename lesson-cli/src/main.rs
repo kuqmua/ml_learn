@@ -68,8 +68,30 @@ fn exercise<'a>(practice: &'a str, name: &str) -> Result<&'a str> {
         .with_context(|| format!("Нет задания для {name}"))
 }
 
+/// В README уроков и в словаре ссылки между каталогами записаны как `[текст](../путь)`.
+fn check_course_links(document: &Path) -> Result<()> {
+    let directory = document.parent().context("Нет каталога документа")?;
+    let body = fs::read_to_string(document)?;
+    for (index, line) in body.lines().enumerate() {
+        for target in line.split("](../").skip(1) {
+            let (link, _) = target
+                .split_once(')')
+                .with_context(|| format!("{}:{} — незакрытая ссылка", document.display(), index + 1))?;
+            let path = link.split_once('#').map_or(link, |(path, _)| path);
+            ensure!(
+                directory.join("..").join(path).exists(),
+                "{}:{} — нет файла ../{link}",
+                document.display(),
+                index + 1
+            );
+        }
+    }
+    Ok(())
+}
+
 fn check(lessons: &Catalog) -> Result<()> {
     visuals::generate(lessons, true)?;
+    check_course_links(Path::new("docs/llm-glossary.md"))?;
     let plan = fs::read_to_string("LEARNING_PLAN.md")?;
     let progress = fs::read_to_string("PROGRESS.md")?;
     let practice = fs::read_to_string("SELF_CHECK.md")?;
@@ -78,6 +100,10 @@ fn check(lessons: &Catalog) -> Result<()> {
     let mut names = Vec::new();
     for (&number, lesson) in lessons {
         let name = &lesson.name;
+        let readme = Path::new(name).join("README.md");
+        if readme.is_file() {
+            check_course_links(&readme)?;
+        }
         let link = format!("]({name}/");
         ensure!(
             plan.contains(name) && practice.contains(&link) && progress.lines().filter(|row| row.starts_with("- [") && row.contains(&link)).count() == 1,

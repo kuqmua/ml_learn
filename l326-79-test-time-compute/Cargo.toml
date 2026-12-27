@@ -1,0 +1,7 @@
+[package]
+name = "l326-79-test-time-compute"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+l311_72_pass_at_k.workspace = true

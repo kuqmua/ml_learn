@@ -1,0 +1,4 @@
+[package]
+name = "l302-78-chain-of-thought"
+version = "0.1.0"
+edition = "2024"

@@ -1,0 +1,8 @@
+[package]
+name = "l288-78-post-training"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+l280_67_supervised_fine_tuning.workspace = true
+l283_68_preference_fine_tuning.workspace = true

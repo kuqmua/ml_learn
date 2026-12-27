@@ -25,4 +25,4 @@ cargo lesson 257
 
 </details>
 
-Сопоставь пример с реализацией DeepSeek в [разделе Compressor и Indexer](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214/blob/1589ebaad349c28fa53ee02584ff0b48c1728522/inference/model.py). [Следующий урок](../l258-60-share-cache-across-layers/README.md).
+Сопоставь пример с реализацией DeepSeek в [разделе Compressor и Indexer](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214/blob/1589ebaad349c28fa53ee02584ff0b48c1728522/inference/model.py). [Следующий урок](../l335-75-dsa/README.md).

@@ -1,0 +1,7 @@
+[package]
+name = "l335-75-dsa"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+l257_60_compress_and_select_memory.workspace = true

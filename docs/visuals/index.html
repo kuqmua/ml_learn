@@ -3,7 +3,7 @@
 <title>Все уроки · ML на Rust</title>
 <link rel="stylesheet" href="style.css"><script defer src="ui.js"></script>
 <body><main>
-<header><strong>ML / RUST</strong><span>286 уроков</span></header>
+<header><strong>ML / RUST</strong><span>366 уроков</span></header>
 <h1>От вектора до DeepSeek</h1>
 <p>Выбери тему или пройди курс подряд. Номер рядом с названием совпадает с номером пакета Rust.</p>
 <label>Поиск по курсу <input type="search" id="search" placeholder="Например, 199 или RoPE"></label>
@@ -151,18 +151,24 @@
 <a href="../../l122-22-shift-matrix-rows-by-adding-same-constant-weight-vec-to-each-row/visual.html"><b>122</b>Общее смещение</a>
 <a href="../../l123-22-compare-formula-rates-of-change-with-nearby-value-estimates/visual.html"><b>123</b>Сверка градиента</a>
 <a href="../../l124-22-practice-reversing-operations-and-checking-input-rates-of-change/visual.html"><b>124</b>Градиент произведения матриц</a>
+<a href="../../l328-69-activation-checkpointing/visual.html"><b>328</b>Обмен памяти на повторный расчёт · Activation checkpointing / recomputation</a>
 </div></section>
 <section class="group" id="part11"><h2>11 / Обучение и численная точность</h2><div class="links">
 <a href="../../l125-23-update-linear-weight-after-each-training-example/visual.html"><b>125</b>SGD</a>
 <a href="../../l126-23-calc-momentum-update-by-combining-current-slope-and-past-direction/visual.html"><b>126</b>Инерция</a>
 <a href="../../l127-23-calc-adaptive-update-from-running-means-of-slopes-and-squared-slopes/visual.html"><b>127</b>Адаптивный шаг Adam</a>
+<a href="../../l330-69-warmup/visual.html"><b>330</b>Постепенный разгон шага · Warmup</a>
+<a href="../../l293-69-cosine-decay/visual.html"><b>293</b>Убывание шага по косинусу · Cosine decay</a>
 <a href="../../l128-23-center-training-feature-by-subtracting-its-mean-before-model-update/visual.html"><b>128</b>Центрирование перед обучением</a>
 <a href="../../l129-23-prevent-large-updates-by-clamping-error-slopes-to-symmetric-interval/visual.html"><b>129</b>Ограничение градиента</a>
 <a href="../../l265-61-global-gradient-clipping/visual.html"><b>265</b>Общая норма градиента · Global gradient clipping</a>
+<a href="../../l327-69-gradient-accumulation/visual.html"><b>327</b>Накопление по микробатчам · Gradient accumulation</a>
 <a href="../../l266-61-adamw-weight-decay/visual.html"><b>266</b>Затухание весов · Weight decay в AdamW</a>
 <a href="../../l130-23-stop-when-error-on-validation-data-no-longer-improves/visual.html"><b>130</b>Ранняя остановка</a>
 <a href="../../l131-23-practice-stable-weight-updates-and-stopping-on-validation-error/visual.html"><b>131</b>Стабильность оптимизации</a>
 <a href="../../l250-55-calc-float32-arithmetic-using-integer-bits/visual.html"><b>250</b>Устройство float32</a>
+<a href="../../l313-69-bf16/visual.html"><b>313</b>Округление до BF16 · BF16</a>
+<a href="../../l329-69-mixed-precision/visual.html"><b>329</b>Точность накопителя · Mixed precision</a>
 </div></section>
 <section class="group" id="part12"><h2>12 / Свёртки и распознавание цифр</h2><div class="links">
 <a href="../../l132-24-calc-image-filter-response-by-summing-weighted-local-pixels/visual.html"><b>132</b>Отклик фильтра</a>
@@ -189,6 +195,7 @@
 <a href="../../l212-40-calc-memory-states-by-repeatedly-adding-weighted-input-to-retained-previous-state/visual.html"><b>212</b>Затухающая память</a>
 <a href="../../l213-40-calc-memory-states-by-adding-input-to-retained-state-or-resetting-to-input/visual.html"><b>213</b>Управляемый сброс</a>
 <a href="../../l214-40-calc-memory-states-by-adding-input-to-retained-state-or-resetting-to-input/visual.html"><b>214</b>Два режима памяти</a>
+<a href="../../l340-70-selective-state-space-model/visual.html"><b>340</b>Как вход меняет время хранения · Selective state space model (SSM)</a>
 </div></section>
 <section class="group" id="part14"><h2>14 / Токены, словари и эмбеддинги</h2><div class="links">
 <a href="../../l147-27-encode-unicode-characters-as-utf8-bytes/visual.html"><b>147</b>Символы и байты UTF-8</a>
@@ -203,6 +210,7 @@
 <a href="../../l156-28-practice-text-piece-identifiers-and-word-coord-vecs/visual.html"><b>156</b>Обучение эмбеддингов</a>
 <a href="../../l251-56-tokenize-by-byte-pair-merges/visual.html"><b>251</b>BPE по рангам</a>
 <a href="../../l252-57-tokenize-with-sentencepiece-unigram/visual.html"><b>252</b>Лучший путь Unigram</a>
+<a href="../../l289-72-data-mixture/visual.html"><b>289</b>Пропорции источников · Data mixture</a>
 </div></section>
 <section class="group" id="part15"><h2>15 / Языковая модель и обучение на именах</h2><div class="links">
 <a href="../../l157-29-predict-next-text-piece-from-adjacent-pair-counts/visual.html"><b>157</b>Биграмма</a>
@@ -216,7 +224,13 @@
 <a href="../../l268-62-cuda-kernel-fusion/visual.html"><b>268</b>Объединение ядер · CUDA kernel fusion (fused)</a>
 <a href="../../l248-53-train-makemore-mlp-with-cutile/visual.html"><b>248</b>Батч на GPU</a>
 </div></section>
-<section class="group" id="part16"><h2>16 / Поиск и ответы по документам</h2><div class="links">
+<section class="group" id="part16"><h2>16 / Распределение работы между устройствами</h2><div class="links">
+<a href="../../l315-77-data-parallelism/visual.html"><b>315</b>Делим батч между репликами · Data parallelism (DP)</a>
+<a href="../../l316-77-tensor-parallelism/visual.html"><b>316</b>Делим матрицу по столбцам · Tensor parallelism (TP)</a>
+<a href="../../l317-77-pipeline-parallelism/visual.html"><b>317</b>Простой конвейера · Pipeline parallelism (PP)</a>
+<a href="../../l345-77-dualpipe/visual.html"><b>345</b>Совмещаем обмен и вычисления · DualPipe / computation–communication overlap</a>
+</div></section>
+<section class="group" id="part17"><h2>17 / Поиск и ответы по документам</h2><div class="links">
 <a href="../../l162-30-find-documents-containing-query-words/visual.html"><b>162</b>Индекс документов</a>
 <a href="../../l163-30-calc-word-importance-by-weighting-frequency-with-document-rarity/visual.html"><b>163</b>TF-IDF</a>
 <a href="../../l164-30-calc-query-document-cos-of-angle-between-vecs/visual.html"><b>164</b>Косинус запроса</a>
@@ -232,8 +246,9 @@
 <a href="../../l206-38-include-source-document-identifier-in-answer/visual.html"><b>206</b>Источник утверждения</a>
 <a href="../../l207-38-decline-answer-when-source-match-score-is-too-low/visual.html"><b>207</b>Порог надёжности поиска</a>
 <a href="../../l208-38-practice-answers-from-found-documents-with-source-checks/visual.html"><b>208</b>Ответ по документам</a>
+<a href="../../l299-75-long-context/visual.html"><b>299</b>Доступность факта в длинном тексте · Long context</a>
 </div></section>
-<section class="group" id="part17"><h2>17 / Диффузия и обучение с подкреплением</h2><div class="links">
+<section class="group" id="part18"><h2>18 / Диффузия и обучение с подкреплением</h2><div class="links">
 <a href="../../l209-39-calc-noisy-signal-by-mixing-signal-and-noise-using-square-roots-of-variance-shares/visual.html"><b>209</b>Подмешивание шума</a>
 <a href="../../l210-39-train-weighted-input-model-to-predict-added-noise/visual.html"><b>210</b>Прогноз шума</a>
 <a href="../../l211-39-recover-clean-signal-by-subtracting-scaled-noise-then-dividing-by-signal-scale/visual.html"><b>211</b>Обратный шаг</a>
@@ -245,8 +260,9 @@
 <a href="../../l220-41-practice-learning-action-values-from-movement-and-rewards/visual.html"><b>220</b>Обучение ценности действий</a>
 <a href="../../l274-64-actor-critic/visual.html"><b>274</b>Actor-Critic · действие и оценка</a>
 <a href="../../l254-59-train-agent-with-ppo-clip/visual.html"><b>254</b>PPO-Clip · Proximal Policy Optimization</a>
+<a href="../../l306-79-on-policy/visual.html"><b>306</b>Ответы старой политики · On-policy / off-policy</a>
 </div></section>
-<section class="group" id="part18"><h2>18 / Оценка, сохранение и запуск модели</h2><div class="links">
+<section class="group" id="part19"><h2>19 / Оценка, сохранение и запуск модели</h2><div class="links">
 <a href="../../l221-42-compare-feature-means-to-detect-changed-data/visual.html"><b>221</b>Сдвиг среднего</a>
 <a href="../../l222-42-check-probability-calibration-by-comparing-predictions-with-event-frequencies/visual.html"><b>222</b>Калибровка</a>
 <a href="../../l223-42-compare-prediction-errors-across-data-subgroups/visual.html"><b>223</b>Качество по подгруппам</a>
@@ -269,74 +285,156 @@
 <a href="../../l240-45-practice-monitoring-data-changes-errors-response-time-and-alerts/visual.html"><b>240</b>Мониторинг после запуска</a>
 <a href="../../l241-46-project-compare-train-and-run-prediction-model/visual.html"><b>241</b>От обучения до теста</a>
 <a href="../../l242-47-project-compare-solution-methods-and-explain-errors/visual.html"><b>242</b>Разбор ошибки поиска</a>
+<a href="../../l359-80-hallucination/visual.html"><b>359</b>Ошибка или отказ от догадки · Hallucination / abstention</a>
+<a href="../../l365-80-refusal/visual.html"><b>365</b>Лишние отказы · Refusal / over-refusal</a>
 </div></section>
-<section class="group" id="part19"><h2>19 / Внимание, Transformer и зрение</h2><div class="links">
+<section class="group" id="part20"><h2>20 / Внимание и выбор токенов</h2><div class="links">
 <a href="../../l167-31-transform-position-coords-into-search-query-vec/visual.html"><b>167</b>Проекция запроса</a>
 <a href="../../l168-31-compare-query-with-position-key-by-multiplying-coords/visual.html"><b>168</b>Оценка ключа</a>
 <a href="../../l169-31-calc-context-by-combining-value-vecs-with-weights/visual.html"><b>169</b>Смесь значений</a>
 <a href="../../l170-31-calc-scaled-match-score-by-multiplying-query-and-key-then-dividing-sum/visual.html"><b>170</b>Масштабирование внимания</a>
 <a href="../../l171-31-calc-probability-weights-by-exponentiating-scores-and-dividing-by-sum/visual.html"><b>171</b>Softmax</a>
+<a href="../../l300-71-temperature/visual.html"><b>300</b>Управление случайностью · Temperature</a>
+<a href="../../l324-71-top-k-sampling/visual.html"><b>324</b>Оставляем фиксированное число токенов · Top-k sampling</a>
+<a href="../../l301-71-top-p/visual.html"><b>301</b>Порог накопленной вероятности · Top-p / nucleus sampling</a>
 <a href="../../l172-31-forbid-using-future-text-positions-in-context/visual.html"><b>172</b>Маска будущего</a>
 <a href="../../l173-31-practice-query-key-matching-and-weighted-sums-of-values/visual.html"><b>173</b>Причинное внимание</a>
 <a href="../../l174-32-build-each-position-context-from-other-positions-in-sequence/visual.html"><b>174</b>Контекст каждой позиции</a>
+<a href="../../l337-73-attention-sink/visual.html"><b>337</b>Куда уходит вес внимания · Attention sink</a>
+</div></section>
+<section class="group" id="part21"><h2>21 / Transformer и зрение</h2><div class="links">
 <a href="../../l175-32-calc-output-by-adding-original-input-to-transformed-output/visual.html"><b>175</b>Остаточная связь · Residual connection</a>
 <a href="../../l275-65-residual-stream/visual.html"><b>275</b>Остаточный поток · Residual stream</a>
-<a href="../../l276-65-sparse-autoencoder/visual.html"><b>276</b>Разреженный автоэнкодер · Sparse autoencoder</a>
 <a href="../../l176-32-normalize-coords-by-subtracting-mean-and-dividing-by-root-mean-square/visual.html"><b>176</b>LayerNorm</a>
+<a href="../../l322-73-pre-norm/visual.html"><b>322</b>Где нормализовать поток · Pre-norm / post-norm</a>
 <a href="../../l177-32-calc-position-layer-output-by-weighted-coord-transformation/visual.html"><b>177</b>Преобразование позиции</a>
 <a href="../../l178-32-practice-context-mixing-input-addition-and-coord-transformation/visual.html"><b>178</b>Блок Transformer</a>
 <a href="../../l179-33-extract-nonoverlapping-square-patches-from-square-image/visual.html"><b>179</b>Изображение как токены</a>
 <a href="../../l180-33-mix-information-between-all-image-blocks-using-weights/visual.html"><b>180</b>Внимание между патчами</a>
 <a href="../../l181-33-combine-image-block-information-into-one-summary-vec/visual.html"><b>181</b>Итоговый вектор изображения</a>
 <a href="../../l182-34-calc-visible-context-by-summing-states-weighted-by-exponentiated-coord-scores/visual.html"><b>182</b>Двунаправленное внимание</a>
+<a href="../../l321-73-cross-attention/visual.html"><b>321</b>Запрос из другой последовательности · Cross-attention</a>
 <a href="../../l183-34-exclude-padding-positions-from-weighted-context/visual.html"><b>183</b>Маска заполнителя</a>
 <a href="../../l184-34-predict-hidden-text-piece-from-surrounding-context/visual.html"><b>184</b>Восстановление пропуска</a>
 </div></section>
-<section class="group" id="part20"><h2>20 / От декодера к обучению GPT</h2><div class="links">
+<section class="group" id="part22"><h2>22 / От декодера к обучению GPT</h2><div class="links">
 <a href="../../l185-35-create-position-aware-text-vecs-by-adding-text-and-position-vecs/visual.html"><b>185</b>Эмбеддинг и позиция</a>
 <a href="../../l186-35-calc-softmax-probability-weights-by-exponentiating-shifted-scores-then-dividing-by-sum/visual.html"><b>186</b>Устойчивый softmax</a>
+<a href="../../l341-73-logit-soft-capping/visual.html"><b>341</b>Мягкая граница логитов · Logit soft-capping</a>
 <a href="../../l187-35-calc-past-context-by-summing-current-and-past-values-weighted-by-query-key-matches/visual.html"><b>187</b>Треугольная видимость</a>
 <a href="../../l277-65-flash-attention/visual.html"><b>277</b>FlashAttention · softmax по блокам</a>
+<a href="../../l343-77-ring-attention/visual.html"><b>343</b>Внимание по кольцу устройств · Ring Attention</a>
 <a href="../../l188-35-combine-contexts-from-several-query-key-comparisons/visual.html"><b>188</b>Несколько голов</a>
 <a href="../../l189-35-calc-decoder-block-output-by-adding-past-context-and-transformed-normalized-values/visual.html"><b>189</b>Один блок декодера</a>
 <a href="../../l190-35-calc-next-token-loss-as-neg-log-of-target-probability-from-exponentiated-scores/visual.html"><b>190</b>Правильная цель сдвинута</a>
 <a href="../../l191-35-calc-text-context-vecs-by-adding-position-and-weighted-past-context/visual.html"><b>191</b>От ID к состояниям</a>
 <a href="../../l192-35-convert-text-identifiers-to-context-then-to-next-token-scores/visual.html"><b>192</b>Жадное продолжение</a>
 <a href="../../l193-35-train-output-weights-while-keeping-context-model-fixed/visual.html"><b>193</b>Обучается только выход</a>
+<a href="../../l320-73-weight-tying/visual.html"><b>320</b>Одна матрица на вход и выход · Weight tying / tied embeddings</a>
 <a href="../../l253-58-build-gpt-from-scratch/visual.html"><b>253</b>GPT предсказывает символ</a>
-<a href="../../l278-66-hellaswag/visual.html"><b>278</b>HellaSwag · выбор продолжения</a>
 </div></section>
-<section class="group" id="part21"><h2>21 / Современные блоки и адаптация</h2><div class="links">
+<section class="group" id="part23"><h2>23 / Корпус, масштаб и оценка</h2><div class="links">
+<a href="../../l287-72-pre-training/visual.html"><b>287</b>Обучение на продолжениях · Pre-training</a>
+<a href="../../l291-72-scaling-laws/visual.html"><b>291</b>Как разделить бюджет · Scaling laws</a>
+<a href="../../l278-66-hellaswag/visual.html"><b>278</b>HellaSwag · выбор продолжения</a>
+<a href="../../l292-72-contamination/visual.html"><b>292</b>Совпадения теста с обучением · Contamination / decontamination</a>
+<a href="../../l311-72-pass-at-k/visual.html"><b>311</b>Успех среди нескольких попыток · Pass@1 и Pass@k</a>
+</div></section>
+<section class="group" id="part24"><h2>24 / Современные блоки и варианты внимания</h2><div class="links">
 <a href="../../l194-36-normalize-vec-scale-by-dividing-coords-by-root-mean-square-then-applying-weights/visual.html"><b>194</b>RMSNorm</a>
 <a href="../../l195-36-rotate-vec-coord-pair-by-token-position/visual.html"><b>195</b>Позиционный поворот RoPE</a>
+<a href="../../l298-75-yarn/visual.html"><b>298</b>Расширение диапазона RoPE · YaRN</a>
 <a href="../../l196-36-reduce-context-computation-by-sharing-keys-and-values-across-query-groups/visual.html"><b>196</b>Группы голов GQA</a>
 <a href="../../l197-36-scale-query-and-key-vecs-by-their-root-mean-square/visual.html"><b>197</b>Нормализация Q и K</a>
 <a href="../../l198-36-calc-gated-layer-output-as-silu-gate-times-up-value/visual.html"><b>198</b>Вентиль SwiGLU</a>
+<a href="../../l336-75-gated-attention/visual.html"><b>336</b>Вентиль после внимания · Gated attention</a>
 <a href="../../l199-36-avoid-recomputing-past-context-by-reusing-saved-keys-and-values/visual.html"><b>199</b>KV-cache на втором шаге</a>
+<a href="../../l338-75-linear-attention/visual.html"><b>338</b>Исправляем память по ключу · Linear attention / delta rule</a>
 <a href="../../l200-36-calc-selected-branch-output-by-combining-two-chosen-branches/visual.html"><b>200</b>Выбор двух экспертов · Mixture of Experts (MoE)</a>
+<a href="../../l295-77-dense-model/visual.html"><b>295</b>Плотный слой и выбор ветви · Dense model</a>
 <a href="../../l201-36-calc-sequence-block-output-by-normalizing-rotating-and-mixing-past-values-and-gated-features/visual.html"><b>201</b>Сборка современного блока</a>
+</div></section>
+<section class="group" id="part25"><h2>25 / Адаптация и сжатие весов</h2><div class="links">
 <a href="../../l202-37-adapt-model-weights-by-multiplying-small-matrices-then-adding-result/visual.html"><b>202</b>Адаптер малого ранга</a>
 <a href="../../l203-37-compress-model-weights-by-scaling-and-rounding-to-eight-bit-integers/visual.html"><b>203</b>Квантование INT8</a>
+<a href="../../l314-76-fp8/visual.html"><b>314</b>Форматы FP8 возле единицы · FP8</a>
 <a href="../../l279-66-importance-quantization/visual.html"><b>279</b>I-quants · importance matrix и legacy</a>
+<a href="../../l347-76-normalfloat-4/visual.html"><b>347</b>Кодируем уровни и масштабы · NormalFloat 4 (NF4) / double quantization</a>
+<a href="../../l346-76-qlora/visual.html"><b>346</b>Адаптер поверх сжатой базы · QLoRA</a>
 </div></section>
-<section class="group" id="part22"><h2>22 / Дообучение по примерам и наградам</h2><div class="links">
+<section class="group" id="part26"><h2>26 / Представления и интерпретация</h2><div class="links">
+<a href="../../l276-65-sparse-autoencoder/visual.html"><b>276</b>Разреженный автоэнкодер · Sparse autoencoder</a>
+<a href="../../l348-74-superposition/visual.html"><b>348</b>Больше признаков, чем координат · Superposition</a>
+<a href="../../l349-74-monosemanticity/visual.html"><b>349</b>Что означает сильная активация · Monosemanticity / polysemanticity</a>
+<a href="../../l350-74-activation-steering/visual.html"><b>350</b>Вмешательство в активацию · Activation steering</a>
+<a href="../../l351-74-circuit-tracing/visual.html"><b>351</b>От вклада к проверке связи · Circuit tracing / attribution graph</a>
+<a href="../../l312-74-ablation-study/visual.html"><b>312</b>Отключение компонента · Ablation study</a>
+<a href="../../l352-74-cross-layer-transcoder/visual.html"><b>352</b>Один признак предсказывает два слоя · Cross-layer transcoder (CLT)</a>
+<a href="../../l353-74-natural-language-autoencoder/visual.html"><b>353</b>Текст между двумя проекциями · Natural language autoencoder (NLA)</a>
+</div></section>
+<section class="group" id="part27"><h2>27 / От базовой модели к демонстрациям</h2><div class="links">
 <a href="../../l280-67-supervised-fine-tuning/visual.html"><b>280</b>Supervised Fine-Tuning · SFT</a>
 <a href="../../l281-67-instruction-tuning/visual.html"><b>281</b>Instruction fine-tuning · обучение инструкциям</a>
+<a href="../../l325-78-chat-template/visual.html"><b>325</b>Как роли становятся токенами · Chat template</a>
+<a href="../../l310-78-zero-shot/visual.html"><b>310</b>Примеры в контексте · Zero-shot / few-shot</a>
+<a href="../../l290-78-synthetic-data/visual.html"><b>290</b>Фильтрация ответов учителя · Synthetic data</a>
+<a href="../../l303-78-distillation/visual.html"><b>303</b>Мягкие цели учителя · Distillation</a>
+<a href="../../l356-78-weak-to-strong-generalization/visual.html"><b>356</b>Учимся на шумной разметке · Weak-to-strong generalization</a>
 <a href="../../l282-67-reasoning-fine-tuning/visual.html"><b>282</b>Reasoning fine-tuning · обучение на решениях</a>
+<a href="../../l302-78-chain-of-thought/visual.html"><b>302</b>Явные промежуточные шаги · Chain of Thought (CoT)</a>
+<a href="../../l305-78-cold-start/visual.html"><b>305</b>Демонстрации перед RL · Cold start</a>
+</div></section>
+<section class="group" id="part28"><h2>28 / Обратная связь и проверка решений</h2><div class="links">
 <a href="../../l283-68-preference-fine-tuning/visual.html"><b>283</b>Preference fine-tuning · пары ответов</a>
+<a href="../../l288-78-post-training/visual.html"><b>288</b>От базовой модели к настройке ответа · Post-training</a>
 <a href="../../l284-68-rlhf/visual.html"><b>284</b>RLHF · обучение с обратной связью людей</a>
+<a href="../../l307-79-kl-divergence/visual.html"><b>307</b>Отношение двух распределений · KL divergence</a>
 <a href="../../l285-68-direct-preference-optimization/visual.html"><b>285</b>DPO · Direct Preference Optimization</a>
 <a href="../../l286-68-rlvr/visual.html"><b>286</b>RLVR · Reinforcement Learning with Verifiable Rewards</a>
+<a href="../../l309-79-reward-hacking/visual.html"><b>309</b>Когда награда расходится с целью · Reward hacking</a>
+<a href="../../l304-79-rejection-sampling/visual.html"><b>304</b>Отбор демонстраций по проверке · Rejection sampling</a>
+<a href="../../l308-79-group-relative-policy-optimization/visual.html"><b>308</b>Преимущество внутри группы · Group Relative Policy Optimization (GRPO)</a>
+<a href="../../l326-79-test-time-compute/visual.html"><b>326</b>Бюджет на один ответ · Test-time compute / thinking budget</a>
+<a href="../../l354-79-process-outcome-supervision/visual.html"><b>354</b>Оценка шагов и итога · Process / outcome supervision (PRM / ORM)</a>
+<a href="../../l355-79-self-verification/visual.html"><b>355</b>Проверяем проверяющего · Self-verification / meta-verification</a>
+<a href="../../l357-79-cot-faithfulness/visual.html"><b>357</b>Зависит ли ответ от пояснения · CoT faithfulness</a>
+<a href="../../l358-79-cot-monitorability/visual.html"><b>358</b>Наблюдатель за шагами · CoT monitorability</a>
 </div></section>
-<section class="group" id="part23"><h2>23 / DeepSeek-V4.1-Flash-1214</h2><div class="links">
+<section class="group" id="part29"><h2>29 / Оценка поведения и инструменты</h2><div class="links">
+<a href="../../l362-80-llm-as-a-judge/visual.html"><b>362</b>Проверка модели-судьи · LLM-as-a-judge</a>
+<a href="../../l363-80-position-bias/visual.html"><b>363</b>Меняем ответы местами · Position bias</a>
+<a href="../../l364-80-sycophancy/visual.html"><b>364</b>Зависимость от мнения пользователя · Sycophancy</a>
+<a href="../../l360-80-tool-use/visual.html"><b>360</b>Текст вызова и выполнение · Tool use / tool calling</a>
+<a href="../../l366-80-indirect-prompt-injection/visual.html"><b>366</b>Отделяем документ от инструкций · Indirect prompt injection</a>
+<a href="../../l361-80-single-multi-agent/visual.html"><b>361</b>Сравнение двух расписаний агентов · Single-agent / multi-agent</a>
+</div></section>
+<section class="group" id="part30"><h2>30 / Обслуживание запросов</h2><div class="links">
 <a href="../../l255-60-prefill-and-decode-window/visual.html"><b>255</b>Prefill и decode</a>
+<a href="../../l331-81-pagedattention/visual.html"><b>331</b>Адреса блоков KV · PagedAttention</a>
+<a href="../../l332-81-prefix-caching/visual.html"><b>332</b>Общая часть двух запросов · Prefix caching</a>
+<a href="../../l333-81-continuous-batching/visual.html"><b>333</b>Замена запроса между шагами · Continuous batching</a>
+<a href="../../l334-81-ttft-itl-tpot/visual.html"><b>334</b>Измеряем ожидание ответа · TTFT / ITL / TPOT</a>
+<a href="../../l319-81-throughput/visual.html"><b>319</b>Скорость сервера под нагрузкой · Throughput</a>
+</div></section>
+<section class="group" id="part31"><h2>31 / Длинная память и эксперты</h2><div class="links">
 <a href="../../l256-60-partial-rope-and-shared-kv/visual.html"><b>256</b>Частичный RoPE и общий KV</a>
+<a href="../../l296-75-multi-head-latent-attention/visual.html"><b>296</b>Сжимаем признаки истории · Multi-head Latent Attention (MLA)</a>
+<a href="../../l339-75-hybrid-attention/visual.html"><b>339</b>Как растёт память гибрида · Hybrid attention</a>
 <a href="../../l257-60-compress-and-select-memory/visual.html"><b>257</b>Сжатие и выбор памяти</a>
+<a href="../../l335-75-dsa/visual.html"><b>335</b>Откуда берутся оценки индексатора · DSA / Lightning Indexer</a>
 <a href="../../l258-60-share-cache-across-layers/visual.html"><b>258</b>CSA2 и повторное чтение</a>
 <a href="../../l259-60-mix-residual-streams/visual.html"><b>259</b>Остаточные потоки mHC</a>
 <a href="../../l260-60-recall-ngram-memory/visual.html"><b>260</b>Память Engram</a>
 <a href="../../l261-60-route-token-to-experts/visual.html"><b>261</b>Маршрутизация DeepSeek</a>
+<a href="../../l294-77-active-parameters/visual.html"><b>294</b>Сколько весов работает для токена · Active / activated parameters</a>
+<a href="../../l323-77-expert-load-balancing/visual.html"><b>323</b>Как измерить перекос маршрутов · Expert load balancing / auxiliary loss</a>
+<a href="../../l318-77-expert-parallelism/visual.html"><b>318</b>Где живут эксперты · Expert parallelism (EP)</a>
+<a href="../../l344-77-all-to-all/visual.html"><b>344</b>Пересылка токенов экспертам · All-to-all / dispatch / combine</a>
+</div></section>
+<section class="group" id="part32"><h2>32 / От мультимодального входа к DeepSeek-V4.1-Flash-1214</h2><div class="links">
 <a href="../../l262-60-merge-image-patches/visual.html"><b>262</b>Из патчей в позиции модели</a>
+<a href="../../l342-82-pan-scan/visual.html"><b>342</b>Подробные фрагменты изображения · Pan &amp; Scan</a>
 <a href="../../l263-60-verify-draft-tokens/visual.html"><b>263</b>Проверка черновика</a>
+<a href="../../l297-82-multi-token-prediction/visual.html"><b>297</b>Несколько горизонтов прогноза · Multi-Token Prediction (MTP)</a>
 <a href="../../l264-60-trace-deepseek-v41-flash/visual.html"><b>264</b>DeepSeek-V4.1-Flash-1214</a>
 </div></section></main></body></html>

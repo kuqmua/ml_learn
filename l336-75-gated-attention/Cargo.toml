@@ -1,0 +1,4 @@
+[package]
+name = "l336-75-gated-attention"
+version = "0.1.0"
+edition = "2024"

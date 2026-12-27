@@ -493,3 +493,125 @@
 - [ ] [284 · RLHF · обучение с обратной связью людей](l284-68-rlhf/README.md)
 - [ ] [285 · DPO · Direct Preference Optimization](l285-68-direct-preference-optimization/README.md)
 - [ ] [286 · RLVR · Reinforcement Learning with Verifiable Rewards](l286-68-rlvr/README.md)
+
+## 69. Шаг оптимизатора и память обучения
+
+- [ ] [328 · Обмен памяти на повторный расчёт · Activation checkpointing / recomputation](l328-69-activation-checkpointing/README.md)
+- [ ] [327 · Накопление по микробатчам · Gradient accumulation](l327-69-gradient-accumulation/README.md)
+- [ ] [330 · Постепенный разгон шага · Warmup](l330-69-warmup/README.md)
+- [ ] [293 · Убывание шага по косинусу · Cosine decay](l293-69-cosine-decay/README.md)
+- [ ] [313 · Округление до BF16 · BF16](l313-69-bf16/README.md)
+- [ ] [329 · Точность накопителя · Mixed precision](l329-69-mixed-precision/README.md)
+
+## 70. Память последовательности
+
+- [ ] [340 · Как вход меняет время хранения · Selective state space model (SSM)](l340-70-selective-state-space-model/README.md)
+
+## 71. Как выбирается продолжение
+
+- [ ] [300 · Управление случайностью · Temperature](l300-71-temperature/README.md)
+- [ ] [324 · Оставляем фиксированное число токенов · Top-k sampling](l324-71-top-k-sampling/README.md)
+- [ ] [301 · Порог накопленной вероятности · Top-p / nucleus sampling](l301-71-top-p/README.md)
+
+## 72. Данные и бюджет обучения
+
+- [ ] [289 · Пропорции источников · Data mixture](l289-72-data-mixture/README.md)
+- [ ] [287 · Обучение на продолжениях · Pre-training](l287-72-pre-training/README.md)
+- [ ] [291 · Как разделить бюджет · Scaling laws](l291-72-scaling-laws/README.md)
+- [ ] [292 · Совпадения теста с обучением · Contamination / decontamination](l292-72-contamination/README.md)
+- [ ] [311 · Успех среди нескольких попыток · Pass@1 и Pass@k](l311-72-pass-at-k/README.md)
+
+## 73. От запроса до выхода блока
+
+- [ ] [337 · Куда уходит вес внимания · Attention sink](l337-73-attention-sink/README.md)
+- [ ] [322 · Где нормализовать поток · Pre-norm / post-norm](l322-73-pre-norm/README.md)
+- [ ] [321 · Запрос из другой последовательности · Cross-attention](l321-73-cross-attention/README.md)
+- [ ] [341 · Мягкая граница логитов · Logit soft-capping](l341-73-logit-soft-capping/README.md)
+- [ ] [320 · Одна матрица на вход и выход · Weight tying / tied embeddings](l320-73-weight-tying/README.md)
+
+## 74. Что кодируют активации
+
+- [ ] [348 · Больше признаков, чем координат · Superposition](l348-74-superposition/README.md)
+- [ ] [349 · Что означает сильная активация · Monosemanticity / polysemanticity](l349-74-monosemanticity/README.md)
+- [ ] [350 · Вмешательство в активацию · Activation steering](l350-74-activation-steering/README.md)
+- [ ] [351 · От вклада к проверке связи · Circuit tracing / attribution graph](l351-74-circuit-tracing/README.md)
+- [ ] [352 · Один признак предсказывает два слоя · Cross-layer transcoder (CLT)](l352-74-cross-layer-transcoder/README.md)
+- [ ] [353 · Текст между двумя проекциями · Natural language autoencoder (NLA)](l353-74-natural-language-autoencoder/README.md)
+- [ ] [312 · Отключение компонента · Ablation study](l312-74-ablation-study/README.md)
+
+## 75. Контекст и варианты внимания
+
+- [ ] [298 · Расширение диапазона RoPE · YaRN](l298-75-yarn/README.md)
+- [ ] [299 · Доступность факта в длинном тексте · Long context](l299-75-long-context/README.md)
+- [ ] [336 · Вентиль после внимания · Gated attention](l336-75-gated-attention/README.md)
+- [ ] [338 · Исправляем память по ключу · Linear attention / delta rule](l338-75-linear-attention/README.md)
+- [ ] [296 · Сжимаем признаки истории · Multi-head Latent Attention (MLA)](l296-75-multi-head-latent-attention/README.md)
+- [ ] [339 · Как растёт память гибрида · Hybrid attention](l339-75-hybrid-attention/README.md)
+- [ ] [335 · Откуда берутся оценки индексатора · DSA / Lightning Indexer](l335-75-dsa/README.md)
+
+## 76. Представление весов
+
+- [ ] [314 · Форматы FP8 возле единицы · FP8](l314-76-fp8/README.md)
+- [ ] [347 · Кодируем уровни и масштабы · NormalFloat 4 (NF4) / double quantization](l347-76-normalfloat-4/README.md)
+- [ ] [346 · Адаптер поверх сжатой базы · QLoRA](l346-76-qlora/README.md)
+
+## 77. Эксперты и распределённые вычисления
+
+- [ ] [295 · Плотный слой и выбор ветви · Dense model](l295-77-dense-model/README.md)
+- [ ] [294 · Сколько весов работает для токена · Active / activated parameters](l294-77-active-parameters/README.md)
+- [ ] [323 · Как измерить перекос маршрутов · Expert load balancing / auxiliary loss](l323-77-expert-load-balancing/README.md)
+- [ ] [315 · Делим батч между репликами · Data parallelism (DP)](l315-77-data-parallelism/README.md)
+- [ ] [316 · Делим матрицу по столбцам · Tensor parallelism (TP)](l316-77-tensor-parallelism/README.md)
+- [ ] [317 · Простой конвейера · Pipeline parallelism (PP)](l317-77-pipeline-parallelism/README.md)
+- [ ] [318 · Где живут эксперты · Expert parallelism (EP)](l318-77-expert-parallelism/README.md)
+- [ ] [344 · Пересылка токенов экспертам · All-to-all / dispatch / combine](l344-77-all-to-all/README.md)
+- [ ] [345 · Совмещаем обмен и вычисления · DualPipe / computation–communication overlap](l345-77-dualpipe/README.md)
+- [ ] [343 · Внимание по кольцу устройств · Ring Attention](l343-77-ring-attention/README.md)
+
+## 78. Обучение после базовой модели
+
+- [ ] [288 · От базовой модели к настройке ответа · Post-training](l288-78-post-training/README.md)
+- [ ] [325 · Как роли становятся токенами · Chat template](l325-78-chat-template/README.md)
+- [ ] [310 · Примеры в контексте · Zero-shot / few-shot](l310-78-zero-shot/README.md)
+- [ ] [290 · Фильтрация ответов учителя · Synthetic data](l290-78-synthetic-data/README.md)
+- [ ] [303 · Мягкие цели учителя · Distillation](l303-78-distillation/README.md)
+- [ ] [356 · Учимся на шумной разметке · Weak-to-strong generalization](l356-78-weak-to-strong-generalization/README.md)
+- [ ] [302 · Явные промежуточные шаги · Chain of Thought (CoT)](l302-78-chain-of-thought/README.md)
+- [ ] [305 · Демонстрации перед RL · Cold start](l305-78-cold-start/README.md)
+
+## 79. Обратная связь и проверка
+
+- [ ] [306 · Ответы старой политики · On-policy / off-policy](l306-79-on-policy/README.md)
+- [ ] [307 · Отношение двух распределений · KL divergence](l307-79-kl-divergence/README.md)
+- [ ] [308 · Преимущество внутри группы · Group Relative Policy Optimization (GRPO)](l308-79-group-relative-policy-optimization/README.md)
+- [ ] [309 · Когда награда расходится с целью · Reward hacking](l309-79-reward-hacking/README.md)
+- [ ] [304 · Отбор демонстраций по проверке · Rejection sampling](l304-79-rejection-sampling/README.md)
+- [ ] [326 · Бюджет на один ответ · Test-time compute / thinking budget](l326-79-test-time-compute/README.md)
+- [ ] [354 · Оценка шагов и итога · Process / outcome supervision (PRM / ORM)](l354-79-process-outcome-supervision/README.md)
+- [ ] [355 · Проверяем проверяющего · Self-verification / meta-verification](l355-79-self-verification/README.md)
+- [ ] [357 · Зависит ли ответ от пояснения · CoT faithfulness](l357-79-cot-faithfulness/README.md)
+- [ ] [358 · Наблюдатель за шагами · CoT monitorability](l358-79-cot-monitorability/README.md)
+
+## 80. Оценка поведения и инструменты
+
+- [ ] [359 · Ошибка или отказ от догадки · Hallucination / abstention](l359-80-hallucination/README.md)
+- [ ] [362 · Проверка модели-судьи · LLM-as-a-judge](l362-80-llm-as-a-judge/README.md)
+- [ ] [363 · Меняем ответы местами · Position bias](l363-80-position-bias/README.md)
+- [ ] [364 · Зависимость от мнения пользователя · Sycophancy](l364-80-sycophancy/README.md)
+- [ ] [365 · Лишние отказы · Refusal / over-refusal](l365-80-refusal/README.md)
+- [ ] [360 · Текст вызова и выполнение · Tool use / tool calling](l360-80-tool-use/README.md)
+- [ ] [366 · Отделяем документ от инструкций · Indirect prompt injection](l366-80-indirect-prompt-injection/README.md)
+- [ ] [361 · Сравнение двух расписаний агентов · Single-agent / multi-agent](l361-80-single-multi-agent/README.md)
+
+## 81. Обслуживание запросов
+
+- [ ] [331 · Адреса блоков KV · PagedAttention](l331-81-pagedattention/README.md)
+- [ ] [332 · Общая часть двух запросов · Prefix caching](l332-81-prefix-caching/README.md)
+- [ ] [333 · Замена запроса между шагами · Continuous batching](l333-81-continuous-batching/README.md)
+- [ ] [334 · Измеряем ожидание ответа · TTFT / ITL / TPOT](l334-81-ttft-itl-tpot/README.md)
+- [ ] [319 · Скорость сервера под нагрузкой · Throughput](l319-81-throughput/README.md)
+
+## 82. Зрение и прогноз нескольких токенов
+
+- [ ] [342 · Подробные фрагменты изображения · Pan & Scan](l342-82-pan-scan/README.md)
+- [ ] [297 · Несколько горизонтов прогноза · Multi-Token Prediction (MTP)](l297-82-multi-token-prediction/README.md)

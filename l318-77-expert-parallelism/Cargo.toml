@@ -1,0 +1,4 @@
+[package]
+name = "l318-77-expert-parallelism"
+version = "0.1.0"
+edition = "2024"

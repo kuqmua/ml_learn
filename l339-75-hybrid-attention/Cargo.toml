@@ -1,0 +1,7 @@
+[package]
+name = "l339-75-hybrid-attention"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+l338_75_linear_attention.workspace = true

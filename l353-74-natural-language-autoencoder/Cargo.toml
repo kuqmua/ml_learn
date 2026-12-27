@@ -1,0 +1,4 @@
+[package]
+name = "l353-74-natural-language-autoencoder"
+version = "0.1.0"
+edition = "2024"

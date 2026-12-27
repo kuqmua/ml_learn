@@ -1,0 +1,4 @@
+[package]
+name = "l333-81-continuous-batching"
+version = "0.1.0"
+edition = "2024"

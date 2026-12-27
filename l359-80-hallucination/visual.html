@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ошибка или отказ от догадки · Hallucination / abstention · ML на Rust</title>
+<link rel="stylesheet" href="../docs/visuals/style.css"><script defer src="../docs/visuals/ui.js"></script>
+<body><main>
+<header><a href="../docs/visuals/index.html#part19">← Все уроки</a><span>Урок по порядку · 241 из 366</span></header>
+<progress max="366" value="241"></progress>
+<small>Урок 359 / Оценка, сохранение и запуск модели</small>
+<h1>Ошибка или отказ от догадки · Hallucination / abstention</h1>
+<div class="example">
+<div class="tools" hidden>
+<button class="back">← Назад</button><button class="step">Дальше →</button>
+<button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
+</div>
+<div class="walk"><div class="stages"><section class="stage"><small>Вход</small><h2>Эталон</h2><div class="matrix"><div class="row"><span class="cell">А</span><span class="cell">Б</span><span class="cell">В</span><span class="cell">Г</span></div></div></section><section class="stage"><small>Преобразование</small><h2>Ответы</h2><div class="matrix"><div class="row"><span class="cell">А Б В А</span></div><div class="row"><span class="cell">А Б В —</span></div></div></section><section class="stage"><small>Результат</small><h2>Итог</h2><div class="matrix"><div class="row"><span class="cell">верно</span><span class="cell">3 и 3</span></div><div class="row"><span class="cell">ошибок</span><span class="focus">1 и 0</span></div></div></section></div>
+<ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>Две системы верно ответили на три вопроса из четырёх.</p></li><li data-stage="0"><small>2 · Расчёт</small><p>Для четвёртого вопроса первая угадать не смогла и выдала неверный факт. Вторая явно воздержалась.</p></li><li data-stage="0"><small>3 · Расчёт</small><p>Считаем отдельно верные, неверные и пропущенные ответы. Доля покрытых вопросов равна 1 и 0.75.</p><div class="matrix"><div class="row"><span class="cell">А Б В А</span></div><div class="row"><span class="cell">А Б В —</span></div></div></li><li data-stage="0"><small>4 · Расчёт</small><p>Среди данных ответов точность второй равна 1. Одновременно смотреть на покрытие важно, иначе выгодно молчать на трудных вопросах.</p></li><li data-stage="1"><small>5 · Проверь себя</small><p>Как учитывать отсутствие ответов вообще?</p></li><li data-stage="2"><small>6 · Объяснение</small><p>Покрытие будет нулевым. Точность среди выданных ответов при нулевом знаменателе не определена.</p></li></ol></div>
+<aside>Разделяй неверное утверждение и явное воздержание от ответа.</aside>
+</div>
+
+<div class="history"><p><strong>Знакомые идеи</strong> · <a href="../l222-42-check-probability-calibration-by-comparing-predictions-with-event-frequencies/visual.html">222 · Калибровка</a></p><details class="review"><summary>Повторить предыдущие уроки (1)</summary><p>Раскрой нужный шаг. В каждом примере свои входные данные.</p><details class="source" name="review"><summary>222 · Калибровка</summary><div class="example">
+<div class="tools" hidden>
+<button class="back">← Назад</button><button class="step">Дальше →</button>
+<button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
+</div>
+<div class="walk"><div class="stages"><section class="stage"><small>Вход</small><h2>Пять исходов</h2><div class="matrix"><div class="row"><span class="cell" style="background:rgba(34,138,130,0.275)">1</span><span class="cell" style="background:rgba(34,138,130,0.275)">1</span><span class="cell" style="background:rgba(34,138,130,0.275)">1</span><span class="cell" style="background:rgba(34,138,130,0.045)">0</span><span class="cell" style="background:rgba(34,138,130,0.275)">1</span></div></div></section><section class="stage"><small>Преобразование</small><h2>Доля единиц</h2><div class="matrix"><div class="row"><span class="cell">4 ÷ 5</span><span class="cell" style="background:rgba(34,138,130,0.275)">0.8</span></div></div></section><section class="stage"><small>Результат</small><h2>Сравнение с прогнозом</h2><div class="matrix"><div class="row"><span class="cell">если p = 0.8</span><span class="cell">разрыв 0</span></div></div></section></div>
+<ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>Берём пять случаев, которым модель дала одинаковую вероятность 0.8.</p></li><li data-stage="0"><small>2 · Расчёт</small><p>Считаем фактические единицы. Их четыре из пяти.</p><div class="matrix"><div class="row"><span class="focus">1</span><span class="focus">1</span><span class="focus">1</span><span class="cell" style="background:rgba(34,138,130,0.045)">0</span><span class="focus">1</span></div></div></li><li data-stage="0"><small>3 · Расчёт</small><p>Переводим количество в долю 4 ÷ 5 = 0.8.</p></li><li data-stage="1"><small>4 · Проверь себя</small><p>Велик ли разрыв с обещанной вероятностью?</p></li><li data-stage="2"><small>5 · Объяснение</small><p>Разрыв 0.8 − 0.8 = 0 в этой группе. Пяти наблюдений мало для вывода обо всех прогнозах.</p></li></ol></div>
+<aside>Пять примеров дают очень неточную оценку калибровки.</aside>
+</div><a href="../l222-42-check-probability-calibration-by-comparing-predictions-with-event-frequencies/visual.html">Перейти к уроку 222 →</a></details></details></div>
+<footer><code>cargo lesson 359</code><a href="src/main.rs">Пример на Rust</a><a href="README.md">Разбор</a></footer>
+<nav><a href="../l242-47-project-compare-solution-methods-and-explain-errors/visual.html">← Назад · 242</a><a href="../l365-80-refusal/visual.html">Далее → · 365</a></nav></main></body></html>

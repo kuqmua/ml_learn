@@ -1,0 +1,4 @@
+[package]
+name = "l362-80-llm-as-a-judge"
+version = "0.1.0"
+edition = "2024"

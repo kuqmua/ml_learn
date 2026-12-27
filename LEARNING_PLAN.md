@@ -6,7 +6,7 @@
 
 План рассчитан на человека, который уверенно пишет на Rust, но начинает AI и ML с нуля. Цель — понять математику, обучение моделей, честную оценку качества и инженерный путь от данных до работающего приложения. Последовательность намеренно идёт от реализаций своими руками к более крупным системам. Это учебные задачи: после понимания алгоритма можно заменить ручную реализацию библиотекой и сравнить результаты.
 
-**Ритм:** 68 блоков и 286 исполняемых пакетов. Проходи их по [маршруту](COURSE.md). Сохранили номера пакетов, поэтому порядок в справочнике ниже отличается от порядка прохождения. В базовой части 001–242 можно работать без внешних данных. [Короткий маршрут к GPT и запуск по номеру](README.md). Узкие уроки переходят к сводной практике, затем к двум итоговым проектам. Пакеты лежат прямо в корне workspace; формулы, впервые введённые в библиотеке урока, используются дальше через локальные зависимости. Запускай пакет командой `cargo run -p ИМЯ_ПАКЕТА`, весь курс проверяй `cargo check --workspace`.
+**Ритм:** 82 блока и 366 исполняемых пакетов. Проходи их по [маршруту](COURSE.md). Сохранили номера пакетов, поэтому порядок в справочнике ниже отличается от порядка прохождения. В базовой части 001–242 можно работать без внешних данных. [Короткий маршрут к GPT и запуск по номеру](README.md). Узкие уроки переходят к сводной практике, затем к двум итоговым проектам. Пакеты лежат прямо в корне workspace; формулы, впервые введённые в библиотеке урока, используются дальше через локальные зависимости. Запускай пакет командой `cargo run -p ИМЯ_ПАКЕТА`, весь курс проверяй `cargo check --workspace`.
 
 **Короткие имена:** каталоги и пакеты имеют вид `l001-01-описание`: буква `l`, номер урока, номер блока и описание. Точное имя пакета указано в таблице.
 
@@ -16,7 +16,7 @@
 
 **Названия:** заголовок урока и имя пакета объясняют результат и способ его получения: например, «Длина вектора: квадратный корень из суммы квадратов координат». Принятые математические названия даны в пояснениях к коду; [памятка по функциям](FUNCTION_NAMES.md) связывает действия с формулами.
 
-**Самопроверка:** после каждого пакета выполни [задачу для этого урока](SELF_CHECK.md). В уроках 001–242 у каждой задачи есть критерий проверки. В блоках 48–68 используй задания и разборы в конце списка и в README уроков. Затем поставь галочку в [списке прогресса](PROGRESS.md).
+**Самопроверка:** после каждого пакета выполни [задачу для этого урока](SELF_CHECK.md). В уроках 001–242 у каждой задачи есть критерий проверки. В блоках 48–82 используй задания и разборы в конце списка и в README уроков. Затем поставь галочку в [списке прогресса](PROGRESS.md).
 
 **Перед кодом:** для первых шести блоков прочитай [короткие объяснения, ручные примеры и словарь](FOUNDATIONS.md). После каждого пункта воспроизведи расчёт без подсказки, затем перейди к программе и самопроверке.
 
@@ -1071,3 +1071,125 @@
 - [284 · RLHF · обучение с обратной связью людей](l284-68-rlhf/README.md) · [Схема](l284-68-rlhf/visual.html)
 - [285 · DPO · Direct Preference Optimization](l285-68-direct-preference-optimization/README.md) · [Схема](l285-68-direct-preference-optimization/visual.html)
 - [286 · RLVR · Reinforcement Learning with Verifiable Rewards](l286-68-rlvr/README.md) · [Схема](l286-68-rlvr/visual.html)
+
+## 69. Шаг оптимизатора и память обучения
+
+- [328 · Обмен памяти на повторный расчёт · Activation checkpointing / recomputation](l328-69-activation-checkpointing/README.md) · [Схема](l328-69-activation-checkpointing/visual.html)
+- [327 · Накопление по микробатчам · Gradient accumulation](l327-69-gradient-accumulation/README.md) · [Схема](l327-69-gradient-accumulation/visual.html)
+- [330 · Постепенный разгон шага · Warmup](l330-69-warmup/README.md) · [Схема](l330-69-warmup/visual.html)
+- [293 · Убывание шага по косинусу · Cosine decay](l293-69-cosine-decay/README.md) · [Схема](l293-69-cosine-decay/visual.html)
+- [313 · Округление до BF16 · BF16](l313-69-bf16/README.md) · [Схема](l313-69-bf16/visual.html)
+- [329 · Точность накопителя · Mixed precision](l329-69-mixed-precision/README.md) · [Схема](l329-69-mixed-precision/visual.html)
+
+## 70. Память последовательности
+
+- [340 · Как вход меняет время хранения · Selective state space model (SSM)](l340-70-selective-state-space-model/README.md) · [Схема](l340-70-selective-state-space-model/visual.html)
+
+## 71. Как выбирается продолжение
+
+- [300 · Управление случайностью · Temperature](l300-71-temperature/README.md) · [Схема](l300-71-temperature/visual.html)
+- [324 · Оставляем фиксированное число токенов · Top-k sampling](l324-71-top-k-sampling/README.md) · [Схема](l324-71-top-k-sampling/visual.html)
+- [301 · Порог накопленной вероятности · Top-p / nucleus sampling](l301-71-top-p/README.md) · [Схема](l301-71-top-p/visual.html)
+
+## 72. Данные и бюджет обучения
+
+- [289 · Пропорции источников · Data mixture](l289-72-data-mixture/README.md) · [Схема](l289-72-data-mixture/visual.html)
+- [287 · Обучение на продолжениях · Pre-training](l287-72-pre-training/README.md) · [Схема](l287-72-pre-training/visual.html)
+- [291 · Как разделить бюджет · Scaling laws](l291-72-scaling-laws/README.md) · [Схема](l291-72-scaling-laws/visual.html)
+- [292 · Совпадения теста с обучением · Contamination / decontamination](l292-72-contamination/README.md) · [Схема](l292-72-contamination/visual.html)
+- [311 · Успех среди нескольких попыток · Pass@1 и Pass@k](l311-72-pass-at-k/README.md) · [Схема](l311-72-pass-at-k/visual.html)
+
+## 73. От запроса до выхода блока
+
+- [337 · Куда уходит вес внимания · Attention sink](l337-73-attention-sink/README.md) · [Схема](l337-73-attention-sink/visual.html)
+- [322 · Где нормализовать поток · Pre-norm / post-norm](l322-73-pre-norm/README.md) · [Схема](l322-73-pre-norm/visual.html)
+- [321 · Запрос из другой последовательности · Cross-attention](l321-73-cross-attention/README.md) · [Схема](l321-73-cross-attention/visual.html)
+- [341 · Мягкая граница логитов · Logit soft-capping](l341-73-logit-soft-capping/README.md) · [Схема](l341-73-logit-soft-capping/visual.html)
+- [320 · Одна матрица на вход и выход · Weight tying / tied embeddings](l320-73-weight-tying/README.md) · [Схема](l320-73-weight-tying/visual.html)
+
+## 74. Что кодируют активации
+
+- [348 · Больше признаков, чем координат · Superposition](l348-74-superposition/README.md) · [Схема](l348-74-superposition/visual.html)
+- [349 · Что означает сильная активация · Monosemanticity / polysemanticity](l349-74-monosemanticity/README.md) · [Схема](l349-74-monosemanticity/visual.html)
+- [350 · Вмешательство в активацию · Activation steering](l350-74-activation-steering/README.md) · [Схема](l350-74-activation-steering/visual.html)
+- [351 · От вклада к проверке связи · Circuit tracing / attribution graph](l351-74-circuit-tracing/README.md) · [Схема](l351-74-circuit-tracing/visual.html)
+- [352 · Один признак предсказывает два слоя · Cross-layer transcoder (CLT)](l352-74-cross-layer-transcoder/README.md) · [Схема](l352-74-cross-layer-transcoder/visual.html)
+- [353 · Текст между двумя проекциями · Natural language autoencoder (NLA)](l353-74-natural-language-autoencoder/README.md) · [Схема](l353-74-natural-language-autoencoder/visual.html)
+- [312 · Отключение компонента · Ablation study](l312-74-ablation-study/README.md) · [Схема](l312-74-ablation-study/visual.html)
+
+## 75. Контекст и варианты внимания
+
+- [298 · Расширение диапазона RoPE · YaRN](l298-75-yarn/README.md) · [Схема](l298-75-yarn/visual.html)
+- [299 · Доступность факта в длинном тексте · Long context](l299-75-long-context/README.md) · [Схема](l299-75-long-context/visual.html)
+- [336 · Вентиль после внимания · Gated attention](l336-75-gated-attention/README.md) · [Схема](l336-75-gated-attention/visual.html)
+- [338 · Исправляем память по ключу · Linear attention / delta rule](l338-75-linear-attention/README.md) · [Схема](l338-75-linear-attention/visual.html)
+- [296 · Сжимаем признаки истории · Multi-head Latent Attention (MLA)](l296-75-multi-head-latent-attention/README.md) · [Схема](l296-75-multi-head-latent-attention/visual.html)
+- [339 · Как растёт память гибрида · Hybrid attention](l339-75-hybrid-attention/README.md) · [Схема](l339-75-hybrid-attention/visual.html)
+- [335 · Откуда берутся оценки индексатора · DSA / Lightning Indexer](l335-75-dsa/README.md) · [Схема](l335-75-dsa/visual.html)
+
+## 76. Представление весов
+
+- [314 · Форматы FP8 возле единицы · FP8](l314-76-fp8/README.md) · [Схема](l314-76-fp8/visual.html)
+- [347 · Кодируем уровни и масштабы · NormalFloat 4 (NF4) / double quantization](l347-76-normalfloat-4/README.md) · [Схема](l347-76-normalfloat-4/visual.html)
+- [346 · Адаптер поверх сжатой базы · QLoRA](l346-76-qlora/README.md) · [Схема](l346-76-qlora/visual.html)
+
+## 77. Эксперты и распределённые вычисления
+
+- [295 · Плотный слой и выбор ветви · Dense model](l295-77-dense-model/README.md) · [Схема](l295-77-dense-model/visual.html)
+- [294 · Сколько весов работает для токена · Active / activated parameters](l294-77-active-parameters/README.md) · [Схема](l294-77-active-parameters/visual.html)
+- [323 · Как измерить перекос маршрутов · Expert load balancing / auxiliary loss](l323-77-expert-load-balancing/README.md) · [Схема](l323-77-expert-load-balancing/visual.html)
+- [315 · Делим батч между репликами · Data parallelism (DP)](l315-77-data-parallelism/README.md) · [Схема](l315-77-data-parallelism/visual.html)
+- [316 · Делим матрицу по столбцам · Tensor parallelism (TP)](l316-77-tensor-parallelism/README.md) · [Схема](l316-77-tensor-parallelism/visual.html)
+- [317 · Простой конвейера · Pipeline parallelism (PP)](l317-77-pipeline-parallelism/README.md) · [Схема](l317-77-pipeline-parallelism/visual.html)
+- [318 · Где живут эксперты · Expert parallelism (EP)](l318-77-expert-parallelism/README.md) · [Схема](l318-77-expert-parallelism/visual.html)
+- [344 · Пересылка токенов экспертам · All-to-all / dispatch / combine](l344-77-all-to-all/README.md) · [Схема](l344-77-all-to-all/visual.html)
+- [345 · Совмещаем обмен и вычисления · DualPipe / computation–communication overlap](l345-77-dualpipe/README.md) · [Схема](l345-77-dualpipe/visual.html)
+- [343 · Внимание по кольцу устройств · Ring Attention](l343-77-ring-attention/README.md) · [Схема](l343-77-ring-attention/visual.html)
+
+## 78. Обучение после базовой модели
+
+- [288 · От базовой модели к настройке ответа · Post-training](l288-78-post-training/README.md) · [Схема](l288-78-post-training/visual.html)
+- [325 · Как роли становятся токенами · Chat template](l325-78-chat-template/README.md) · [Схема](l325-78-chat-template/visual.html)
+- [310 · Примеры в контексте · Zero-shot / few-shot](l310-78-zero-shot/README.md) · [Схема](l310-78-zero-shot/visual.html)
+- [290 · Фильтрация ответов учителя · Synthetic data](l290-78-synthetic-data/README.md) · [Схема](l290-78-synthetic-data/visual.html)
+- [303 · Мягкие цели учителя · Distillation](l303-78-distillation/README.md) · [Схема](l303-78-distillation/visual.html)
+- [356 · Учимся на шумной разметке · Weak-to-strong generalization](l356-78-weak-to-strong-generalization/README.md) · [Схема](l356-78-weak-to-strong-generalization/visual.html)
+- [302 · Явные промежуточные шаги · Chain of Thought (CoT)](l302-78-chain-of-thought/README.md) · [Схема](l302-78-chain-of-thought/visual.html)
+- [305 · Демонстрации перед RL · Cold start](l305-78-cold-start/README.md) · [Схема](l305-78-cold-start/visual.html)
+
+## 79. Обратная связь и проверка
+
+- [306 · Ответы старой политики · On-policy / off-policy](l306-79-on-policy/README.md) · [Схема](l306-79-on-policy/visual.html)
+- [307 · Отношение двух распределений · KL divergence](l307-79-kl-divergence/README.md) · [Схема](l307-79-kl-divergence/visual.html)
+- [308 · Преимущество внутри группы · Group Relative Policy Optimization (GRPO)](l308-79-group-relative-policy-optimization/README.md) · [Схема](l308-79-group-relative-policy-optimization/visual.html)
+- [309 · Когда награда расходится с целью · Reward hacking](l309-79-reward-hacking/README.md) · [Схема](l309-79-reward-hacking/visual.html)
+- [304 · Отбор демонстраций по проверке · Rejection sampling](l304-79-rejection-sampling/README.md) · [Схема](l304-79-rejection-sampling/visual.html)
+- [326 · Бюджет на один ответ · Test-time compute / thinking budget](l326-79-test-time-compute/README.md) · [Схема](l326-79-test-time-compute/visual.html)
+- [354 · Оценка шагов и итога · Process / outcome supervision (PRM / ORM)](l354-79-process-outcome-supervision/README.md) · [Схема](l354-79-process-outcome-supervision/visual.html)
+- [355 · Проверяем проверяющего · Self-verification / meta-verification](l355-79-self-verification/README.md) · [Схема](l355-79-self-verification/visual.html)
+- [357 · Зависит ли ответ от пояснения · CoT faithfulness](l357-79-cot-faithfulness/README.md) · [Схема](l357-79-cot-faithfulness/visual.html)
+- [358 · Наблюдатель за шагами · CoT monitorability](l358-79-cot-monitorability/README.md) · [Схема](l358-79-cot-monitorability/visual.html)
+
+## 80. Оценка поведения и инструменты
+
+- [359 · Ошибка или отказ от догадки · Hallucination / abstention](l359-80-hallucination/README.md) · [Схема](l359-80-hallucination/visual.html)
+- [362 · Проверка модели-судьи · LLM-as-a-judge](l362-80-llm-as-a-judge/README.md) · [Схема](l362-80-llm-as-a-judge/visual.html)
+- [363 · Меняем ответы местами · Position bias](l363-80-position-bias/README.md) · [Схема](l363-80-position-bias/visual.html)
+- [364 · Зависимость от мнения пользователя · Sycophancy](l364-80-sycophancy/README.md) · [Схема](l364-80-sycophancy/visual.html)
+- [365 · Лишние отказы · Refusal / over-refusal](l365-80-refusal/README.md) · [Схема](l365-80-refusal/visual.html)
+- [360 · Текст вызова и выполнение · Tool use / tool calling](l360-80-tool-use/README.md) · [Схема](l360-80-tool-use/visual.html)
+- [366 · Отделяем документ от инструкций · Indirect prompt injection](l366-80-indirect-prompt-injection/README.md) · [Схема](l366-80-indirect-prompt-injection/visual.html)
+- [361 · Сравнение двух расписаний агентов · Single-agent / multi-agent](l361-80-single-multi-agent/README.md) · [Схема](l361-80-single-multi-agent/visual.html)
+
+## 81. Обслуживание запросов
+
+- [331 · Адреса блоков KV · PagedAttention](l331-81-pagedattention/README.md) · [Схема](l331-81-pagedattention/visual.html)
+- [332 · Общая часть двух запросов · Prefix caching](l332-81-prefix-caching/README.md) · [Схема](l332-81-prefix-caching/visual.html)
+- [333 · Замена запроса между шагами · Continuous batching](l333-81-continuous-batching/README.md) · [Схема](l333-81-continuous-batching/visual.html)
+- [334 · Измеряем ожидание ответа · TTFT / ITL / TPOT](l334-81-ttft-itl-tpot/README.md) · [Схема](l334-81-ttft-itl-tpot/visual.html)
+- [319 · Скорость сервера под нагрузкой · Throughput](l319-81-throughput/README.md) · [Схема](l319-81-throughput/visual.html)
+
+## 82. Зрение и прогноз нескольких токенов
+
+- [342 · Подробные фрагменты изображения · Pan & Scan](l342-82-pan-scan/README.md) · [Схема](l342-82-pan-scan/visual.html)
+- [297 · Несколько горизонтов прогноза · Multi-Token Prediction (MTP)](l297-82-multi-token-prediction/README.md) · [Схема](l297-82-multi-token-prediction/visual.html)

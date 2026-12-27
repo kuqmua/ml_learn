@@ -25,4 +25,4 @@ cargo lesson 262
 
 </details>
 
-Сопоставь пример с реализацией DeepSeek в [разделе vision.py, Aligner](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214/blob/1589ebaad349c28fa53ee02584ff0b48c1728522/inference/vision.py). [Следующий урок](../l263-60-verify-draft-tokens/README.md).
+Сопоставь пример с реализацией DeepSeek в [разделе vision.py, Aligner](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214/blob/1589ebaad349c28fa53ee02584ff0b48c1728522/inference/vision.py). [Следующий урок](../l342-82-pan-scan/README.md).

@@ -1,0 +1,7 @@
+[package]
+name = "l303-78-distillation"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+l300_71_temperature.workspace = true

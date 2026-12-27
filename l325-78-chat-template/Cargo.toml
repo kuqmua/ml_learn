@@ -1,0 +1,4 @@
+[package]
+name = "l325-78-chat-template"
+version = "0.1.0"
+edition = "2024"

@@ -2829,6 +2829,382 @@ dependencies = [
 ]
 
 [[package]]
+name = "l287-72-pre-training"
+version = "0.1.0"
+
+[[package]]
+name = "l288-78-post-training"
+version = "0.1.0"
+dependencies = [
+ "l280-67-supervised-fine-tuning",
+ "l283-68-preference-fine-tuning",
+]
+
+[[package]]
+name = "l289-72-data-mixture"
+version = "0.1.0"
+
+[[package]]
+name = "l290-78-synthetic-data"
+version = "0.1.0"
+
+[[package]]
+name = "l291-72-scaling-laws"
+version = "0.1.0"
+
+[[package]]
+name = "l292-72-contamination"
+version = "0.1.0"
+
+[[package]]
+name = "l293-69-cosine-decay"
+version = "0.1.0"
+dependencies = [
+ "l330-69-warmup",
+]
+
+[[package]]
+name = "l294-77-active-parameters"
+version = "0.1.0"
+
+[[package]]
+name = "l295-77-dense-model"
+version = "0.1.0"
+
+[[package]]
+name = "l296-75-multi-head-latent-attention"
+version = "0.1.0"
+
+[[package]]
+name = "l297-82-multi-token-prediction"
+version = "0.1.0"
+
+[[package]]
+name = "l298-75-yarn"
+version = "0.1.0"
+
+[[package]]
+name = "l299-75-long-context"
+version = "0.1.0"
+
+[[package]]
+name = "l300-71-temperature"
+version = "0.1.0"
+
+[[package]]
+name = "l301-71-top-p"
+version = "0.1.0"
+dependencies = [
+ "l324-71-top-k-sampling",
+]
+
+[[package]]
+name = "l302-78-chain-of-thought"
+version = "0.1.0"
+
+[[package]]
+name = "l303-78-distillation"
+version = "0.1.0"
+dependencies = [
+ "l300-71-temperature",
+]
+
+[[package]]
+name = "l304-79-rejection-sampling"
+version = "0.1.0"
+dependencies = [
+ "l280-67-supervised-fine-tuning",
+]
+
+[[package]]
+name = "l305-78-cold-start"
+version = "0.1.0"
+dependencies = [
+ "l280-67-supervised-fine-tuning",
+ "l300-71-temperature",
+]
+
+[[package]]
+name = "l306-79-on-policy"
+version = "0.1.0"
+
+[[package]]
+name = "l307-79-kl-divergence"
+version = "0.1.0"
+
+[[package]]
+name = "l308-79-group-relative-policy-optimization"
+version = "0.1.0"
+
+[[package]]
+name = "l309-79-reward-hacking"
+version = "0.1.0"
+
+[[package]]
+name = "l310-78-zero-shot"
+version = "0.1.0"
+
+[[package]]
+name = "l311-72-pass-at-k"
+version = "0.1.0"
+
+[[package]]
+name = "l312-74-ablation-study"
+version = "0.1.0"
+
+[[package]]
+name = "l313-69-bf16"
+version = "0.1.0"
+
+[[package]]
+name = "l314-76-fp8"
+version = "0.1.0"
+
+[[package]]
+name = "l315-77-data-parallelism"
+version = "0.1.0"
+
+[[package]]
+name = "l316-77-tensor-parallelism"
+version = "0.1.0"
+
+[[package]]
+name = "l317-77-pipeline-parallelism"
+version = "0.1.0"
+
+[[package]]
+name = "l318-77-expert-parallelism"
+version = "0.1.0"
+
+[[package]]
+name = "l319-81-throughput"
+version = "0.1.0"
+
+[[package]]
+name = "l320-73-weight-tying"
+version = "0.1.0"
+
+[[package]]
+name = "l321-73-cross-attention"
+version = "0.1.0"
+dependencies = [
+ "l300-71-temperature",
+]
+
+[[package]]
+name = "l322-73-pre-norm"
+version = "0.1.0"
+
+[[package]]
+name = "l323-77-expert-load-balancing"
+version = "0.1.0"
+
+[[package]]
+name = "l324-71-top-k-sampling"
+version = "0.1.0"
+
+[[package]]
+name = "l325-78-chat-template"
+version = "0.1.0"
+
+[[package]]
+name = "l326-79-test-time-compute"
+version = "0.1.0"
+dependencies = [
+ "l311-72-pass-at-k",
+]
+
+[[package]]
+name = "l327-69-gradient-accumulation"
+version = "0.1.0"
+
+[[package]]
+name = "l328-69-activation-checkpointing"
+version = "0.1.0"
+
+[[package]]
+name = "l329-69-mixed-precision"
+version = "0.1.0"
+dependencies = [
+ "l313-69-bf16",
+]
+
+[[package]]
+name = "l330-69-warmup"
+version = "0.1.0"
+
+[[package]]
+name = "l331-81-pagedattention"
+version = "0.1.0"
+
+[[package]]
+name = "l332-81-prefix-caching"
+version = "0.1.0"
+
+[[package]]
+name = "l333-81-continuous-batching"
+version = "0.1.0"
+
+[[package]]
+name = "l334-81-ttft-itl-tpot"
+version = "0.1.0"
+
+[[package]]
+name = "l335-75-dsa"
+version = "0.1.0"
+dependencies = [
+ "l257-60-compress-and-select-memory",
+]
+
+[[package]]
+name = "l336-75-gated-attention"
+version = "0.1.0"
+
+[[package]]
+name = "l337-73-attention-sink"
+version = "0.1.0"
+
+[[package]]
+name = "l338-75-linear-attention"
+version = "0.1.0"
+
+[[package]]
+name = "l339-75-hybrid-attention"
+version = "0.1.0"
+dependencies = [
+ "l338-75-linear-attention",
+]
+
+[[package]]
+name = "l340-70-selective-state-space-model"
+version = "0.1.0"
+
+[[package]]
+name = "l341-73-logit-soft-capping"
+version = "0.1.0"
+dependencies = [
+ "l300-71-temperature",
+]
+
+[[package]]
+name = "l342-82-pan-scan"
+version = "0.1.0"
+
+[[package]]
+name = "l343-77-ring-attention"
+version = "0.1.0"
+
+[[package]]
+name = "l344-77-all-to-all"
+version = "0.1.0"
+dependencies = [
+ "l318-77-expert-parallelism",
+]
+
+[[package]]
+name = "l345-77-dualpipe"
+version = "0.1.0"
+
+[[package]]
+name = "l346-76-qlora"
+version = "0.1.0"
+dependencies = [
+ "l347-76-normalfloat-4",
+]
+
+[[package]]
+name = "l347-76-normalfloat-4"
+version = "0.1.0"
+
+[[package]]
+name = "l348-74-superposition"
+version = "0.1.0"
+
+[[package]]
+name = "l349-74-monosemanticity"
+version = "0.1.0"
+
+[[package]]
+name = "l350-74-activation-steering"
+version = "0.1.0"
+dependencies = [
+ "l300-71-temperature",
+]
+
+[[package]]
+name = "l351-74-circuit-tracing"
+version = "0.1.0"
+
+[[package]]
+name = "l352-74-cross-layer-transcoder"
+version = "0.1.0"
+
+[[package]]
+name = "l353-74-natural-language-autoencoder"
+version = "0.1.0"
+
+[[package]]
+name = "l354-79-process-outcome-supervision"
+version = "0.1.0"
+
+[[package]]
+name = "l355-79-self-verification"
+version = "0.1.0"
+dependencies = [
+ "l354-79-process-outcome-supervision",
+]
+
+[[package]]
+name = "l356-78-weak-to-strong-generalization"
+version = "0.1.0"
+
+[[package]]
+name = "l357-79-cot-faithfulness"
+version = "0.1.0"
+
+[[package]]
+name = "l358-79-cot-monitorability"
+version = "0.1.0"
+dependencies = [
+ "l354-79-process-outcome-supervision",
+]
+
+[[package]]
+name = "l359-80-hallucination"
+version = "0.1.0"
+
+[[package]]
+name = "l360-80-tool-use"
+version = "0.1.0"
+
+[[package]]
+name = "l361-80-single-multi-agent"
+version = "0.1.0"
+dependencies = [
+ "l360-80-tool-use",
+]
+
+[[package]]
+name = "l362-80-llm-as-a-judge"
+version = "0.1.0"
+
+[[package]]
+name = "l363-80-position-bias"
+version = "0.1.0"
+
+[[package]]
+name = "l364-80-sycophancy"
+version = "0.1.0"
+
+[[package]]
+name = "l365-80-refusal"
+version = "0.1.0"
+
+[[package]]
+name = "l366-80-indirect-prompt-injection"
+version = "0.1.0"
+
+[[package]]
 name = "lazy_static"
 version = "1.5.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"

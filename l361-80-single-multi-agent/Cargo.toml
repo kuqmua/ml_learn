@@ -1,0 +1,7 @@
+[package]
+name = "l361-80-single-multi-agent"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+l360_80_tool_use.workspace = true

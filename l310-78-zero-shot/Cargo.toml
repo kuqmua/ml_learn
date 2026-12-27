@@ -1,0 +1,4 @@
+[package]
+name = "l310-78-zero-shot"
+version = "0.1.0"
+edition = "2024"

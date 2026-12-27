@@ -1,0 +1,8 @@
+[package]
+name = "l305-78-cold-start"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+l280_67_supervised_fine_tuning.workspace = true
+l300_71_temperature.workspace = true

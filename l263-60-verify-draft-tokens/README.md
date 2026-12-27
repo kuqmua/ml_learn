@@ -25,4 +25,4 @@ cargo lesson 263
 
 </details>
 
-Сопоставь пример с реализацией DeepSeek в [разделе DSparkBlock и forward_spec](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214/blob/1589ebaad349c28fa53ee02584ff0b48c1728522/inference/model.py). [Следующий урок](../l264-60-trace-deepseek-v41-flash/README.md).
+Сопоставь пример с реализацией DeepSeek в [разделе DSparkBlock и forward_spec](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214/blob/1589ebaad349c28fa53ee02584ff0b48c1728522/inference/model.py). [Следующий урок](../l297-82-multi-token-prediction/README.md).

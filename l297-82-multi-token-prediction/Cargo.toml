@@ -1,0 +1,4 @@
+[package]
+name = "l297-82-multi-token-prediction"
+version = "0.1.0"
+edition = "2024"

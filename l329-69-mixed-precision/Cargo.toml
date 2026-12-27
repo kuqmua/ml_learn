@@ -1,0 +1,7 @@
+[package]
+name = "l329-69-mixed-precision"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+l313_69_bf16.workspace = true

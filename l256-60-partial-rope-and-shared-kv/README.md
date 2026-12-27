@@ -25,4 +25,4 @@ cargo lesson 256
 
 </details>
 
-Сопоставь пример с реализацией DeepSeek в [разделе Attention](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214/blob/1589ebaad349c28fa53ee02584ff0b48c1728522/inference/model.py). [Следующий урок](../l257-60-compress-and-select-memory/README.md).
+Сопоставь пример с реализацией DeepSeek в [разделе Attention](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214/blob/1589ebaad349c28fa53ee02584ff0b48c1728522/inference/model.py). [Следующий урок](../l296-75-multi-head-latent-attention/README.md).
