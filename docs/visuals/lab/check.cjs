@@ -276,7 +276,19 @@ console.log('Introductions, section problems, regression, attention, thresholds 
 
 // Release 1214 fixtures, computed separately from the browser implementation.
 ctx.URL = URL
-for (let file of ['deepseek', 'architecture', 'sources', 'figures', 'atlas', 'plates', 'examples', 'routes'])
+for (let file of [
+  'deepseek',
+  'architecture',
+  'sources',
+  'figures',
+  'atlas',
+  'plates',
+  'examples',
+  'routes',
+  'readings',
+  'notes',
+  'guidebook',
+])
   run(fs.readFileSync(__dirname + '/' + file + '.js', 'utf8'))
 const { ds, architecture } = run('({ds,architecture})')
 const equalValues = (a, b) => assert.equal(fmt(a), fmt(b))
@@ -739,3 +751,72 @@ console.log(
   routeCases,
   numeric,
 )
+
+// Every lesson owns a worked example, an explanation of its limits and a
+// stable bibliography target. Network access is not part of this test.
+const { guidebook, readings, studyNotes } = run('({guidebook,readings,studyNotes})')
+assert.equal(studyNotes.size, courseIds.length)
+const usedSources = new Set()
+for (const id of courseIds) {
+  const { purpose, trace, lesson, refs } = studyNotes.get(id)
+  const intro = guidebook.intro(id)
+  assert.ok(intro.includes(`data-intro="${id}"`) && intro.includes('gb-demo'))
+  assert.ok(purpose && lesson && trace.includes(' → '), id)
+  assert.ok(refs.length && new Set(refs).size === refs.length, id)
+  const html = guidebook.references(id)
+  assert.ok(html.includes('library.html#lesson-' + id))
+  for (const key of refs) {
+    usedSources.add(key)
+    const source = readings.get(key)
+    assert.equal(new URL(source.url).protocol, 'https:')
+    assert.ok(html.includes(source.title) && html.includes(source.url))
+  }
+}
+assert.equal(usedSources.size, readings.size)
+assert.equal(new Set([...readings.values()].map((item) => item.url)).size, readings.size)
+for (const field of ['purpose', 'trace', 'lesson'])
+  assert.equal(new Set([...studyNotes.values()].map((item) => item[field])).size, courseIds.length)
+// l141-25, gru_step(-0.2,0.8,±5). Compare intermediate paths too.
+const retained = guidebook.gru(0.8, -0.2, -5)
+const written = guidebook.gru(0.8, -0.2, 5)
+equalValues(
+  [retained.r, retained.arg, retained.c, retained.p, retained.next],
+  [0.450166, 0.1601328, 0.158778, 0.00669285, 0.7957084],
+)
+equalValues([written.c, written.p, written.next], [0.158778, 0.99330715, 0.16306956])
+assert.equal(guidebook.gru(0, 0, 0).next, 0)
+const resetClosed = guidebook.gru(0.8, -0.2, 0, 0)
+const resetOpen = guidebook.gru(0.8, -0.2, 0, 1)
+equalValues([resetClosed.c, resetOpen.c], [-0.19737532, 0.53704957])
+equalValues([resetClosed.old, resetOpen.old], [0.4, 0.4])
+equalValues([resetClosed.next, resetOpen.next], [0.30131234, 0.66852478])
+assert.ok(close(guidebook.mix(0.72, 0, 0.5).next, 0.36))
+for (const q of [-5, 0, 5]) {
+  const m = guidebook.gru(-0.75, 0.2, q)
+  assert.ok(m.next >= Math.min(-0.75, m.c) && m.next <= Math.max(-0.75, m.c))
+}
+assert.match(charts.render(142, [4, 0, 6, 2]), /y\[2\] = 3 \+ 2 × 2 = 7/)
+assert.match(charts.render(142, [40, 0, 6, 2]), /y\[2\] = 3 \+ 2 × 2 = 7/)
+assert.match(charts.render(142, [40, 1, 6, 2]), /y\[2\] = 3 \+ 2 × 40 = 83/)
+assert.equal(charts.render(142, [6, 2]), charts.render(142, [4, 0, 6, 2]))
+console.log('Worked introductions, readings, GRU and causal filter OK', studyNotes.size, readings.size)
+
+// Exact IDs from the five l251 fixtures. Decode bytes jointly across token boundaries.
+const expectedIds = [
+  [88847],
+  [44196],
+  [54745, 28089, 8341, 11, 11562, 78746, 0],
+  [9468, 99, 222],
+  [15339, 220, 1917],
+]
+assert.equal(guidebook.encoding.length, expectedIds.length)
+for (const [i, [original, tokens]] of guidebook.encoding.entries()) {
+  assert.deepEqual(
+    Array.from(tokens, ([id]) => id),
+    expectedIds[i],
+  )
+  const bytes = tokens.flatMap(([, part]) =>
+    typeof part === 'string' ? [...new TextEncoder().encode(part)] : part,
+  )
+  assert.equal(new TextDecoder('utf-8', { fatal: true }).decode(Uint8Array.from(bytes)), original)
+}

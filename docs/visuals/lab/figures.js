@@ -3316,7 +3316,8 @@ const figures = (() => {
     const { given, inputs, labels, run } = labs[i],
       x = inputValue(i, k),
       r = run(x)
-    const urls = figureSources.get(i)
+    const source =
+      typeof studyNotes === 'undefined' ? figureSources.get(i)[0] : readings.get(studyNotes.get(i).refs[0]).url
     const title = spec.title
     const caption = typeof spec.tip === 'function' ? spec.tip(x, r, i) : spec.tip
     const chart = spec.draw(x, r, i, run)
@@ -3350,7 +3351,7 @@ const figures = (() => {
  <div class="viz-legend">${legend.join(' · ')}</div>
  <div class="viz-foot"><a class="viz-calc" href="${base}#${i}/compare/0/${k}">По шагам при x = ${esc(x)} →</a>
  ${i === 264 ? `<a href="${base}#264/architecture/4/${x}">Открыть слой ${x} в архитектуре →</a>` : ''}
- <span>По теме ${urls.map((u) => `<a href="${esc(u)}" rel="noreferrer" target="_blank">${new URL(u).hostname.replace(/^www\./, '')} ↗</a>`).join(' · ')}</span></div></div>`
+ <span>По теме <a href="${esc(source)}" rel="noreferrer" target="_blank">${new URL(source).hostname.replace(/^www\./, '')} ↗</a></span></div></div>`
   }
   function adjust(container, i, k, base = '') {
     const slider = container.querySelector('.viz-slide input')

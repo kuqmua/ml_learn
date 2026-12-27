@@ -6,7 +6,7 @@ const { pathToFileURL } = require('node:url')
 const fs = require('node:fs')
 function measure(root) {
   const skip =
-    'nav,footer,.chapter.reference,.links-next,.book-side,.appendix,.history,.notation,.term-key,.viz-links,.viz-list,.variants,.control,.at-choices,.at-reset,.viz-slide,.at-range,.scrub,form,.ordinal,.step-tag,.chapter-mark,.eyebrow,.at-head,.quiz button,.crumb,.onward,.book-nav,.ds-switch,.ds-refs,script,style'
+    'nav,footer,.chapter.reference,.links-next,.book-side,.appendix,.history,.notation,.term-key,.viz-links,.viz-list,.variants,.control,.at-choices,.at-reset,.viz-slide,.at-range,.scrub,form,.ordinal,.step-tag,.chapter-mark,.eyebrow,.at-head,.quiz button,.crumb,.onward,.book-nav,.ds-switch,.ds-refs,.gb-reading,script,style'
   const visuals =
     'svg,table,meter,.traceline,.mx-array,.mx-grid,.matrix,.bars,.at-map,.at-index,.at-segments,.at-samples,.ds-circuit,.ds-fan,.ds-layers,.rack,.ribbon,.norm-row,.tt-row,.flow,.memory,.towers,.timeline,.token-line,.nn-diagram'
   let drawings = 0,
@@ -35,7 +35,7 @@ function inspect(root, i, issues) {
     if (a.examples.length < 15) a.examples.push(i + ' ' + detail)
   }
   for (const node of root.querySelectorAll(
-    '.pl-set,.pl-table,.pl-route,.pl-panel,.board.with-chart,.pl-r,.mx-window',
+    '.gb-demo,.gb-demo > div,.gb-reading,.pl-set,.pl-table,.pl-route,.pl-panel,.board.with-chart,.pl-r,.mx-window',
   )) {
     if (node.clientWidth && node.scrollWidth > node.clientWidth + 1)
       report('overflow', node.className + ' ' + node.clientWidth + ' ' + node.scrollWidth)

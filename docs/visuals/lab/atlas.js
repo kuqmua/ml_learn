@@ -2353,6 +2353,7 @@ const atlas = (() => {
   }
   function render(id, asked = read(id)) {
     const { title, defaults, draw } = spec(id)
+    if (id === 142 && defaults.length === 4 && asked.length === 2) asked = [4, 0, ...asked]
     const raw = draw(defaults)
     const state = defaults.slice()
     if (asked.length === defaults.length && asked.every(Number.isFinite)) {

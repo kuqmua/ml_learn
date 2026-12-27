@@ -3,6 +3,62 @@ const { chromium } = require('playwright'),
   assert = require('node:assert/strict')
 const url = require('node:url').pathToFileURL(__dirname + '/index.html').href
 
+async function checkReading(p) {
+  const directory = new URL('library.html', url).href
+  await p.goto(directory + '#lesson-141')
+  const entries = p.locator('#catalog article')
+  assert.equal(await entries.count(), 369)
+  const missing = await entries.evaluateAll((nodes) =>
+    nodes
+      .filter((row) => {
+        const id = Number(row.id.slice(7))
+        const links = [...row.querySelectorAll('li a')].map((a) => a.href)
+        const refs = studyNotes.get(id).refs
+        return (
+          row.querySelector('h3 a').hash !== `#${id}/guide/0/0` ||
+          links.length !== refs.length ||
+          !refs.every((k) => links.includes(readings.get(k).url))
+        )
+      })
+      .map((n) => n.id),
+  )
+  assert.deepEqual(missing, [])
+  for (const width of [320, 350, 1250]) {
+    await p.setViewportSize({ width, height: 800 })
+    assert.equal(await p.evaluate(() => document.documentElement.scrollWidth > innerWidth), false)
+  }
+  const lookup = p.locator('#lookup')
+  await lookup.fill('Engram')
+  assert.ok(await p.locator('#lesson-260').isVisible())
+  await lookup.fill('Cho')
+  assert.ok(await p.locator('#lesson-141').isVisible())
+  await lookup.fill('141')
+  assert.equal(await p.locator('#catalog article:visible').count(), 1)
+  await p.locator('#lesson-141 h3 a').click()
+  const gru = p.locator('[data-atlas="141"]')
+  await gru.waitFor()
+  assert.match(await gru.innerText(), /0\.7957/)
+  await gru.locator('[data-at="0"]').last().focus()
+  await p.keyboard.press('End')
+  assert.equal(await gru.getAttribute('data-settings'), '5,-0.2,0.8')
+  assert.equal(await gru.locator('[data-at="0"]').first().inputValue(), '5')
+  await p.reload()
+  assert.match(await gru.innerText(), /0\.1631/)
+  await gru.locator('[data-reset]').click()
+  assert.equal(await gru.getAttribute('data-settings'), '-5,-0.2,0.8')
+  await p.locator('[data-biblio="141"] > a').click()
+  await p.waitForURL(directory + '#lesson-141')
+  await p.locator('#lesson-142 h3 a').click()
+  const filter = p.locator('[data-atlas="142"]')
+  await filter.locator('input[data-at="0"]').focus()
+  await p.keyboard.press('End')
+  assert.match(await filter.innerText(), /y\[2\] = 3 \+ 2 × 2 = 7/)
+  await filter.locator('button[data-at="1"][data-choice="1"]').click()
+  await p.reload()
+  assert.match(await filter.innerText(), /y\[2\] = 3 \+ 2 × 40 = 83/)
+  console.log('Reading links, search, GRU and causal filter controls OK')
+}
+
 // Exercise the actual delegated event handlers. Reconstruct the drawing from
 // just the URL after every change, including the controls in a selected row.
 async function checkInlineCharts(p) {
@@ -120,6 +176,7 @@ async function checkInlineCharts(p) {
     p.on('console', (e) => {
       if (e.type() === 'error') issues.push(e.text())
     })
+    await checkReading(p)
     await checkInlineCharts(p)
     assert.equal(await p.locator('.grid a').count(), 369)
     assert.equal(await p.locator('.grid strong .term-en[lang=en]').count(), 369)
@@ -309,6 +366,8 @@ async function checkInlineCharts(p) {
           !example.querySelector('.second-case') ||
           !document.querySelector('.viz-legacy svg') ||
           !document.querySelector('.atlas') ||
+          !example.querySelector('.gb .gb-demo') ||
+          !example.querySelector('.gb-reading a[href*="library.html#lesson-"]') ||
           rows.some((li) => !li.dataset.terms || !li.offsetHeight) ||
           [...example.querySelectorAll('.notation dt')].some((dt) => !dt.querySelector('.term-en')) ||
           document.documentElement.scrollWidth > innerWidth
@@ -533,6 +592,11 @@ async function checkInlineCharts(p) {
               throw Error('figure ' + h)
           }
           if (m === 'guide' && !s) {
+            if (
+              !root.querySelector('[data-intro="' + i + '"] .gb-demo') ||
+              !root.querySelector('[data-biblio="' + i + '"] a[href="library.html#lesson-' + i + '"]')
+            )
+              throw Error('sources ' + i)
             if (
               !app.querySelector('h1').textContent.startsWith(num(i)) ||
               app.querySelector('h1 .term-en')?.textContent !== '(' + courseTerms.topics.get(i)[1] + ')'

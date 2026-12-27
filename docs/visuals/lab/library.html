@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="ru" class="lab-ui">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Источники по урокам · ML на Rust</title>
+    <link rel="stylesheet" href="lab.css" />
+    <link rel="stylesheet" href="guidebook.css" />
+  </head>
+  <body class="bibliography">
+    <header>
+      <div><a href="index.html" class="brand">ML на Rust</a><a href="index.html">Оглавление</a></div>
+    </header>
+    <main id="app">
+      <h1>Источники по урокам</h1>
+      <p>
+        Открой урок по названию или выбери материал для чтения. Статьи объясняют метод, документация уточняет
+        реализацию. Числа для ручного счёта подобраны в курсе. Для внешних ссылок нужен интернет.
+      </p>
+      <div class="catalog-search">
+        <label for="lookup">Поиск по номеру, теме, автору или библиотеке</label>
+        <input id="lookup" autocomplete="off" type="search" placeholder="Например, 141, GRU или PyTorch" />
+        <span id="count" role="status"></span>
+      </div>
+      <noscript>Для поиска и списка источников включи JavaScript.</noscript>
+      <div id="catalog"></div>
+    </main>
+    <script src="../ui.js"></script>
+    <script src="map.js"></script>
+    <script src="readings.js"></script>
+    <script src="notes.js"></script>
+    <script src="library.js"></script>
+  </body>
+</html>

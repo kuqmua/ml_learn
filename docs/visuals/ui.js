@@ -1733,6 +1733,12 @@ if (typeof document !== 'undefined' && !document.querySelector('#app')) {
   }
   const search = find('#search')
   if (search) {
+    if (location.port !== '8765') {
+      const reading = document.createElement('a')
+      reading.href = new URL('lab/library.html', document.currentScript.src)
+      reading.textContent = 'Источники по урокам →'
+      find('main > h1 + p').append(' ', reading)
+    }
     // VS Code передаёт путь активного файла относительно корня проекта.
     const path = new URLSearchParams(location.search).get('lesson') || ''
     const folder = path.replaceAll('\\', '/').split('/')[0]
@@ -1828,7 +1834,22 @@ if (typeof document !== 'undefined' && !document.querySelector('#app')) {
     const plateStyle = css.cloneNode()
     plateStyle.href = new URL('plates.css', lab)
     document.head.append(plateStyle)
-    for (const name of ['questions', 'map', 'experiments', 'sources', 'figures', 'atlas', 'plates', 'examples']) {
+    const guideStyle = css.cloneNode()
+    guideStyle.href = new URL('guidebook.css', lab)
+    document.head.append(guideStyle)
+    for (const name of [
+      'questions',
+      'map',
+      'experiments',
+      'sources',
+      'figures',
+      'atlas',
+      'plates',
+      'examples',
+      'readings',
+      'notes',
+      'guidebook',
+    ]) {
       const script = document.createElement('script')
       script.async = false
       script.src = new URL(name + '.js', lab)
@@ -1842,7 +1863,7 @@ if (typeof document !== 'undefined' && !document.querySelector('#app')) {
           introduction.append(question)
           find('.walk').before(introduction)
         }
-      if (name === 'examples')
+      if (name === 'guidebook')
         script.onload = () => {
           figures.attach(find('.viz-legacy'), currentId, new URL('index.html', lab).href)
           const items = [...document.querySelectorAll('main > .example .guide li')]
@@ -1855,7 +1876,10 @@ if (typeof document !== 'undefined' && !document.querySelector('#app')) {
             traces.lesson(currentId) + dependence.render(currentId),
           )
           const parent = find('.matrix-demo') || find('.walk')
-          parent.insertAdjacentHTML(find('.matrix-demo') ? 'afterend' : 'beforebegin', atlas.render(currentId))
+          parent.insertAdjacentHTML(
+            find('.matrix-demo') ? 'afterend' : 'beforebegin',
+            guidebook.intro(currentId) + atlas.render(currentId) + guidebook.references(currentId, lab.href),
+          )
         }
       document.head.append(script)
     }

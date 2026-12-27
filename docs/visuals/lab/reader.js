@@ -93,7 +93,9 @@ function chapterBody({ i, m, k, s }) {
     case 'guide':
       return (
         `<div class="opening"><h2>${esc(mission(i).question)}</h2></div>` +
+        guidebook.intro(i) +
         atlas.render(i) +
+        guidebook.references(i) +
         Array.from({ length: end(i) + 1 }, (_, j) => explanationStep(i, j, j === 2 ? k : 0)).join('')
       )
     case 'architecture':
@@ -180,6 +182,7 @@ function track() {
 }
 function render(jump = true, from = null) {
   const state = readRoute()
+  document.querySelector('.reading-index').href = state ? 'library.html#lesson-' + state.i : 'library.html'
   if (!state) {
     app.removeAttribute('data-lesson')
     menu()
