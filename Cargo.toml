@@ -1,5 +1,6 @@
 [workspace]
 members = [
+    "lesson-cli",
     "lesson-float-comparison",
     "lesson-structure",
     "lesson-datasets",

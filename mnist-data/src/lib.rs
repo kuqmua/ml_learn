@@ -92,7 +92,7 @@ pub fn load_labeled_png_images(images_directory: &std::path::Path) -> Result<Vec
         // Изменяемый список нужен только сбору и сортировке; дальше png_file_paths неизменяемый.
         let png_file_paths: Vec<std::path::PathBuf> = {
             let directory_entries: std::fs::ReadDir = std::fs::read_dir(&digit_directory).map_err(|error: std::io::Error| -> String {
-                format!("{}: {error}. Подготовь PNG: python3 scripts/prepare_mnist.py", digit_directory.display())
+                format!("{}: {error}. Подготовь PNG: cargo datasets mnist", digit_directory.display())
             })?;
             let mut png_file_paths: Vec<std::path::PathBuf> = Vec::new();
             // Типы переменных: directory_entry: Result<std::fs::DirEntry, std::io::Error>.

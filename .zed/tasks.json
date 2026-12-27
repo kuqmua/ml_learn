@@ -1,8 +1,8 @@
 [
   {
     "label": "ML Learn — схема текущего урока",
-    "command": "python3",
-    "args": ["scripts/open_visual.py", "$ZED_RELATIVE_FILE"],
+    "command": "cargo",
+    "args": ["lesson", "--file", "$ZED_RELATIVE_FILE"],
     "cwd": "$ZED_WORKTREE_ROOT",
     "reveal": "no_focus",
     "hide": "on_success",

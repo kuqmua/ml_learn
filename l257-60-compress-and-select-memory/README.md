@@ -5,7 +5,7 @@
 Вспомни [урок 171](../l171-31-calc-probability-weights-by-exponentiating-scores-and-dividing-by-sum/visual.html). Открой [схему этого примера](visual.html) и предскажи результат до запуска.
 
 ```bash
-python3 scripts/lesson.py 257
+cargo lesson 257
 ```
 
 Команда выполняется из корня проекта. [Входные данные](src/main.rs) и [операция с тестом](src/lib.rs) находятся рядом.

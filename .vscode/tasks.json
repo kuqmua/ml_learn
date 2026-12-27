@@ -4,9 +4,8 @@
     {
       "label": "ML Learn — локальный сервер",
       "type": "process",
-      "command": "python3",
-      "windows": { "command": "python" },
-      "args": ["scripts/serve_visuals.py"],
+      "command": "cargo",
+      "args": ["lesson", "--serve"],
       "options": { "cwd": "${workspaceFolder}" },
       "isBackground": true,
       "problemMatcher": {

@@ -5,7 +5,7 @@
 Вспомни [урок 195](../l195-36-rotate-vec-coord-pair-by-token-position/visual.html). Открой [схему этого примера](visual.html) и предскажи результат до запуска.
 
 ```bash
-python3 scripts/lesson.py 256
+cargo lesson 256
 ```
 
 Команда выполняется из корня проекта. [Входные данные](src/main.rs) и [операция с тестом](src/lib.rs) находятся рядом.

@@ -1,0 +1,22 @@
+[package]
+name = "lesson-cli"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[features]
+datasets = ["dep:serde", "dep:csv", "dep:flate2", "dep:png", "dep:sha2", "dep:tempfile", "dep:ureq", "dep:zip"]
+
+[dependencies]
+anyhow = "1"
+serde_json.workspace = true
+serde = { workspace = true, optional = true }
+tiny_http = "0.12"
+wait-timeout = "0.2"
+csv = { version = "1", optional = true }
+flate2 = { version = "1", optional = true }
+png = { workspace = true, optional = true }
+sha2 = { version = "0.10", optional = true }
+tempfile = { version = "3", optional = true }
+ureq = { version = "3", optional = true }
+zip = { version = "9", default-features = false, features = ["deflate"], optional = true }

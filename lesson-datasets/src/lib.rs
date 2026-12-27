@@ -1,5 +1,5 @@
 //! Типизированные записи и воспроизводимое разделение открытых учебных наборов.
-//! Подготовь файлы командой `python3 scripts/prepare_open_datasets.py all`.
+//! Подготовь файлы командой `cargo datasets all`.
 
 pub fn prepared_dataset_path(file_name: &str) -> std::path::PathBuf {
     std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
@@ -13,10 +13,7 @@ fn read_prepared_dataset(path: &std::path::Path) -> std::io::Result<String> {
     std::fs::read_to_string(path).map_err(|error| {
         std::io::Error::new(
             error.kind(),
-            format!(
-                "{}: {error}; подготовь набор командой python3 scripts/prepare_open_datasets.py all",
-                path.display()
-            ),
+            format!("{}: {error}; подготовь набор командой cargo datasets all", path.display()),
         )
     })
 }

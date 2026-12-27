@@ -5,7 +5,7 @@
 Вспомни [урок 157](../l157-29-predict-next-text-piece-from-adjacent-pair-counts/visual.html). Открой [схему этого примера](visual.html) и предскажи результат до запуска.
 
 ```bash
-python3 scripts/lesson.py 260
+cargo lesson 260
 ```
 
 Команда выполняется из корня проекта. [Входные данные](src/main.rs) и [операция с тестом](src/lib.rs) находятся рядом.

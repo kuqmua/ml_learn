@@ -6,9 +6,9 @@
 
 Открой корень проекта и выбери файл урока, например `src/main.rs`. При открытии файла вне урока запуск ведёт к оглавлению.
 
-- **VS Code**. Открой проект в WSL, если он хранится там. В Run and Debug выбери «ML Learn — схема текущего урока» и нажми `Ctrl+F5`. Задача автоматически запускает Python 3 на `127.0.0.1:8765`. Перетащи вкладку [встроенного браузера](https://code.visualstudio.com/docs/debugtest/integrated-browser) вправо. Если старая вкладка `file://` показывает «Forbidden», закрой её и запусти конфигурацию заново. Для остановки сервера выбери `Tasks: Terminate Task` → «ML Learn — локальный сервер».
-- **Zed**. В палитре команд выбери `task: spawn` → «ML Learn — схема текущего урока». Нужен Python 3. При подключении через WSL задача открывает HTML в браузере Windows. Для быстрой команды из Rust-файла можно [назначить Ctrl+Alt+Shift+V](docs/visuals/README.md#zed).
-- **Терминал**. Запусти `python3 scripts/lesson.py 199 --visual`. Для открытия оглавления выполни `python3 scripts/open_visual.py`.
+- **VS Code**. Открой проект в WSL, если он хранится там. В Run and Debug выбери «ML Learn — схема текущего урока» и нажми `Ctrl+F5`. Задача автоматически запускает `cargo lesson --serve` на `127.0.0.1:8765`. Перетащи вкладку [встроенного браузера](https://code.visualstudio.com/docs/debugtest/integrated-browser) вправо. Если старая вкладка `file://` показывает «Forbidden», закрой её и запусти конфигурацию заново. Для остановки сервера выбери `Tasks: Terminate Task` → «ML Learn — локальный сервер».
+- **Zed**. В палитре команд выбери `task: spawn` → «ML Learn — схема текущего урока». При подключении через WSL задача открывает HTML в браузере Windows. Для быстрой команды из Rust-файла можно [назначить Ctrl+Alt+Shift+V](docs/visuals/README.md#zed).
+- **Терминал**. Запусти `cargo lesson 199 --visual`. Для открытия оглавления выполни `cargo lesson --visual`.
 
 Попробуй [сравнение векторов](l007-01-practice-multiplying-coords-vec-lens-and-point-dists/visual.html) или [KV Cache](l199-36-avoid-recomputing-past-context-by-reusing-saved-keys-and-values/visual.html). В разделе «Повторить предыдущие уроки» раскрой нужный пример и нажми «Дальше». Основной расчёт останется на том же шаге. В [финальном уроке](l264-60-trace-deepseek-v41-flash/visual.html) можно выбрать любой из 40 слоёв и посмотреть, откуда он читает память.
 
@@ -18,16 +18,16 @@
 
 Здесь 264 урока на Rust. Начать можно с трёх коротких программ. В первой модель считает пары слов, во второй вычисляет веса позиций, в третьей продолжает последовательность по одному токену. Веса внимания во втором примере вычисляются по заданным векторам, обучение параметров GPT будет в уроке 253.
 
-Нужны Rust с поддержкой edition 2024 и Cargo. При первой сборке Cargo скачает зависимости. Выполняй команды из корня проекта. Для короткого запуска по номеру нужен Python 3 со стандартной библиотекой.
+Нужны Rust с поддержкой edition 2024 и Cargo. При первой сборке Cargo скачает зависимости. Выполняй команды из корня проекта. Команда `cargo lesson` задана в [конфигурации Cargo](.cargo/config.toml). Для первого урока выполни `cargo lesson 1`. Все варианты запуска перечислены в `cargo lesson --help`.
 
 ```bash
-python3 scripts/lesson.py 161
-python3 scripts/lesson.py 173
-python3 scripts/lesson.py 192
-python3 scripts/lesson.py 199 --visual
+cargo lesson 161
+cargo lesson 173
+cargo lesson 192
+cargo lesson 199 --visual
 ```
 
-Без Python можно запустить тот же пример через Cargo.
+Тот же урок можно запустить по полному имени пакета.
 
 ```bash
 cargo run --locked -p l173-31-practice-query-key-matching-and-weighted-sums-of-values
@@ -64,7 +64,7 @@ cargo run --locked -p l173-31-practice-query-key-matching-and-weighted-sums-of-v
 Сначала предскажи результат, запусти пример, измени один вход и объясни разницу. В 224 уроках доступен вопрос с выбором ответа без редактирования кода.
 
 ```bash
-python3 scripts/lesson.py 199 --quiz
+cargo lesson 199 --quiz
 ```
 
 Для остальных заданий открой [самопроверку](SELF_CHECK.md). Отмечай [прогресс](PROGRESS.md) после того, как сможешь объяснить вычисление и повторить его на новых данных.
@@ -72,7 +72,8 @@ python3 scripts/lesson.py 199 --quiz
 ## Проверка проекта
 
 ```bash
-python3 scripts/lesson.py --check
+cargo lesson --check
+cargo test -p lesson-cli --all-features
 cargo test --locked --workspace --exclude l248-53-train-makemore-mlp-with-cutile
 cargo fmt --all -- --check
 ```

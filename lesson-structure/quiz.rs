@@ -11,7 +11,7 @@ pub fn check_choice(question: &str, choices: [&str; 3], saved_answer: Option<usi
         std::io::stdin().read_line(&mut input).expect("не удалось прочитать ответ");
         input.trim().parse().expect("ожидался номер ответа")
     } else {
-        saved_answer.expect("впиши Some(1), Some(2) или Some(3) либо запусти scripts/lesson.py с --quiz")
+        saved_answer.expect("впиши Some(1), Some(2) или Some(3) либо выполни cargo lesson НОМЕР --quiz")
     };
     assert!((1..=choices.len()).contains(&answer), "номер варианта должен быть от 1 до 3");
     assert!(answer == correct, "Проверь свой прогноз на примере из main и попробуй ещё раз.");

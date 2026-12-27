@@ -5,7 +5,7 @@
 Вспомни [урок 199](../l199-36-avoid-recomputing-past-context-by-reusing-saved-keys-and-values/visual.html). Открой [схему этого примера](visual.html) и предскажи результат до запуска.
 
 ```bash
-python3 scripts/lesson.py 255
+cargo lesson 255
 ```
 
 Команда выполняется из корня проекта. [Входные данные](src/main.rs) и [операция с тестом](src/lib.rs) находятся рядом.

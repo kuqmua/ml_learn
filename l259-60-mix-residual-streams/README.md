@@ -5,7 +5,7 @@
 Вспомни [урок 175](../l175-32-calc-output-by-adding-original-input-to-transformed-output/visual.html). Открой [схему этого примера](visual.html) и предскажи результат до запуска.
 
 ```bash
-python3 scripts/lesson.py 259
+cargo lesson 259
 ```
 
 Команда выполняется из корня проекта. [Входные данные](src/main.rs) и [операция с тестом](src/lib.rs) находятся рядом.

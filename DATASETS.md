@@ -3,13 +3,13 @@
 Из корня workspace выполни две команды:
 
 ```bash
-python3 scripts/prepare_open_datasets.py all
+cargo datasets all
 cargo run -p lesson-datasets --example iris_classification
 ```
 
-Скрипт использует только стандартную библиотеку Python. Он скачивает официальные ZIP-файлы UCI, сверяет SHA-256, проверяет число строк и создаёт файлы с постоянной схемой в `datasets/processed/`. Повторный запуск использует проверенный архив из `datasets/raw/`. Папка `datasets/` исключена из Git. Если контрольная сумма не совпадает, скрипт останавливается до использования данных.
+Утилита на Rust скачивает официальные ZIP-файлы UCI, сверяет SHA-256, проверяет число строк и создаёт файлы с постоянной схемой в `datasets/processed/`. Повторный запуск использует проверенный архив из `datasets/raw/`. Папка `datasets/` исключена из Git. Если контрольная сумма не совпадает, утилита останавливается до использования данных.
 
-Можно скачать только нужный набор: `python3 scripts/prepare_open_datasets.py iris`, `wine_quality_red` или `sms_spam`. После подготовки сеть не нужна для запуска Rust-примеров. Для работы с собственным файлом используй функции `load_*_from_path` из пакета `lesson-datasets`.
+Можно скачать только нужный набор: `cargo datasets iris`, `wine_quality_red` или `sms_spam`. После подготовки сеть не нужна для запуска Rust-примеров. Для работы с собственным файлом используй функции `load_*_from_path` из пакета `lesson-datasets`.
 
 ## Выбор набора
 
@@ -22,7 +22,7 @@ cargo run -p lesson-datasets --example iris_classification
 ### Iris: классификация и геометрия
 
 ```bash
-python3 scripts/prepare_open_datasets.py iris
+cargo datasets iris
 cargo run -p lesson-datasets --example iris_classification
 ```
 
@@ -33,7 +33,7 @@ cargo run -p lesson-datasets --example iris_classification
 ### Wine Quality: регрессия
 
 ```bash
-python3 scripts/prepare_open_datasets.py wine_quality_red
+cargo datasets wine_quality_red
 cargo run -p lesson-datasets --example wine_quality_regression
 ```
 
@@ -44,7 +44,7 @@ cargo run -p lesson-datasets --example wine_quality_regression
 ### SMS Spam: текст и несбалансированные классы
 
 ```bash
-python3 scripts/prepare_open_datasets.py sms_spam
+cargo datasets sms_spam
 cargo run -p lesson-datasets --example sms_spam_classification
 ```
 
@@ -85,7 +85,7 @@ let training_features: Vec<[f64; 4]> = split.training_indices.iter()
 [Урок 243](l243-48-classify-mnist-digits-by-nearest-class-mean/README.md) загружает настоящие изображения, обучает классификатор по средним изображениям классов, вычисляет accuracy и печатает матрицу ошибок. Подготовка отдельно от трёх наборов UCI:
 
 ```bash
-python3 scripts/prepare_mnist.py
+cargo datasets mnist
 cargo run --release -p l243-48-classify-mnist-digits-by-nearest-class-mean
 ```
 
@@ -93,7 +93,7 @@ cargo run --release -p l243-48-classify-mnist-digits-by-nearest-class-mean
 
 ### Просмотр MNIST в PNG
 
-Команда `python3 scripts/prepare_mnist.py` также создаёт все 70 000 изображений PNG в `datasets/png/mnist/`: `train/0/` … `train/9/` и `test/0/` … `test/9/`. Имя папки — правильная цифра, имя файла — индекс в исходном наборе (например, `train/5/00000.png`). Открой папку в файловом менеджере и включи миниатюры или открой любой PNG просмотрщиком. Изображения сохраняют исходные 28×28 пикселей и оттенки серого; для крупного просмотра увеличь масштаб. Rust-урок читает эти PNG напрямую и берёт метки из папок 0–9; IDX при запуске урока не нужны.
+Команда `cargo datasets mnist` также создаёт все 70 000 изображений PNG в `datasets/png/mnist/`: `train/0/` … `train/9/` и `test/0/` … `test/9/`. Имя папки — правильная цифра, имя файла — индекс в исходном наборе (например, `train/5/00000.png`). Открой папку в файловом менеджере и включи миниатюры или открой любой PNG просмотрщиком. Изображения сохраняют исходные 28×28 пикселей и оттенки серого; для крупного просмотра увеличь масштаб. Rust-урок читает эти PNG напрямую и берёт метки из папок 0–9; IDX при запуске урока не нужны.
 
 ## Следующие уроки на PNG MNIST
 

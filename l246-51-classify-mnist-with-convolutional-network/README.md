@@ -21,7 +21,7 @@
 Из папки урока:
 
 ```bash
-python3 ../scripts/prepare_mnist.py
+cargo datasets mnist
 cargo run
 ```
 

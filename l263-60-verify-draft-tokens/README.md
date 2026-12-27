@@ -5,7 +5,7 @@
 Вспомни [урок 192](../l192-35-convert-text-identifiers-to-context-then-to-next-token-scores/visual.html). Открой [схему этого примера](visual.html) и предскажи результат до запуска.
 
 ```bash
-python3 scripts/lesson.py 263
+cargo lesson 263
 ```
 
 Команда выполняется из корня проекта. [Входные данные](src/main.rs) и [операция с тестом](src/lib.rs) находятся рядом.
