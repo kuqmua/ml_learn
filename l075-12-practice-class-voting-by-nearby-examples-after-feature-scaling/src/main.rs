@@ -6,7 +6,7 @@ fn main() {
     /// Возводим число в квадрат обычным умножением.
     /// Вместо этой учебной обёртки можно написать `value * value` или `value.powi(2)`.
     /// Само умножение не обязательно медленнее библиотечного метода.
-    fn calc_square_by_multiplying_number_by_itself(value: f64) -> f64 {
+    fn square(value: f64) -> f64 {
         value * value
     }
 
@@ -22,13 +22,7 @@ fn main() {
             let query_point: [f64; 2] = [1.8, 2.1];
             let mut nearest_neighbor_vote_uses_selected_count: Vec<(f64, bool)> = training_examples
                 .iter()
-                .map(|&(features, target)| {
-                    (
-                        (calc_square_by_multiplying_number_by_itself(features[0] - query_point[0])
-                            + calc_square_by_multiplying_number_by_itself(features[1] - query_point[1])),
-                        target,
-                    )
-                })
+                .map(|&(features, target)| ((square(features[0] - query_point[0]) + square(features[1] - query_point[1])), target))
                 .collect();
 
             nearest_neighbor_vote_uses_selected_count.sort_by(|left_neighbor, right_neighbor| left_neighbor.0.total_cmp(&right_neighbor.0));
@@ -49,9 +43,14 @@ fn main() {
     for scales in [[1.0_f64, 1.0], [1.0, 1000.0]] {
         let mut distances: Vec<_> = examples
             .iter()
-            .map(|(p, y)| (((p[0] - query[0]) / scales[0]).powi(2) + ((p[1] - query[1]) / scales[1]).powi(2), *y))
+            .map(|(point, label)| {
+                (
+                    ((point[0] - query[0]) / scales[0]).powi(2) + ((point[1] - query[1]) / scales[1]).powi(2),
+                    *label,
+                )
+            })
             .collect();
-        distances.sort_by(|a, b| a.0.total_cmp(&b.0));
+        distances.sort_by(|left, right| left.0.total_cmp(&right.0));
         let prediction = distances[0].1;
         println!("Масштабы={scales:?}, соседи={distances:?}, класс ближайшего={prediction}");
         assert_eq!(prediction, scales[1] == 1.0);

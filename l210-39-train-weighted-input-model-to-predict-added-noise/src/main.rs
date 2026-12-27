@@ -1,9 +1,9 @@
 // Урок 210. Обучаем предсказатель шума по одному зашумлённому значению.
 // Чистый сигнал нужен для создания учебных пар, но не передаётся модели при прогнозе.
-use l209_39_calc_noisy_signal_by_mixing_signal_and_noise_using_square_roots_of_variance_shares::calc_noisy_signal_by_mixing_signal_and_noise_using_square_roots_of_variance_shares;
+use l209_39_calc_noisy_signal_by_mixing_signal_and_noise_using_square_roots_of_variance_shares::mix_signal_with_noise;
 
 fn main() {
-    let mix = |clean, noise| calc_noisy_signal_by_mixing_signal_and_noise_using_square_roots_of_variance_shares(clean, noise, 0.64).unwrap();
+    let mix = |clean, noise| mix_signal_with_noise(clean, noise, 0.64).unwrap();
     let mut training = Vec::new();
     for clean in [-1.0, 0.0, 1.0] {
         for noise in [-1.0, 0.0, 1.0] {

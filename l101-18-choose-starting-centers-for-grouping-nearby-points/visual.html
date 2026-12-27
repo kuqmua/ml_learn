@@ -7,7 +7,7 @@
 <progress max="366" value="101"></progress>
 <small>Урок 101 / Валидация, кластеры и PCA</small>
 <h1>Начальные центры</h1>
-<div class="example">
+<div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>Кластер</dt><dd>Группа похожих точек. В k-means число k задаёт количество групп.</dd></dl></details>
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
@@ -16,6 +16,7 @@
 <ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>Проверим, как стартовые центры влияют на первое назначение групп.</p></li><li data-stage="0"><small>2 · Расчёт</small><p>При центрах 0 и 1 точка 5 ближе к 1. Туда же попадёт 6.</p><div class="matrix"><div class="row"><span class="cell">5 − 0</span><span class="cell">5 − 1</span></div><div class="row"><span class="cell" style="background:rgba(34,138,130,0.275)">5</span><span class="focus">4</span></div></div></li><li data-stage="0"><small>3 · Расчёт</small><p>При центрах 0 и 5 точка 1 ближе к 0. Точки 5 и 6 идут вместе.</p></li><li data-stage="1"><small>4 · Проверь себя</small><p>Как изменились размеры групп?</p></li><li data-stage="2"><small>5 · Объяснение</small><p>Сначала 1 и 3, затем 2 и 2. Это только первое распределение до пересчёта центров.</p></li></ol></div>
 <aside>Старт в разных скоплениях сразу разделяет эту выборку.</aside>
 </div>
+
 
 
 <footer><code>cargo lesson 101</code><a href="src/main.rs">Пример на Rust</a></footer>

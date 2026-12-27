@@ -5,33 +5,33 @@ use l018_03_estimate_derivative_from_two_nearby_function_values::estimate_deriva
 use lesson_float_comparison::check_f64_eq_1e_minus_8;
 
 fn main() {
-    let loss = |x: f64| (x - 3.0).powi(2);
+    let loss = |input: f64| (input - 3.0).powi(2);
     let step = 0.001;
     // Слева от минимума производная отрицательна, в минимуме ноль, справа положительна.
-    for x in [0.0, 3.0, 6.0] {
-        let left_output = loss(x - step);
-        let right_output = loss(x + step);
-        let derivative = estimate_derivative_from_two_nearby_function_values(loss, x, step);
-        let expected = 2.0 * (x - 3.0);
-        println!("x={x}: ошибка={}, слева={left_output}, справа={right_output}", loss(x));
+    for input in [0.0, 3.0, 6.0] {
+        let left_output = loss(input - step);
+        let right_output = loss(input + step);
+        let derivative = estimate_derivative_from_two_nearby_function_values(loss, input, step);
+        let expected = 2.0 * (input - 3.0);
+        println!("x={input}: ошибка={}, слева={left_output}, справа={right_output}", loss(input));
         println!("Производная: ({right_output} - {left_output}) / (2 * {step}) = {derivative}; по формуле {expected}");
         assert!(check_f64_eq_1e_minus_8(derivative, expected));
     }
     // Та же функция принимает другие вычисления: постоянный ответ и прямую.
     let constant_derivative = estimate_derivative_from_two_nearby_function_values(|_| 7.0, 2.0, step);
-    let line_derivative = estimate_derivative_from_two_nearby_function_values(|x| 4.0 * x + 1.0, 2.0, step);
+    let line_derivative = estimate_derivative_from_two_nearby_function_values(|input| 4.0 * input + 1.0, 2.0, step);
     assert!(check_f64_eq_1e_minus_8(constant_derivative, 0.0));
     assert!(check_f64_eq_1e_minus_8(line_derivative, 4.0));
     println!("Постоянная 7: производная {constant_derivative}; прямая 4*x+1: {line_derivative}");
 
     // Для x² центральная разность случайно точна без учёта округления.
     // На x³ видно приближение: оценка равна 3*x² + step², а производная — 3*x².
-    let cube = |x: f64| x.powi(3);
-    let x: f64 = 2.0;
-    let expected = 3.0 * x.powi(2);
+    let cube = |input: f64| input.powi(3);
+    let input: f64 = 2.0;
+    let expected = 3.0 * input.powi(2);
     let mut previous_error = f64::INFINITY;
     for step in [1.0, 0.1, 0.001] {
-        let estimate = estimate_derivative_from_two_nearby_function_values(cube, x, step);
+        let estimate = estimate_derivative_from_two_nearby_function_values(cube, input, step);
         let error = (estimate - expected).abs();
         println!("x³ при x=2, шаг={step}: оценка={estimate}, точная производная={expected}, погрешность={error}");
         assert!(check_f64_eq_1e_minus_8(estimate, expected + step * step));
@@ -39,11 +39,11 @@ fn main() {
         previous_error = error;
     }
     let tiny_step = 1e-20;
-    let estimate = estimate_derivative_from_two_nearby_function_values(cube, x, tiny_step);
-    assert_eq!(x + tiny_step, x);
-    assert_eq!(x - tiny_step, x);
+    let estimate = estimate_derivative_from_two_nearby_function_values(cube, input, tiny_step);
+    assert_eq!(input + tiny_step, input);
+    assert_eq!(input - tiny_step, input);
     assert_eq!(estimate, 0.0);
-    println!("Шаг 1e-20: обе точки округлились до {x}; оценка {estimate} вместо {expected}.");
+    println!("Шаг 1e-20: обе точки округлились до {input}; оценка {estimate} вместо {expected}.");
 
     // Применение: один шаг уменьшения ошибки с численно вычисленной производной.
     let mut parameter = 0.0;

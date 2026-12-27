@@ -1,6 +1,6 @@
-use l030_06_calc_mean_by_summing_values_and_dividing_by_count::calc_mean_by_summing_values_and_dividing_by_count;
-use l050_09_calc_mean_squared_error_by_summing_squared_errors_and_dividing_by_count::calc_mean_squared_error_by_summing_squared_errors_and_dividing_by_count;
-use l051_09_calc_mean_absolute_error_by_summing_absolute_errors_and_dividing_by_count::calc_mean_absolute_error_by_summing_absolute_errors_and_dividing_by_count;
+use l030_06_calc_mean_by_summing_values_and_dividing_by_count::arithmetic_mean;
+use l050_09_calc_mean_squared_error_by_summing_squared_errors_and_dividing_by_count::mean_squared_error;
+use l051_09_calc_mean_absolute_error_by_summing_absolute_errors_and_dividing_by_count::mean_absolute_error;
 
 fn report_error(
     records: &[lesson_datasets::WineQualityRedRecord],
@@ -13,10 +13,10 @@ fn report_error(
     let baseline = vec![baseline_quality; indices.len()];
     let predictions: Vec<f64> = indices.iter().map(|&index| slope * records[index].features[10] + intercept).collect();
     let _ = (
-        &(calc_mean_absolute_error_by_summing_absolute_errors_and_dividing_by_count(&targets, &baseline)?),
-        &(calc_mean_squared_error_by_summing_squared_errors_and_dividing_by_count(&targets, &baseline)?),
-        &(calc_mean_absolute_error_by_summing_absolute_errors_and_dividing_by_count(&targets, &predictions)?),
-        &(calc_mean_squared_error_by_summing_squared_errors_and_dividing_by_count(&targets, &predictions)?),
+        &(mean_absolute_error(&targets, &baseline)?),
+        &(mean_squared_error(&targets, &baseline)?),
+        &(mean_absolute_error(&targets, &predictions)?),
+        &(mean_squared_error(&targets, &predictions)?),
     );
     Ok(())
 }
@@ -26,8 +26,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let split = lesson_datasets::split_indices(records.len(), 42)?;
     let training_targets: Vec<f64> = split.training_indices.iter().map(|&index| records[index].quality).collect();
     let training_alcohol: Vec<f64> = split.training_indices.iter().map(|&index| records[index].features[10]).collect();
-    let target_mean = calc_mean_by_summing_values_and_dividing_by_count(&training_targets)?;
-    let alcohol_mean = calc_mean_by_summing_values_and_dividing_by_count(&training_alcohol)?;
+    let target_mean = arithmetic_mean(&training_targets)?;
+    let alcohol_mean = arithmetic_mean(&training_alcohol)?;
     let covariance: f64 = training_alcohol
         .iter()
         .zip(&training_targets)

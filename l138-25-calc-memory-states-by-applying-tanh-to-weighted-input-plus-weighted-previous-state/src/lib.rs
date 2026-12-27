@@ -5,11 +5,7 @@
 /// Состояния простой рекуррентной сети: h = tanh(input_weight·x + recurrent_weight·h_previous), начиная с h = 0.
 /// Возвращает по одному состоянию на каждый вход; длина последовательности задаётся вызывающим кодом.
 
-pub fn calc_memory_states_by_applying_tanh_to_weighted_input_plus_weighted_previous_state(
-    input_sequence: &[f64],
-    input_weight: f64,
-    recurrent_weight: f64,
-) -> Vec<f64> {
+pub fn recurrent_states(input_sequence: &[f64], input_weight: f64, recurrent_weight: f64) -> Vec<f64> {
     let mut memory_state_bounded_between_minus_1_and_1: f64 = 0.0;
     input_sequence
         .iter()
@@ -24,8 +20,8 @@ mod tests {
     #[test]
     fn future_does_not_change_past() {
         assert_eq!(
-            super::calc_memory_states_by_applying_tanh_to_weighted_input_plus_weighted_previous_state(&[1.0, 2.0], 0.4, 0.6),
-            super::calc_memory_states_by_applying_tanh_to_weighted_input_plus_weighted_previous_state(&[1.0, 2.0, 999.0], 0.4, 0.6,)[..2]
+            super::recurrent_states(&[1.0, 2.0], 0.4, 0.6),
+            super::recurrent_states(&[1.0, 2.0, 999.0], 0.4, 0.6,)[..2]
         );
     }
 }

@@ -9,9 +9,9 @@ fn main() {
     let input = [1., 3.];
     let branch = |_state: [f64; 2]| [0.; 2];
     let add = |update: [f64; 2]| [input[0] + update[0], input[1] + update[1]];
-    let pre = add(branch(normalize(input)));
-    let post = normalize(add(branch(input)));
-    println!("До {pre:?}, после {post:?}");
-    assert_eq!(pre, input);
-    assert_eq!(post, [-1., 1.]);
+    let normalized_before = add(branch(normalize(input)));
+    let normalized_after = normalize(add(branch(input)));
+    println!("До {normalized_before:?}, после {normalized_after:?}");
+    assert_eq!(normalized_before, input);
+    assert_eq!(normalized_after, [-1., 1.]);
 }

@@ -7,7 +7,7 @@ fn main() {
         let found: Vec<_> = documents
             .iter()
             .filter(|(_, text)| text.split_whitespace().any(|word| word == query))
-            .map(|(id, _)| *id)
+            .map(|(document_index, _)| *document_index)
             .collect();
         println!("Запрос={query:?}, найдено={found:?}");
         if query == "cargo" {

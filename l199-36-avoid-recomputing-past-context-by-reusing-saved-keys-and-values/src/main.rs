@@ -4,7 +4,7 @@
 use lesson_float_comparison::check_f64_eq_1e_minus_12;
 
 use l173_31_practice_query_key_matching_and_weighted_sums_of_values::attention_for_prefix;
-use l187_35_calc_past_context_by_summing_current_and_past_values_weighted_by_query_key_matches::calc_past_context_by_summing_current_and_past_values_weighted_by_query_key_matches;
+use l187_35_calc_past_context_by_summing_current_and_past_values_weighted_by_query_key_matches::causal_context;
 
 fn main() {
     // Здесь Q, K и V уже вычислены. Строка соответствует одной позиции.
@@ -37,9 +37,7 @@ fn check_cached_attention<const DIMENSION: usize>(queries: &[[f64; DIMENSION]], 
     for position in 0..queries.len() {
         let context = cache.step(queries[position], keys[position], values[position]);
         // Эталон из урока 187 нужен только для проверки. Пересчитываем весь доступный префикс.
-        let reference =
-            calc_past_context_by_summing_current_and_past_values_weighted_by_query_key_matches(&queries[..=position], &keys[..=position], &values[..=position])
-                .unwrap();
+        let reference = causal_context(&queries[..=position], &keys[..=position], &values[..=position]).unwrap();
         assert_eq!(cache.keys.len(), position + 1);
         assert_eq!(cache.values.len(), position + 1);
         for (actual, expected) in context.iter().zip(reference[position]) {

@@ -7,7 +7,7 @@
 <progress max="366" value="110"></progress>
 <small>Урок 110 / Граф вычислений и нейросети</small>
 <h1>Прямой проход по графу</h1>
-<div class="example">
+<div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>x</dt><dd>Входное число. В коде оно называется input.</dd></dl></details>
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
@@ -16,6 +16,7 @@
 <ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>В графе вычислений один результат можно использовать несколько раз.</p></li><li data-stage="0"><small>2 · Расчёт</small><p>Вход 2 умножаем сам на себя и запоминаем 4.</p><div class="matrix"><div class="row"><span class="cell" style="background:rgba(34,138,130,0.160)">2</span><span class="cell">×</span><span class="cell" style="background:rgba(34,138,130,0.160)">2</span><span class="cell">=</span><span class="focus">4</span></div></div></li><li data-stage="0"><small>3 · Расчёт</small><p>Обе стрелки к сложению указывают на эту четвёрку.</p></li><li data-stage="1"><small>4 · Проверь себя</small><p>Сколько раз нужно вычислять квадрат?</p></li><li data-stage="2"><small>5 · Объяснение</small><p>Один раз. Значение читаем дважды и получаем 4 + 4 = 8.</p></li></ol></div>
 <aside>Квадрат нужен двум ветвям. Вычислить его достаточно один раз.</aside>
 </div>
+
 
 
 <footer><code>cargo lesson 110</code><a href="src/main.rs">Пример на Rust</a></footer>

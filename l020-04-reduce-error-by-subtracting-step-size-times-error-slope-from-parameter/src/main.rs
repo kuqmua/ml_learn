@@ -6,20 +6,20 @@ fn main() {
     let initial_parameter: f64 = 0.0;
     let loss = |value: f64| (value - 3.0).powi(2);
     let slope = 2.0 * (initial_parameter - 3.0);
-    for rate in [0.1, 1.0, 2.0] {
+    for learning_rate in [0.1, 1.0, 2.0] {
         // Каждый опыт начинается заново с 0; это сравнение скоростей, не три шага подряд.
         let mut parameter = initial_parameter;
         let before = loss(parameter);
-        parameter -= rate * slope;
+        parameter -= learning_rate * slope;
         let after = loss(parameter);
-        println!("Размер шага={rate}: параметр {initial_parameter} -> {parameter}; ошибка {before} -> {after}");
-        if rate == 0.1 {
+        println!("Размер шага={learning_rate}: параметр {initial_parameter} -> {parameter}; ошибка {before} -> {after}");
+        if learning_rate == 0.1 {
             assert!(after < before);
         }
-        if rate == 1.0 {
+        if learning_rate == 1.0 {
             assert_eq!(after, before);
         }
-        if rate == 2.0 {
+        if learning_rate == 2.0 {
             assert!(after > before);
         }
     }

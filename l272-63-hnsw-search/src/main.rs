@@ -2,11 +2,11 @@
 fn search(width: usize) -> usize {
     assert!(width > 0);
     let points = [0_i32, 4, 8, 5];
-    let distance = |id: usize| (points[id] - 5).pow(2);
+    let distance = |node_index: usize| (points[node_index] - 5).pow(2);
     let upper: [&[usize]; 4] = [&[1], &[0], &[], &[]];
     let lower: [&[usize]; 4] = [&[1], &[0, 2], &[1, 3], &[2]];
     let mut entry = 0;
-    while let Some(&next) = upper[entry].iter().find(|&&id| distance(id) < distance(entry)) {
+    while let Some(&next) = upper[entry].iter().find(|&&node_index| distance(node_index) < distance(entry)) {
         entry = next;
     }
     println!("Верхний слой → ID {entry}");
@@ -15,7 +15,7 @@ fn search(width: usize) -> usize {
     let mut frontier = vec![entry];
     let mut best = vec![entry];
     while !frontier.is_empty() {
-        frontier.sort_by_key(|&id| std::cmp::Reverse(distance(id)));
+        frontier.sort_by_key(|&node_index| std::cmp::Reverse(distance(node_index)));
         let current = frontier.pop().unwrap();
         if distance(current) > distance(*best.last().unwrap()) {
             break;
@@ -27,7 +27,7 @@ fn search(width: usize) -> usize {
             if best.len() < width || distance(neighbor) < distance(*best.last().unwrap()) {
                 frontier.push(neighbor);
                 best.push(neighbor);
-                best.sort_by_key(|&id| distance(id));
+                best.sort_by_key(|&node_index| distance(node_index));
                 best.truncate(width);
             }
         }

@@ -10,11 +10,10 @@
 use l148_27_train_text_tokenizer_by_repeatedly_merging_most_frequent_adjacent_pair::BytePairEncoding;
 
 fn main() {
-    let model: BytePairEncoding =
-        BytePairEncoding::train_text_tokenizer_by_repeatedly_merging_most_frequent_adjacent_pair(&["кот спит", "кот ест", "пёс спит"], 24);
+    let model: BytePairEncoding = BytePairEncoding::train_tokenizer(&["кот спит", "кот ест", "пёс спит"], 24);
     let unseen: &str = "кот 🐈 спит";
 
-    let identifiers = model.encode_text_as_token_identifiers_by_converting_bytes_and_applying_learned_merges(unseen);
+    let identifiers = model.encode_text(unseen);
     let restored = model.restore_text_by_joining_token_bytes_and_decoding_them(&identifiers).unwrap();
     println!("{unseen:?} → {identifiers:?} → {restored:?}");
     assert_eq!(restored, unseen);

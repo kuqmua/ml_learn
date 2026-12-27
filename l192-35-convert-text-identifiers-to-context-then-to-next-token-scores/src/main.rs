@@ -7,14 +7,14 @@
 //   словаря.
 // Собираем токены, позиции, причинное внимание и выходные логиты в один decoder-only проход.
 
-use l192_35_convert_text_identifiers_to_context_then_to_next_token_scores::convert_text_identifiers_to_context_then_to_next_token_scores;
+use l192_35_convert_text_identifiers_to_context_then_to_next_token_scores::next_token_scores;
 
 fn main() {
     // Маленький словарь из урока 191. Веса заданы вручную, осмысленного текста не ожидаем.
     let mut prefix = vec![0, 1];
     let mut previous_scores = Vec::new();
     for step in 1..=3 {
-        let scores = convert_text_identifiers_to_context_then_to_next_token_scores(&prefix);
+        let scores = next_token_scores(&prefix);
         // Новый токен не может изменить логиты уже обработанных позиций.
         assert_eq!(scores[..previous_scores.len()], previous_scores);
         let last = scores.last().expect("для продолжения нужен хотя бы один токен");

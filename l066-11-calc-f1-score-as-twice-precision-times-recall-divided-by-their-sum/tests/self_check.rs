@@ -6,7 +6,7 @@ mod quiz;
 #[test]
 #[ignore = "заполни ответ в tests/self_check.rs и запусти тест с --ignored --nocapture"]
 fn choose_correct_check_for_lesson() {
-    let question: &str = "Посчитай F1 для correct_pos_prediction_share=1 и actual_pos_detection_share=0.5.";
+    let question: &str = "Посчитай F1 для precision=1 и recall=0.5.";
     let choices: [&str; 3] = [
         "Объясни, почему полнота снизилась даже при неизменном числе положительных прогнозов.",
         "Проверь, что идеальное ранжирование даёт ROC-AUC 1, а обратное — 0.",

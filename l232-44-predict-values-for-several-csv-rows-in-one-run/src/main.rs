@@ -3,9 +3,9 @@
 
 fn main() {
     let features = [1.0, 2.0, 3.0];
-    let predictions = features.map(|x| 2.0 * x + 1.0);
-    for (rows_index, (x, y)) in features.iter().zip(predictions).enumerate() {
-        println!("Строка {}: вход={x}, прогноз={y}", rows_index + 1);
+    let predictions = features.map(|feature| 2.0 * feature + 1.0);
+    for (rows_index, (feature, prediction)) in features.iter().zip(predictions).enumerate() {
+        println!("Строка {}: вход={feature}, прогноз={prediction}", rows_index + 1);
     }
     assert_eq!(predictions, [3.0, 5.0, 7.0]);
 }

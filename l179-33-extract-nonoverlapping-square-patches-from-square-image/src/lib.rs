@@ -4,8 +4,8 @@
 /// Сторона патча задаётся во время выполнения: число патчей и пикселей в каждом из них
 /// зависит от `side`, поэтому результат хранится в векторах.
 
-pub fn extract_nonoverlapping_square_patches_from_square_image<const N: usize>(image: &[[f64; N]; N], side: usize) -> Result<Vec<Vec<f64>>, &'static str> {
-    let height: usize = N;
+pub fn extract_square_patches<const IMAGE_SIDE: usize>(image: &[[f64; IMAGE_SIDE]; IMAGE_SIDE], side: usize) -> Result<Vec<Vec<f64>>, &'static str> {
+    let height: usize = IMAGE_SIDE;
     if side == 0 || height == 0 || height % side != 0 {
         return Err("изображение должно быть непустым, а положительный размер патча — делить его сторону");
     }
@@ -28,12 +28,9 @@ mod tests {
     fn image_blocks_are_read_row_by_row() {
         let image: [[f64; 2]; 2] = [[1.0, 2.0], [3.0, 4.0]];
         assert_eq!(
-            super::extract_nonoverlapping_square_patches_from_square_image(&image, 1).unwrap(),
+            super::extract_square_patches(&image, 1).unwrap(),
             vec![vec![1.0], vec![2.0], vec![3.0], vec![4.0]]
         );
-        assert_eq!(
-            super::extract_nonoverlapping_square_patches_from_square_image(&image, 2).unwrap(),
-            vec![vec![1.0, 2.0, 3.0, 4.0]]
-        );
+        assert_eq!(super::extract_square_patches(&image, 2).unwrap(), vec![vec![1.0, 2.0, 3.0, 4.0]]);
     }
 }

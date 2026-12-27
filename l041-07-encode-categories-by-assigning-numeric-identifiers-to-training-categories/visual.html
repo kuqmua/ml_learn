@@ -7,7 +7,7 @@
 <progress max="366" value="41"></progress>
 <small>Урок 041 / Данные и воспроизводимость</small>
 <h1>Словарь категорий</h1>
-<div class="example">
+<div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>ID</dt><dd>Номер или метка, по которой можно найти объект. Например, номер токена указывает строку в таблице его векторов.</dd></dl></details>
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
@@ -16,6 +16,7 @@
 <ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>Кодируем цвет одним номером. Номер 0 заранее оставляем для неизвестных значений.</p></li><li data-stage="0"><small>2 · Расчёт</small><p>Красный получает 1, синий 2. Повторный красный сохраняет 1.</p><div class="matrix"><div class="row"><span class="cell">red</span><span class="cell">blue</span><span class="cell">red</span></div><div class="row"><span class="cell" style="background:rgba(34,138,130,0.160)">1</span><span class="cell" style="background:rgba(34,138,130,0.275)">2</span><span class="focus">1</span></div></div></li><li data-stage="0"><small>3 · Расчёт</small><p>На проверке ищем синий и зелёный в готовом словаре.</p></li><li data-stage="1"><small>4 · Проверь себя</small><p>Какой номер у зелёного, которого не было при обучении?</p></li><li data-stage="2"><small>5 · Объяснение</small><p>Синий получает 2, зелёный — резервный 0. Словарь остаётся прежним.</p></li></ol></div>
 <aside>Неизвестный цвет получает зарезервированный ID.</aside>
 </div>
+
 
 
 <footer><code>cargo lesson 41</code><a href="src/main.rs">Пример на Rust</a></footer>

@@ -27,8 +27,8 @@ fn main() {
         targets
             .iter()
             .enumerate()
-            .map(|(i, &target)| {
-                let prediction = (sum + 0.5) / (i + 1) as f64;
+            .map(|(example_index, &target)| {
+                let prediction = (sum + 0.5) / (example_index + 1) as f64;
                 let error = prediction - target;
                 sum += target;
                 error

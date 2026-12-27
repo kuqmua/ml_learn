@@ -4,7 +4,9 @@
 
 fn main() {
     let parse_seed = |value: Option<&str>| -> Result<u64, &'static str> {
-        value.map(|s| s.parse().map_err(|_| "seed должен быть неотрицательным целым")).unwrap_or(Ok(42))
+        value
+            .map(|seed_text| seed_text.parse().map_err(|_| "seed должен быть неотрицательным целым"))
+            .unwrap_or(Ok(42))
     };
     for input in [None, Some("7"), Some("oops")] {
         println!("Аргумент {input:?}: {:?}", parse_seed(input));

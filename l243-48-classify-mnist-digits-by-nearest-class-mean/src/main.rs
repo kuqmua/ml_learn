@@ -33,17 +33,17 @@ fn main() -> Result<(), String> {
     // У каждой цифры своё именованное поле. T задаёт содержимое поля:
     // usize для счётчика, [f64; 784] для суммы яркостей или среднего изображения.
     #[derive(Debug)]
-    struct DataByDigit<T> {
-        zero: T,
-        one: T,
-        two: T,
-        three: T,
-        four: T,
-        five: T,
-        six: T,
-        seven: T,
-        eight: T,
-        nine: T,
+    struct DataByDigit<Value> {
+        zero: Value,
+        one: Value,
+        two: Value,
+        three: Value,
+        four: Value,
+        five: Value,
+        six: Value,
+        seven: Value,
+        eight: Value,
+        nine: Value,
     }
 
     // Общий путь к PNG задаётся в mnist_data; аргументы запуска не требуются.

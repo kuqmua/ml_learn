@@ -2,7 +2,7 @@
 // Запишем уравнения коротко:
 //   a*x + b*y = u
 //   c*x + d*y = v
-// Здесь a, b — row1_coef1, row1_coef2; c, d — row2_coef1, row2_coef2.
+// Здесь a, b — first_equation_first_coefficient, first_equation_second_coefficient; c, d — second_equation_first_coefficient, second_equation_second_coefficient.
 // Числа u, v — right_hand_side1, right_hand_side2.
 //
 // Шаг 1. Убираем y: умножаем первое уравнение на d, второе — на b.
@@ -57,71 +57,87 @@ fn main() {
         ("бесконечно много решений", [0.0, 0.0, 0.0, 0.0], [0.0, 0.0]),
         ("решений нет", [0.0, 0.0, 0.0, 0.0], [1.0, 0.0]),
     ];
-    for (description, [row1_coef1, row1_coef2, row2_coef1, row2_coef2], [right_hand_side1, right_hand_side2]) in cases {
+    for (
+        description,
+        [
+            first_equation_first_coefficient,
+            first_equation_second_coefficient,
+            second_equation_first_coefficient,
+            second_equation_second_coefficient,
+        ],
+        [right_hand_side1, right_hand_side2],
+    ) in cases
+    {
         // Умножаем ВСЁ первое уравнение на коэффициент при y из второго.
         // В первом примере: 2*x + y = 5 превращается в -2*x - y = -5.
-        let row1_multiplier: f64 = row2_coef2;
-        let row1_x_coef: f64 = row1_coef1 * row1_multiplier;
-        let row1_y_coef: f64 = row1_coef2 * row1_multiplier;
+        let row1_multiplier: f64 = second_equation_second_coefficient;
+        let scaled_first_row_first_coefficient: f64 = first_equation_first_coefficient * row1_multiplier;
+        let scaled_first_row_second_coefficient: f64 = first_equation_second_coefficient * row1_multiplier;
         let row1_right: f64 = right_hand_side1 * row1_multiplier;
 
         // Умножаем ВСЁ второе уравнение на коэффициент при y из первого.
         // В первом примере множитель равен 1: остаётся x - y = 1.
-        let row2_multiplier: f64 = row1_coef2;
-        let row2_x_coef: f64 = row2_coef1 * row2_multiplier;
-        let row2_y_coef: f64 = row2_coef2 * row2_multiplier;
+        let row2_multiplier: f64 = first_equation_second_coefficient;
+        let scaled_second_row_first_coefficient: f64 = second_equation_first_coefficient * row2_multiplier;
+        let scaled_second_row_second_coefficient: f64 = second_equation_second_coefficient * row2_multiplier;
         let row2_right: f64 = right_hand_side2 * row2_multiplier;
 
         // Вычитаем второе полученное уравнение из первого, часть за частью.
         // (-2 - 1)*x + (-1 - (-1))*y = -5 - 1.
-        let x_coef_after_subtraction: f64 = row1_x_coef - row2_x_coef;
-        let y_coef_after_subtraction: f64 = row1_y_coef - row2_y_coef;
-        let right_after_eliminating_y: f64 = row1_right - row2_right;
-        assert_eq!(y_coef_after_subtraction, 0.0);
+        let remaining_first_coefficient: f64 = scaled_first_row_first_coefficient - scaled_second_row_first_coefficient;
+        let remaining_second_coefficient: f64 = scaled_first_row_second_coefficient - scaled_second_row_second_coefficient;
+        let right_without_second_unknown: f64 = row1_right - row2_right;
+        assert_eq!(remaining_second_coefficient, 0.0);
 
         // Получилось -3*x + 0*y = -6, то есть -3*x = -6.
         // Именно оставшийся коэффициент при x называют определителем.
-        let determinant: f64 = x_coef_after_subtraction;
+        let determinant: f64 = remaining_first_coefficient;
 
         // Аналогично убираем x, чтобы найти y.
         // Умножаем второе исходное уравнение на коэффициент при x из первого.
         // В первом примере: 2*x - 2*y = 2.
-        let row2_multiplier: f64 = row1_coef1;
-        let row2_x_coef: f64 = row2_coef1 * row2_multiplier;
-        let row2_y_coef: f64 = row2_coef2 * row2_multiplier;
+        let row2_multiplier: f64 = first_equation_first_coefficient;
+        let scaled_second_row_first_coefficient: f64 = second_equation_first_coefficient * row2_multiplier;
+        let scaled_second_row_second_coefficient: f64 = second_equation_second_coefficient * row2_multiplier;
         let row2_right: f64 = right_hand_side2 * row2_multiplier;
 
         // Умножаем первое исходное уравнение на коэффициент при x из второго.
         // В первом примере: 2*x + y = 5.
-        let row1_multiplier: f64 = row2_coef1;
-        let row1_x_coef: f64 = row1_coef1 * row1_multiplier;
-        let row1_y_coef: f64 = row1_coef2 * row1_multiplier;
+        let row1_multiplier: f64 = second_equation_first_coefficient;
+        let scaled_first_row_first_coefficient: f64 = first_equation_first_coefficient * row1_multiplier;
+        let scaled_first_row_second_coefficient: f64 = first_equation_second_coefficient * row1_multiplier;
         let row1_right: f64 = right_hand_side1 * row1_multiplier;
 
         // Теперь вычитаем умноженное первое уравнение из умноженного второго.
         // (2 - 2)*x + (-2 - 1)*y = 2 - 5, то есть -3*y = -3.
-        let x_coef_after_subtraction: f64 = row2_x_coef - row1_x_coef;
-        let y_coef_after_subtraction: f64 = row2_y_coef - row1_y_coef;
-        let right_after_eliminating_x: f64 = row2_right - row1_right;
-        assert_eq!(x_coef_after_subtraction, 0.0);
-        assert_eq!(y_coef_after_subtraction, determinant);
+        let remaining_first_coefficient: f64 = scaled_second_row_first_coefficient - scaled_first_row_first_coefficient;
+        let remaining_second_coefficient: f64 = scaled_second_row_second_coefficient - scaled_first_row_second_coefficient;
+        let right_without_first_unknown: f64 = row2_right - row1_right;
+        assert_eq!(remaining_first_coefficient, 0.0);
+        assert_eq!(remaining_second_coefficient, determinant);
 
         if determinant != 0.0 {
             // Делим правую часть на оставшийся коэффициент: x = -6 / -3 = 2.
-            let x: f64 = right_after_eliminating_y / determinant;
+            let first_unknown: f64 = right_without_second_unknown / determinant;
             // y = -3 / -3 = 1.
-            let y: f64 = right_after_eliminating_x / y_coef_after_subtraction;
+            let second_unknown: f64 = right_without_first_unknown / remaining_second_coefficient;
 
             // Подставляем ответы в оба исходных уравнения.
-            println!("{description}, x = {x}, y = {y}");
-            assert_eq!(row1_coef1 * x + row1_coef2 * y, right_hand_side1);
-            assert_eq!(row2_coef1 * x + row2_coef2 * y, right_hand_side2);
+            println!("{description}, x = {first_unknown}, y = {second_unknown}");
+            assert_eq!(
+                first_equation_first_coefficient * first_unknown + first_equation_second_coefficient * second_unknown,
+                right_hand_side1
+            );
+            assert_eq!(
+                second_equation_first_coefficient * first_unknown + second_equation_second_coefficient * second_unknown,
+                right_hand_side2
+            );
         } else {
             // После вычитания слева ноль. Справа тоже должен быть ноль,
             // иначе уравнения противоречат друг другу.
-            let impossible_zero_row: bool =
-                (row1_coef1 == 0.0 && row1_coef2 == 0.0 && right_hand_side1 != 0.0) || (row2_coef1 == 0.0 && row2_coef2 == 0.0 && right_hand_side2 != 0.0);
-            let actual: &str = if right_after_eliminating_y == 0.0 && right_after_eliminating_x == 0.0 && !impossible_zero_row {
+            let impossible_zero_row: bool = (first_equation_first_coefficient == 0.0 && first_equation_second_coefficient == 0.0 && right_hand_side1 != 0.0)
+                || (second_equation_first_coefficient == 0.0 && second_equation_second_coefficient == 0.0 && right_hand_side2 != 0.0);
+            let actual: &str = if right_without_second_unknown == 0.0 && right_without_first_unknown == 0.0 && !impossible_zero_row {
                 "бесконечно много решений"
             } else {
                 "решений нет"

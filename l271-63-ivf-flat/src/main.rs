@@ -2,9 +2,9 @@ use l271_63_ivf_flat::{POINTS, rank};
 fn search(query: f32, nprobe: usize) -> usize {
     let centers = [0., 10.];
     let mut lists = [Vec::new(), Vec::new()];
-    for (id, &point) in POINTS.iter().enumerate() {
+    for (point_index, &point) in POINTS.iter().enumerate() {
         let nearest = rank(&centers, point, 0..centers.len())[0].0;
-        lists[nearest].push(id);
+        lists[nearest].push(point_index);
     }
     let candidates = rank(&centers, query, 0..centers.len())
         .into_iter()

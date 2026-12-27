@@ -15,29 +15,32 @@ fn main() {
         vocabulary
             .iter()
             .map(|word| {
-                let tf = words.iter().filter(|&&token| token == *word).count() as f64 / words.len().max(1) as f64;
-                let count = documents.iter().filter(|(_, doc)| doc.split_whitespace().any(|token| token == *word)).count();
-                tf * (((documents.len() + 1) as f64 / (count + 1) as f64).ln() + 1.0)
+                let term_frequency = words.iter().filter(|&&token| token == *word).count() as f64 / words.len().max(1) as f64;
+                let count = documents
+                    .iter()
+                    .filter(|(_, document)| document.split_whitespace().any(|token| token == *word))
+                    .count();
+                term_frequency * (((documents.len() + 1) as f64 / (count + 1) as f64).ln() + 1.0)
             })
             .collect()
     };
     for query in ["модель данные", "cargo", "пирог"] {
-        let query_vec = encode(query);
-        let query_len = query_vec.iter().map(|x| x * x).sum::<f64>().sqrt();
+        let query_vector = encode(query);
+        let query_length = query_vector.iter().map(|coordinate| coordinate * coordinate).sum::<f64>().sqrt();
         let mut found = Vec::new();
-        for (id, text) in documents {
-            let document_vec = encode(text);
-            let document_len = document_vec.iter().map(|x| x * x).sum::<f64>().sqrt();
-            let score = if query_len == 0.0 || document_len == 0.0 {
+        for (document_index, text) in documents {
+            let document_vector = encode(text);
+            let document_length = document_vector.iter().map(|coordinate| coordinate * coordinate).sum::<f64>().sqrt();
+            let score = if query_length == 0.0 || document_length == 0.0 {
                 0.0
             } else {
-                query_vec.iter().zip(document_vec).map(|(a, b)| a * b).sum::<f64>() / (query_len * document_len)
+                query_vector.iter().zip(document_vector).map(|(left, right)| left * right).sum::<f64>() / (query_length * document_length)
             };
             if score > 0.0 {
-                found.push((id, score));
+                found.push((document_index, score));
             }
         }
-        found.sort_by(|a, b| b.1.total_cmp(&a.1));
+        found.sort_by(|left, right| right.1.total_cmp(&left.1));
         found.truncate(2);
         println!("Запрос={query:?}, найденные документы с оценками={found:?}");
         if query == "модель данные" {

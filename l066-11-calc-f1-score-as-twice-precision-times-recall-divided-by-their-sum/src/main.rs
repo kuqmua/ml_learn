@@ -8,16 +8,16 @@
 // Объединяем precision и recall из двух предыдущих уроков.
 // Если обе равны нулю, формула даёт 0/0, поэтому возвращаем None.
 
-use l066_11_calc_f1_score_as_twice_precision_times_recall_divided_by_their_sum::calc_f1_score_as_twice_precision_times_recall_divided_by_their_sum;
+use l066_11_calc_f1_score_as_twice_precision_times_recall_divided_by_their_sum::f1_from_precision_and_recall;
 
 fn main() {
-    for (description, correct_pos_prediction_share, actual_pos_detection_share, expected) in [
+    for (description, precision, recall, expected) in [
         ("обе метрики высоки", 1.0, 1.0, Some(1.0)),
         ("одна ниже", 1.0, 0.5, Some(2.0 / 3.0)),
         ("одна равна нулю", 0.0, 0.5, Some(0.0)),
         ("обе равны нулю", 0.0, 0.0, None),
     ] {
-        let actual = calc_f1_score_as_twice_precision_times_recall_divided_by_their_sum(Some(correct_pos_prediction_share), Some(actual_pos_detection_share));
+        let actual = f1_from_precision_and_recall(Some(precision), Some(recall));
         assert_eq!(actual, expected);
 
         println!("{description} — F1 = {actual:?}");

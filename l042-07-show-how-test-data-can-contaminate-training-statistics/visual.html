@@ -7,7 +7,7 @@
 <progress max="366" value="42"></progress>
 <small>Урок 042 / Данные и воспроизводимость</small>
 <h1>Утечка данных</h1>
-<div class="example">
+<div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>Train, validation, test</dt><dd>На первой части учимся, на второй выбираем настройки, на третьей оцениваем готовую модель.</dd></dl></details>
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
@@ -17,7 +17,8 @@
 <aside>Тестовый объект сдвинул статистику подготовки признака.</aside>
 </div>
 
-<div class="history"><p><strong>Знакомые идеи</strong> · <a href="../l039-07-split-data-for-training-model-selection-and-final-check/visual.html">039 · Три части данных</a></p><details class="review"><summary>Повторить предыдущие уроки (1)</summary><p>Раскрой нужный шаг. В каждом примере свои входные данные.</p><details class="source" name="review"><summary>039 · Три части данных</summary><div class="example">
+
+<div class="history"><p><strong>Знакомые идеи</strong> · <a href="../l039-07-split-data-for-training-model-selection-and-final-check/visual.html">039 · Три части данных</a></p><details class="review"><summary>Повторить предыдущие уроки (1)</summary><p>Раскрой нужный шаг. В каждом примере свои входные данные.</p><details class="source" name="review"><summary>039 · Три части данных</summary><div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>Train, validation, test</dt><dd>На первой части учимся, на второй выбираем настройки, на третьей оцениваем готовую модель.</dd></dl></details>
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
@@ -25,6 +26,7 @@
 <div class="walk"><div class="stages"><section class="stage"><small>Вход</small><h2>Индексы</h2><div class="matrix"><div class="row"><span class="cell" style="background:rgba(34,138,130,0.045)">0</span><span class="cell" style="background:rgba(34,138,130,0.071)">1</span><span class="cell" style="background:rgba(34,138,130,0.096)">2</span><span class="cell" style="background:rgba(34,138,130,0.122)">3</span><span class="cell" style="background:rgba(34,138,130,0.147)">4</span></div><div class="row"><span class="cell" style="background:rgba(34,138,130,0.173)">5</span><span class="cell" style="background:rgba(34,138,130,0.198)">6</span><span class="cell" style="background:rgba(34,138,130,0.224)">7</span><span class="cell" style="background:rgba(34,138,130,0.249)">8</span><span class="cell" style="background:rgba(34,138,130,0.275)">9</span></div></div></section><section class="stage"><small>Преобразование</small><h2>Разделение</h2><div class="matrix"><div class="row"><span class="cell">train</span><span class="cell">0…5</span></div><div class="row"><span class="cell">validation</span><span class="cell">6…7</span></div><div class="row"><span class="cell">test</span><span class="cell">8…9</span></div></div></section><section class="stage"><small>Результат</small><h2>Размеры</h2><div class="bars"><div><b>6</b><i style="height:100.000%"></i></div><div><b>2</b><i style="height:33.333%"></i></div><div><b>2</b><i style="height:33.333%"></i></div></div></section></div>
 <ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>Десять примеров надо разделить по ролям до настройки модели.</p></li><li data-stage="0"><small>2 · Расчёт</small><p>На индексах 0…5 учим параметры. Индексы 6 и 7 помогают выбрать настройки.</p><div class="matrix"><div class="row"><span class="cell">обучение</span><span class="cell">0…5</span><span class="cell" style="background:rgba(34,138,130,0.275)">6</span></div><div class="row"><span class="cell">проверка</span><span class="cell">6…7</span><span class="cell" style="background:rgba(34,138,130,0.122)">2</span></div></div></li><li data-stage="0"><small>3 · Расчёт</small><p>Оставляем 8 и 9 до итоговой оценки.</p></li><li data-stage="1"><small>4 · Проверь себя</small><p>Сколько примеров увидит обучение?</p></li><li data-stage="2"><small>5 · Объяснение</small><p>Шесть. Проверка размеров даёт 6 + 2 + 2 = 10, индексы не пересекаются.</p></li></ol></div>
 <aside>Подгоняем веса на первой части, выбираем настройки на второй, проверяем итог на третьей.</aside>
-</div><a href="../l039-07-split-data-for-training-model-selection-and-final-check/visual.html">Перейти к уроку 039 →</a></details></details></div>
+</div>
+<a href="../l039-07-split-data-for-training-model-selection-and-final-check/visual.html">Перейти к уроку 039 →</a></details></details></div>
 <footer><code>cargo lesson 42</code><a href="src/main.rs">Пример на Rust</a></footer>
 <nav><a href="../l041-07-encode-categories-by-assigning-numeric-identifiers-to-training-categories/visual.html">← Назад · 041</a><a href="../l043-07-practice-data-validation-splitting-and-training-only-preparation/visual.html">Далее → · 043</a></nav></main></body></html>

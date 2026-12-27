@@ -6,7 +6,7 @@ fn main() {
         .iter()
         .zip(judge)
         .enumerate()
-        .filter_map(|(id, (label, verdict))| (*label != verdict).then_some(id + 1))
+        .filter_map(|(answer_index, (label, verdict))| (*label != verdict).then_some(answer_index + 1))
         .collect();
     println!("Расхождения {mismatches:?}, совпало {} из {}", human.len() - mismatches.len(), human.len());
     assert_eq!(mismatches, [2]);

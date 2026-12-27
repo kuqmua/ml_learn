@@ -203,7 +203,7 @@ mod kernels {
     }
 }
 fn main() -> std::result::Result<(), Box<dyn std::error::Error>> {
-    type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
+    type Result<Value> = std::result::Result<Value, Box<dyn std::error::Error>>;
     // Три эмбеддинга по 8 координат дают 24 числа; ещё 8 нулей выравнивают вход для GPU.
     const PADDED_CONTEXT_EMBEDDING_SIZE: usize = 32;
     // Число компонентов результата первого полносвязного слоя.
@@ -216,11 +216,11 @@ fn main() -> std::result::Result<(), Box<dyn std::error::Error>> {
         // Общее число обновлений параметров; один replay графа выполняет десять.
         training_steps: usize,
     }
-    fn upload_tensor_to_gpu<T: cutile::DType>(
-        host_values: Vec<T>,
+    fn upload_tensor_to_gpu<Value: cutile::DType>(
+        host_values: Vec<Value>,
         tensor_shape: &[usize],
         cuda_stream: &std::sync::Arc<cutile::cuda_core::Stream>,
-    ) -> Result<cutile::tensor::Tensor<T>> {
+    ) -> Result<cutile::tensor::Tensor<Value>> {
         use cutile::cuda_async::device_operation::DeviceOp;
         use cutile::tensor::Reshape;
         Ok(cutile::api::copy_host_vec_to_device(&std::sync::Arc::new(host_values))

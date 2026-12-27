@@ -6,7 +6,7 @@
 
 use lesson_float_comparison::check_f64_eq_1e_minus_10;
 
-use l005_01_calc_point_dist_as_square_root_of_sum_of_squared_coord_diffs::calc_point_dist_as_square_root_of_sum_of_squared_coord_diffs;
+use l005_01_calc_point_dist_as_square_root_of_sum_of_squared_coord_diffs::distance_between_points;
 
 fn main() {
     let cases: [(&str, &[f64; 2], &[f64; 2], f64); 3] = [
@@ -15,7 +15,7 @@ fn main() {
         ("точки совпадают", &[3.0, 4.0], &[3.0, 4.0], 0.0),
     ];
     for (description, point1, point2, expected) in cases {
-        let actual = calc_point_dist_as_square_root_of_sum_of_squared_coord_diffs(point1, point2)
+        let actual = distance_between_points(point1, point2)
             .expect("не удалось вычислить расстояние: координаты должны быть конечными, а квадрат расстояния — помещаться в f64");
         assert!(check_f64_eq_1e_minus_10(actual, expected));
 

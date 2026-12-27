@@ -7,7 +7,7 @@
 <progress max="366" value="165"></progress>
 <small>Урок 148 / Токены, словари и эмбеддинги</small>
 <h1>Обучение BPE</h1>
-<div class="example">
+<div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>BPE</dt><dd>Алгоритм объединяет соседние части текста в более крупные. При чтении нового текста использует порядок объединений, полученный при обучении.</dd></dl></details>
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
@@ -16,6 +16,7 @@
 <ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>BPE начинает с отдельных байтов. Хотим заменить повторяющиеся кусочки одним номером.</p></li><li data-stage="0"><small>2 · Расчёт</small><p>В abab три соседние пары. ab встречается дважды, ba один раз.</p><div class="matrix"><div class="row"><span class="focus">ab</span><span class="cell">ba</span><span class="focus">ab</span></div></div></li><li data-stage="0"><small>3 · Расчёт</small><p>Номера 0…255 уже заняты байтами. Для ab создаём запись 256.</p></li><li data-stage="1"><small>4 · Проверь себя</small><p>Сколько номеров останется после двух замен?</p></li><li data-stage="2"><small>5 · Объяснение</small><p>Два вместо четырёх. Оба равны 256. Раскрывая каждый в ab, вернём abab.</p></li></ol></div>
 <aside>Один шаг объединяет непересекающиеся вхождения выбранной пары.</aside>
 </div>
+
 
 
 <footer><code>cargo lesson 148</code><a href="src/main.rs">Пример на Rust</a><a href="src/lib.rs">Формула на Rust</a></footer>

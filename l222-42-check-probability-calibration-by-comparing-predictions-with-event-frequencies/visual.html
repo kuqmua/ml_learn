@@ -7,7 +7,7 @@
 <progress max="366" value="220"></progress>
 <small>Урок 222 / Оценка, сохранение и запуск модели</small>
 <h1>Калибровка</h1>
-<div class="example">
+<div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>p</dt><dd>Вероятность события от 0 до 1. Значение 0.75 соответствует 75 процентам.</dd><dt>Размер выборки</dt><dd>Сколько примеров мы проверили. Одна ошибка меняет долю верных ответов тем сильнее, чем меньше примеров.</dd></dl></details>
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
@@ -16,6 +16,7 @@
 <ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>Берём пять случаев, которым модель дала одинаковую вероятность 0.8.</p></li><li data-stage="0"><small>2 · Расчёт</small><p>Считаем фактические единицы. Их четыре из пяти.</p><div class="matrix"><div class="row"><span class="focus">1</span><span class="focus">1</span><span class="focus">1</span><span class="cell" style="background:rgba(34,138,130,0.045)">0</span><span class="focus">1</span></div></div></li><li data-stage="0"><small>3 · Расчёт</small><p>Переводим количество в долю 4 ÷ 5 = 0.8.</p></li><li data-stage="1"><small>4 · Проверь себя</small><p>Велик ли разрыв с обещанной вероятностью?</p></li><li data-stage="2"><small>5 · Объяснение</small><p>Разрыв 0.8 − 0.8 = 0 в этой группе. Пяти наблюдений мало для вывода обо всех прогнозах.</p></li></ol></div>
 <aside>Пять примеров дают очень неточную оценку калибровки.</aside>
 </div>
+
 
 
 <footer><code>cargo lesson 222</code><a href="src/main.rs">Пример на Rust</a></footer>

@@ -6,17 +6,14 @@
 //   всю фразу.
 // В отличие от decoder, текущий токен читает контекст и слева, и справа.
 
-use l182_34_calc_visible_context_by_summing_states_weighted_by_exponentiated_coord_scores::calc_visible_context_by_summing_states_weighted_by_exponentiated_coord_scores;
+use l182_34_calc_visible_context_by_summing_states_weighted_by_exponentiated_coord_scores::visible_context;
 
 fn main() {
     let states: [[f64; 2]; 3] = [[1.0, 0.0], [0.0, 1.0], [1.0, 1.0]];
-    let output: [[f64; 2]; 3] = calc_visible_context_by_summing_states_weighted_by_exponentiated_coord_scores(&states, &[true; 3]).unwrap();
+    let output: [[f64; 2]; 3] = visible_context(&states, &[true; 3]).unwrap();
     let changed: [[f64; 2]; 3] = [[1.0, 0.0], [0.0, 1.0], [9.0, 9.0]];
 
-    assert_ne!(
-        output[0],
-        calc_visible_context_by_summing_states_weighted_by_exponentiated_coord_scores(&changed, &[true; 3],).unwrap()[0]
-    );
+    assert_ne!(output[0], visible_context(&changed, &[true; 3],).unwrap()[0]);
     let _ = &(output[0]);
     println!("Выходы внимания {output:.4?}");
 }

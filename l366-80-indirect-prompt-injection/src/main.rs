@@ -1,8 +1,8 @@
 //! Отделяем документ от инструкций
 fn main() {
-    enum Source<'a> {
-        Setting(&'a str),
-        Document(&'a str),
+    enum Source<'source> {
+        Setting(&'source str),
+        Document(&'source str),
     }
     let phrase = "выбрать сводку";
     let mut summary = false;

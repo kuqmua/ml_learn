@@ -7,17 +7,17 @@
 use lesson_float_comparison::compare_2_floats_for_approximate_equality;
 
 fn main() {
-    let x: f64 = 3.0;
+    let input: f64 = 3.0;
     let step: f64 = 0.001;
-    let inner = 2.0 * x + 1.0;
+    let inner = 2.0 * input + 1.0;
     let output = inner * inner;
-    let next_inner = 2.0 * (x + step) + 1.0;
+    let next_inner = 2.0 * (input + step) + 1.0;
     let next_output = next_inner * next_inner;
     let inner_derivative = 2.0;
     let outer_derivative = 2.0 * inner;
     let derivative = outer_derivative * inner_derivative;
-    println!("x={x} -> 2*x+1={inner} -> квадрат={output}");
-    println!("x={} -> 2*x+1={next_inner} -> квадрат={next_output}", x + step);
+    println!("x={input} -> 2*x+1={inner} -> квадрат={output}");
+    println!("x={} -> 2*x+1={next_inner} -> квадрат={next_output}", input + step);
     println!("Скорости шагов: {inner_derivative} и {outer_derivative}; общая={derivative}");
     let actual_change = next_output - output;
     println!("Изменение={actual_change:.6}; предсказание={:.6}", derivative * step);

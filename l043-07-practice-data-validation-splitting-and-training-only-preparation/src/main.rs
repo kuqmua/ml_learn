@@ -35,7 +35,7 @@ fn main() {
         &(test_records.iter().map(|record| record.0 - training_mean).collect::<Vec<_>>()),
     );
 
-    let centered: Vec<f64> = test_records.iter().map(|r| r.0 - training_mean).collect();
+    let centered: Vec<f64> = test_records.iter().map(|record| record.0 - training_mean).collect();
     println!(
         "Размеры: обучение={}, выбор={}, тест={}",
         training_records.len(),

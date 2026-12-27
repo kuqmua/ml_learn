@@ -3,25 +3,34 @@
 // Внешние правильные ответы используются только после выбора числа соседей.
 
 fn main() {
-    fn predict(training: &[(f64, bool)], x: f64, k: usize) -> bool {
+    fn predict(training: &[(f64, bool)], feature: f64, neighbor_count: usize) -> bool {
         let mut neighbors = training.to_vec();
-        neighbors.sort_by(|a, b| (a.0 - x).abs().total_cmp(&(b.0 - x).abs()));
-        neighbors[..k].iter().filter(|v| v.1).count() * 2 > k
+        neighbors.sort_by(|left, right| (left.0 - feature).abs().total_cmp(&(right.0 - feature).abs()));
+        neighbors[..neighbor_count].iter().filter(|example| example.1).count() * 2 > neighbor_count
     }
     let training = [(0.0, false), (1.0, false), (2.0, false), (3.0, true), (4.0, true), (5.0, true)];
     let inner_validation = [(0.5, false), (2.7, true), (4.5, true)];
     let outer_test = [(0.2, false), (3.5, true)];
     let mut best = (0, 0);
-    for k in [1, 3, 5] {
-        let correct = inner_validation.iter().filter(|&&(x, y)| predict(&training, x, k) == y).count();
-        println!("Внутренняя проверка: k={k}, верных={correct}/{}", inner_validation.len());
+    for neighbor_count in [1, 3, 5] {
+        let correct = inner_validation
+            .iter()
+            .filter(|&&(feature, target)| predict(&training, feature, neighbor_count) == target)
+            .count();
+        println!(
+            "Внутренняя проверка: число соседей={neighbor_count}, верных={correct}/{}",
+            inner_validation.len()
+        );
         if best.0 == 0 || correct > best.1 {
-            best = (k, correct);
+            best = (neighbor_count, correct);
         }
     }
     // Настройка уже выбрана. Только теперь используем внешние правильные ответы.
-    let correct = outer_test.iter().filter(|&&(x, y)| predict(&training, x, best.0) == y).count();
-    println!("Выбрано k={}; внешняя проверка={correct}/{}", best.0, outer_test.len());
+    let correct = outer_test
+        .iter()
+        .filter(|&&(feature, target)| predict(&training, feature, best.0) == target)
+        .count();
+    println!("Выбрали соседей: {}; внешняя проверка={correct}/{}", best.0, outer_test.len());
     assert_eq!(best.0, 1);
     assert_eq!(correct, 2);
 }

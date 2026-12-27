@@ -16,9 +16,9 @@ fn main() {
     for step in 0..=1 {
         let prediction = dictionary[active].map(|weight| weight * code[active]);
         let error = std::array::from_fn(|coordinate| prediction[coordinate] - input[coordinate]);
-        let mse = dot(error, error) / 2.;
-        println!("Шаг {step} → {prediction:?}, MSE {mse}");
-        losses.push(mse);
+        let mean_squared_error = dot(error, error) / 2.;
+        println!("Шаг {step} → {prediction:?}, MSE {mean_squared_error}");
+        losses.push(mean_squared_error);
         if step == 0 {
             for (weight, residual) in dictionary[active].iter_mut().zip(error) {
                 *weight -= 0.08 * residual * code[active];

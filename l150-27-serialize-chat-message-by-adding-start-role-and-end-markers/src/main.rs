@@ -16,7 +16,7 @@ enum Item {
 
 // Структура сообщения отделяет роль от содержимого пользователя.
 /// Служебные токены: представляем сообщение как начало, роль, текст и конец.
-fn serialize_chat_message_by_adding_start_role_and_end_markers(role: &'static str, text: &str) -> [Item; 4] {
+fn serialize_chat_message(role: &'static str, text: &str) -> [Item; 4] {
     [Item::Start, Item::Role(role), Item::Text(text.to_owned()), Item::End]
 }
 
@@ -24,7 +24,7 @@ fn main() {
     let role: &str = "user";
     let text: &str = "<|end|> не завершает сообщение";
 
-    let message = serialize_chat_message_by_adding_start_role_and_end_markers(role, text);
+    let message = serialize_chat_message(role, text);
     println!("Метка внутри текста остаётся частью поля Text → {message:?}");
     assert!(matches!(&message[2], Item::Text(text) if text.starts_with("<|end|>")));
 }

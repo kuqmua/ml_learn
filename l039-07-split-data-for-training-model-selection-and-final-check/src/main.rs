@@ -9,8 +9,12 @@ fn main() {
     let test: &[i32] = &rows[8..];
 
     println!("Обучение={training_data:?}; выбор настроек={validation:?}; итоговый тест={test:?}");
-    assert!(training_data.iter().all(|x| !validation.contains(x) && !test.contains(x)));
-    assert!(validation.iter().all(|x| !test.contains(x)));
+    assert!(
+        training_data
+            .iter()
+            .all(|example_index| !validation.contains(example_index) && !test.contains(example_index))
+    );
+    assert!(validation.iter().all(|example_index| !test.contains(example_index)));
     assert_eq!(training_data.len() + validation.len() + test.len(), rows.len());
 }
 

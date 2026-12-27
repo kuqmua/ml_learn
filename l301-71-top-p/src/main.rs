@@ -10,8 +10,8 @@ fn main() {
                 break;
             }
         }
-        let (id, normalized) = l324_71_top_k_sampling::sample(&sorted, count, 0.75);
-        println!("Масса {mass}, кандидатов {count}, доли {normalized:?}, выбран {id}");
+        let (candidate_index, normalized) = l324_71_top_k_sampling::sample(&sorted, count, 0.75);
+        println!("Масса {mass}, кандидатов {count}, доли {normalized:?}, выбран {candidate_index}");
         assert_eq!(count, expected);
     }
 }

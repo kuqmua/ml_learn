@@ -5,7 +5,7 @@
 use lesson_float_comparison::check_f64_eq_1e_minus_8;
 
 fn main() {
-    fn calc_squared_dist_of_parameter_from_three_as_loss(parameter: f64) -> f64 {
+    fn squared_error_from_three(parameter: f64) -> f64 {
         (|| -> f64 {
             let value: f64 = parameter - 3.0;
             value * value
@@ -16,7 +16,7 @@ fn main() {
         let history: Vec<f64> = (|| -> Vec<f64> {
             let learning_rate: f64 = learning_rate;
             let mut parameter: f64 = 0.0;
-            let mut history: Vec<f64> = vec![calc_squared_dist_of_parameter_from_three_as_loss(parameter)];
+            let mut history: Vec<f64> = vec![squared_error_from_three(parameter)];
             let steps: usize = 30;
             for _ in 0..steps {
                 let loss_slope: f64 = (|| -> f64 {
@@ -27,7 +27,7 @@ fn main() {
                     break;
                 }
                 parameter -= learning_rate * loss_slope;
-                history.push(calc_squared_dist_of_parameter_from_three_as_loss(parameter));
+                history.push(squared_error_from_three(parameter));
                 if !parameter.is_finite() {
                     break;
                 }

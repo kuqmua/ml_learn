@@ -4,17 +4,17 @@
 // Ноль означает одну и ту же точку. Чем больше результат, тем дальше точки друг от друга.
 // Чтобы получить обычное расстояние, из этого результата нужно взять квадратный корень.
 
-use l004_01_calc_squared_point_dist_by_summing_squared_coord_diffs::calc_squared_point_dist_by_summing_squared_coord_diffs;
+use l004_01_calc_squared_point_dist_by_summing_squared_coord_diffs::squared_distance;
 
 fn main() {
     let point1 = [1.0, 2.0];
     let point2 = [4.0, 6.0];
 
-    let squared_distance = calc_squared_point_dist_by_summing_squared_coord_diffs(&point1, &point2).unwrap();
-    assert_eq!(squared_distance, 25.0);
-    assert_eq!(calc_squared_point_dist_by_summing_squared_coord_diffs(&point2, &point1), Ok(25.0));
-    assert_eq!(calc_squared_point_dist_by_summing_squared_coord_diffs(&point1, &point1), Ok(0.0));
-    println!("Квадрат расстояния между {point1:?} и {point2:?} = {squared_distance:?}");
+    let distance_squared = squared_distance(&point1, &point2).unwrap();
+    assert_eq!(distance_squared, 25.0);
+    assert_eq!(squared_distance(&point2, &point1), Ok(25.0));
+    assert_eq!(squared_distance(&point1, &point1), Ok(0.0));
+    println!("Квадрат расстояния между {point1:?} и {point2:?} = {distance_squared:?}");
 }
 
 // Чему учит этот урок:

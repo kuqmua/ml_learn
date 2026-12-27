@@ -3,8 +3,8 @@
 
 fn main() {
     let probabilities = [0.2, 0.55, 0.8];
-    let low = probabilities.map(|p| p >= 0.5);
-    let high = probabilities.map(|p| p >= 0.7);
+    let low = probabilities.map(|probability| probability >= 0.5);
+    let high = probabilities.map(|probability| probability >= 0.7);
     println!("Вероятности={probabilities:?}; порог 0.5: {low:?}; порог 0.7: {high:?}");
     assert_eq!(low, [false, true, true]);
     assert_eq!(high, [false, false, true]);

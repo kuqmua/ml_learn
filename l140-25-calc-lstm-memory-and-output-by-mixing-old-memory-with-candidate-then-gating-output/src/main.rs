@@ -9,34 +9,28 @@
 
 /// Сигмоида: 1 / (1 + e^(−score)); число от 0 до 1 — вероятность класса или доля пропускаемого сигнала.
 
-fn calc_sigmoid_as_one_divided_by_one_plus_e_to_neg_score(input_value: f64) -> f64 {
+fn sigmoid(input_value: f64) -> f64 {
     1.0 / (1.0 + (-input_value).exp())
 }
 /// Учебная ячейка LSTM: сохраняем долю старой памяти, добавляем долю кандидата и ограничиваем выход отдельным множителем.
-fn calc_lstm_memory_and_output_by_mixing_old_memory_with_candidate_then_gating_output(
-    input: f64,
-    previous_cell: f64,
-    forget_constant_input_weight: f64,
-) -> (f64, f64) {
-    let memory_after_retaining_old_information_and_adding_candidate: f64 = calc_sigmoid_as_one_divided_by_one_plus_e_to_neg_score(forget_constant_input_weight)
-        * previous_cell
-        + calc_sigmoid_as_one_divided_by_one_plus_e_to_neg_score(input) * calc_tanh(input);
-    let bounded_memory_multiplied_by_output_share: f64 =
-        calc_sigmoid_as_one_divided_by_one_plus_e_to_neg_score(input) * calc_tanh(memory_after_retaining_old_information_and_adding_candidate);
+fn lstm_step(input: f64, previous_cell: f64, forget_constant_input_weight: f64) -> (f64, f64) {
+    let memory_after_retaining_old_information_and_adding_candidate: f64 =
+        sigmoid(forget_constant_input_weight) * previous_cell + sigmoid(input) * calculate_tanh(input);
+    let bounded_memory_multiplied_by_output_share: f64 = sigmoid(input) * calculate_tanh(memory_after_retaining_old_information_and_adding_candidate);
     (
         memory_after_retaining_old_information_and_adding_candidate,
         bounded_memory_multiplied_by_output_share,
     )
 }
 fn main() {
-    let remembered: f64 = calc_lstm_memory_and_output_by_mixing_old_memory_with_candidate_then_gating_output(0.0, 1.0, 5.0).0;
-    let forgotten: f64 = calc_lstm_memory_and_output_by_mixing_old_memory_with_candidate_then_gating_output(0.0, 1.0, -5.0).0;
+    let remembered: f64 = lstm_step(0.0, 1.0, 5.0).0;
+    let forgotten: f64 = lstm_step(0.0, 1.0, -5.0).0;
     assert!(remembered > forgotten);
     println!("Сохранение памяти {remembered:.4}, забывание {forgotten:.4}");
 }
 
 /// tanh сохраняет знак, равен 0 при нулевом входе и насыщается к −1 или 1.
-fn calc_tanh(input: f64) -> f64 {
+fn calculate_tanh(input: f64) -> f64 {
     input.tanh()
 }
 

@@ -4,15 +4,15 @@
 fn main() {
     let mut vocabulary = std::collections::BTreeMap::new();
     let words = ["кот", "спит", "кот"];
-    let mut ids = Vec::new();
+    let mut word_indices = Vec::new();
     for word in words {
         let next = vocabulary.len() + 1;
-        let id = *vocabulary.entry(word).or_insert(next);
-        ids.push(id);
+        let word_index = *vocabulary.entry(word).or_insert(next);
+        word_indices.push(word_index);
     }
-    println!("Слова={words:?}; словарь={vocabulary:?}; номера={ids:?}");
-    assert_eq!(ids[0], ids[2]);
-    assert_ne!(ids[0], ids[1]);
+    println!("Слова={words:?}; словарь={vocabulary:?}; номера={word_indices:?}");
+    assert_eq!(word_indices[0], word_indices[2]);
+    assert_ne!(word_indices[0], word_indices[1]);
 }
 
 // Чему учит этот урок:

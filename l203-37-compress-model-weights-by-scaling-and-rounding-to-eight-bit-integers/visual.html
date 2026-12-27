@@ -7,7 +7,7 @@
 <progress max="366" value="300"></progress>
 <small>Урок 203 / Адаптация и сжатие весов</small>
 <h1>Квантование INT8</h1>
-<div class="example">
+<div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>Квантование</dt><dd>Заменяем число одним из ограниченного набора уровней. Это экономит память, но вносит ошибку округления.</dd></dl></details>
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
@@ -16,6 +16,7 @@
 <ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>Наибольший модуль веса равен 1. Сопоставим ему код 127 при симметричном квантовании.</p></li><li data-stage="0"><small>2 · Расчёт</small><p>Умножаем каждый вес на 127. Для −0.5 выходит −63.5, для 0.25 выходит 31.75.</p><div class="matrix"><div class="row"><span class="cell">−0.5 × 127</span><span class="cell">0.25 × 127</span></div><div class="row"><span class="cell">−63.5</span><span class="cell" style="background:rgba(34,138,130,0.275)">31.75</span></div></div></li><li data-stage="0"><small>3 · Расчёт</small><p>Округляем до целых кодов −64 и 32. Ноль остаётся нулём.</p></li><li data-stage="1"><small>4 · Проверь себя</small><p>Вернётся ли ровно 0.25 при делении кода на 127?</p></li><li data-stage="2"><small>5 · Объяснение</small><p>32 ÷ 127 ≈ 0.252. Потеря точности возникла при округлении. Крайние значения здесь вернулись точно.</p></li></ol></div>
 <aside>Сравни восстановленные дроби с исходными. Ошибка ограничена половиной шага округления.</aside>
 </div>
+
 
 
 <footer><code>cargo lesson 203</code><a href="src/main.rs">Пример на Rust</a></footer>

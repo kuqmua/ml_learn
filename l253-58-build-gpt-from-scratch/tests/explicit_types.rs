@@ -82,8 +82,8 @@ impl<'ast> Visit<'ast> for ExplicitTypeAudit {
         struct PatternBindingCounter {
             binding_count: usize,
         }
-        impl<'a> Visit<'a> for PatternBindingCounter {
-            fn visit_pat_ident(&mut self, _: &'a syn::PatIdent) {
+        impl<'borrow> Visit<'borrow> for PatternBindingCounter {
+            fn visit_pat_ident(&mut self, _: &'borrow syn::PatIdent) {
                 self.binding_count += 1;
             }
         }

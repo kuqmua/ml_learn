@@ -4,17 +4,17 @@
 //! Если все значения одинаковые, результат равен нулю. Чем больше результат, тем сильнее разброс.
 //! Для расчёта нужны как минимум два значения.
 
-use l030_06_calc_mean_by_summing_values_and_dividing_by_count::calc_mean_by_summing_values_and_dividing_by_count;
+use l030_06_calc_mean_by_summing_values_and_dividing_by_count::arithmetic_mean;
 
-pub fn calc_sample_variance_from_squared_diffs_from_mean_divided_by_count_minus_one(values: &[f64]) -> Result<f64, &'static str> {
+pub fn sample_variance(values: &[f64]) -> Result<f64, &'static str> {
     if values.len() < 2 {
         return Err("для выборочной дисперсии нужны хотя бы два значения");
     }
-    let average: f64 = calc_mean_by_summing_values_and_dividing_by_count(values)?;
-    let mut sum_of_squared_diffs_from_mean: f64 = 0.0;
+    let average: f64 = arithmetic_mean(values)?;
+    let mut sum_of_squared_differences_from_mean: f64 = 0.0;
     for &value in values {
-        let diff_from_mean: f64 = value - average;
-        sum_of_squared_diffs_from_mean += diff_from_mean * diff_from_mean;
+        let difference_from_mean: f64 = value - average;
+        sum_of_squared_differences_from_mean += difference_from_mean * difference_from_mean;
     }
-    Ok(sum_of_squared_diffs_from_mean / (values.len() - 1) as f64)
+    Ok(sum_of_squared_differences_from_mean / (values.len() - 1) as f64)
 }

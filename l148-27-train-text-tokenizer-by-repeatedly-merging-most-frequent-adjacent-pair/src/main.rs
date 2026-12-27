@@ -6,7 +6,7 @@ use l148_27_train_text_tokenizer_by_repeatedly_merging_most_frequent_adjacent_pa
 
 fn main() {
     let corpus: [&str; 3] = ["мама мыла", "мама дома", "мама мыла"];
-    let model: BytePairEncoding = BytePairEncoding::train_text_tokenizer_by_repeatedly_merging_most_frequent_adjacent_pair(&corpus, 16);
+    let model: BytePairEncoding = BytePairEncoding::train_tokenizer(&corpus, 16);
     assert!(!model.merges.is_empty());
     println!("Обученный словарь частей текста: {:?}", (&(model.merges.len()), &(model.pieces.len())));
     for (_index, piece) in model.pieces.iter().enumerate().skip(256) {

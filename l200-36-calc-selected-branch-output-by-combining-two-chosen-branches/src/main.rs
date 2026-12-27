@@ -2,7 +2,7 @@
 // весами.
 // Так вход обрабатывают только выбранные ветви, а не все возможные варианты.
 
-use l186_35_calc_softmax_probability_weights_by_exponentiating_shifted_scores_then_dividing_by_sum::calc_softmax_probability_weights_by_exponentiating_shifted_scores_then_dividing_by_sum;
+use l186_35_calc_softmax_probability_weights_by_exponentiating_shifted_scores_then_dividing_by_sum::softmax_probabilities;
 
 fn main() {
     let input: [f64; 2] = [0.8, 0.2];
@@ -13,7 +13,7 @@ fn main() {
     let expert_gain: [f64; 4] = [1.0, 2.0, -1.0, 0.5];
     assert_eq!(selected, [0, 1]);
 
-    let selected_weights = calc_softmax_probability_weights_by_exponentiating_shifted_scores_then_dividing_by_sum(&[scores[selected[0]], scores[selected[1]]]);
+    let selected_weights = softmax_probabilities(&[scores[selected[0]], scores[selected[1]]]);
     let output = selected
         .iter()
         .zip(&selected_weights)

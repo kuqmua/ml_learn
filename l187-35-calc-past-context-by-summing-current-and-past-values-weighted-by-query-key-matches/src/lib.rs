@@ -1,25 +1,25 @@
 //! Урок 187. Контекст без будущих данных: сложение текущих и прошлых значений с весами совпадений запроса и ключей.
 
-use l186_35_calc_softmax_probability_weights_by_exponentiating_shifted_scores_then_dividing_by_sum::calc_softmax_probability_weights_by_exponentiating_shifted_scores_then_dividing_by_sum;
+use l186_35_calc_softmax_probability_weights_by_exponentiating_shifted_scores_then_dividing_by_sum::softmax_probabilities;
 
 /// Одна голова причинного внимания. Для запроса в позиции position
 /// берём только ключи и значения от начала до position включительно.
 /// В учебном примере у Q, K и V одинаковое число координат.
-pub fn calc_past_context_by_summing_current_and_past_values_weighted_by_query_key_matches<const DIMENSION: usize>(
-    query_vec: &[[f64; DIMENSION]],
-    key_vec: &[[f64; DIMENSION]],
-    value_vecs: &[[f64; DIMENSION]],
+pub fn causal_context<const DIMENSION: usize>(
+    query_vector: &[[f64; DIMENSION]],
+    key_vector: &[[f64; DIMENSION]],
+    value_vectors: &[[f64; DIMENSION]],
 ) -> Result<Vec<[f64; DIMENSION]>, &'static str> {
     if DIMENSION == 0 {
         return Err("Размерность головы должна быть положительной");
     }
     let scale = (DIMENSION as f64).sqrt();
-    if query_vec.len() != key_vec.len() || key_vec.len() != value_vecs.len() || query_vec.is_empty() {
+    if query_vector.len() != key_vector.len() || key_vector.len() != value_vectors.len() || query_vector.is_empty() {
         return Err("Q, K и V должны быть непустыми последовательностями одинаковой длины");
     }
-    let mut output = Vec::with_capacity(query_vec.len());
-    for (position, query) in query_vec.iter().enumerate() {
-        let scores: Vec<f64> = key_vec[..=position]
+    let mut output = Vec::with_capacity(query_vector.len());
+    for (position, query) in query_vector.iter().enumerate() {
+        let scores: Vec<f64> = key_vector[..=position]
             .iter()
             .map(|key| {
                 let dot_product: f64 = query
@@ -30,9 +30,9 @@ pub fn calc_past_context_by_summing_current_and_past_values_weighted_by_query_ke
                 dot_product / scale
             })
             .collect();
-        let weights = calc_softmax_probability_weights_by_exponentiating_shifted_scores_then_dividing_by_sum(&scores);
+        let weights = softmax_probabilities(&scores);
         let mut context = [0.0; DIMENSION];
-        for (weight, value) in weights.iter().zip(&value_vecs[..=position]) {
+        for (weight, value) in weights.iter().zip(&value_vectors[..=position]) {
             for (coordinate, value_coordinate) in context.iter_mut().zip(value) {
                 *coordinate += weight * value_coordinate;
             }
@@ -44,7 +44,7 @@ pub fn calc_past_context_by_summing_current_and_past_values_weighted_by_query_ke
 
 #[cfg(test)]
 mod tests {
-    use super::calc_past_context_by_summing_current_and_past_values_weighted_by_query_key_matches as attention;
+    use super::causal_context as attention;
 
     #[test]
     fn rejects_empty_or_mismatched_shapes() {
@@ -66,15 +66,13 @@ mod tests {
 
     #[test]
     fn first_output_ignores_future_values() {
-        let query_vec: [[f64; 2]; 2] = [[1.0, 0.0], [0.0, 1.0]];
-        let key_vec: [[f64; 2]; 2] = query_vec;
-        let context_with_original_future: Vec<[f64; 2]> =
-            super::calc_past_context_by_summing_current_and_past_values_weighted_by_query_key_matches(&query_vec, &key_vec, &[[2.0, 3.0], [4.0, 5.0]]).unwrap();
+        let query_vector: [[f64; 2]; 2] = [[1.0, 0.0], [0.0, 1.0]];
+        let key_vector: [[f64; 2]; 2] = query_vector;
+        let context_with_original_future: Vec<[f64; 2]> = super::causal_context(&query_vector, &key_vector, &[[2.0, 3.0], [4.0, 5.0]]).unwrap();
 
         assert_eq!(
             context_with_original_future[0],
-            super::calc_past_context_by_summing_current_and_past_values_weighted_by_query_key_matches(&query_vec, &key_vec, &[[2.0, 3.0], [999.0, 999.0]],)
-                .unwrap()[0]
+            super::causal_context(&query_vector, &key_vector, &[[2.0, 3.0], [999.0, 999.0]],).unwrap()[0]
         );
         assert_eq!(context_with_original_future[0], [2.0, 3.0]);
     }

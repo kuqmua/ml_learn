@@ -6,10 +6,10 @@
 // Величина результата зависит и от направлений, и от длин стрелок.
 // Списки должны содержать одинаковое количество чисел.
 
-use l001_01_multiply_matching_coords_then_add_results::multiply_matching_coords_then_add_results;
+use l001_01_multiply_matching_coords_then_add_results::dot_product;
 
 fn main() {
-    let vec1: [f64; 2] = [1.0, 2.0];
+    let first_vector: [f64; 2] = [1.0, 2.0];
     let cases: [(&str, &[f64], f64); 6] = [
         ("то же направление", &[2.0, 4.0], 10.0),
         ("угол меньше 90°", &[2.0, 1.0], 4.0),
@@ -19,15 +19,15 @@ fn main() {
         ("нулевой вектор без направления", &[0.0, 0.0], 0.0),
     ];
 
-    for (description, vec2, expected) in cases {
-        let actual = multiply_matching_coords_then_add_results(&vec1, vec2).expect("ожидались векторы с одинаковым числом координат");
+    for (description, second_vector, expected) in cases {
+        let actual = dot_product(&first_vector, second_vector).expect("ожидались векторы с одинаковым числом координат");
         assert_eq!(actual, expected);
 
-        println!("{description} — {vec1:?} · {vec2:?} = {actual}");
+        println!("{description} — {first_vector:?} · {second_vector:?} = {actual}");
     }
 
     let too_short: [f64; 1] = [3.0];
-    let _: &str = multiply_matching_coords_then_add_results(&vec1, &too_short).expect_err("разная длина должна быть отклонена");
+    let _: &str = dot_product(&first_vector, &too_short).expect_err("разная длина должна быть отклонена");
 }
 
 // Чему учит этот урок:

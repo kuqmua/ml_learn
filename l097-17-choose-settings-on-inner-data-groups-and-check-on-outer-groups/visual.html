@@ -7,15 +7,16 @@
 <progress max="366" value="97"></progress>
 <small>Урок 097 / Валидация, кластеры и PCA</small>
 <h1>Вложенная проверка</h1>
-<div class="example">
+<div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>k соседей</dt><dd>Сколько самых близких примеров используем для ответа. В Rust это число называется neighbor_count.</dd><dt>Разбиение / fold</dt><dd>Одну часть данных оставляем для проверки, на остальных учимся. На следующем круге меняем проверочную часть.</dd><dt>Train, validation, test</dt><dd>На первой части учимся, на второй выбираем настройки, на третьей оцениваем готовую модель.</dd></dl></details>
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
 </div>
 <div class="walk"><div class="stages"><section class="stage"><small>Вход</small><h2>Группы</h2><div class="matrix"><div class="row"><span class="cell">A</span><span class="cell">B</span><span class="cell">C</span><span class="cell">D</span></div></div></section><section class="stage"><small>Преобразование</small><h2>Внутренний выбор</h2><div class="matrix"><div class="row"><span class="cell">обучение</span><span class="cell">A</span><span class="cell">B</span></div><div class="row"><span class="cell">проверка</span><span class="cell">C</span></div></div></section><section class="stage"><small>Результат</small><h2>Внешняя оценка</h2><div class="matrix"><div class="row"><span class="cell">обучение</span><span class="cell">A B C</span></div><div class="row"><span class="cell">проверка</span><span class="focus">D</span></div></div></section></div>
 <ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>Отложим D для оценки всего процесса настройки.</p></li><li data-stage="0"><small>2 · Расчёт</small><p>Внутри оставшихся данных учим варианты на A и B. По C выбираем настройки.</p><div class="matrix"><div class="row"><span class="cell">обучение</span><span class="cell">проверка</span><span class="cell">резерв</span></div><div class="row"><span class="cell">A и B</span><span class="cell">C</span><span class="focus">D</span></div></div></li><li data-stage="0"><small>3 · Расчёт</small><p>С выбранными настройками обучаем заново на A, B и C.</p></li><li data-stage="1"><small>4 · Проверь себя</small><p>Когда впервые используем D?</p></li><li data-stage="2"><small>5 · Объяснение</small><p>Только при итоговой оценке. Если выбирать по D, результат уже будет зависеть от проверочных ответов.</p></li></ol></div>
-<aside>Группа D не должна влиять на выбор k.</aside>
+<aside>При выборе числа соседей не смотрим на группу D.</aside>
 </div>
+
 
 
 <footer><code>cargo lesson 97</code><a href="src/main.rs">Пример на Rust</a></footer>

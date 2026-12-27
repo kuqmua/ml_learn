@@ -1,15 +1,15 @@
-use l061_11_count_binary_classification_outcomes_from_targets_and_predictions::count_binary_classification_outcomes_from_targets_and_predictions;
-use l063_11_calc_prediction_accuracy_as_correct_predictions_divided_by_all_predictions::calc_prediction_accuracy_as_correct_predictions_divided_by_all_predictions;
-use l065_11_calc_pos_detection_recall_as_true_poss_divided_by_actual_poss::calc_pos_detection_recall_as_true_poss_divided_by_actual_poss;
+use l061_11_count_binary_classification_outcomes_from_targets_and_predictions::count_classification_outcomes;
+use l063_11_calc_prediction_accuracy_as_correct_predictions_divided_by_all_predictions::prediction_accuracy;
+use l065_11_calc_pos_detection_recall_as_true_poss_divided_by_actual_poss::positive_class_recall;
 
 fn report_majority_baseline(records: &[lesson_datasets::SmsSpamRecord], indices: &[usize], majority_is_spam: bool) -> Result<(), Box<dyn std::error::Error>> {
     let truth: Vec<bool> = indices.iter().map(|&index| records[index].is_spam).collect();
     let predictions = vec![majority_is_spam; indices.len()];
-    let counts = count_binary_classification_outcomes_from_targets_and_predictions(&truth, &predictions)?;
+    let counts = count_classification_outcomes(&truth, &predictions)?;
     let _ = (
-        &(calc_prediction_accuracy_as_correct_predictions_divided_by_all_predictions(counts).unwrap()),
-        &(calc_pos_detection_recall_as_true_poss_divided_by_actual_poss(counts).unwrap()),
-        &(counts.false_negs_as_missed_pos_cases),
+        &(prediction_accuracy(counts).unwrap()),
+        &(positive_class_recall(counts).unwrap()),
+        &(counts.false_negatives),
     );
     Ok(())
 }

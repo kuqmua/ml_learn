@@ -3,10 +3,10 @@
 
 fn main() {
     for targets in [vec!["code", "code", "code", "ml"], vec!["code", "ml", "ml", "ml"]] {
-        let code = targets.iter().filter(|&&v| v == "code").count() as f64 / targets.len() as f64;
-        let ml = 1.0 - code;
-        println!("Ответы={targets:?}; P(code)={code}, P(ml)={ml}");
-        assert_eq!(code + ml, 1.0);
+        let code = targets.iter().filter(|&&label| label == "code").count() as f64 / targets.len() as f64;
+        let machine_learning_share = 1.0 - code;
+        println!("Ответы={targets:?}; P(code)={code}, P(ml)={machine_learning_share}");
+        assert_eq!(code + machine_learning_share, 1.0);
     }
     println!("До чтения текста исходные вероятности определяются частотами классов обучения.");
 }

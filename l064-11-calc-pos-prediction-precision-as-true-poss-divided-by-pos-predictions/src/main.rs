@@ -4,26 +4,26 @@
 // Значение 1 означает отсутствие ложных тревог. Если срабатываний нет, возвращаем None.
 
 use l061_11_count_binary_classification_outcomes_from_targets_and_predictions::BinaryClassificationCounts;
-use l064_11_calc_pos_prediction_precision_as_true_poss_divided_by_pos_predictions::calc_pos_prediction_precision_as_true_poss_divided_by_pos_predictions;
+use l064_11_calc_pos_prediction_precision_as_true_poss_divided_by_pos_predictions::positive_prediction_precision;
 
 fn main() {
-    for (description, true_poss_as_correctly_detected_pos_cases, false_poss_as_false_alarms_on_neg_cases, expected) in [
+    for (description, true_positives, false_positives, expected) in [
         ("все положительные прогнозы верны", 8, 0, Some(1.0)),
         ("часть прогнозов ошибочна", 8, 2, Some(0.8)),
         ("все положительные прогнозы ошибочны", 0, 2, Some(0.0)),
         ("положительных прогнозов нет", 0, 0, None),
     ] {
         let counts: BinaryClassificationCounts = BinaryClassificationCounts {
-            true_poss_as_correctly_detected_pos_cases,
+            true_positives,
 
-            false_poss_as_false_alarms_on_neg_cases,
+            false_positives,
 
-            true_negs_as_correctly_rejected_neg_cases: 0,
+            true_negatives: 0,
 
-            false_negs_as_missed_pos_cases: 0,
+            false_negatives: 0,
         };
 
-        let actual = calc_pos_prediction_precision_as_true_poss_divided_by_pos_predictions(counts);
+        let actual = positive_prediction_precision(counts);
         assert_eq!(actual, expected);
 
         println!("{description} — precision = {actual:?}");

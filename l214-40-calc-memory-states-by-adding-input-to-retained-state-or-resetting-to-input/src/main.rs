@@ -8,9 +8,9 @@
 // Сравниваем фиксированное затухание с входозависимым забыванием.
 
 /// Избирательное забывание: прибавляем вход к сохранённой доле состояния; по флагу сброса оставляем только текущий вход.
-use l212_40_calc_memory_states_by_repeatedly_adding_weighted_input_to_retained_previous_state::calc_memory_states_by_repeatedly_adding_weighted_input_to_retained_previous_state;
+use l212_40_calc_memory_states_by_repeatedly_adding_weighted_input_to_retained_previous_state::memory_with_decay;
 
-fn calc_memory_states_by_adding_input_to_retained_state_or_resetting_to_input<const N: usize>(values: &[f64; N], reset: &[bool; N]) -> [f64; N] {
+fn memory_with_resets<const STEP_COUNT: usize>(values: &[f64; STEP_COUNT], reset: &[bool; STEP_COUNT]) -> [f64; STEP_COUNT] {
     let mut state: f64 = 0.0;
     std::array::from_fn(|index| {
         let input_value = values[index];
@@ -20,9 +20,9 @@ fn calc_memory_states_by_adding_input_to_retained_state_or_resetting_to_input<co
 }
 fn main() {
     let values: [f64; 4] = [1.0, 0.0, 2.0, 0.0];
-    let fixed: [f64; 4] = calc_memory_states_by_repeatedly_adding_weighted_input_to_retained_previous_state(&values, 0.8, 1.0);
+    let fixed: [f64; 4] = memory_with_decay(&values, 0.8, 1.0);
     let reset: [bool; 4] = [false, false, true, false];
-    let dynamic: [f64; 4] = calc_memory_states_by_adding_input_to_retained_state_or_resetting_to_input(&values, &reset);
+    let dynamic: [f64; 4] = memory_with_resets(&values, &reset);
     assert!(fixed[2] > dynamic[2]);
 
     println!("Постоянное затухание {fixed:?}, зависимое от входа {dynamic:?}");

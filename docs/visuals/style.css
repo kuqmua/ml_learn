@@ -1,3 +1,8 @@
+.notation { margin: 0 0 14px; padding: 10px 16px; border: 1px solid var(--line); background: white; border-radius: 12px; overflow-wrap: anywhere }
+.notation summary { color: var(--sea); cursor: pointer; font-weight: 650 }
+.notation dl { margin: 0 }
+.notation dt { font-weight: 700; margin-top: 12px }
+.notation dd { margin: 2px 0 8px }
 :root {
   --ink:#142944; --muted:#4e6278; --sea:#006c62; --line:#cbd9df;
   color:var(--ink); background:#f4f7f7; font:17px/1.5 system-ui,sans-serif;

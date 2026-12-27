@@ -19,15 +19,15 @@ fn intersect(left: &[usize], right: &[usize]) -> Vec<usize> {
 fn main() {
     let documents = ["кот кот", "кот спит", "пёс спит", "рыжий кот спит"];
     let mut index = BTreeMap::new();
-    for (id, text) in documents.iter().enumerate() {
+    for (document_index, text) in documents.iter().enumerate() {
         for word in text.split_whitespace().collect::<BTreeSet<_>>() {
-            index.entry(word).or_insert_with(Vec::new).push(id);
+            index.entry(word).or_insert_with(Vec::new).push(document_index);
         }
     }
     println!("Словарь {index:?}");
     let matches = intersect(&index["кот"], &index["спит"]);
-    for &id in &matches {
-        println!("{id} → {}", documents[id]);
+    for &document_index in &matches {
+        println!("{document_index} → {}", documents[document_index]);
     }
     assert_eq!(matches, [1, 3]);
 }

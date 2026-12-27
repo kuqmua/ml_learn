@@ -2,8 +2,8 @@
 // Считаем ошибки постоянного ответа и модели на проверочной части, затем ошибку модели на
 // отдельном тесте.
 
-use l030_06_calc_mean_by_summing_values_and_dividing_by_count::calc_mean_by_summing_values_and_dividing_by_count;
-use l051_09_calc_mean_absolute_error_by_summing_absolute_errors_and_dividing_by_count::calc_mean_absolute_error_by_summing_absolute_errors_and_dividing_by_count;
+use l030_06_calc_mean_by_summing_values_and_dividing_by_count::arithmetic_mean;
+use l051_09_calc_mean_absolute_error_by_summing_absolute_errors_and_dividing_by_count::mean_absolute_error;
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 struct Line {
@@ -19,15 +19,15 @@ impl Line {
     fn mean_absolute_error(&self, examples: &[(f64, f64)]) -> f64 {
         let targets: Vec<_> = examples.iter().map(|&(_, target)| target).collect();
         let predictions: Vec<_> = examples.iter().map(|&(feature, _)| self.predict(feature)).collect();
-        calc_mean_absolute_error_by_summing_absolute_errors_and_dividing_by_count(&targets, &predictions).unwrap()
+        mean_absolute_error(&targets, &predictions).unwrap()
     }
 }
 
 // Обе модели получают только train. Прямая минимизирует сумму квадратов ошибок.
 fn fit_candidates(training: &[(f64, f64)]) -> (Line, Line) {
     let (features, targets): (Vec<_>, Vec<_>) = training.iter().copied().unzip();
-    let feature_mean = calc_mean_by_summing_values_and_dividing_by_count(&features).unwrap();
-    let target_mean = calc_mean_by_summing_values_and_dividing_by_count(&targets).unwrap();
+    let feature_mean = arithmetic_mean(&features).unwrap();
+    let target_mean = arithmetic_mean(&targets).unwrap();
     let baseline = Line {
         weight: 0.0,
         bias: target_mean,

@@ -16,18 +16,18 @@ fn main() {
     }
 
     /// Нечистота Джини для двух классов: 2·p·(1−p), где p — доля положительных меток.
-    fn calc_binary_class_mixing_as_twice_pos_share_times_neg_share(data: &[(f64, bool)]) -> f64 {
+    fn binary_class_impurity(data: &[(f64, bool)]) -> f64 {
         if data.is_empty() {
             return 0.0;
         }
-        let pos_class_share: f64 = data.iter().filter(|(_, target)| *target).count() as f64 / data.len() as f64;
-        2.0 * pos_class_share * (1.0 - pos_class_share)
+        let positive_class_share: f64 = data.iter().filter(|(_, target)| *target).count() as f64 / data.len() as f64;
+        2.0 * positive_class_share * (1.0 - positive_class_share)
     }
     /// Дерево решений: выбираем порог с наименьшей взвешенной нечистотой Джини и повторяем до ограничения глубины.
-    fn build_threshold_tree_by_minimizing_weighted_class_mixing(data: &[(f64, bool)], remaining_depth: usize) -> Tree {
-        let pos_count: usize = data.iter().filter(|(_, target)| *target).count();
-        if remaining_depth == 0 || pos_count == 0 || pos_count == data.len() {
-            return Tree::Leaf(pos_count * 2 >= data.len());
+    fn build_threshold_tree(data: &[(f64, bool)], remaining_depth: usize) -> Tree {
+        let positive_count: usize = data.iter().filter(|(_, target)| *target).count();
+        if remaining_depth == 0 || positive_count == 0 || positive_count == data.len() {
+            return Tree::Leaf(positive_count * 2 >= data.len());
         }
         let mut sorted_feature_values: Vec<f64> = data.iter().map(|sample| sample.0).collect();
         sorted_feature_values.sort_by(f64::total_cmp);
@@ -39,9 +39,8 @@ fn main() {
             let candidate_threshold: f64 = (pair[0] + pair[1]) / 2.0;
             let samples_below_threshold: Vec<(f64, bool)> = data.iter().copied().filter(|sample| sample.0 < candidate_threshold).collect();
             let samples_at_or_above_threshold: Vec<(f64, bool)> = data.iter().copied().filter(|sample| sample.0 >= candidate_threshold).collect();
-            let weighted_binary_class_mixing: f64 = (samples_below_threshold.len() as f64
-                * calc_binary_class_mixing_as_twice_pos_share_times_neg_share(&samples_below_threshold)
-                + samples_at_or_above_threshold.len() as f64 * calc_binary_class_mixing_as_twice_pos_share_times_neg_share(&samples_at_or_above_threshold))
+            let weighted_binary_class_mixing: f64 = (samples_below_threshold.len() as f64 * binary_class_impurity(&samples_below_threshold)
+                + samples_at_or_above_threshold.len() as f64 * binary_class_impurity(&samples_at_or_above_threshold))
                 / data.len() as f64;
             if best_split.is_none_or(|(previous_score, _)| weighted_binary_class_mixing < previous_score) {
                 best_split = Some((weighted_binary_class_mixing, candidate_threshold));
@@ -51,18 +50,18 @@ fn main() {
             Tree::Split {
                 threshold,
 
-                below_threshold_tree: Box::new(build_threshold_tree_by_minimizing_weighted_class_mixing(
+                below_threshold_tree: Box::new(build_threshold_tree(
                     &data.iter().copied().filter(|sample| sample.0 < threshold).collect::<Vec<_>>(),
                     remaining_depth - 1,
                 )),
 
-                at_or_above_threshold_tree: Box::new(build_threshold_tree_by_minimizing_weighted_class_mixing(
+                at_or_above_threshold_tree: Box::new(build_threshold_tree(
                     &data.iter().copied().filter(|sample| sample.0 >= threshold).collect::<Vec<_>>(),
                     remaining_depth - 1,
                 )),
             }
         } else {
-            Tree::Leaf(pos_count * 2 >= data.len())
+            Tree::Leaf(positive_count * 2 >= data.len())
         }
     }
 
@@ -89,7 +88,7 @@ fn main() {
     }
 
     let data: [(f64, bool); 4] = [(1.0, false), (2.0, false), (3.0, true), (4.0, true)];
-    let tree: Tree = build_threshold_tree_by_minimizing_weighted_class_mixing(&data, 2);
+    let tree: Tree = build_threshold_tree(&data, 2);
     let _ = &(predict_class_by_following_threshold_branches_to_leaf(&tree, 3.5));
 
     println!("Построенное дерево: {tree:?}");
@@ -98,10 +97,10 @@ fn main() {
         println!("Вход={value}: класс={prediction}, правильный={target}");
         assert_eq!(prediction, target);
     }
-    let shallow = build_threshold_tree_by_minimizing_weighted_class_mixing(&data, 0);
+    let shallow = build_threshold_tree(&data, 0);
     let errors = data
         .iter()
-        .filter(|&&(x, y)| predict_class_by_following_threshold_branches_to_leaf(&shallow, x) != y)
+        .filter(|&&(feature, target)| predict_class_by_following_threshold_branches_to_leaf(&shallow, feature) != target)
         .count();
     assert!(errors > 0);
     println!("Без разрешённых разделений ошибок={errors}; ограничение глубины меняет возможности модели.");

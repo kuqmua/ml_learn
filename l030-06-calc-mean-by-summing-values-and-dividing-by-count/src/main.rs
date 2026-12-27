@@ -9,7 +9,7 @@
 // Складываем значения и делим на их количество. Для одного значения среднее равно ему,
 // отрицательные числа могут уменьшить среднее, а для пустого набора делить не на что.
 
-use l030_06_calc_mean_by_summing_values_and_dividing_by_count::calc_mean_by_summing_values_and_dividing_by_count;
+use l030_06_calc_mean_by_summing_values_and_dividing_by_count::arithmetic_mean;
 
 fn main() {
     let cases: [(&str, &[f64], f64); 3] = [
@@ -18,13 +18,13 @@ fn main() {
         ("значения разных знаков", &[-2.0, 2.0], 0.0),
     ];
     for (description, values, expected) in cases {
-        let actual = calc_mean_by_summing_values_and_dividing_by_count(values).expect("для среднего нужен непустой набор значений");
+        let actual = arithmetic_mean(values).expect("для среднего нужен непустой набор значений");
         assert_eq!(actual, expected);
 
         println!("{description} — среднее {values:?} = {actual}");
     }
     let empty: [f64; 0] = [];
-    let _: &str = calc_mean_by_summing_values_and_dividing_by_count(&empty).expect_err("среднее пустого набора должно быть отклонено");
+    let _: &str = arithmetic_mean(&empty).expect_err("среднее пустого набора должно быть отклонено");
 }
 
 // Чему учит этот урок:

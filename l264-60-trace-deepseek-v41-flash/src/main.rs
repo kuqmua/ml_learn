@@ -12,23 +12,36 @@ use l263_60_verify_draft_tokens::verify_draft;
 
 #[derive(serde::Deserialize)]
 struct Architecture {
-    dim: usize,
-    vocab_size: usize,
-    n_layers: usize,
-    n_heads: usize,
-    head_dim: usize,
-    rope_head_dim: usize,
-    n_routed_experts: usize,
-    n_shared_experts: usize,
-    n_activated_experts: usize,
+    #[serde(rename = "dim")]
+    dimension: usize,
+    #[serde(rename = "vocab_size")]
+    vocabulary_size: usize,
+    #[serde(rename = "n_layers")]
+    layer_count: usize,
+    #[serde(rename = "n_heads")]
+    head_count: usize,
+    #[serde(rename = "head_dim")]
+    head_dimension: usize,
+    #[serde(rename = "rope_head_dim")]
+    rotary_dimension: usize,
+    #[serde(rename = "n_routed_experts")]
+    routed_expert_count: usize,
+    #[serde(rename = "n_shared_experts")]
+    shared_expert_count: usize,
+    #[serde(rename = "n_activated_experts")]
+    active_expert_count: usize,
     window_size: usize,
-    kv_source_layers: Vec<usize>,
+    #[serde(rename = "kv_source_layers")]
+    key_value_source_layers: Vec<usize>,
     index_source_layers: Vec<usize>,
     compress_ratios: Vec<usize>,
-    index_topk: usize,
-    hc_mult: usize,
+    #[serde(rename = "index_topk")]
+    selection_count: usize,
+    #[serde(rename = "hc_mult")]
+    stream_count: usize,
     engram_layer_ids: Vec<usize>,
-    n_mtp_layers: usize,
+    #[serde(rename = "n_mtp_layers")]
+    prediction_layer_count: usize,
     dspark_target_layer_ids: Vec<usize>,
 }
 
@@ -39,19 +52,19 @@ fn configuration() -> Architecture {
 fn describe(model: &Architecture) {
     println!(
         "DeepSeek-V4.1-Flash-1214. ID → {} признаков → {} потока → {} слоёв",
-        model.dim, model.hc_mult, model.n_layers
+        model.dimension, model.stream_count, model.layer_count
     );
     println!(
         "{} запросов по {} координат, из них {} вращаются. Окно {}, глобальный top-k до {}.",
-        model.n_heads, model.head_dim, model.rope_head_dim, model.window_size, model.index_topk
+        model.head_count, model.head_dimension, model.rotary_dimension, model.window_size, model.selection_count
     );
     println!(
         "MoE выбирает {} из {} экспертов, общих {}.",
-        model.n_activated_experts, model.n_routed_experts, model.n_shared_experts
+        model.active_expert_count, model.routed_expert_count, model.shared_expert_count
     );
-    for layer in 0..model.n_layers {
+    for layer in 0..model.layer_count {
         let stack = if layer < 20 { "энкодер" } else { "декодер" };
-        let origin = sources(layer, &model.kv_source_layers, &model.index_source_layers);
+        let origin = sources(layer, &model.key_value_source_layers, &model.index_source_layers);
         let mode = match origin {
             None => "окно",
             Some(source) if source.memory == layer => "Full",
@@ -67,7 +80,7 @@ fn describe(model: &Architecture) {
     }
     println!(
         "Сведение потоков → RMSNorm → {} логитов. DSpark читает входы слоёв {:?}, дополнительных блоков {}.",
-        model.vocab_size, model.dspark_target_layer_ids, model.n_mtp_layers
+        model.vocabulary_size, model.dspark_target_layer_ids, model.prediction_layer_count
     );
 }
 
@@ -77,7 +90,7 @@ fn toy_forward(model: &Architecture, tokens: &[usize]) -> Vec<[f64; 3]> {
     let mut states: Vec<_> = tokens.iter().map(|&token| [token as f64 / 10.; 2]).collect();
     let mut global = Vec::new();
     let mut selected = vec![Vec::new(); tokens.len()];
-    for layer in 0..model.n_layers {
+    for layer in 0..model.layer_count {
         let mut inputs = Vec::new();
         for (position, streams) in states.iter_mut().enumerate() {
             if model.engram_layer_ids.contains(&layer) {
@@ -91,7 +104,7 @@ fn toy_forward(model: &Architecture, tokens: &[usize]) -> Vec<[f64; 3]> {
         // На границе 20 глобальные KV получаются из выхода энкодера.
         // Последующие слои декодера могут менять выбор адресов, сохраняя эту память.
         let ratio = model.compress_ratios[layer];
-        if model.kv_source_layers.contains(&layer) {
+        if model.key_value_source_layers.contains(&layer) {
             global = if ratio == 2 {
                 let pairs: Vec<_> = inputs.iter().map(|&value| (value, value)).collect();
                 pool_pairs(&pairs)
@@ -157,12 +170,12 @@ fn every_prefix_matches_full_pass() {
 #[test]
 fn checkpoint_schedule() {
     let model = configuration();
-    assert_eq!(model.n_layers, 40);
-    assert_eq!(model.compress_ratios.len(), model.n_layers + model.n_mtp_layers);
-    assert_eq!(model.kv_source_layers, [2, 8, 14, 20]);
+    assert_eq!(model.layer_count, 40);
+    assert_eq!(model.compress_ratios.len(), model.layer_count + model.prediction_layer_count);
+    assert_eq!(model.key_value_source_layers, [2, 8, 14, 20]);
     assert_eq!(model.index_source_layers, [2, 8, 14, 20, 24, 28, 32, 36]);
     assert_eq!(model.engram_layer_ids, [1, 14]);
-    for (layer, &actual) in model.compress_ratios.iter().take(model.n_layers).enumerate() {
+    for (layer, &actual) in model.compress_ratios.iter().take(model.layer_count).enumerate() {
         let ratio = match layer {
             0..=1 => 0,
             2..=19 => 2,

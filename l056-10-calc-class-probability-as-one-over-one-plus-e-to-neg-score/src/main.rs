@@ -16,18 +16,18 @@ fn main() {
             term *= -raw_model_score / term_index as f64;
             exponential += term;
         }
-        let pos_class_probability: f64 = 1.0 / (1.0 + exponential);
-        assert!(pos_class_probability > 0.0 && pos_class_probability < 1.0);
-        let side: i32 = if pos_class_probability < 0.5 {
+        let positive_class_probability: f64 = 1.0 / (1.0 + exponential);
+        assert!(positive_class_probability > 0.0 && positive_class_probability < 1.0);
+        let side: i32 = if positive_class_probability < 0.5 {
             -1
-        } else if pos_class_probability > 0.5 {
+        } else if positive_class_probability > 0.5 {
             1
         } else {
             0
         };
         assert_eq!(side, expected_side);
 
-        println!("{description} — логит {raw_model_score}, вероятность {pos_class_probability:.4}");
+        println!("{description} — логит {raw_model_score}, вероятность {positive_class_probability:.4}");
     }
 }
 

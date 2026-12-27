@@ -6,9 +6,9 @@ mod quiz;
 #[test]
 #[ignore = "заполни ответ в tests/self_check.rs и запусти тест с --ignored --nocapture"]
 fn choose_correct_check_for_lesson() {
-    let question: &str = "Вычисли correct_pos_prediction_share, actual_pos_detection_share и F1 для набора с редким положительным классом.";
+    let question: &str = "Вычисли precision, recall и F1 для набора с редким положительным классом.";
     let choices: [&str; 3] = [
-        "Укажи, в каких шагах добавление ложноположительного объекта уменьшает correct_pos_prediction_share.",
+        "Укажи, в каких шагах добавление ложноположительного объекта уменьшает precision.",
         "Проверь, что идеальное ранжирование даёт ROC-AUC 1, а обратное — 0.",
         "Сравни их с accuracy модели, всегда выдающей отрицательный класс.",
     ];

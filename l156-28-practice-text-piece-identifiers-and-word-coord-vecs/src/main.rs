@@ -16,8 +16,8 @@ fn main() {
         training
             .iter()
             .map(|&(word, target)| {
-                let p = probability(table[vocabulary[word]]);
-                -(target * p.ln() + (1.0 - target) * (1.0 - p).ln())
+                let predicted_probability = probability(table[vocabulary[word]]);
+                -(target * predicted_probability.ln() + (1.0 - target) * (1.0 - predicted_probability).ln())
             })
             .sum::<f64>()
             / training.len() as f64
@@ -25,11 +25,11 @@ fn main() {
     let before = loss(&embeddings);
     for _ in 0..100 {
         for (word, target) in training {
-            let id = vocabulary[word];
-            let derivative_by_score = probability(embeddings[id]) - target;
+            let word_index = vocabulary[word];
+            let derivative_by_score = probability(embeddings[word_index]) - target;
             // Обновляется только строка текущего слова. Оба её числа — параметры модели.
             for coordinate_index in 0..2 {
-                embeddings[id][coordinate_index] -= 0.2 * derivative_by_score * readout[coordinate_index];
+                embeddings[word_index][coordinate_index] -= 0.2 * derivative_by_score * readout[coordinate_index];
             }
         }
     }
@@ -37,19 +37,22 @@ fn main() {
     assert!(after < before);
     println!("Ошибка задачи {before} -> {after}; словарь={vocabulary:?}");
     for (word, target) in training {
-        let id = vocabulary[word];
-        let p = probability(embeddings[id]);
-        assert_eq!(p >= 0.5, target == 1.0);
-        println!("{word}: id={id}, вектор={:?}, вероятность животного={p}", embeddings[id]);
+        let word_index = vocabulary[word];
+        let predicted_probability = probability(embeddings[word_index]);
+        assert_eq!(predicted_probability >= 0.5, target == 1.0);
+        println!(
+            "{word}: word_index={word_index}, вектор={:?}, вероятность животного={predicted_probability}",
+            embeddings[word_index]
+        );
     }
-    let ids: Vec<_> = "кот неизвестно кот"
+    let word_indices: Vec<_> = "кот неизвестно кот"
         .split_whitespace()
         .map(|word| *vocabulary.get(word).unwrap_or(&0))
         .collect();
-    assert_eq!(ids[0], ids[2]);
-    assert_eq!(ids[1], 0);
+    assert_eq!(word_indices[0], word_indices[2]);
+    assert_eq!(word_indices[1], 0);
     assert_eq!(embeddings[0], [0.0, 0.0]);
-    println!("Новые слова: ids={ids:?}; неизвестное слово использует неизменённую строку 0");
+    println!("Новые слова: word_indices={word_indices:?}; неизвестное слово использует неизменённую строку 0");
     // Совпадение ответов на трёх обучающих словах не доказывает качество на новых словах.
 }
 

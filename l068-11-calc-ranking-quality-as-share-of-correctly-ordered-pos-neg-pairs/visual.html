@@ -7,7 +7,7 @@
 <progress max="366" value="68"></progress>
 <small>Урок 068 / Как оценивать прогнозы</small>
 <h1>ROC AUC через пары</h1>
-<div class="example">
+<div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>ROC-AUC</dt><dd>Оценка порядка. Сравниваем баллы положительного и отрицательного примеров. Победа даёт 1, равенство — половину.</dd></dl></details>
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
@@ -16,6 +16,7 @@
 <ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>Составляем пары из одного плюса и одного минуса. Больше балл — выше место.</p></li><li data-stage="0"><small>2 · Расчёт</small><p>Плюс 0.9 выше обоих минусов. Это две победы.</p><div class="matrix"><div class="row"><span class="cell">0.9 &gt; 0.7</span><span class="cell">0.9 &gt; 0.1</span></div><div class="row"><span class="focus">✓</span><span class="focus">✓</span></div></div></li><li data-stage="0"><small>3 · Расчёт</small><p>Плюс 0.4 уступает 0.7, но обходит 0.1.</p></li><li data-stage="1"><small>4 · Проверь себя</small><p>Сколько побед из четырёх?</p></li><li data-stage="2"><small>5 · Объяснение</small><p>Три. Площадь под ROC-кривой здесь равна 3 ÷ 4 = 0.75.</p></li></ol></div>
 <aside>Каждая клетка сравнивает один плюс и один минус.</aside>
 </div>
+
 
 
 <footer><code>cargo lesson 68</code><a href="src/main.rs">Пример на Rust</a></footer>

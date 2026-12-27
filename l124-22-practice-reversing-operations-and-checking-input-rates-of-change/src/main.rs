@@ -25,16 +25,16 @@ fn main() {
     }
     let left = vec![vec![1.0, 2.0], vec![3.0, 4.0]];
     let right = vec![vec![5.0, 6.0], vec![7.0, 8.0]];
-    let h = 1e-5;
+    let step_size = 1e-5;
     println!("Сумма всех элементов произведения={}", sum_of_product(&left, &right));
     for first_dimension_index in 0..left.len() {
         for second_dimension_index in 0..left[0].len() {
             let derivative = right[second_dimension_index].iter().sum::<f64>();
             let mut plus = left.clone();
             let mut minus = left.clone();
-            plus[first_dimension_index][second_dimension_index] += h;
-            minus[first_dimension_index][second_dimension_index] -= h;
-            let numerical = (sum_of_product(&plus, &right) - sum_of_product(&minus, &right)) / (2.0 * h);
+            plus[first_dimension_index][second_dimension_index] += step_size;
+            minus[first_dimension_index][second_dimension_index] -= step_size;
+            let numerical = (sum_of_product(&plus, &right) - sum_of_product(&minus, &right)) / (2.0 * step_size);
             println!("Левый вход[{first_dimension_index}][{second_dimension_index}]: производная={derivative}, проверка={numerical}");
             assert!(check_f64_eq_1e_minus_7(derivative, numerical));
         }
@@ -44,9 +44,9 @@ fn main() {
             let derivative = left.iter().map(|values| values[first_dimension_index]).sum::<f64>();
             let mut plus = right.clone();
             let mut minus = right.clone();
-            plus[first_dimension_index][second_dimension_index] += h;
-            minus[first_dimension_index][second_dimension_index] -= h;
-            let numerical = (sum_of_product(&left, &plus) - sum_of_product(&left, &minus)) / (2.0 * h);
+            plus[first_dimension_index][second_dimension_index] += step_size;
+            minus[first_dimension_index][second_dimension_index] -= step_size;
+            let numerical = (sum_of_product(&left, &plus) - sum_of_product(&left, &minus)) / (2.0 * step_size);
             println!("Правый вход[{first_dimension_index}][{second_dimension_index}]: производная={derivative}, проверка={numerical}");
             assert!(check_f64_eq_1e_minus_7(derivative, numerical));
         }

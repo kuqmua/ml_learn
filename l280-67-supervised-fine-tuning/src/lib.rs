@@ -1,6 +1,6 @@
 /// У каждой позиции свой логит правильного токена против одного конкурента с логитом 0.
 /// Сдвиг целей уже выполнен. Градиент усредняется только по отмеченным целям.
-pub fn supervised_step(logits: &mut [f64], mask: &[bool], rate: f64) -> f64 {
+pub fn supervised_step(logits: &mut [f64], mask: &[bool], learning_rate: f64) -> f64 {
     assert_eq!(logits.len(), mask.len());
     let count = mask.iter().filter(|&&included| included).count() as f64;
     assert!(count > 0.);
@@ -9,7 +9,7 @@ pub fn supervised_step(logits: &mut [f64], mask: &[bool], rate: f64) -> f64 {
         if included {
             loss += (-*logit).max(0.) + (-logit.abs()).exp().ln_1p();
             let probability = 1. / (1. + (-*logit).exp());
-            *logit += rate * (1. - probability) / count;
+            *logit += learning_rate * (1. - probability) / count;
         }
     }
     loss / count

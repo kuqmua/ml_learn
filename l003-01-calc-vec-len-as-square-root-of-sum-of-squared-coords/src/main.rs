@@ -5,7 +5,7 @@
 
 use lesson_float_comparison::check_f64_eq_1e_minus_10;
 
-use l003_01_calc_vec_len_as_square_root_of_sum_of_squared_coords::calc_vec_len_as_square_root_of_sum_of_squared_coords;
+use l003_01_calc_vec_len_as_square_root_of_sum_of_squared_coords::vector_length;
 
 fn main() {
     let cases: [(&str, [f64; 2], f64); 4] = [
@@ -14,11 +14,11 @@ fn main() {
         ("вдвое длиннее", [6.0, 8.0], 10.0),
         ("нулевой вектор", [0.0, 0.0], 0.0),
     ];
-    for (description, vec, expected) in cases {
-        let actual = calc_vec_len_as_square_root_of_sum_of_squared_coords(&vec);
+    for (description, vector, expected) in cases {
+        let actual = vector_length(&vector);
         assert!(check_f64_eq_1e_minus_10(actual, expected));
 
-        println!("{description} — длина {vec:?} = {actual}");
+        println!("{description} — длина {vector:?} = {actual}");
     }
 }
 

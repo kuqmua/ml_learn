@@ -13,7 +13,7 @@ pub struct BytePairEncoding {
 impl BytePairEncoding {
     /// Учит пары только на переданном обучающем корпусе.
     /// Обучение BPE: начинаем с байтов и многократно объединяем самую частую соседнюю пару в новую единицу текста.
-    pub fn train_text_tokenizer_by_repeatedly_merging_most_frequent_adjacent_pair(corpus: &[&str], merge_count: usize) -> Self {
+    pub fn train_tokenizer(corpus: &[&str], merge_count: usize) -> Self {
         let mut pieces: Vec<Vec<u8>> = (0..=255).map(|byte| vec![byte as u8]).collect::<Vec<_>>();
         let mut rows: Vec<Vec<usize>> = corpus.iter().map(|text| text.bytes().map(usize::from).collect::<Vec<_>>()).collect::<Vec<_>>();
         let mut merges: Vec<(usize, usize)> = Vec::new();
@@ -33,7 +33,7 @@ impl BytePairEncoding {
             pieces.push(joined);
             merges.push(pair);
             for row in &mut rows {
-                *row = replace_matching_adjacent_identifier_pair_with_new_identifier(row, pair, text_unit_identifier);
+                *row = merge_adjacent_tokens(row, pair, text_unit_identifier);
             }
         }
         Self { pieces, merges }
@@ -41,10 +41,10 @@ impl BytePairEncoding {
 
     /// Применяет сохранённые слияния к новому тексту в порядке обучения.
     /// Кодирование BPE: переводим байты текста в номера и применяем выученные объединения по порядку.
-    pub fn encode_text_as_token_identifiers_by_converting_bytes_and_applying_learned_merges(&self, text: &str) -> Vec<usize> {
+    pub fn encode_text(&self, text: &str) -> Vec<usize> {
         let mut text_unit_identifiers: Vec<usize> = text.bytes().map(usize::from).collect::<Vec<_>>();
         for (offset, &pair) in self.merges.iter().enumerate() {
-            text_unit_identifiers = replace_matching_adjacent_identifier_pair_with_new_identifier(&text_unit_identifiers, pair, 256 + offset);
+            text_unit_identifiers = merge_adjacent_tokens(&text_unit_identifiers, pair, 256 + offset);
         }
         text_unit_identifiers
     }
@@ -63,7 +63,7 @@ impl BytePairEncoding {
 
 // Слияния не перекрываются: каждую исходную позицию используем ровно один раз.
 /// Шаг BPE: заменяем каждую неперекрывающуюся указанную пару соседних номеров одним новым номером.
-fn replace_matching_adjacent_identifier_pair_with_new_identifier(text_unit_identifiers: &[usize], pair: (usize, usize), new_identifier: usize) -> Vec<usize> {
+fn merge_adjacent_tokens(text_unit_identifiers: &[usize], pair: (usize, usize), new_identifier: usize) -> Vec<usize> {
     let mut merged_text_unit_identifiers: Vec<usize> = Vec::new();
     let mut index: usize = 0;
     while index < text_unit_identifiers.len() {
@@ -83,15 +83,10 @@ mod tests {
     #[test]
     /// Проверяем, что кодирование и декодирование возвращают исходный текст, включая незнакомые символы и эмодзи.
     fn encoding_then_decoding_restores_unseen_text_and_emoji() {
-        let model: super::BytePairEncoding =
-            super::BytePairEncoding::train_text_tokenizer_by_repeatedly_merging_most_frequent_adjacent_pair(&["мама мыла", "мама дома"], 12);
+        let model: super::BytePairEncoding = super::BytePairEncoding::train_tokenizer(&["мама мыла", "мама дома"], 12);
         for text in ["мама", "кот 🐈", "", "\0"] {
             assert_eq!(
-                model
-                    .restore_text_by_joining_token_bytes_and_decoding_them(
-                        &model.encode_text_as_token_identifiers_by_converting_bytes_and_applying_learned_merges(text)
-                    )
-                    .unwrap(),
+                model.restore_text_by_joining_token_bytes_and_decoding_them(&model.encode_text(text)).unwrap(),
                 text
             );
         }

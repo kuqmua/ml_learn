@@ -1,7 +1,7 @@
 // Урок 054. Определять прямую по двум обучающим точкам и оценивать её на отдельных примерах.
 // Разделяем подбор параметров и проверку прогноза на данных, не использованных для подбора.
 
-use l050_09_calc_mean_squared_error_by_summing_squared_errors_and_dividing_by_count::calc_mean_squared_error_by_summing_squared_errors_and_dividing_by_count;
+use l050_09_calc_mean_squared_error_by_summing_squared_errors_and_dividing_by_count::mean_squared_error;
 
 fn main() {
     let training: [(f64, f64); 2] = [(1.0, 3.0), (2.0, 5.0)];
@@ -12,14 +12,14 @@ fn main() {
     let weight: f64 = (training[1].1 - training[0].1) / (training[1].0 - training[0].0);
     let constant_input_weight: f64 = training[0].1 - weight * training[0].0;
 
-    let _: f64 = calc_mean_squared_error_by_summing_squared_errors_and_dividing_by_count(
+    let _: f64 = mean_squared_error(
         &test.map(|(_, target)| target),
         &test.map(|(feature, _)| weight * feature + constant_input_weight),
     )
     .unwrap();
 
     let predictions = test.map(|(feature, _)| weight * feature + constant_input_weight);
-    let error = calc_mean_squared_error_by_summing_squared_errors_and_dividing_by_count(&test.map(|(_, target)| target), &predictions).unwrap();
+    let error = mean_squared_error(&test.map(|(_, target)| target), &predictions).unwrap();
     println!("Из обучающих точек нашли y={weight}*x+{constant_input_weight}; прогнозы теста={predictions:?}, ошибка={error}");
     assert_eq!(predictions, [7.0, 9.0]);
     assert_eq!(error, 0.0);

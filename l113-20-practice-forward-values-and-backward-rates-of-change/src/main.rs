@@ -9,7 +9,7 @@ fn main() {
     /// Учебный аналог `f64::exp`; показывает вычисление ряда и может работать медленнее.
     /// При замене возможны небольшие отличия из-за точности и обработки крайних значений.
     /// Экспонента eˣ: ряд Тейлора 1 + x + x²/2! + x³/3! + … с уменьшением аргумента и восстановлением масштаба.
-    fn approximate_e_to_power_by_summing_power_over_factorial_terms(value: f64) -> f64 {
+    fn approximate_exponential(value: f64) -> f64 {
         if value == f64::NEG_INFINITY || value < -745.0 {
             return 0.0;
         }
@@ -17,7 +17,7 @@ fn main() {
             return f64::INFINITY;
         }
         if value < 0.0 {
-            return 1.0 / approximate_e_to_power_by_summing_power_over_factorial_terms(-value);
+            return 1.0 / approximate_exponential(-value);
         }
         let mut reduced: f64 = value;
         let mut halving_count: i32 = 0;
@@ -40,14 +40,14 @@ fn main() {
     /// tanh(x) = (e^(2x)-1)/(e^(2x)+1), отдельная формула для отрицательных x.
     /// Учебный аналог `f64::tanh`; явная формула может работать медленнее и давать другое округление.
     /// Гиперболический тангенс tanh(x) = (e^(2x)−1) / (e^(2x)+1); используем симметрию и насыщение для устойчивости.
-    fn calc_tanh(value: f64) -> f64 {
+    fn calculate_tanh(value: f64) -> f64 {
         if value < 0.0 {
-            return -calc_tanh(-value);
+            return -calculate_tanh(-value);
         }
         if value > 20.0 {
             return 1.0;
         }
-        let exponential_value: f64 = approximate_e_to_power_by_summing_power_over_factorial_terms(2.0 * value);
+        let exponential_value: f64 = approximate_exponential(2.0 * value);
         (exponential_value - 1.0) / (exponential_value + 1.0)
     }
 
@@ -94,7 +94,7 @@ fn main() {
     graph.0[squared_index].operation = Operation::Mul(input_index, input_index);
     let doubled_square_index: usize = graph.append_input_value_node_to_computation_graph(graph.0[squared_index].value * 2.0);
     graph.0[doubled_square_index].operation = Operation::Add(squared_index, squared_index);
-    let output_index: usize = graph.append_input_value_node_to_computation_graph(calc_tanh(graph.0[doubled_square_index].value));
+    let output_index: usize = graph.append_input_value_node_to_computation_graph(calculate_tanh(graph.0[doubled_square_index].value));
     graph.0[output_index].operation = Operation::TanhAsSignedSignalBoundedBetweenMinus1And1(doubled_square_index);
     graph.0[output_index].output_rate_of_change_with_respect_to_node_value = 1.0;
     for node_index in (0..=output_index).rev() {
@@ -124,9 +124,9 @@ fn main() {
     );
 
     let actual = graph.0[input_index].output_rate_of_change_with_respect_to_node_value;
-    let h = 0.0001;
-    let f = |x: f64| calc_tanh(2.0 * x * x);
-    let expected = (f(2.0 + h) - f(2.0 - h)) / (2.0 * h);
+    let step_size = 0.0001;
+    let function = |input: f64| calculate_tanh(2.0 * input * input);
+    let expected = (function(2.0 + step_size) - function(2.0 - step_size)) / (2.0 * step_size);
     println!(
         "Выход графа={}; производная обратным проходом={actual:e}, численно={expected:e}",
         graph.0[output_index].value

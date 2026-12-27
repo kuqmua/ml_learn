@@ -6,13 +6,13 @@
 // Представь: Фильтр с промежутками между весами видит более далёкое прошлое при том же числе весов.
 // Дилатации 1, 2, 4 расширяют область прошлого без длинных фильтров.
 
-use l142_26_calc_causal_filter_output_by_summing_weighted_current_and_spaced_past_values::calc_causal_filter_output_by_summing_weighted_current_and_spaced_past_values;
+use l142_26_calc_causal_filter_output_by_summing_weighted_current_and_spaced_past_values::apply_causal_filter;
 
 fn main() {
     let mut signal: [f64; 9] = [0.0; 9];
     signal[0] = 1.0;
     for filter_spacing in [1, 2, 4] {
-        signal = calc_causal_filter_output_by_summing_weighted_current_and_spaced_past_values(&signal, 1.0, 1.0, filter_spacing)
+        signal = apply_causal_filter(&signal, 1.0, 1.0, filter_spacing)
             .unwrap()
             .try_into()
             .expect("ожидалось по одному значению на каждый из девяти отсчётов");

@@ -3,7 +3,7 @@
 // Это длина пути, если двигаться только вдоль осей: сначала на 3, затем на 4.
 // Длина прямого пути считается иначе — в следующем уроке.
 
-use l002_01_calc_sum_of_absolute_vec_coords::calc_sum_of_absolute_vec_coords;
+use l002_01_calc_sum_of_absolute_vec_coords::sum_of_absolute_coordinates;
 
 fn main() {
     let cases: [(&str, [f64; 2], f64); 4] = [
@@ -12,11 +12,11 @@ fn main() {
         ("сменили оба знака", [-3.0, 4.0], 7.0),
         ("нулевой вектор", [0.0, 0.0], 0.0),
     ];
-    for (description, vec, expected) in cases {
-        let actual = calc_sum_of_absolute_vec_coords(&vec);
+    for (description, vector, expected) in cases {
+        let actual = sum_of_absolute_coordinates(&vector);
         assert_eq!(actual, expected);
 
-        println!("{description} — сумма модулей {vec:?} = {actual}");
+        println!("{description} — сумма модулей {vector:?} = {actual}");
     }
 }
 

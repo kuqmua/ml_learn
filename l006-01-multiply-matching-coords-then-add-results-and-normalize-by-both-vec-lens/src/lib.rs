@@ -5,35 +5,26 @@
 //! Например, [1, 0] и [10, 0] дают 1: длины разные, но направления совпадают.
 //! Для нулевой стрелки направления нет, поэтому функция возвращает ошибку.
 
-use l001_01_multiply_matching_coords_then_add_results::multiply_matching_coords_then_add_results;
-use l003_01_calc_vec_len_as_square_root_of_sum_of_squared_coords::calc_vec_len_as_square_root_of_sum_of_squared_coords;
+use l001_01_multiply_matching_coords_then_add_results::dot_product;
+use l003_01_calc_vec_len_as_square_root_of_sum_of_squared_coords::vector_length;
 
-pub fn multiply_matching_coords_then_add_results_and_normalize_by_both_vec_lens(vec1: &[f64], vec2: &[f64]) -> Result<f64, &'static str> {
-    let sum_after_multiplying_coords: f64 = multiply_matching_coords_then_add_results(vec1, vec2)?;
-    let multiplied_vec_lens: f64 = calc_vec_len_as_square_root_of_sum_of_squared_coords(vec1) * calc_vec_len_as_square_root_of_sum_of_squared_coords(vec2);
-    if multiplied_vec_lens == 0.0 {
+pub fn cosine_similarity(first_vector: &[f64], second_vector: &[f64]) -> Result<f64, &'static str> {
+    let dot_product: f64 = dot_product(first_vector, second_vector)?;
+    let product_of_lengths: f64 = vector_length(first_vector) * vector_length(second_vector);
+    if product_of_lengths == 0.0 {
         return Err("у нулевого вектора нет направления");
     }
-    Ok(sum_after_multiplying_coords / multiplied_vec_lens)
+    Ok(dot_product / product_of_lengths)
 }
 
-// Добавляем свойство для следующего определения.
 #[cfg(test)]
-// Используем подготовленное значение в следующем шаге примера.
 mod tests {
 
-    // Добавляем свойство для следующего определения.
     #[test]
-    // Определяем вычисление `reuses_earlier_lessons_and_rejects_zero_vec` для этого примера.
-    fn reuses_earlier_lessons_and_rejects_zero_vec() {
-        assert_eq!(
-            super::multiply_matching_coords_then_add_results_and_normalize_by_both_vec_lens(&[1.0, 0.0], &[0.0, 1.0]),
-            Ok(0.0)
-        );
-        assert_eq!(
-            super::multiply_matching_coords_then_add_results_and_normalize_by_both_vec_lens(&[1.0, 0.0], &[-1.0, 0.0]),
-            Ok(-1.0)
-        );
-        assert!(super::multiply_matching_coords_then_add_results_and_normalize_by_both_vec_lens(&[1.0, 0.0], &[0.0, 0.0]).is_err());
+    // Определяем вычисление `reuses_earlier_lessons_and_rejects_zero_vector` для этого примера.
+    fn reuses_earlier_lessons_and_rejects_zero_vector() {
+        assert_eq!(super::cosine_similarity(&[1.0, 0.0], &[0.0, 1.0]), Ok(0.0));
+        assert_eq!(super::cosine_similarity(&[1.0, 0.0], &[-1.0, 0.0]), Ok(-1.0));
+        assert!(super::cosine_similarity(&[1.0, 0.0], &[0.0, 0.0]).is_err());
     }
 }

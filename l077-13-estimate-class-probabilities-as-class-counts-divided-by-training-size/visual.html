@@ -7,7 +7,7 @@
 <progress max="366" value="77"></progress>
 <small>Урок 077 / Соседи и наивный Байес</small>
 <h1>Частота класса</h1>
-<div class="example">
+<div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>ML</dt><dd>Машинное обучение. В этих примерах это название темы текста.</dd></dl></details>
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
@@ -16,6 +16,7 @@
 <ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>Оцениваем частоту классов до знакомства с новым текстом.</p></li><li data-stage="0"><small>2 · Расчёт</small><p>Из четырёх меток три относятся к коду.</p><div class="matrix"><div class="row"><span class="cell">код</span><span class="cell">код</span><span class="cell">код</span><span class="cell">ML</span></div><div class="row"><span class="cell" style="background:rgba(34,138,130,0.122)">1</span><span class="cell" style="background:rgba(34,138,130,0.198)">2</span><span class="focus">3</span><span class="cell">—</span></div></div></li><li data-stage="0"><small>3 · Расчёт</small><p>Оставшаяся одна относится к ML. Делим каждый счётчик на четыре.</p></li><li data-stage="1"><small>4 · Проверь себя</small><p>Сходятся ли доли в единицу?</p></li><li data-stage="2"><small>5 · Объяснение</small><p>3/4 + 1/4 = 1. До чтения текста код втрое вероятнее.</p></li></ol></div>
 <aside>Эти доли используются до чтения слов нового текста.</aside>
 </div>
+
 
 
 <footer><code>cargo lesson 77</code><a href="src/main.rs">Пример на Rust</a></footer>

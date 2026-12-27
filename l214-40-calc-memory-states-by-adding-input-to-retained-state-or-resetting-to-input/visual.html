@@ -17,6 +17,7 @@
 <aside>После сброса вклад первого импульса исчезает.</aside>
 </div>
 
+
 <div class="history"><p><strong>Код из уроков</strong> · <a href="../l212-40-calc-memory-states-by-repeatedly-adding-weighted-input-to-retained-previous-state/visual.html">212 · Затухающая память</a></p><details class="review"><summary>Повторить предыдущие уроки (1)</summary><p>Раскрой нужный шаг. В каждом примере свои входные данные.</p><details class="source" name="review"><summary>212 · Затухающая память</summary><div class="example">
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
@@ -25,6 +26,7 @@
 <div class="walk"><div class="stages"><section class="stage"><small>Вход</small><h2>Вход</h2><div class="matrix"><div class="row"><span class="cell" style="background:rgba(34,138,130,0.275)">1</span><span class="cell" style="background:rgba(34,138,130,0.045)">0</span><span class="cell" style="background:rgba(34,138,130,0.045)">0</span><span class="cell" style="background:rgba(34,138,130,0.045)">0</span></div></div></section><section class="stage"><small>Преобразование</small><h2>Оставляем половину</h2><div class="matrix"><div class="row"><span class="cell">×0.5</span><span class="cell">×0.5</span><span class="cell">×0.5</span></div></div></section><section class="stage"><small>Результат</small><h2>Состояния</h2><div class="bars"><div><b>1</b><i style="height:100.000%"></i></div><div><b>0.5</b><i style="height:50.000%"></i></div><div><b>0.25</b><i style="height:25.000%"></i></div><div><b>0.125</b><i style="height:12.500%"></i></div></div></section></div>
 <ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>Состояние начинается с нуля. На каждом шаге добавляем вход к половине прошлого.</p></li><li data-stage="0"><small>2 · Расчёт</small><p>После импульса 1 + 0.5 × 0 = 1.</p><div class="matrix"><div class="row"><span class="cell">вход</span><span class="cell">память</span></div><div class="row"><span class="cell" style="background:rgba(34,138,130,0.275)">1</span><span class="cell" style="background:rgba(34,138,130,0.045)">0</span></div></div></li><li data-stage="0"><small>3 · Расчёт</small><p>Дальше входы нулевые. Сначала остаётся 0.5, потом 0.25.</p></li><li data-stage="1"><small>4 · Проверь себя</small><p>Сколько останется после третьего деления пополам?</p></li><li data-stage="2"><small>5 · Объяснение</small><p>0.125, то есть восьмая часть первоначального импульса.</p></li></ol></div>
 <aside>Нулевой вход не стирает память за один шаг.</aside>
-</div><a href="../l212-40-calc-memory-states-by-repeatedly-adding-weighted-input-to-retained-previous-state/visual.html">Перейти к уроку 212 →</a></details></details></div>
+</div>
+<a href="../l212-40-calc-memory-states-by-repeatedly-adding-weighted-input-to-retained-previous-state/visual.html">Перейти к уроку 212 →</a></details></details></div>
 <footer><code>cargo lesson 214</code><a href="src/main.rs">Пример на Rust</a></footer>
 <nav><a href="../l213-40-calc-memory-states-by-adding-input-to-retained-state-or-resetting-to-input/visual.html">← Назад · 213</a><a href="../l340-70-selective-state-space-model/visual.html">Далее → · 340</a></nav></main></body></html>

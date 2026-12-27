@@ -7,7 +7,7 @@
 <progress max="366" value="9"></progress>
 <small>Урок 009 / Векторы и матрицы</small>
 <h1>Транспонирование</h1>
-<div class="example">
+<div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>Координата</dt><dd>Одно число в векторе. В [3, 4] первая координата равна 3, вторая равна 4.</dd><dt>Форма массива</dt><dd>Числа показывают размеры осей по порядку. У таблицы 2 × 3 две строки и три столбца. В Rust индексы начинаются с нуля.</dd></dl></details>
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
@@ -17,7 +17,8 @@
 <aside>Проследи за первой строкой. Повторный обмен осей вернёт исходную матрицу.</aside>
 </div>
 
-<div class="history"><p><strong>Знакомые идеи</strong> · <a href="../l008-02-validate-matrix-element-count-and-row-column-indices/visual.html">008 · Как найти ячейку</a></p><details class="review"><summary>Повторить предыдущие уроки (1)</summary><p>Раскрой нужный шаг. В каждом примере свои входные данные.</p><details class="source" name="review"><summary>008 · Как найти ячейку</summary><div class="example">
+
+<div class="history"><p><strong>Знакомые идеи</strong> · <a href="../l008-02-validate-matrix-element-count-and-row-column-indices/visual.html">008 · Как найти ячейку</a></p><details class="review"><summary>Повторить предыдущие уроки (1)</summary><p>Раскрой нужный шаг. В каждом примере свои входные данные.</p><details class="source" name="review"><summary>008 · Как найти ячейку</summary><div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>Форма массива</dt><dd>Числа показывают размеры осей по порядку. У таблицы 2 × 3 две строки и три столбца. В Rust индексы начинаются с нуля.</dd></dl></details>
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
@@ -25,6 +26,7 @@
 <div class="walk"><div class="stages"><section class="stage"><small>Вход</small><h2>Матрица 2 × 3</h2><div class="matrix"><div class="row"><span class="cell" style="background:rgba(34,138,130,0.083)">1</span><span class="cell" style="background:rgba(34,138,130,0.122)">2</span><span class="cell" style="background:rgba(34,138,130,0.160)">3</span></div><div class="row"><span class="cell" style="background:rgba(34,138,130,0.198)">4</span><span class="cell" style="background:rgba(34,138,130,0.237)">5</span><span class="focus">6</span></div></div></section><section class="stage"><small>Преобразование</small><h2>Индексы с нуля</h2><div class="matrix"><div class="row"><span class="cell">строка 1</span><span class="cell">столбец 2</span></div><div class="row"><span class="cell">1 × 3</span><span class="cell">+</span><span class="cell" style="background:rgba(34,138,130,0.275)">2</span></div></div></section><section class="stage"><small>Результат</small><h2>Индекс 5 в памяти</h2><div class="matrix"><div class="row"><span class="cell" style="background:rgba(34,138,130,0.083)">1</span><span class="cell" style="background:rgba(34,138,130,0.122)">2</span><span class="cell" style="background:rgba(34,138,130,0.160)">3</span><span class="cell" style="background:rgba(34,138,130,0.198)">4</span><span class="cell" style="background:rgba(34,138,130,0.237)">5</span><span class="focus">6</span></div></div></section></div>
 <ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>Ищем шестёрку. В Rust позиции начинаются с нуля, поэтому её адрес — строка 1, столбец 2.</p></li><li data-stage="0"><small>2 · Расчёт</small><p>В памяти строки лежат подряд. Пропускаем одну полную строку из трёх чисел.</p><div class="matrix"><div class="row"><span class="cell" style="background:rgba(34,138,130,0.045)">0</span><span class="cell" style="background:rgba(34,138,130,0.091)">1</span><span class="cell" style="background:rgba(34,138,130,0.137)">2</span></div><div class="row"><span class="focus">3</span><span class="cell" style="background:rgba(34,138,130,0.229)">4</span><span class="cell" style="background:rgba(34,138,130,0.275)">5</span></div></div></li><li data-stage="0"><small>3 · Расчёт</small><p>От начала второй строки сдвигаемся на два места вправо.</p></li><li data-stage="1"><small>4 · Проверь себя</small><p>Какой индекс даст 1 × 3 + 2?</p></li><li data-stage="2"><small>5 · Объяснение</small><p>Индекс 5 указывает на шестой элемент. Не путай индекс 5 с хранящимся там числом 6.</p></li></ol></div>
 <aside>Сначала проверь границы обеих осей. Столбца с индексом 3 здесь нет.</aside>
-</div><a href="../l008-02-validate-matrix-element-count-and-row-column-indices/visual.html">Перейти к уроку 008 →</a></details></details></div>
+</div>
+<a href="../l008-02-validate-matrix-element-count-and-row-column-indices/visual.html">Перейти к уроку 008 →</a></details></details></div>
 <footer><code>cargo lesson 9</code><a href="src/main.rs">Пример на Rust</a></footer>
 <nav><a href="../l008-02-validate-matrix-element-count-and-row-column-indices/visual.html">← Назад · 008</a><a href="../l010-02-multiply-matrix-and-vec-by-adding-multiplied-row-coords/visual.html">Далее → · 010</a></nav></main></body></html>

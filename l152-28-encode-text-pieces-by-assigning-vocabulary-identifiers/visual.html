@@ -7,7 +7,7 @@
 <progress max="366" value="169"></progress>
 <small>Урок 152 / Токены, словари и эмбеддинги</small>
 <h1>Словарь слов</h1>
-<div class="example">
+<div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>ID</dt><dd>Номер или метка, по которой можно найти объект. Например, номер токена указывает строку в таблице его векторов.</dd></dl></details>
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
@@ -16,6 +16,7 @@
 <ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>Присвоим каждому разному слову постоянный номер.</p></li><li data-stage="0"><small>2 · Расчёт</small><p>Первое слово «кот» получает 1, второе «спит» получает 2.</p><div class="matrix"><div class="row"><span class="cell">кот</span><span class="cell">спит</span></div><div class="row"><span class="cell" style="background:rgba(34,138,130,0.160)">1</span><span class="cell" style="background:rgba(34,138,130,0.275)">2</span></div></div></li><li data-stage="0"><small>3 · Расчёт</small><p>Третье слово уже встречалось. Находим его в словаре.</p></li><li data-stage="1"><small>4 · Проверь себя</small><p>Нужно ли создавать третий номер?</p></li><li data-stage="2"><small>5 · Объяснение</small><p>Нет. Получаем [1, 2, 1]. Три позиции содержат только два разных слова.</p></li></ol></div>
 <aside>Одинаковому слову соответствует одна строка словаря.</aside>
 </div>
+
 
 
 <footer><code>cargo lesson 152</code><a href="src/main.rs">Пример на Rust</a></footer>

@@ -7,7 +7,7 @@
 <progress max="366" value="302"></progress>
 <small>Урок 279 / Адаптация и сжатие весов</small>
 <h1>I-quants · importance matrix и legacy</h1>
-<div class="example">
+<div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>Квантование</dt><dd>Заменяем число одним из ограниченного набора уровней. Это экономит память, но вносит ошибку округления.</dd><dt>NF4</dt><dd>Четыре бита выбирают один уровень из 16. Расстояния между уровнями различаются.</dd></dl></details>
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
@@ -17,7 +17,8 @@
 <aside>Выбор кода зависит от того, какие входные признаки чаще дают большой сигнал.</aside>
 </div>
 
-<div class="history"><p><strong>Знакомые идеи</strong> · <a href="../l203-37-compress-model-weights-by-scaling-and-rounding-to-eight-bit-integers/visual.html">203 · Квантование INT8</a></p><details class="review"><summary>Повторить предыдущие уроки (1)</summary><p>Раскрой нужный шаг. В каждом примере свои входные данные.</p><details class="source" name="review"><summary>203 · Квантование INT8</summary><div class="example">
+
+<div class="history"><p><strong>Знакомые идеи</strong> · <a href="../l203-37-compress-model-weights-by-scaling-and-rounding-to-eight-bit-integers/visual.html">203 · Квантование INT8</a></p><details class="review"><summary>Повторить предыдущие уроки (1)</summary><p>Раскрой нужный шаг. В каждом примере свои входные данные.</p><details class="source" name="review"><summary>203 · Квантование INT8</summary><div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>Квантование</dt><dd>Заменяем число одним из ограниченного набора уровней. Это экономит память, но вносит ошибку округления.</dd></dl></details>
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
@@ -25,6 +26,7 @@
 <div class="walk"><div class="stages"><section class="stage"><small>Вход</small><h2>Веса</h2><div class="matrix"><div class="row"><span class="cell" style="background:rgba(214,97,51,0.275)">-1</span><span class="cell" style="background:rgba(214,97,51,0.160)">-0.5</span><span class="cell" style="background:rgba(34,138,130,0.045)">0</span><span class="cell" style="background:rgba(34,138,130,0.103)">0.25</span><span class="cell" style="background:rgba(34,138,130,0.275)">1</span></div></div></section><section class="stage"><small>Преобразование</small><h2>Округляем после ×127</h2><div class="matrix"><div class="row"><span class="cell" style="background:rgba(214,97,51,0.275)">-127</span><span class="cell" style="background:rgba(214,97,51,0.161)">-64</span><span class="cell" style="background:rgba(34,138,130,0.045)">0</span><span class="cell" style="background:rgba(34,138,130,0.103)">32</span><span class="cell" style="background:rgba(34,138,130,0.275)">127</span></div></div></section><section class="stage"><small>Результат</small><h2>Делим на 127</h2><div class="matrix"><div class="row"><span class="cell" style="background:rgba(214,97,51,0.275)">-1</span><span class="cell" style="background:rgba(214,97,51,0.161)">-0.504</span><span class="cell" style="background:rgba(34,138,130,0.045)">0</span><span class="cell" style="background:rgba(34,138,130,0.103)">0.252</span><span class="cell" style="background:rgba(34,138,130,0.275)">1</span></div></div></section></div>
 <ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>Наибольший модуль веса равен 1. Сопоставим ему код 127 при симметричном квантовании.</p></li><li data-stage="0"><small>2 · Расчёт</small><p>Умножаем каждый вес на 127. Для −0.5 выходит −63.5, для 0.25 выходит 31.75.</p><div class="matrix"><div class="row"><span class="cell">−0.5 × 127</span><span class="cell">0.25 × 127</span></div><div class="row"><span class="cell">−63.5</span><span class="cell" style="background:rgba(34,138,130,0.275)">31.75</span></div></div></li><li data-stage="0"><small>3 · Расчёт</small><p>Округляем до целых кодов −64 и 32. Ноль остаётся нулём.</p></li><li data-stage="1"><small>4 · Проверь себя</small><p>Вернётся ли ровно 0.25 при делении кода на 127?</p></li><li data-stage="2"><small>5 · Объяснение</small><p>32 ÷ 127 ≈ 0.252. Потеря точности возникла при округлении. Крайние значения здесь вернулись точно.</p></li></ol></div>
 <aside>Сравни восстановленные дроби с исходными. Ошибка ограничена половиной шага округления.</aside>
-</div><a href="../l203-37-compress-model-weights-by-scaling-and-rounding-to-eight-bit-integers/visual.html">Перейти к уроку 203 →</a></details></details></div>
+</div>
+<a href="../l203-37-compress-model-weights-by-scaling-and-rounding-to-eight-bit-integers/visual.html">Перейти к уроку 203 →</a></details></details></div>
 <footer><code>cargo lesson 279</code><a href="src/main.rs">Пример на Rust</a><a href="README.md">Разбор</a></footer>
 <nav><a href="../l314-76-fp8/visual.html">← Назад · 314</a><a href="../l347-76-normalfloat-4/visual.html">Далее → · 347</a></nav></main></body></html>

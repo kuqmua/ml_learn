@@ -7,7 +7,7 @@
 <progress max="366" value="90"></progress>
 <small>Урок 090 / Деревья и ансамбли</small>
 <h1>Деревья исправляют остатки</h1>
-<div class="example">
+<div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>MSE</dt><dd>Среднее квадратов ошибок. Возводим каждую разницу в квадрат и делим сумму на число наблюдений.</dd></dl></details>
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
@@ -16,6 +16,7 @@
 <ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>Следующее дерево учится исправлять то, что упустили предыдущие.</p></li><li data-stage="0"><small>2 · Расчёт</small><p>Для каждой строки вычитаем прогноз из цели. Например, при 8 и 5 нужен остаток +3.</p><div class="matrix"><div class="row"><span class="cell">цель</span><span class="cell">прогноз</span><span class="cell">остаток</span></div><div class="row"><span class="cell" style="background:rgba(34,138,130,0.275)">8</span><span class="cell" style="background:rgba(34,138,130,0.189)">5</span><span class="focus">+3</span></div></div></li><li data-stage="0"><small>3 · Расчёт</small><p>Учим дерево предсказывать остатки и добавляем его поправку к старому прогнозу.</p></li><li data-stage="0"><small>4 · Расчёт</small><p>Считаем средний квадрат новых ошибок. После первого дерева он равен 69.</p></li><li data-stage="1"><small>5 · Проверь себя</small><p>На чём будет учиться второе дерево?</p></li><li data-stage="2"><small>6 · Объяснение</small><p>На обновлённых остатках. Следующие ошибки 32.25 и 23.0625 показывают уменьшение промахов.</p></li></ol></div>
 <aside>Следующее дерево видит ошибки уже построенной суммы.</aside>
 </div>
+
 
 
 <footer><code>cargo lesson 90</code><a href="src/main.rs">Пример на Rust</a><a href="README.md">Разбор</a></footer>

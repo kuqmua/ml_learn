@@ -6,7 +6,7 @@ mod quiz;
 #[test]
 #[ignore = "заполни ответ в tests/self_check.rs и запусти тест с --ignored --nocapture"]
 fn choose_correct_check_for_lesson() {
-    let question: &str = "Добавь к прогнозам ложноположительный случай и пересчитай correct_pos_prediction_share.";
+    let question: &str = "Добавь к прогнозам ложноположительный случай и пересчитай precision.";
     let choices: [&str; 3] = [
         "Объясни, почему знаменатель увеличился, а число истинноположительных не изменилось.",
         "Сумма четырёх чисел равна размеру набора; поменяй порог и проследи изменение ячеек.",

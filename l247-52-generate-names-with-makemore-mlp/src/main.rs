@@ -33,7 +33,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let training_steps: std::num::NonZeroUsize = std::num::NonZeroUsize::new(TRAINING_STEPS).ok_or("число шагов должно быть положительным")?;
     let mut random_generator: rand::rngs::StdRng = rand::SeedableRng::seed_from_u64(RANDOM_SEED);
     // Для текущего names.txt и RANDOM_SEED = 42:
-    // {"vocabulary_len": 27, "training_example_count": 169100, "validation_example_count": 20950, "test_example_count": 21278}
+    // {"vocabulary_length": 27, "training_example_count": 169100, "validation_example_count": 20950, "test_example_count": 21278}
     // Размеры и индексы ниже соответствуют реальным данным и константам урока.
     // Имена в примерах, веса, вероятности, loss и градиенты иллюстративные, если явно не указан замер.
     let (
@@ -178,8 +178,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         )
     };
     // 27 символов = 26 букв a–z + точка (начальный контекст и конец имени).
-    // {"vocabulary_len": 27}
-    let vocabulary_len: usize = vocabulary.len();
+    // {"vocabulary_length": 27}
+    let vocabulary_length: usize = vocabulary.len();
     // Откуда берутся размеры параметров:
     // 3 — число предыдущих символов (PREVIOUS_CHARACTER_COUNT_FOR_NEXT_CHARACTER_PREDICTION).
     // 8 — число координат одного символа (EMBEDDING_DIMENSIONS).
@@ -224,15 +224,15 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             FiniteF32::try_from(rand_distr::Distribution::<f32>::sample(&rand_distr::StandardNormal, &mut random_generator))
         };
         // {
-        //   "vocabulary_len": 27,
+        //   "vocabulary_length": 27,
         //   "return_shape": [27, 8],
         //   "first_row": [-1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0],
         //   "last_row": [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0],
         //   "branch_enabled": true
         // }
         let initialize_embeddings_regular_cube = || -> NonEmptyVec<[f32; EMBEDDING_DIMENSIONS]> {
-            // {"alternative_input": {"vocabulary_len": 1}, "return_value": [[0, 0, 0, 0, 0, 0, 0, 0]]}
-            if vocabulary_len < 2 {
+            // {"alternative_input": {"vocabulary_length": 1}, "return_value": [[0, 0, 0, 0, 0, 0, 0, 0]]}
+            if vocabulary_length < 2 {
                 return vocabulary
                     .0
                     .map(|_: &VocabularyCharacter| -> [f32; EMBEDDING_DIMENSIONS] { [ZERO_F32; EMBEDDING_DIMENSIONS] });
@@ -242,8 +242,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             let grid_dimensions: usize = EMBEDDING_DIMENSIONS;
             // {"levels_per_axis": 1}
             let mut levels_per_axis: usize = 1;
-            // {"vocabulary_len": 27, "levels_per_axis_sequence": [1, 2], "node_counts": [1, 256]}
-            while levels_per_axis.pow(grid_dimensions as u32) < vocabulary_len {
+            // {"vocabulary_length": 27, "levels_per_axis_sequence": [1, 2], "node_counts": [1, 256]}
+            while levels_per_axis.pow(grid_dimensions as u32) < vocabulary_length {
                 // {"before": {"levels_per_axis": 1}, "after": {"levels_per_axis": 2}}
                 levels_per_axis += 1;
             }
@@ -257,8 +257,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             vocabulary.0.map(|_: &VocabularyCharacter| -> [f32; EMBEDDING_DIMENSIONS] {
                 // Равномерно распределяем номера вершин, а не расстояния между точками.
                 // Это не максимизация минимального расстояния: некоторые вершины отличаются одной координатой.
-                // {"symbol_index": 0, "node_count": 256, "vocabulary_len": 27, "node_index": 0}
-                let mut node_index: usize = symbol_index * (node_count - 1) / (vocabulary_len - 1);
+                // {"symbol_index": 0, "node_count": 256, "vocabulary_length": 27, "node_index": 0}
+                let mut node_index: usize = symbol_index * (node_count - 1) / (vocabulary_length - 1);
                 // {"embedding": [0, 0, 0, 0, 0, 0, 0, 0]}
                 let mut embedding: [f32; EMBEDDING_DIMENSIONS] = [ZERO_F32; EMBEDDING_DIMENSIONS];
                 // {"embedding_after_loop": [-1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0]}
@@ -327,15 +327,15 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 second_layer_weights_parameters
             },
             second_layer_biases_parameters: NonEmptyVec::try_from(
-                (0..vocabulary_len)
+                (0..vocabulary_length)
                     .map(|_: usize| -> Result<FiniteF32, &'static str> { initialize_parameter_standard_normal() })
                     .collect::<Result<Vec<FiniteF32>, &'static str>>()?,
             )?,
-            character_embeddings_gradients: NonEmptyVec::try_from(vec![[zero_as_finite_f32; EMBEDDING_DIMENSIONS]; vocabulary_len])?,
+            character_embeddings_gradients: NonEmptyVec::try_from(vec![[zero_as_finite_f32; EMBEDDING_DIMENSIONS]; vocabulary_length])?,
             first_layer_weights_gradients: [[zero_as_finite_f32; FIRST_LAYER_SIZE]; TOTAL_EMBEDDING_COORDINATE_COUNT_FOR_NEXT_CHARACTER_PREDICTION],
             first_layer_biases_gradients: [zero_as_finite_f32; FIRST_LAYER_SIZE],
-            second_layer_weights_gradients: NonEmptyVec::try_from(vec![[zero_as_finite_f32; FIRST_LAYER_SIZE]; vocabulary_len])?,
-            second_layer_biases_gradients: NonEmptyVec::try_from(vec![SecondLayerBiasGradientAsF32FromMinus1To1::zero(); vocabulary_len])?,
+            second_layer_weights_gradients: NonEmptyVec::try_from(vec![[zero_as_finite_f32; FIRST_LAYER_SIZE]; vocabulary_length])?,
+            second_layer_biases_gradients: NonEmptyVec::try_from(vec![SecondLayerBiasGradientAsF32FromMinus1To1::zero(); vocabulary_length])?,
         }
     };
     // Пример входных аргументов calculate_average_negative_log_likelihood_loss. Для model показаны начала массивов параметров;
@@ -389,7 +389,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             // Это иллюстративные оценки, подобранные для вероятностей ниже; числа округлены.
             // Оценки ещё не вероятности: они могут быть отрицательными и не обязаны давать сумму 1.
             // {"previous_characters_embeddings_flattened_and_first_and_second_layer_outputs": {"second_layer_outputs_prefix": [-2.302585, -0.356675], "remaining_25_scores_each": -4.828314}, "second_layer_outputs_len": 27}
-            let previous_characters_embeddings_flattened_and_first_and_second_layer_outputs: PreviousCharactersEmbeddingsFlattenedAndFirstAndSecondLayerOutputs = model.forward_pass_to_layer_1_outputs_after_weighted_sum_with_bias_and_silu_and_layer_2_outputs_after_weighted_sum_with_bias(previous_vocabulary_character_usize_indexes)?;
+            let previous_characters_embeddings_flattened_and_first_and_second_layer_outputs: PreviousCharactersEmbeddingsFlattenedAndFirstAndSecondLayerOutputs = model.forward_two_layers(previous_vocabulary_character_usize_indexes)?;
             // 3. Первым аргументом передаём непустой срез выходов второго слоя без копирования.
             // Промежуточные активации первого слоя для вычисления softmax и ошибки не нужны.
             // Индекс оценки совпадает с индексом символа в словаре: 0 — точка, 1 — a, ..., 26 — z.
@@ -405,7 +405,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             //   }
             // }
             let next_character_probabilities_and_negative_log_likelihood: NextCharacterProbabilitiesFromSecondLayerOutputsAndNegativeLogLikelihoodLoss =
-                SoftmaxCrossEntropy::forward_next_character_probabilities_and_negative_log_likelihood_loss(
+                SoftmaxCrossEntropy::next_character_probabilities_and_loss(
                     NonEmptySlice::from(&previous_characters_embeddings_flattened_and_first_and_second_layer_outputs.second_layer_outputs),
                     character_index_pair.next_vocabulary_character_usize_index,
                 )?;
@@ -472,8 +472,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                         };
                     // {"zero_as_finite_f32": 0.0}
                     let zero_as_finite_f32: FiniteF32 = FiniteF32::zero();
-                    // {"training_batch_len": 32}
-                    let training_batch_len: std::num::NonZeroUsize =
+                    // {"training_batch_length": 32}
+                    let training_batch_length: std::num::NonZeroUsize =
                         std::num::NonZeroUsize::new(training_previous_vocabulary_character_indexes_and_next_character_index_batch.len())
                             .ok_or("батч не должен быть пустым")?;
                     // {
@@ -484,7 +484,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                     model.overwrite_gradients_with_zeros()?;
                     // {"average_negative_log_likelihood_loss": 0.356675}
                     let average_negative_log_likelihood_loss: f32 = {
-                        // {"training_batch_len": 32, "total_negative_log_likelihood_loss": 11.413598}
+                        // {"training_batch_length": 32, "total_negative_log_likelihood_loss": 11.413598}
                         let total_negative_log_likelihood_loss: FiniteF32 = {
                             // {"total_negative_log_likelihood_loss": 0.0}
                             let mut total_negative_log_likelihood_loss: FiniteF32 = zero_as_finite_f32;
@@ -502,7 +502,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                                 //   },
                                 //   "omitted_elements": {"previous_characters_embeddings_flattened": 21, "first_layer_outputs": 62}
                                 // }
-                                let previous_characters_embeddings_flattened_and_first_and_second_layer_outputs: PreviousCharactersEmbeddingsFlattenedAndFirstAndSecondLayerOutputs = model.forward_pass_to_layer_1_outputs_after_weighted_sum_with_bias_and_silu_and_layer_2_outputs_after_weighted_sum_with_bias(
+                                let previous_characters_embeddings_flattened_and_first_and_second_layer_outputs: PreviousCharactersEmbeddingsFlattenedAndFirstAndSecondLayerOutputs = model.forward_two_layers(
                                     training_previous_vocabulary_character_indexes_and_next_character_index_batch_element.previous_vocabulary_character_usize_indexes,
                                 )?;
                                 // {
@@ -512,7 +512,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                                 //   }
                                 // }
                                 let next_character_probabilities_and_negative_log_likelihood: NextCharacterProbabilitiesFromSecondLayerOutputsAndNegativeLogLikelihoodLoss =
-                                    SoftmaxCrossEntropy::forward_next_character_probabilities_and_negative_log_likelihood_loss(
+                                    SoftmaxCrossEntropy::next_character_probabilities_and_loss(
                                         NonEmptySlice::from(&previous_characters_embeddings_flattened_and_first_and_second_layer_outputs.second_layer_outputs),
                                         training_previous_vocabulary_character_indexes_and_next_character_index_batch_element.next_vocabulary_character_usize_index,
                                     )?;
@@ -527,16 +527,16 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                                 )?;
                                 // {
                                 //   "target": 1,
-                                //   "training_batch_len": 32,
+                                //   "training_batch_length": 32,
                                 //   "next_character_score_gradients_as_f32_from_minus1_to1_prefix": [{"Other": 0.003125}, {"Target": -0.009375}],
                                 //   "remaining_25_gradients_each": {"Other": 0.00025}
                                 // }
                                 let next_character_score_gradients_as_f32_from_minus1_to1: NonEmptyVec<NextCharacterScoreGradientAsF32FromMinus1To1> =
-                                    SoftmaxCrossEntropy::backward_next_character_score_gradients_as_f32_from_minus1_to1(
+                                    SoftmaxCrossEntropy::next_character_score_gradients(
                                         &next_character_probabilities_and_negative_log_likelihood,
                                         training_previous_vocabulary_character_indexes_and_next_character_index_batch_element
                                             .next_vocabulary_character_usize_index,
-                                        training_batch_len,
+                                        training_batch_length,
                                     )?;
                                 // {
                                 //   "character_index": 1,
@@ -555,8 +555,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                             }
                             total_negative_log_likelihood_loss
                         };
-                        // {"total_negative_log_likelihood_loss": 11.413598, "training_batch_len": 32, "result": 0.356675}
-                        total_negative_log_likelihood_loss.0 / training_batch_len.get() as f32
+                        // {"total_negative_log_likelihood_loss": 11.413598, "training_batch_length": 32, "result": 0.356675}
+                        total_negative_log_likelihood_loss.0 / training_batch_length.get() as f32
                     };
                     average_negative_log_likelihood_loss
                 };
@@ -609,14 +609,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 //   "loss_used_for_sampling": false
                 // }
                 let next_character_probabilities_and_negative_log_likelihood: NextCharacterProbabilitiesFromSecondLayerOutputsAndNegativeLogLikelihoodLoss =
-                    SoftmaxCrossEntropy::forward_next_character_probabilities_and_negative_log_likelihood_loss(
-                        NonEmptySlice::from(
-                            &model
-                                .forward_pass_to_layer_1_outputs_after_weighted_sum_with_bias_and_silu_and_layer_2_outputs_after_weighted_sum_with_bias(
-                                    previous_vocabulary_character_usize_indexes,
-                                )?
-                                .second_layer_outputs,
-                        ),
+                    SoftmaxCrossEntropy::next_character_probabilities_and_loss(
+                        NonEmptySlice::from(&model.forward_two_layers(previous_vocabulary_character_usize_indexes)?.second_layer_outputs),
                         vocabulary.dot_index(),
                     )?;
                 // {"random_probability": 0.65}
@@ -630,8 +624,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 let sampled_character_index: usize = {
                     // {"cumulative_probability": 0.0}
                     let mut cumulative_probability: f32 = ZERO_F32;
-                    // {"vocabulary_len": 27, "sampled_character_index": 26}
-                    let mut sampled_character_index: usize = vocabulary_len - 1;
+                    // {"vocabulary_length": 27, "sampled_character_index": 26}
+                    let mut sampled_character_index: usize = vocabulary_length - 1;
                     for next_character_probability_with_index in next_character_probabilities_and_negative_log_likelihood
                         .next_character_probabilities_from_second_layer_outputs
                         .iter()
@@ -711,7 +705,7 @@ impl Model {
     // Поля с суффиксом _prefix показывают только начало массива.
     // Прямой проход: три индекса -> 24 координаты -> 64 активации -> 27 оценок.
     // {"previous_vocabulary_character_usize_indexes": [0, 0, 5], "previous_characters": "..e"}
-    fn forward_pass_to_layer_1_outputs_after_weighted_sum_with_bias_and_silu_and_layer_2_outputs_after_weighted_sum_with_bias(
+    fn forward_two_layers(
         &self,
         previous_vocabulary_character_usize_indexes: [VocabularyCharacterIndexAsUsize; PREVIOUS_CHARACTER_COUNT_FOR_NEXT_CHARACTER_PREDICTION],
     ) -> Result<PreviousCharactersEmbeddingsFlattenedAndFirstAndSecondLayerOutputs, &'static str> {
@@ -871,8 +865,8 @@ impl Model {
         next_character_score_gradients_as_f32_from_minus1_to1: &NonEmptyVec<NextCharacterScoreGradientAsF32FromMinus1To1>,
     ) -> Result<(), &'static str> {
         let zero_as_finite_f32: FiniteF32 = FiniteF32::zero();
-        // {"second_layer_biases_parameters_len": 27}
-        let second_layer_biases_parameters_len: usize = self.second_layer_biases_parameters.len();
+        // {"second_layer_biases_parameters_length": 27}
+        let second_layer_biases_parameters_length: usize = self.second_layer_biases_parameters.len();
         // Правило для произведения: вклад = вход (или вес) * производная по выходу.
         // {"input_or_weight": 0.4, "output_gradient": -0.025, "contribution": -0.01}
         fn add_input_or_weight_times_output_gradient_to_gradient(
@@ -903,7 +897,7 @@ impl Model {
             // К элементу second_layer_weights_gradients добавляем произведение элемента first_layer_outputs и градиента оценки символа.
             // {"first_layer_activation": 0.4, "score_gradient": -0.025, "before": {"weight_gradient": 0.0}, "after": {"weight_gradient": -0.01}}
             for first_layer_index in 0..FIRST_LAYER_SIZE {
-                for vocabulary_character_index in 0..second_layer_biases_parameters_len {
+                for vocabulary_character_index in 0..second_layer_biases_parameters_length {
                     add_input_or_weight_times_output_gradient_to_gradient(
                         &mut self.second_layer_weights_gradients.0[vocabulary_character_index][first_layer_index],
                         previous_characters_embeddings_flattened_and_first_and_second_layer_outputs.first_layer_outputs[first_layer_index],
@@ -919,7 +913,7 @@ impl Model {
         let first_layer_pre_activation_gradients: [FiniteF32; FIRST_LAYER_SIZE] = {
             let mut first_layer_pre_activation_gradients: [FiniteF32; FIRST_LAYER_SIZE] = [zero_as_finite_f32; FIRST_LAYER_SIZE];
             for first_layer_index in 0..FIRST_LAYER_SIZE {
-                for vocabulary_character_index in 0..second_layer_biases_parameters_len {
+                for vocabulary_character_index in 0..second_layer_biases_parameters_length {
                     add_input_or_weight_times_output_gradient_to_gradient(
                         &mut first_layer_pre_activation_gradients[first_layer_index],
                         self.second_layer_weights_parameters[vocabulary_character_index][first_layer_index],
@@ -1071,7 +1065,7 @@ impl SoftmaxCrossEntropy {
     // Для компактности здесь учебный словарь из трёх символов; в модели урока их 27.
     // Все массивы в этом примере полные. Целевой символ имеет индекс 1.
     // {"second_layer_outputs": [1.0, 2.0, 3.0], "next_vocabulary_character_usize_index": 1}
-    fn forward_next_character_probabilities_and_negative_log_likelihood_loss(
+    fn next_character_probabilities_and_loss(
         second_layer_outputs: NonEmptySlice<'_, FiniteF32>,
         next_vocabulary_character_usize_index: VocabularyCharacterIndexAsUsize,
     ) -> Result<NextCharacterProbabilitiesFromSecondLayerOutputsAndNegativeLogLikelihoodLoss, &'static str> {
@@ -1154,17 +1148,17 @@ impl SoftmaxCrossEntropy {
             next_character_probabilities_from_second_layer_outputs,
         })
     }
-    // Продолжаем пример выше. training_batch_len — число примеров в батче, а не размер словаря.
-    // Для средней ошибки батча производную каждого примера делим на training_batch_len.
-    // {"next_character_probabilities_from_second_layer_outputs_and_negative_log_likelihood_loss": {"negative_log_likelihood_loss": 1.407606, "next_character_probabilities_from_second_layer_outputs": [0.090031, 0.244728, 0.665241]}, "target_vocabulary_character_index_as_usize": 1, "training_batch_len": 32}
+    // Продолжаем пример выше. training_batch_length — число примеров в батче, а не размер словаря.
+    // Для средней ошибки батча производную каждого примера делим на training_batch_length.
+    // {"next_character_probabilities_from_second_layer_outputs_and_negative_log_likelihood_loss": {"negative_log_likelihood_loss": 1.407606, "next_character_probabilities_from_second_layer_outputs": [0.090031, 0.244728, 0.665241]}, "target_vocabulary_character_index_as_usize": 1, "training_batch_length": 32}
     // {"return_value": [{"Other": 0.002813}, {"Target": -0.023602}, {"Other": 0.020789}]}
-    fn backward_next_character_score_gradients_as_f32_from_minus1_to1(
+    fn next_character_score_gradients(
         next_character_probabilities_from_second_layer_outputs_and_negative_log_likelihood_loss: &NextCharacterProbabilitiesFromSecondLayerOutputsAndNegativeLogLikelihoodLoss,
         target_vocabulary_character_index_as_usize: VocabularyCharacterIndexAsUsize,
-        training_batch_len: std::num::NonZeroUsize,
+        training_batch_length: std::num::NonZeroUsize,
     ) -> Result<NonEmptyVec<NextCharacterScoreGradientAsF32FromMinus1To1>, &'static str> {
-        // {"training_batch_len_before_conversion": 32, "training_batch_len": 32.0}
-        let training_batch_len: f32 = training_batch_len.get() as f32;
+        // {"training_batch_len_before_conversion": 32, "training_batch_length": 32.0}
+        let training_batch_length: f32 = training_batch_length.get() as f32;
         NonEmptyVec::try_from(
             next_character_probabilities_from_second_layer_outputs_and_negative_log_likelihood_loss
                 .next_character_probabilities_from_second_layer_outputs
@@ -1181,13 +1175,13 @@ impl SoftmaxCrossEntropy {
                                 // Для целевого символа: (p - 1) / 32; отрицательный градиент повышает его оценку при SGD.
                                 // {"next_character_probability_from_second_layer_outputs_index": 1, "next_character_probability_from_second_layer_outputs": 0.244728, "target_vocabulary_character_index_as_usize": 1, "gradient": -0.023602}
                                 NextCharacterScoreGradientAsF32FromMinus1To1::Target(TargetScoreGradientAsF32FromMinus1To0::try_from(
-                                    (next_character_probability_from_second_layer_outputs.0 - 1.0) / training_batch_len,
+                                    (next_character_probability_from_second_layer_outputs.0 - 1.0) / training_batch_length,
                                 )?)
                             } else {
                                 // Для остальных символов: p / 32; положительный градиент понижает их оценки при SGD.
                                 // {"next_character_probability_from_second_layer_outputs_index": 0, "next_character_probability_from_second_layer_outputs": 0.090031, "target_vocabulary_character_index_as_usize": 1, "gradient": 0.002813}
                                 NextCharacterScoreGradientAsF32FromMinus1To1::Other(CharacterProbabilityAsF32From0To1::try_from(
-                                    next_character_probability_from_second_layer_outputs.0 / training_batch_len,
+                                    next_character_probability_from_second_layer_outputs.0 / training_batch_length,
                                 )?)
                             },
                         )
@@ -1203,10 +1197,10 @@ struct NextCharacterProbabilitiesFromSecondLayerOutputsAndNegativeLogLikelihoodL
     next_character_probabilities_from_second_layer_outputs: NonEmptyVec<CharacterProbabilityAsF32From0To1>,
 }
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
-struct Name<'a>(&'a str);
-impl<'a> TryFrom<&'a str> for Name<'a> {
+struct Name<'values>(&'values str);
+impl<'values> TryFrom<&'values str> for Name<'values> {
     type Error = &'static str;
-    fn try_from(text: &'a str) -> Result<Self, Self::Error> {
+    fn try_from(text: &'values str) -> Result<Self, Self::Error> {
         if text.is_empty() || !text.chars().all(|character: char| -> bool { character.is_ascii_lowercase() }) {
             Err("имя должно быть непустым и содержать только буквы a–z")
         } else {
@@ -1413,10 +1407,10 @@ impl From<NextCharacterScoreGradientAsF32FromMinus1To1> for f32 {
 }
 #[derive(Clone, Debug, derive_more::Deref, derive_more::IntoIterator)]
 #[deref(forward)]
-struct NonEmptyVec<T>(Vec<T>);
-impl<T> TryFrom<Vec<T>> for NonEmptyVec<T> {
+struct NonEmptyVec<Element>(Vec<Element>);
+impl<Element> TryFrom<Vec<Element>> for NonEmptyVec<Element> {
     type Error = &'static str;
-    fn try_from(values: Vec<T>) -> Result<Self, Self::Error> {
+    fn try_from(values: Vec<Element>) -> Result<Self, Self::Error> {
         if values.is_empty() {
             Err("вектор не должен быть пустым")
         } else {
@@ -1424,23 +1418,28 @@ impl<T> TryFrom<Vec<T>> for NonEmptyVec<T> {
         }
     }
 }
-impl<T> NonEmptyVec<T> {
-    fn map<U>(&self, transform: impl FnMut(&T) -> U) -> NonEmptyVec<U> {
-        NonEmptyVec(self.iter().map(transform).collect::<Vec<U>>())
+impl<Element> NonEmptyVec<Element> {
+    fn map<MappedElement>(&self, transform: impl FnMut(&Element) -> MappedElement) -> NonEmptyVec<MappedElement> {
+        NonEmptyVec(self.iter().map(transform).collect::<Vec<MappedElement>>())
     }
 }
-impl<T> NonEmptyVec<T> {
-    fn try_map<U>(&self, mut transform: impl FnMut(&T) -> Result<U, &'static str>) -> Result<NonEmptyVec<U>, &'static str> {
-        Ok(NonEmptyVec(self.iter().map(&mut transform).collect::<Result<Vec<U>, &'static str>>()?))
+impl<Element> NonEmptyVec<Element> {
+    fn try_map<MappedElement>(
+        &self,
+        mut transform: impl FnMut(&Element) -> Result<MappedElement, &'static str>,
+    ) -> Result<NonEmptyVec<MappedElement>, &'static str> {
+        Ok(NonEmptyVec(
+            self.iter().map(&mut transform).collect::<Result<Vec<MappedElement>, &'static str>>()?,
+        ))
     }
 }
 #[derive(Debug, derive_more::Deref)]
 #[deref(forward)]
 #[derive_where::derive_where(Clone, Copy)]
-struct NonEmptySlice<'a, T>(&'a [T]);
-impl<'a, T> TryFrom<&'a [T]> for NonEmptySlice<'a, T> {
+struct NonEmptySlice<'values, Element>(&'values [Element]);
+impl<'values, Element> TryFrom<&'values [Element]> for NonEmptySlice<'values, Element> {
     type Error = &'static str;
-    fn try_from(values: &'a [T]) -> Result<Self, Self::Error> {
+    fn try_from(values: &'values [Element]) -> Result<Self, Self::Error> {
         if values.is_empty() {
             Err("срез не должен быть пустым")
         } else {
@@ -1448,16 +1447,19 @@ impl<'a, T> TryFrom<&'a [T]> for NonEmptySlice<'a, T> {
         }
     }
 }
-impl<'a, T> From<&'a NonEmptyVec<T>> for NonEmptySlice<'a, T> {
-    fn from(values: &'a NonEmptyVec<T>) -> Self {
+impl<'values, Element> From<&'values NonEmptyVec<Element>> for NonEmptySlice<'values, Element> {
+    fn from(values: &'values NonEmptyVec<Element>) -> Self {
         Self(&values.0)
     }
 }
-fn try_map_array<T, U, const N: usize>(values: [T; N], transform: impl FnMut(T) -> Result<U, &'static str>) -> Result<[U; N], &'static str> {
+fn try_map_array<Element, MappedElement, const ELEMENT_COUNT: usize>(
+    values: [Element; ELEMENT_COUNT],
+    transform: impl FnMut(Element) -> Result<MappedElement, &'static str>,
+) -> Result<[MappedElement; ELEMENT_COUNT], &'static str> {
     values
         .into_iter()
         .map(transform)
-        .collect::<Result<Vec<U>, &'static str>>()?
+        .collect::<Result<Vec<MappedElement>, &'static str>>()?
         .try_into()
-        .map_err(|_: Vec<U>| -> &'static str { "при преобразовании изменилась длина массива" })
+        .map_err(|_: Vec<MappedElement>| -> &'static str { "при преобразовании изменилась длина массива" })
 }

@@ -8,7 +8,7 @@ fn main() {
         println!("ReLU({input})={output}");
         assert_eq!(output, expected);
     }
-    let relu = |x: f64| x.max(0.0);
+    let relu = |input: f64| input.max(0.0);
     assert_ne!(relu(-2.0) + relu(2.0), relu(-2.0 + 2.0));
     println!("ReLU меняет правило обработки по знаку: её нельзя заменить одним общим множителем.");
 }

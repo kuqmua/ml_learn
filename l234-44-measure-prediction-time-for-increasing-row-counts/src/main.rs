@@ -8,7 +8,7 @@ fn main() {
         let mut timings = Vec::new();
         for _ in 0..5 {
             let start = std::time::Instant::now();
-            let predictions: Vec<_> = std::hint::black_box(&features).iter().map(|&x| 2.0 * x + 1.0).collect();
+            let predictions: Vec<_> = std::hint::black_box(&features).iter().map(|&feature| 2.0 * feature + 1.0).collect();
             std::hint::black_box(&predictions);
             timings.push(start.elapsed());
             assert_eq!(predictions.len(), size);

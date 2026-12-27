@@ -7,7 +7,7 @@
 <progress max="366" value="245"></progress>
 <small>Урок 169 / Внимание и выбор токенов</small>
 <h1>Смесь значений</h1>
-<div class="example">
+<div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>Q, K и V</dt><dd>Q — запрос, что ищем. K — ключ, с чем сравниваем запрос. V — значение, какую информацию возьмём при совпадении.</dd></dl></details>
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
@@ -16,6 +16,7 @@
 <ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>Два значения V несут содержимое двух позиций. Уже известно, что первой достанется четверть веса.</p><div class="matrix"><div class="row"><span class="cell">V₀</span><span class="cell" style="background:rgba(34,138,130,0.160)">1</span><span class="cell" style="background:rgba(34,138,130,0.045)">0</span></div><div class="row"><span class="cell">V₁</span><span class="cell" style="background:rgba(34,138,130,0.045)">0</span><span class="cell" style="background:rgba(34,138,130,0.275)">2</span></div></div></li><li data-stage="0"><small>2 · Расчёт</small><p>Умножаем обе координаты первой строки на 0.25.</p><div class="matrix"><div class="row"><span class="cell">1 × 0.25</span><span class="cell">0 × 0.25</span></div><div class="row"><span class="focus">0.25</span><span class="cell" style="background:rgba(34,138,130,0.045)">0</span></div></div></li><li data-stage="0"><small>3 · Расчёт</small><p>Для второй строки множитель 0.75.</p><div class="matrix"><div class="row"><span class="cell">0 × 0.75</span><span class="cell">2 × 0.75</span></div><div class="row"><span class="cell" style="background:rgba(34,138,130,0.045)">0</span><span class="focus">1.5</span></div></div></li><li data-stage="0"><small>4 · Расчёт</small><p>Складываем отдельно первые и отдельно вторые координаты.</p></li><li data-stage="1"><small>5 · Проверь себя</small><p>Сколько координат останется после смешивания двух строк?</p></li><li data-stage="2"><small>6 · Объяснение</small><p>Две. Первая 0.25 + 0 = 0.25. Вторая 0 + 1.5 = 1.5. Мы объединили позиции, сохранив ширину вектора.</p></li></ol></div>
 <aside>Доля позиции одна для всех её координат.</aside>
 </div>
+
 
 
 <footer><code>cargo lesson 169</code><a href="src/main.rs">Пример на Rust</a><a href="../docs/attention.md">Разбор внимания</a></footer>

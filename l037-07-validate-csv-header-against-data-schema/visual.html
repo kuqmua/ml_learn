@@ -7,7 +7,7 @@
 <progress max="366" value="37"></progress>
 <small>Урок 037 / Данные и воспроизводимость</small>
 <h1>Заголовок CSV</h1>
-<div class="example">
+<div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>CSV</dt><dd>Текстовая таблица. Каждая строка задаёт запись, а поля разделены запятыми.</dd></dl></details>
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
@@ -16,6 +16,7 @@
 <ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>Первая строка задаёт роли полей. Модель получает признак feature и учится предсказывать target.</p></li><li data-stage="0"><small>2 · Расчёт</small><p>Сверяем имя первого столбца с feature.</p><div class="matrix"><div class="row"><span class="focus">feature</span><span class="cell">target</span></div><div class="row"><span class="cell" style="background:rgba(34,138,130,0.183)">1.5</span><span class="cell" style="background:rgba(34,138,130,0.045)">0</span></div><div class="row"><span class="cell" style="background:rgba(34,138,130,0.275)">2.5</span><span class="cell" style="background:rgba(34,138,130,0.137)">1</span></div></div></li><li data-stage="0"><small>3 · Расчёт</small><p>Проверяем, что вторым действительно идёт target. Пропускаем заголовок.</p></li><li data-stage="1"><small>4 · Проверь себя</small><p>Сколько обучающих примеров осталось?</p></li><li data-stage="2"><small>5 · Объяснение</small><p>Два. Из первой записи берём 1.5 как вход и 0 как цель.</p></li></ol></div>
 <aside>При обмене столбцов местами прежний разбор даст неверный смысл полей.</aside>
 </div>
+
 
 
 <footer><code>cargo lesson 37</code><a href="src/main.rs">Пример на Rust</a></footer>

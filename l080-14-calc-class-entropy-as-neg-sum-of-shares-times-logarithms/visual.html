@@ -7,7 +7,7 @@
 <progress max="366" value="80"></progress>
 <small>Урок 080 / Деревья и ансамбли</small>
 <h1>Энтропия классов</h1>
-<div class="example">
+<div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>p</dt><dd>Вероятность события от 0 до 1. Значение 0.75 соответствует 75 процентам.</dd></dl></details>
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
@@ -16,6 +16,7 @@
 <ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>Измеряем неопределённость класса в битах. У каждого класса вклад −p log₂ p.</p></li><li data-stage="0"><small>2 · Расчёт</small><p>При доле 0 исход известен. При доле 0.25 вклады 0.5 и примерно 0.311.</p><div class="matrix"><div class="row"><span class="cell">p</span><span class="cell">1 − p</span></div><div class="row"><span class="cell" style="background:rgba(34,138,130,0.122)">0.25</span><span class="cell" style="background:rgba(34,138,130,0.275)">0.75</span></div><div class="row"><span class="cell">0.5 бита</span><span class="cell">0.311 бита</span></div></div></li><li data-stage="0"><small>3 · Расчёт</small><p>При равенстве долей log₂(0.5) = −1, каждый вклад равен 0.5.</p></li><li data-stage="1"><small>4 · Проверь себя</small><p>При какой доле угадать труднее всего?</p></li><li data-stage="2"><small>5 · Объяснение</small><p>При 0.5. В сумме 1 бит. Для однородной группы энтропия нулевая.</p></li></ol></div>
 <aside>При равных долях сложнее угадать ответ без признаков.</aside>
 </div>
+
 
 
 <footer><code>cargo lesson 80</code><a href="src/main.rs">Пример на Rust</a></footer>

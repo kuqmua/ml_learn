@@ -7,7 +7,7 @@
 <progress max="366" value="39"></progress>
 <small>Урок 039 / Данные и воспроизводимость</small>
 <h1>Три части данных</h1>
-<div class="example">
+<div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>Train, validation, test</dt><dd>На первой части учимся, на второй выбираем настройки, на третьей оцениваем готовую модель.</dd></dl></details>
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
@@ -16,6 +16,7 @@
 <ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>Десять примеров надо разделить по ролям до настройки модели.</p></li><li data-stage="0"><small>2 · Расчёт</small><p>На индексах 0…5 учим параметры. Индексы 6 и 7 помогают выбрать настройки.</p><div class="matrix"><div class="row"><span class="cell">обучение</span><span class="cell">0…5</span><span class="cell" style="background:rgba(34,138,130,0.275)">6</span></div><div class="row"><span class="cell">проверка</span><span class="cell">6…7</span><span class="cell" style="background:rgba(34,138,130,0.122)">2</span></div></div></li><li data-stage="0"><small>3 · Расчёт</small><p>Оставляем 8 и 9 до итоговой оценки.</p></li><li data-stage="1"><small>4 · Проверь себя</small><p>Сколько примеров увидит обучение?</p></li><li data-stage="2"><small>5 · Объяснение</small><p>Шесть. Проверка размеров даёт 6 + 2 + 2 = 10, индексы не пересекаются.</p></li></ol></div>
 <aside>Подгоняем веса на первой части, выбираем настройки на второй, проверяем итог на третьей.</aside>
 </div>
+
 
 
 <footer><code>cargo lesson 39</code><a href="src/main.rs">Пример на Rust</a></footer>

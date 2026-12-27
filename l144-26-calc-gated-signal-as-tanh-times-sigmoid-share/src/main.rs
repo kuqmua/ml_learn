@@ -7,25 +7,25 @@
 
 /// Сигмоида: 1 / (1 + e^(−score)); число от 0 до 1 — вероятность класса или доля пропускаемого сигнала.
 
-fn calc_sigmoid_as_one_divided_by_one_plus_e_to_neg_score(value: f64) -> f64 {
+fn sigmoid(value: f64) -> f64 {
     1.0 / (1.0 + (-value).exp())
 }
 /// Управляемая активация WaveNet: tanh(filter)·sigmoid(gate).
-fn calc_gated_signal_as_tanh_times_sigmoid_share(filter: f64, raw_gate_score: f64) -> f64 {
-    calc_tanh(filter) * calc_sigmoid_as_one_divided_by_one_plus_e_to_neg_score(raw_gate_score)
+fn gated_signal(filter: f64, raw_gate_score: f64) -> f64 {
+    calculate_tanh(filter) * sigmoid(raw_gate_score)
 }
 fn main() {
     let filter: f64 = 1.5;
 
-    let signal_with_gate_almost_closed: f64 = calc_gated_signal_as_tanh_times_sigmoid_share(filter, -5.0);
-    assert!(calc_gated_signal_as_tanh_times_sigmoid_share(filter, 5.0,) > signal_with_gate_almost_closed);
+    let signal_with_gate_almost_closed: f64 = gated_signal(filter, -5.0);
+    assert!(gated_signal(filter, 5.0,) > signal_with_gate_almost_closed);
     assert!(signal_with_gate_almost_closed >= 0.0);
 
     println!("При почти закрытом вентиле сигнал {signal_with_gate_almost_closed:.5}");
 }
 
 /// tanh сохраняет знак, равен 0 при нулевом входе и насыщается к −1 или 1.
-fn calc_tanh(input: f64) -> f64 {
+fn calculate_tanh(input: f64) -> f64 {
     input.tanh()
 }
 

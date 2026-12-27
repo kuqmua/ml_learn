@@ -6,27 +6,24 @@
 //! Величина результата зависит и от направлений, и от длин стрелок.
 //! Списки должны содержать одинаковое количество чисел.
 
-pub fn multiply_matching_coords_then_add_results(vec1: &[f64], vec2: &[f64]) -> Result<f64, &'static str> {
-    if vec1.len() != vec2.len() {
+pub fn dot_product(first_vector: &[f64], second_vector: &[f64]) -> Result<f64, &'static str> {
+    if first_vector.len() != second_vector.len() {
         return Err("векторы должны иметь одинаковое число координат");
     }
-    let mut sum_after_multiplying_matching_coords: f64 = 0.0;
-    for coordinate_index in 0..vec1.len() {
-        sum_after_multiplying_matching_coords += vec1[coordinate_index] * vec2[coordinate_index];
+    let mut dot_product: f64 = 0.0;
+    for coordinate_index in 0..first_vector.len() {
+        dot_product += first_vector[coordinate_index] * second_vector[coordinate_index];
     }
-    Ok(sum_after_multiplying_matching_coords)
+    Ok(dot_product)
 }
 
-// Добавляем свойство для следующего определения.
 #[cfg(test)]
-// Используем подготовленное значение в следующем шаге примера.
 mod tests {
 
-    // Добавляем свойство для следующего определения.
     #[test]
-    // Определяем вычисление `handles_perpendicular_and_mismatched_vecs` для этого примера.
-    fn handles_perpendicular_and_mismatched_vecs() {
-        assert_eq!(super::multiply_matching_coords_then_add_results(&[1.0, 2.0], &[-2.0, 1.0]), Ok(0.0));
-        assert!(super::multiply_matching_coords_then_add_results(&[1.0], &[1.0, 2.0]).is_err());
+    // Определяем вычисление `handles_perpendicular_and_mismatched_vectors` для этого примера.
+    fn handles_perpendicular_and_mismatched_vectors() {
+        assert_eq!(super::dot_product(&[1.0, 2.0], &[-2.0, 1.0]), Ok(0.0));
+        assert!(super::dot_product(&[1.0], &[1.0, 2.0]).is_err());
     }
 }

@@ -7,7 +7,7 @@
 <progress max="366" value="352"></progress>
 <small>Урок 257 / Длинная память и эксперты</small>
 <h1>Сжатие и выбор памяти</h1>
-<div class="example">
+<div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>KV-кэш</dt><dd>Сохранённые ключи и значения прошлых позиций. На следующем шаге их можно прочитать повторно.</dd></dl></details>
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
@@ -17,7 +17,8 @@
 <aside>Индексатор дал оценки 0.3 и 0.8. Он выбрал вторую запись. Одиночный хвост ещё не стал парой.</aside>
 </div>
 
-<div class="history"><p><strong>Знакомые идеи</strong> · <a href="../l169-31-calc-context-by-combining-value-vecs-with-weights/visual.html">169 · Смесь значений</a></p><details class="review"><summary>Повторить предыдущие уроки (1)</summary><p>Раскрой нужный шаг. В каждом примере свои входные данные.</p><details class="source" name="review"><summary>169 · Смесь значений</summary><div class="example">
+
+<div class="history"><p><strong>Знакомые идеи</strong> · <a href="../l169-31-calc-context-by-combining-value-vecs-with-weights/visual.html">169 · Смесь значений</a></p><details class="review"><summary>Повторить предыдущие уроки (1)</summary><p>Раскрой нужный шаг. В каждом примере свои входные данные.</p><details class="source" name="review"><summary>169 · Смесь значений</summary><div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>Q, K и V</dt><dd>Q — запрос, что ищем. K — ключ, с чем сравниваем запрос. V — значение, какую информацию возьмём при совпадении.</dd></dl></details>
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
@@ -25,6 +26,7 @@
 <div class="walk"><div class="stages"><section class="stage"><small>Вход</small><h2>Векторы V</h2><div class="matrix"><div class="row"><span class="cell" style="background:rgba(34,138,130,0.160)">1</span><span class="cell" style="background:rgba(34,138,130,0.045)">0</span></div><div class="row"><span class="cell" style="background:rgba(34,138,130,0.045)">0</span><span class="cell" style="background:rgba(34,138,130,0.275)">2</span></div></div></section><section class="stage"><small>Преобразование</small><h2>Веса 0.25 и 0.75</h2><div class="matrix"><div class="row"><span class="cell" style="background:rgba(34,138,130,0.083)">0.25</span><span class="cell" style="background:rgba(34,138,130,0.045)">0</span></div><div class="row"><span class="cell" style="background:rgba(34,138,130,0.045)">0</span><span class="cell" style="background:rgba(34,138,130,0.275)">1.5</span></div></div></section><section class="stage"><small>Результат</small><h2>Сумма по столбцам</h2><div class="matrix"><div class="row"><span class="cell" style="background:rgba(34,138,130,0.083)">0.25</span><span class="cell" style="background:rgba(34,138,130,0.275)">1.5</span></div></div></section></div>
 <ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>Два значения V несут содержимое двух позиций. Уже известно, что первой достанется четверть веса.</p><div class="matrix"><div class="row"><span class="cell">V₀</span><span class="cell" style="background:rgba(34,138,130,0.160)">1</span><span class="cell" style="background:rgba(34,138,130,0.045)">0</span></div><div class="row"><span class="cell">V₁</span><span class="cell" style="background:rgba(34,138,130,0.045)">0</span><span class="cell" style="background:rgba(34,138,130,0.275)">2</span></div></div></li><li data-stage="0"><small>2 · Расчёт</small><p>Умножаем обе координаты первой строки на 0.25.</p><div class="matrix"><div class="row"><span class="cell">1 × 0.25</span><span class="cell">0 × 0.25</span></div><div class="row"><span class="focus">0.25</span><span class="cell" style="background:rgba(34,138,130,0.045)">0</span></div></div></li><li data-stage="0"><small>3 · Расчёт</small><p>Для второй строки множитель 0.75.</p><div class="matrix"><div class="row"><span class="cell">0 × 0.75</span><span class="cell">2 × 0.75</span></div><div class="row"><span class="cell" style="background:rgba(34,138,130,0.045)">0</span><span class="focus">1.5</span></div></div></li><li data-stage="0"><small>4 · Расчёт</small><p>Складываем отдельно первые и отдельно вторые координаты.</p></li><li data-stage="1"><small>5 · Проверь себя</small><p>Сколько координат останется после смешивания двух строк?</p></li><li data-stage="2"><small>6 · Объяснение</small><p>Две. Первая 0.25 + 0 = 0.25. Вторая 0 + 1.5 = 1.5. Мы объединили позиции, сохранив ширину вектора.</p></li></ol></div>
 <aside>Доля позиции одна для всех её координат.</aside>
-</div><a href="../l169-31-calc-context-by-combining-value-vecs-with-weights/visual.html">Перейти к уроку 169 →</a></details></details></div>
+</div>
+<a href="../l169-31-calc-context-by-combining-value-vecs-with-weights/visual.html">Перейти к уроку 169 →</a></details></details></div>
 <footer><code>cargo lesson 257</code><a href="src/main.rs">Пример на Rust</a><a href="src/lib.rs">Формула на Rust</a><a href="README.md">Разбор</a></footer>
 <nav><a href="../l339-75-hybrid-attention/visual.html">← Назад · 339</a><a href="../l335-75-dsa/visual.html">Далее → · 335</a></nav></main></body></html>

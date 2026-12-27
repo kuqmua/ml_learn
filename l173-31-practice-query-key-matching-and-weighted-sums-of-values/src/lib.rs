@@ -1,5 +1,5 @@
 //! Одна строка причинного внимания. Вызывающий код передаёт только видимый префикс.
-use l001_01_multiply_matching_coords_then_add_results::multiply_matching_coords_then_add_results;
+use l001_01_multiply_matching_coords_then_add_results::dot_product;
 
 /// Возвращает веса позиций и взвешенную сумму V для одного запроса.
 /// В этом примере входы конечны, а размерности Q, K и V совпадают.
@@ -13,10 +13,7 @@ pub fn attention_for_prefix<const DIMENSION: usize>(
 
     // Уроки 168–170. Одна оценка на каждый доступный ключ.
     let scale = (DIMENSION as f64).sqrt();
-    let scores: Vec<_> = keys
-        .iter()
-        .map(|key| multiply_matching_coords_then_add_results(query, key).unwrap() / scale)
-        .collect();
+    let scores: Vec<_> = keys.iter().map(|key| dot_product(query, key).unwrap() / scale).collect();
 
     // Урок 171. После сдвига максимальная экспонента равна единице.
     let maximum = scores.iter().copied().fold(f64::NEG_INFINITY, f64::max);

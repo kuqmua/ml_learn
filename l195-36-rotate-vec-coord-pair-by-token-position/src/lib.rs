@@ -5,7 +5,7 @@
 //! сумма произведений соответствующих координат не изменится.
 //! Если углы разные, результат сравнения может измениться.
 
-pub fn rotate_vec_coord_pair_by_token_position(vec: [f64; 2], position: usize, rotation_radians_per_token_position: f64) -> [f64; 2] {
+pub fn rotate_coordinate_pair(vec: [f64; 2], position: usize, rotation_radians_per_token_position: f64) -> [f64; 2] {
     let rotation_angle_in_radians_from_position: f64 = position as f64 * rotation_radians_per_token_position;
     let (sin_as_cross_axis_rotation_weight, cos_as_same_axis_rotation_weight): (f64, f64) = rotation_angle_in_radians_from_position.sin_cos();
     [
@@ -19,9 +19,9 @@ mod tests {
 
     #[test]
     /// Поворот сохраняет сумму квадратов координат, а значит и длину вектора.
-    fn rotation_preserves_sum_of_squared_coords() {
+    fn rotation_preserves_sum_of_squared_coordinates() {
         let input_value: [f64; 2] = [3.0, 4.0];
-        let input2_value: [f64; 2] = super::rotate_vec_coord_pair_by_token_position(input_value, 7, 0.1);
+        let input2_value: [f64; 2] = super::rotate_coordinate_pair(input_value, 7, 0.1);
         assert!(check_f64_eq_1e_minus_10(
             input2_value[0] * input2_value[0] + input2_value[1] * input2_value[1],
             25.0

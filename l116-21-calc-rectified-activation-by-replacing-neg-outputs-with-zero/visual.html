@@ -7,7 +7,7 @@
 <progress max="366" value="116"></progress>
 <small>Урок 116 / Граф вычислений и нейросети</small>
 <h1>ReLU</h1>
-<div class="example">
+<div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>x</dt><dd>Входное число. В коде оно называется input.</dd><dt>ReLU</dt><dd>Оставляет положительное число без изменения, а вместо отрицательного возвращает ноль.</dd></dl></details>
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
@@ -16,6 +16,7 @@
 <ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>ReLU выбирает большее из входа и нуля для каждой координаты.</p></li><li data-stage="0"><small>2 · Расчёт</small><p>Для −2 больше ноль. При равенстве остаётся ноль.</p><div class="matrix"><div class="row"><span class="cell">−2</span><span class="cell" style="background:rgba(34,138,130,0.045)">0</span><span class="cell" style="background:rgba(34,138,130,0.275)">2</span></div><div class="row"><span class="focus">0</span><span class="focus">0</span><span class="cell">?</span></div></div></li><li data-stage="0"><small>3 · Расчёт</small><p>Для 2 больше само число 2.</p></li><li data-stage="1"><small>4 · Проверь себя</small><p>Какие значения сохранились без изменения?</p></li><li data-stage="2"><small>5 · Объяснение</small><p>0 и 2. Отрицательная координата стала нулевой, длина вектора сохранилась.</p></li></ol></div>
 <aside>Положительная часть сохраняет значение.</aside>
 </div>
+
 
 
 <footer><code>cargo lesson 116</code><a href="src/main.rs">Пример на Rust</a></footer>

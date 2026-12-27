@@ -2,7 +2,7 @@
 //! LayerNormalization стоит перед подслоями (pre-LN); FeedForwardNetwork использует ReLU.
 //! Архитектура описана здесь; Candle выполняет операции Tensor и обратное распространение градиента.
 use crate::{random::RandomNumberGenerator, settings::Settings};
-use candle_core::{D, DType, Device, Result, Tensor, Var};
+use candle_core::{D as Dimension, DType, Device, Result, Tensor, Var};
 
 pub(crate) struct ModelParameters {
     pub(crate) named_variables: Vec<(String, Var)>,
@@ -60,13 +60,14 @@ impl LinearLayer {
         })
     }
     fn forward(&self, input_vectors: &Tensor, is_training: bool) -> Result<Tensor> {
-        let input_dimension: usize = input_vectors.dim(D::Minus1)?;
+        // Последняя ось хранит координаты. В матрице весов каждая строка задаёт один выход.
+        let input_dimension: usize = input_vectors.dim(Dimension::Minus1)?;
         let output_dimension: usize = self.weight_matrix.dim(0)?;
         let mut output_dimensions: Vec<usize> = input_vectors.dims().to_vec();
         *output_dimensions.last_mut().unwrap() = output_dimension;
         let output_vectors: Tensor = input_vectors
             .reshape((input_vectors.elem_count() / input_dimension, input_dimension))?
-            .matmul(&parameter_for_mode(&self.weight_matrix, is_training).t()?)?;
+            .matmul(&parameter_for_mode(&self.weight_matrix, is_training).transpose(0, 1)?)?;
         let output_vectors: Tensor = self
             .bias_vector
             .as_ref()
@@ -112,8 +113,8 @@ impl LayerNormalization {
         })
     }
     fn forward(&self, input_vectors: &Tensor, is_training: bool) -> Result<Tensor> {
-        let centered_vectors: Tensor = input_vectors.broadcast_sub(&input_vectors.mean_keepdim(D::Minus1)?)?;
-        let coordinate_variances: Tensor = centered_vectors.sqr()?.mean_keepdim(D::Minus1)?;
+        let centered_vectors: Tensor = input_vectors.broadcast_sub(&input_vectors.mean_keepdim(Dimension::Minus1)?)?;
+        let coordinate_variances: Tensor = centered_vectors.sqr()?.mean_keepdim(Dimension::Minus1)?;
         centered_vectors
             .broadcast_div(&(coordinate_variances + 1e-5)?.sqrt()?)?
             .broadcast_mul(&parameter_for_mode(&self.gain_vector, is_training))?
@@ -157,7 +158,7 @@ fn compute_attention_probabilities(query_vectors: &Tensor, key_vectors: &Tensor)
     let (_, sequence_length, head_dimension): (usize, usize, usize) = query_vectors.dims3()?;
     let attention_scores: Tensor = (query_vectors.matmul(&key_vectors.transpose(1, 2)?)? / (head_dimension as f64).sqrt())?;
     let masked_attention_scores: Tensor = attention_scores.broadcast_add(&causal_mask(sequence_length)?.to_dtype(query_vectors.dtype())?)?;
-    candle_nn::ops::softmax(&masked_attention_scores, D::Minus1)
+    candle_nn::ops::softmax(&masked_attention_scores, Dimension::Minus1)
 }
 
 struct AttentionHead {
@@ -405,8 +406,8 @@ pub(crate) fn demonstrate_causal_averaging() -> Result<()> {
     let averages_from_triangular_matrix: Vec<Vec<f32>> = Tensor::from_vec(prefix_average_coefficients, (4, 4), &Device::Cpu)?
         .matmul(&position_values)?
         .to_vec2::<f32>()?;
-    println!("Цикл: {averages_from_prefix_sums:?}; нижнетреугольная матрица × x: {averages_from_triangular_matrix:?}");
-    println!("Masked softmax × x: {averages_from_attention:?}");
+    println!("Цикл: {averages_from_prefix_sums:?}; нижнетреугольная матрица × вход: {averages_from_triangular_matrix:?}");
+    println!("Веса после маски × вход: {averages_from_attention:?}");
     println!("Матрица внимания: {:?}", attention_probabilities.to_vec2::<f32>()?);
     Ok(())
 }

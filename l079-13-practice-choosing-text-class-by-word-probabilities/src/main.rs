@@ -22,7 +22,7 @@ fn main() {
             power_of_two -= 1;
         }
         /// Ряд для ln(x): 2·(t + t³/3 + t⁵/5 + …), где t = (x−1)/(x+1).
-        fn approximate_natural_log_as_twice_sum_of_odd_ratio_powers_over_odd_numbers(value: f64) -> f64 {
+        fn approximate_natural_logarithm(value: f64) -> f64 {
             let ratio: f64 = (value - 1.0) / (value + 1.0);
             let ratio_squared: f64 = ratio * ratio;
             let mut term: f64 = ratio;
@@ -34,8 +34,7 @@ fn main() {
             2.0 * logarithm_series_sum
         }
 
-        approximate_natural_log_as_twice_sum_of_odd_ratio_powers_over_odd_numbers(scaled)
-            + power_of_two as f64 * approximate_natural_log_as_twice_sum_of_odd_ratio_powers_over_odd_numbers(2.0)
+        approximate_natural_logarithm(scaled) + power_of_two as f64 * approximate_natural_logarithm(2.0)
     }
 
     /// Наивный Байес: для каждого класса складываем логарифм его вероятности и логарифмы вероятностей слов со сглаживанием +1.

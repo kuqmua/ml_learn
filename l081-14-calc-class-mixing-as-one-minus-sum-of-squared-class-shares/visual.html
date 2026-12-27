@@ -7,7 +7,7 @@
 <progress max="366" value="81"></progress>
 <small>Урок 081 / Деревья и ансамбли</small>
 <h1>Смешанность Джини</h1>
-<div class="example">
+<div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>p</dt><dd>Вероятность события от 0 до 1. Значение 0.75 соответствует 75 процентам.</dd></dl></details>
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
@@ -16,6 +16,7 @@
 <ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>Представь два независимых выбора из группы. Джини измеряет шанс разных классов.</p></li><li data-stage="0"><small>2 · Расчёт</small><p>При p = 0.25 шанс совпадения равен 0.25² + 0.75² = 0.625.</p><div class="matrix"><div class="row"><span class="cell">0.25²</span><span class="cell">0.75²</span></div><div class="row"><span class="cell" style="background:rgba(34,138,130,0.071)">0.0625</span><span class="cell" style="background:rgba(34,138,130,0.275)">0.5625</span></div></div></li><li data-stage="0"><small>3 · Расчёт</small><p>Вычитаем из 1. Получаем 0.375.</p></li><li data-stage="1"><small>4 · Проверь себя</small><p>Каков шанс различия при равных долях?</p></li><li data-stage="2"><small>5 · Объяснение</small><p>1 − 0.25 − 0.25 = 0.5. При единственном классе он равен нулю.</p></li></ol></div>
 <aside>Чистая группа имеет нулевую смешанность.</aside>
 </div>
+
 
 
 <footer><code>cargo lesson 81</code><a href="src/main.rs">Пример на Rust</a></footer>

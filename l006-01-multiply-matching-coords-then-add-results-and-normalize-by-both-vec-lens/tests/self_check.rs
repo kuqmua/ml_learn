@@ -1,4 +1,4 @@
-use l006_01_multiply_matching_coords_then_add_results_and_normalize_by_both_vec_lens::multiply_matching_coords_then_add_results_and_normalize_by_both_vec_lens;
+use l006_01_multiply_matching_coords_then_add_results_and_normalize_by_both_vec_lens::cosine_similarity;
 
 #[test]
 #[ignore = "сначала вычисли сходство вручную, затем запусти тест с --ignored"]
@@ -11,16 +11,13 @@ fn predict_three_directions() {
     let expected_direction_similarity_for_opposite_directions: f64 =
         expected_direction_similarity_for_opposite_directions.expect("заполни ответ перед запуском теста");
     assert_eq!(
-        multiply_matching_coords_then_add_results_and_normalize_by_both_vec_lens(&[1.0, 0.0], &[2.0, 0.0]),
+        cosine_similarity(&[1.0, 0.0], &[2.0, 0.0]),
         Ok(expected_direction_similarity_for_same_direction)
     );
+    assert_eq!(cosine_similarity(&[1.0, 0.0], &[0.0, 1.0]), Ok(expected_right_angle));
     assert_eq!(
-        multiply_matching_coords_then_add_results_and_normalize_by_both_vec_lens(&[1.0, 0.0], &[0.0, 1.0]),
-        Ok(expected_right_angle)
-    );
-    assert_eq!(
-        multiply_matching_coords_then_add_results_and_normalize_by_both_vec_lens(&[1.0, 0.0], &[-1.0, 0.0]),
+        cosine_similarity(&[1.0, 0.0], &[-1.0, 0.0]),
         Ok(expected_direction_similarity_for_opposite_directions)
     );
-    assert!(multiply_matching_coords_then_add_results_and_normalize_by_both_vec_lens(&[1.0, 0.0], &[0.0, 0.0]).is_err());
+    assert!(cosine_similarity(&[1.0, 0.0], &[0.0, 0.0]).is_err());
 }

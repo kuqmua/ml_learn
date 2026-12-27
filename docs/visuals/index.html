@@ -81,9 +81,9 @@
 <section class="group" id="part6"><h2>06 / Как оценивать прогнозы</h2><div class="links">
 <a href="../../l061-11-count-binary-classification-outcomes-from-targets-and-predictions/visual.html"><b>061</b>Матрица ошибок</a>
 <a href="../../l062-11-count-binary-classification-outcomes-from-targets-and-scores-at-threshold/visual.html"><b>062</b>Порог и ошибки</a>
-<a href="../../l063-11-calc-prediction-accuracy-as-correct-predictions-divided-by-all-predictions/visual.html"><b>063</b>Accuracy</a>
-<a href="../../l064-11-calc-pos-prediction-precision-as-true-poss-divided-by-pos-predictions/visual.html"><b>064</b>Precision</a>
-<a href="../../l065-11-calc-pos-detection-recall-as-true-poss-divided-by-actual-poss/visual.html"><b>065</b>Recall</a>
+<a href="../../l063-11-calc-prediction-accuracy-as-correct-predictions-divided-by-all-predictions/visual.html"><b>063</b>Доля верных ответов · Accuracy</a>
+<a href="../../l064-11-calc-pos-prediction-precision-as-true-poss-divided-by-pos-predictions/visual.html"><b>064</b>Точность среди найденных · Precision</a>
+<a href="../../l065-11-calc-pos-detection-recall-as-true-poss-divided-by-actual-poss/visual.html"><b>065</b>Полнота поиска · Recall</a>
 <a href="../../l066-11-calc-f1-score-as-twice-precision-times-recall-divided-by-their-sum/visual.html"><b>066</b>Гармоническое среднее</a>
 <a href="../../l067-11-calc-f1-score-from-counts-by-multiplying-precision-and-recall-by-two-then-dividing-by-sum/visual.html"><b>067</b>F1 из счётчиков</a>
 <a href="../../l068-11-calc-ranking-quality-as-share-of-correctly-ordered-pos-neg-pairs/visual.html"><b>068</b>ROC AUC через пары</a>
@@ -146,7 +146,7 @@
 <a href="../../l117-21-break-neuron-symmetry-by-choosing-different-starting-weights/visual.html"><b>117</b>Симметрия нейронов</a>
 <a href="../../l118-21-update-network-using-average-error-slopes-from-small-example-group/visual.html"><b>118</b>Шаг по мини-батчу</a>
 <a href="../../l119-21-practice-training-several-weighted-layers-with-nonlinear-outputs/visual.html"><b>119</b>Нелинейная граница XOR</a>
-<a href="../../l120-22-calc-output-change-for-each-input-by-reversing-operations/visual.html"><b>120</b>Два пути к x</a>
+<a href="../../l120-22-calc-output-change-for-each-input-by-reversing-operations/visual.html"><b>120</b>Два пути от входа к ответу</a>
 <a href="../../l121-22-check-matrix-dimensions-before-and-after-multiplication/visual.html"><b>121</b>Совместимость форм</a>
 <a href="../../l122-22-shift-matrix-rows-by-adding-same-constant-weight-vec-to-each-row/visual.html"><b>122</b>Общее смещение</a>
 <a href="../../l123-22-compare-formula-rates-of-change-with-nearby-value-estimates/visual.html"><b>123</b>Сверка градиента</a>
@@ -204,7 +204,7 @@
 <a href="../../l150-27-serialize-chat-message-by-adding-start-role-and-end-markers/visual.html"><b>150</b>Границы сообщения</a>
 <a href="../../l151-27-compare-byte-splitting-and-learned-text-pieces-on-new-strings/visual.html"><b>151</b>Длина после BPE</a>
 <a href="../../l152-28-encode-text-pieces-by-assigning-vocabulary-identifiers/visual.html"><b>152</b>Словарь слов</a>
-<a href="../../l153-28-reserve-identifiers-for-unknown-words-and-sequence-boundaries/visual.html"><b>153</b>Служебные ID</a>
+<a href="../../l153-28-reserve-identifiers-for-unknown-words-and-sequence-boundaries/visual.html"><b>153</b>Номера служебных токенов</a>
 <a href="../../l154-28-create-word-vec-representations-as-numeric-coord-lists/visual.html"><b>154</b>Поиск эмбеддинга</a>
 <a href="../../l155-28-calc-word-vec-similarity-by-multiplying-matching-coords-then-adding/visual.html"><b>155</b>Сходство представлений</a>
 <a href="../../l156-28-practice-text-piece-identifiers-and-word-coord-vecs/visual.html"><b>156</b>Обучение эмбеддингов</a>
@@ -327,7 +327,7 @@
 <a href="../../l188-35-combine-contexts-from-several-query-key-comparisons/visual.html"><b>188</b>Несколько голов</a>
 <a href="../../l189-35-calc-decoder-block-output-by-adding-past-context-and-transformed-normalized-values/visual.html"><b>189</b>Один блок декодера</a>
 <a href="../../l190-35-calc-next-token-loss-as-neg-log-of-target-probability-from-exponentiated-scores/visual.html"><b>190</b>Правильная цель сдвинута</a>
-<a href="../../l191-35-calc-text-context-vecs-by-adding-position-and-weighted-past-context/visual.html"><b>191</b>От ID к состояниям</a>
+<a href="../../l191-35-calc-text-context-vecs-by-adding-position-and-weighted-past-context/visual.html"><b>191</b>От номеров токенов к векторам</a>
 <a href="../../l192-35-convert-text-identifiers-to-context-then-to-next-token-scores/visual.html"><b>192</b>Жадное продолжение</a>
 <a href="../../l193-35-train-output-weights-while-keeping-context-model-fixed/visual.html"><b>193</b>Обучается только выход</a>
 <a href="../../l320-73-weight-tying/visual.html"><b>320</b>Одна матрица на вход и выход · Weight tying / tied embeddings</a>
@@ -345,7 +345,7 @@
 <a href="../../l195-36-rotate-vec-coord-pair-by-token-position/visual.html"><b>195</b>Позиционный поворот RoPE</a>
 <a href="../../l298-75-yarn/visual.html"><b>298</b>Расширение диапазона RoPE · YaRN</a>
 <a href="../../l196-36-reduce-context-computation-by-sharing-keys-and-values-across-query-groups/visual.html"><b>196</b>Группы голов GQA</a>
-<a href="../../l197-36-scale-query-and-key-vecs-by-their-root-mean-square/visual.html"><b>197</b>Нормализация Q и K</a>
+<a href="../../l197-36-scale-query-and-key-vecs-by-their-root-mean-square/visual.html"><b>197</b>Нормализация запроса и ключа</a>
 <a href="../../l198-36-calc-gated-layer-output-as-silu-gate-times-up-value/visual.html"><b>198</b>Вентиль SwiGLU</a>
 <a href="../../l336-75-gated-attention/visual.html"><b>336</b>Вентиль после внимания · Gated attention</a>
 <a href="../../l199-36-avoid-recomputing-past-context-by-reusing-saved-keys-and-values/visual.html"><b>199</b>KV-cache на втором шаге</a>

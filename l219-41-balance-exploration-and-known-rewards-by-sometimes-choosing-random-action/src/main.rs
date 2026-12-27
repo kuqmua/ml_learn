@@ -24,7 +24,7 @@ fn main() {
         }
     }
     println!("Из 1000 решений исследовательских={explore_count}; случайные действия влево/вправо={explored:?}");
-    assert!(explored.iter().all(|&n| n > 0));
+    assert!(explored.iter().all(|&visit_count| visit_count > 0));
     assert!(explore_count > 50 && explore_count < 150);
     println!("Исследование может выбрать любое действие, включая уже известное лучшее.");
 }

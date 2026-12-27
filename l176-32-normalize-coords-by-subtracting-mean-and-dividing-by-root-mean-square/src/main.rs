@@ -12,11 +12,11 @@ fn main() {
     for _ in 0..80 {
         scale = (scale + squared_scale / scale) / 2.0;
     }
-    let coords_in_standard_deviation_units: [f64; 2] = [(text_unit[0] - mean) / scale, (text_unit[1] - mean) / scale];
+    let coordinates_in_standard_deviation_units: [f64; 2] = [(text_unit[0] - mean) / scale, (text_unit[1] - mean) / scale];
 
-    println!("До={text_unit:?}; среднее={mean}; масштаб={scale}; после={coords_in_standard_deviation_units:?}");
-    assert!(check_f64_eq_1e_minus_10(coords_in_standard_deviation_units.iter().sum::<f64>(), 0.0));
-    assert!(coords_in_standard_deviation_units[0] < 0.0 && coords_in_standard_deviation_units[1] > 0.0);
+    println!("До={text_unit:?}; среднее={mean}; масштаб={scale}; после={coordinates_in_standard_deviation_units:?}");
+    assert!(check_f64_eq_1e_minus_10(coordinates_in_standard_deviation_units.iter().sum::<f64>(), 0.0));
+    assert!(coordinates_in_standard_deviation_units[0] < 0.0 && coordinates_in_standard_deviation_units[1] > 0.0);
 }
 
 // Чему учит этот урок:

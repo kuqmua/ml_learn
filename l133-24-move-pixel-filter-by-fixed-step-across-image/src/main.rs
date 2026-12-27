@@ -6,7 +6,7 @@ fn main() {
     let filter_width = 2;
     for step in [1, 2, 3] {
         let count = (width - filter_width) / step + 1;
-        let positions: Vec<_> = (0..count).map(|i| i * step).collect();
+        let positions: Vec<_> = (0..count).map(|window_index| window_index * step).collect();
         println!("Ширина входа={width}, фильтр={filter_width}, шаг={step}: позиции={positions:?}, выходов={count}");
         assert!(positions.iter().all(|&start| start + filter_width <= width));
     }

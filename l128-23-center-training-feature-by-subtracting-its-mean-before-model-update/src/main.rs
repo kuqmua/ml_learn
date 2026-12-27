@@ -1,12 +1,12 @@
 // Урок 128. Центрируем признак и сравниваем один шаг обучения до и после подготовки.
 // Вычитаем среднее, рассчитанное только по обучающим данным.
-use l030_06_calc_mean_by_summing_values_and_dividing_by_count::calc_mean_by_summing_values_and_dividing_by_count;
+use l030_06_calc_mean_by_summing_values_and_dividing_by_count::arithmetic_mean;
 
 fn main() {
     let inputs = [10.0_f64, 20.0, 30.0];
     let targets = [-10.0, 0.0, 10.0];
-    let mean = calc_mean_by_summing_values_and_dividing_by_count(&inputs).unwrap();
-    let centered = inputs.map(|x| x - mean);
+    let mean = arithmetic_mean(&inputs).unwrap();
+    let centered = inputs.map(|feature| feature - mean);
     assert_eq!(centered, [-10.0, 0.0, 10.0]);
     println!("Входы={inputs:?}; среднее={mean}; после центрирования={centered:?}");
     // В обеих системах координат начальный прогноз одинаков: weight=0, bias=0.
@@ -14,10 +14,27 @@ fn main() {
     for (label, features) in [("исходные", inputs), ("центрированные", centered)] {
         let mut weight = 0.0;
         let mut bias = 0.0;
-        let loss = |weight: f64, bias: f64| features.iter().zip(targets).map(|(&x, y)| (weight * x + bias - y).powi(2)).sum::<f64>() / 3.0;
+        let loss = |weight: f64, bias: f64| {
+            features
+                .iter()
+                .zip(targets)
+                .map(|(&feature, target)| (weight * feature + bias - target).powi(2))
+                .sum::<f64>()
+                / 3.0
+        };
         let before = loss(weight, bias);
-        let gradient_weight = features.iter().zip(targets).map(|(&x, y)| 2.0 * (weight * x + bias - y) * x).sum::<f64>() / 3.0;
-        let gradient_bias = features.iter().zip(targets).map(|(&x, y)| 2.0 * (weight * x + bias - y)).sum::<f64>() / 3.0;
+        let gradient_weight = features
+            .iter()
+            .zip(targets)
+            .map(|(&feature, target)| 2.0 * (weight * feature + bias - target) * feature)
+            .sum::<f64>()
+            / 3.0;
+        let gradient_bias = features
+            .iter()
+            .zip(targets)
+            .map(|(&feature, target)| 2.0 * (weight * feature + bias - target))
+            .sum::<f64>()
+            / 3.0;
         weight -= 0.005 * gradient_weight;
         bias -= 0.005 * gradient_bias;
         let after = loss(weight, bias);

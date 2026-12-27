@@ -3,10 +3,10 @@
 //! Это длина пути, если двигаться только вдоль осей: сначала на 3, затем на 4.
 //! Длина прямого пути считается иначе — в следующем уроке.
 
-pub fn calc_sum_of_absolute_vec_coords(vec: &[f64]) -> f64 {
-    let mut sum_of_absolute_coords: f64 = 0.0;
-    for &coord in vec {
-        sum_of_absolute_coords += if coord < 0.0 { -coord } else { coord };
+pub fn sum_of_absolute_coordinates(vector: &[f64]) -> f64 {
+    let mut sum_of_absolute_coordinates: f64 = 0.0;
+    for &coordinate in vector {
+        sum_of_absolute_coordinates += if coordinate < 0.0 { -coordinate } else { coordinate };
     }
-    sum_of_absolute_coords
+    sum_of_absolute_coordinates
 }

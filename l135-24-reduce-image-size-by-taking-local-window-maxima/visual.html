@@ -7,7 +7,7 @@
 <progress max="366" value="144"></progress>
 <small>Урок 135 / Свёртки и распознавание цифр</small>
 <h1>Max pooling</h1>
-<div class="example">
+<div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>Max pooling</dt><dd>Заменяем небольшой участок карты признаков одним числом — наибольшим в этом участке.</dd></dl></details>
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
@@ -16,6 +16,7 @@
 <ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>Хотим заменить четыре отклика одним самым сильным.</p></li><li data-stage="0"><small>2 · Расчёт</small><p>В верхней строке сравниваем 1 и 4, оставляем 4.</p><div class="matrix"><div class="row"><span class="cell" style="background:rgba(34,138,130,0.103)">1</span><span class="focus">4</span></div><div class="row"><span class="cell" style="background:rgba(34,138,130,0.218)">3</span><span class="cell" style="background:rgba(34,138,130,0.160)">2</span></div></div></li><li data-stage="0"><small>3 · Расчёт</small><p>В нижней строке между 3 и 2 выбираем 3.</p></li><li data-stage="1"><small>4 · Проверь себя</small><p>Что передать дальше из двух победителей?</p></li><li data-stage="2"><small>5 · Объяснение</small><p>Максимум 4. Его значение сохранилось, а точное место внутри окна потеряно.</p></li></ol></div>
 <aside>Положение максимума и остальные три числа в этом выходе потеряны.</aside>
 </div>
+
 
 
 <footer><code>cargo lesson 135</code><a href="src/main.rs">Пример на Rust</a></footer>

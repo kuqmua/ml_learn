@@ -7,7 +7,7 @@
 <progress max="366" value="259"></progress>
 <small>Урок 177 / Transformer и зрение</small>
 <h1>Преобразование позиции</h1>
-<div class="example">
+<div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>ReLU</dt><dd>Оставляет положительное число без изменения, а вместо отрицательного возвращает ноль.</dd><dt>MLP и FFN</dt><dd>В этих уроках так называют сеть, которая преобразует вектор одной позиции. Между линейными слоями стоит нелинейная функция.</dd></dl></details>
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
@@ -16,6 +16,7 @@
 <ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>Обработаем признаки одной позиции без обращения к соседним токенам.</p></li><li data-stage="0"><small>2 · Расчёт</small><p>Первая строка весов даёт 0.5 × 1 − 0.2 × 2 = 0.1.</p><div class="matrix"><div class="row"><span class="cell">0.5 × 1</span><span class="cell">−0.2 × 2</span></div><div class="row"><span class="cell" style="background:rgba(34,138,130,0.275)">0.5</span><span class="cell">−0.4</span></div></div></li><li data-stage="0"><small>3 · Расчёт</small><p>Вторая даёт 0.3 × 1 + 0.4 × 2 = 1.1.</p></li><li data-stage="0"><small>4 · Расчёт</small><p>Применяем ReLU к каждой координате отдельно.</p></li><li data-stage="1"><small>5 · Проверь себя</small><p>Какое из двух чисел изменится?</p></li><li data-stage="2"><small>6 · Объяснение</small><p>Оба положительны, поэтому [0.1, 1.1] проходит без изменений. Отрицательные значения стали бы нулями.</p></li></ol></div>
 <aside>Оба числа положительны. В этой части блока соседние позиции не смешиваются.</aside>
 </div>
+
 
 
 <footer><code>cargo lesson 177</code><a href="src/main.rs">Пример на Rust</a><a href="../docs/attention.md">Разбор внимания</a></footer>

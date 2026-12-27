@@ -10,10 +10,10 @@ fn main() {
     let error = |centers: [[f64; 2]; 2]| {
         points
             .iter()
-            .map(|p| {
+            .map(|point| {
                 centers
                     .iter()
-                    .map(|c| (p[0] - c[0]).powi(2) + (p[1] - c[1]).powi(2))
+                    .map(|center| (point[0] - center[0]).powi(2) + (point[1] - center[1]).powi(2))
                     .fold(f64::INFINITY, f64::min)
             })
             .sum::<f64>()

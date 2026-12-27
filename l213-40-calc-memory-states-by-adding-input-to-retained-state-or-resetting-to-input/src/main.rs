@@ -9,7 +9,7 @@
 
 /// Избирательное забывание: прибавляем вход к сохранённой доле состояния; по флагу сброса оставляем только текущий вход.
 
-fn calc_memory_states_by_adding_input_to_retained_state_or_resetting_to_input<const N: usize>(input: &[(f64, bool); N]) -> [f64; N] {
+fn memory_with_resets<const STEP_COUNT: usize>(input: &[(f64, bool); STEP_COUNT]) -> [f64; STEP_COUNT] {
     let mut state: f64 = 0.0;
     std::array::from_fn(|index| {
         let (value, reset) = input[index];
@@ -20,7 +20,7 @@ fn calc_memory_states_by_adding_input_to_retained_state_or_resetting_to_input<co
 }
 fn main() {
     let sequence: [(f64, bool); 4] = [(1.0, false), (0.0, false), (2.0, true), (0.0, false)];
-    let states: [f64; 4] = calc_memory_states_by_adding_input_to_retained_state_or_resetting_to_input(&sequence);
+    let states: [f64; 4] = memory_with_resets(&sequence);
     assert_eq!(states[0], 1.0);
     assert_eq!(states[2], 2.0);
 

@@ -5,9 +5,9 @@
 fn main() {
     let data = ["A", "B", "C", "D"];
     let indices = [0, 2, 2, 3];
-    let sample = indices.map(|i| data[i]);
+    let sample = indices.map(|example_index| data[example_index]);
     println!("Исходная выборка={data:?}; индексы={indices:?}; повторная={sample:?}");
-    assert_eq!(sample.iter().filter(|&&v| v == "C").count(), 2);
+    assert_eq!(sample.iter().filter(|&&sampled_item| sampled_item == "C").count(), 2);
     assert!(!sample.contains(&"B"));
     println!("Выбор с возвращением сохраняет размер выборки, но допускает повторы и пропуски.");
 }

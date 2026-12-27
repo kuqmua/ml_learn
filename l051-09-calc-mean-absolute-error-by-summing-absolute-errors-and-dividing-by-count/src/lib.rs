@@ -3,7 +3,7 @@
 //! Складываем результаты и делим на число примеров. Ноль означает точные прогнозы.
 //! Если прогнозы ошиблись на −2 и +4, средняя величина ошибки равна (2+4)/2 = 3.
 
-fn validate_equal_lens_of_targets_and_predictions(targets: &[f64], predictions: &[f64]) -> Result<(), &'static str> {
+fn validate_matching_lengths(targets: &[f64], predictions: &[f64]) -> Result<(), &'static str> {
     if targets.len() != predictions.len() {
         return Err("число прогнозов должно совпадать с числом ответов");
     }
@@ -15,8 +15,8 @@ fn validate_equal_lens_of_targets_and_predictions(targets: &[f64], predictions: 
 
 /// Средний модуль ошибки с проверкой числа пар.
 /// Средняя абсолютная ошибка (MAE): суммируем модули разностей прогноза и ответа, делим на число пар.
-pub fn calc_mean_absolute_error_by_summing_absolute_errors_and_dividing_by_count(targets: &[f64], predictions: &[f64]) -> Result<f64, &'static str> {
-    validate_equal_lens_of_targets_and_predictions(targets, predictions)?;
+pub fn mean_absolute_error(targets: &[f64], predictions: &[f64]) -> Result<f64, &'static str> {
+    validate_matching_lengths(targets, predictions)?;
     let mut absolute_sum: f64 = 0.0;
     for targets_index in 0..targets.len() {
         let error: f64 = predictions[targets_index] - targets[targets_index];

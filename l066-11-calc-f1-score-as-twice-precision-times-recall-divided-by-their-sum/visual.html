@@ -7,7 +7,7 @@
 <progress max="366" value="66"></progress>
 <small>Урок 066 / Как оценивать прогнозы</small>
 <h1>Гармоническое среднее</h1>
-<div class="example">
+<div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>TP и TN</dt><dd>Модель ответила верно. TP — нашла событие, которое было. TN — верно определила, что события не было.</dd><dt>FP и FN</dt><dd>FP — ложная тревога. FN — пропуск настоящего события.</dd><dt>Accuracy, precision, recall</dt><dd>Accuracy — доля верных ответов. Precision — доля верных тревог среди всех тревог. Recall — какую долю настоящих событий удалось найти.</dd><dt>F1</dt><dd>Общая оценка точности положительных прогнозов и полноты. Если одна из них мала, итог тоже будет низким.</dd></dl></details>
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
@@ -16,6 +16,7 @@
 <ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>Все срабатывания верны, но найдена лишь половина целей. Объединим две меры.</p></li><li data-stage="0"><small>2 · Расчёт</small><p>Удваиваем произведение. 2 × 1 × 0.5 = 1.</p><div class="matrix"><div class="row"><span class="cell" style="background:rgba(34,138,130,0.275)">2</span><span class="cell">×</span><span class="cell" style="background:rgba(34,138,130,0.160)">1</span><span class="cell">×</span><span class="cell" style="background:rgba(34,138,130,0.103)">0.5</span></div><div class="row"><span class="cell">числитель</span><span class="focus">1</span></div></div></li><li data-stage="0"><small>3 · Расчёт</small><p>Складываем сами меры. 1 + 0.5 = 1.5.</p></li><li data-stage="1"><small>4 · Проверь себя</small><p>Чему равно отношение этих чисел?</p></li><li data-stage="2"><small>5 · Объяснение</small><p>F1 = 1 ÷ 1.5 ≈ 0.667. Это ниже обычного среднего 0.75.</p></li></ol></div>
 <aside>Низкая полнота тянет общий показатель вниз.</aside>
 </div>
+
 
 
 <footer><code>cargo lesson 66</code><a href="src/main.rs">Пример на Rust</a><a href="src/lib.rs">Формула на Rust</a></footer>

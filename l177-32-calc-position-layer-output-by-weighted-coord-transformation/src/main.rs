@@ -12,7 +12,7 @@ fn main() {
         0.5 * negative_input[0] - 0.2 * negative_input[1],
         0.3 * negative_input[0] + 0.4 * negative_input[1],
     ];
-    let rectified = transformed.map(|x| x.max(0.0));
+    let rectified = transformed.map(|value| value.max(0.0));
     println!("Другой вход={negative_input:?}; до ReLU={transformed:?}, после={rectified:?}");
     assert_eq!(rectified, [0.0, 0.0]);
 }

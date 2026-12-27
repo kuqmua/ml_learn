@@ -4,7 +4,7 @@
 fn main() {
     let table = [[0.0, 0.0], [0.8, 0.2], [0.7, 0.3]];
     let identifiers = [1, 2, 1];
-    let vectors = identifiers.map(|id| table[id]);
+    let vectors = identifiers.map(|token_index| table[token_index]);
     println!("Идентификаторы={identifiers:?}; найденные векторы={vectors:?}");
     assert_eq!(vectors[0], vectors[2]);
     assert_ne!(vectors[0], vectors[1]);

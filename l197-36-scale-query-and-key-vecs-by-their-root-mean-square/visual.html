@@ -1,13 +1,13 @@
 <!doctype html>
 <html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Нормализация Q и K · ML на Rust</title>
+<title>Нормализация запроса и ключа · ML на Rust</title>
 <link rel="stylesheet" href="../docs/visuals/style.css"><script defer src="../docs/visuals/ui.js"></script>
 <body><main>
 <header><a href="../docs/visuals/index.html#part24">← Все уроки</a><span>Урок по порядку · 291 из 366</span></header>
 <progress max="366" value="291"></progress>
 <small>Урок 197 / Современные блоки и варианты внимания</small>
-<h1>Нормализация Q и K</h1>
-<div class="example">
+<h1>Нормализация запроса и ключа</h1>
+<div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>Q, K и V</dt><dd>Q — запрос, что ищем. K — ключ, с чем сравниваем запрос. V — значение, какую информацию возьмём при совпадении.</dd><dt>Голова внимания</dt><dd>Один из параллельных способов сравнивать токены. У разных голов могут быть разные запросы.</dd><dt>RMSNorm</dt><dd>Делим координаты на корень из среднего их квадратов с малой добавкой, затем умножаем на обучаемые коэффициенты.</dd></dl></details>
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
@@ -17,8 +17,9 @@
 <aside>Сначала ограничиваем масштаб каждого вектора, затем добавляем позиционный поворот.</aside>
 </div>
 
+
 <div class="history"><p><strong>Код из уроков</strong> · <a href="../l194-36-normalize-vec-scale-by-dividing-coords-by-root-mean-square-then-applying-weights/visual.html">194 · RMSNorm</a> · <a href="../l195-36-rotate-vec-coord-pair-by-token-position/visual.html">195 · Позиционный поворот RoPE</a></p><details><summary>Как связаны шаги</summary><pre>194 + 195
-  └─→ 197  Нормализация Q и K</pre></details><details class="review"><summary>Повторить предыдущие уроки (2)</summary><p>Раскрой нужный шаг. В каждом примере свои входные данные.</p><details class="source" name="review"><summary>194 · RMSNorm</summary><div class="example">
+  └─→ 197  Нормализация запроса и ключа</pre></details><details class="review"><summary>Повторить предыдущие уроки (2)</summary><p>Раскрой нужный шаг. В каждом примере свои входные данные.</p><details class="source" name="review"><summary>194 · RMSNorm</summary><div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>LayerNorm</dt><dd>Внутри одного вектора вычитаем среднее и делим на меру разброса. Затем модель может изменить масштаб и сдвиг.</dd><dt>RMSNorm</dt><dd>Делим координаты на корень из среднего их квадратов с малой добавкой, затем умножаем на обучаемые коэффициенты.</dd></dl></details>
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
@@ -26,7 +27,8 @@
 <div class="walk"><div class="stages"><section class="stage"><small>Вход</small><h2>Координаты</h2><div class="matrix"><div class="row"><span class="cell" style="background:rgba(34,138,130,0.218)">3</span><span class="cell" style="background:rgba(34,138,130,0.275)">4</span></div></div></section><section class="stage"><small>Преобразование</small><h2>Масштаб</h2><div class="matrix"><div class="row"><span class="cell">√((9 + 16) ÷ 2)</span></div><div class="row"><span class="cell">≈3.536</span></div></div></section><section class="stage"><small>Результат</small><h2>Нормированный вектор</h2><div class="matrix"><div class="row"><span class="cell" style="background:rgba(34,138,130,0.218)">0.849</span><span class="cell" style="background:rgba(34,138,130,0.275)">1.131</span></div></div></section></div>
 <ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>RMSNorm выравнивает масштаб. Среднее самих координат здесь не вычитаем.</p></li><li data-stage="0"><small>2 · Расчёт</small><p>Возводим 3 и 4 в квадрат. Среднее квадратов (9 + 16) ÷ 2 = 12.5.</p><div class="matrix"><div class="row"><span class="cell">3²</span><span class="cell">4²</span></div><div class="row"><span class="cell" style="background:rgba(34,138,130,0.174)">9</span><span class="cell" style="background:rgba(34,138,130,0.275)">16</span></div><div class="row"><span class="cell">среднее</span><span class="focus">12.5</span></div></div></li><li data-stage="0"><small>3 · Расчёт</small><p>Корень из 12.5 равен примерно 3.536. Делим на него обе координаты, считая обучаемые множители единичными.</p></li><li data-stage="1"><small>4 · Проверь себя</small><p>Что стало с отношением координат?</p></li><li data-stage="2"><small>5 · Объяснение</small><p>Оно осталось 3 к 4. Получаем примерно [0.849, 1.131], средний квадрат близок к 1.</p></li></ol></div>
 <aside>В отличие от LayerNorm, здесь не вычитается среднее.</aside>
-</div><a href="../l194-36-normalize-vec-scale-by-dividing-coords-by-root-mean-square-then-applying-weights/visual.html">Перейти к уроку 194 →</a></details><details class="source" name="review"><summary>195 · Позиционный поворот RoPE</summary><div class="example">
+</div>
+<a href="../l194-36-normalize-vec-scale-by-dividing-coords-by-root-mean-square-then-applying-weights/visual.html">Перейти к уроку 194 →</a></details><details class="source" name="review"><summary>195 · Позиционный поворот RoPE</summary><div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>Q, K и V</dt><dd>Q — запрос, что ищем. K — ключ, с чем сравниваем запрос. V — значение, какую информацию возьмём при совпадении.</dd><dt>RoPE</dt><dd>Способ учесть положение токена. В запросах и ключах поворачиваем пары координат на угол, зависящий от позиции.</dd></dl></details>
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
@@ -34,6 +36,7 @@
 <div class="walk"><div class="stages"><section class="stage"><small>Вход</small><h2>Запрос и ключ</h2><div class="matrix"><div class="row"><span class="cell" style="background:rgba(34,138,130,0.275)">1</span><span class="cell" style="background:rgba(34,138,130,0.045)">0</span></div><div class="row"><span class="cell" style="background:rgba(34,138,130,0.275)">1</span><span class="cell" style="background:rgba(34,138,130,0.045)">0</span></div></div></section><section class="stage"><small>Преобразование</small><h2>Оба повернуты на 90°</h2><div class="matrix"><div class="row"><span class="cell" style="background:rgba(34,138,130,0.045)">0</span><span class="cell" style="background:rgba(34,138,130,0.275)">1</span></div><div class="row"><span class="cell" style="background:rgba(34,138,130,0.045)">0</span><span class="cell" style="background:rgba(34,138,130,0.275)">1</span></div></div></section><section class="stage"><small>Результат</small><h2>Скалярное произведение</h2><div class="matrix"><div class="row"><span class="cell">до</span><span class="cell" style="background:rgba(34,138,130,0.275)">1</span></div><div class="row"><span class="cell">после</span><span class="cell" style="background:rgba(34,138,130,0.275)">1</span></div></div></section></div>
 <ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>Позиция задаёт угол поворота пары координат. Сначала запрос и ключ смотрят вправо.</p></li><li data-stage="0"><small>2 · Расчёт</small><p>Их произведение равно 1 × 1 + 0 × 0 = 1.</p><div class="matrix"><div class="row"><span class="cell">1 × 1</span><span class="cell">0 × 0</span></div><div class="row"><span class="cell" style="background:rgba(34,138,130,0.275)">1</span><span class="cell" style="background:rgba(34,138,130,0.045)">0</span></div></div></li><li data-stage="0"><small>3 · Расчёт</small><p>Поворот на 90° заменяет [x, y] на [−y, x]. Обе стрелки теперь смотрят вверх.</p></li><li data-stage="1"><small>4 · Проверь себя</small><p>А если повернуть только запрос?</p></li><li data-stage="2"><small>5 · Объяснение</small><p>При общем повороте сходство остаётся 1. Если ключ останется [1, 0], произведение с [0, 1] равно 0. Важна разность углов.</p></li></ol></div>
 <aside>Совместный поворот сохраняет совпадение. Измени угол только для ключа.</aside>
-</div><a href="../l195-36-rotate-vec-coord-pair-by-token-position/visual.html">Перейти к уроку 195 →</a></details></details></div>
+</div>
+<a href="../l195-36-rotate-vec-coord-pair-by-token-position/visual.html">Перейти к уроку 195 →</a></details></details></div>
 <footer><code>cargo lesson 197</code><a href="src/main.rs">Пример на Rust</a><a href="../docs/attention.md">Разбор внимания</a></footer>
 <nav><a href="../l196-36-reduce-context-computation-by-sharing-keys-and-values-across-query-groups/visual.html">← Назад · 196</a><a href="../l198-36-calc-gated-layer-output-as-silu-gate-times-up-value/visual.html">Далее → · 198</a></nav></main></body></html>

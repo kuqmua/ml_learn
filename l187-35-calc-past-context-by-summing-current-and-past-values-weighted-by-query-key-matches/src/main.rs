@@ -6,11 +6,11 @@
 //   продолжение.
 // Для позиции i softmax вычисляется только по позициям 0..=i.
 
-use l187_35_calc_past_context_by_summing_current_and_past_values_weighted_by_query_key_matches::calc_past_context_by_summing_current_and_past_values_weighted_by_query_key_matches;
+use l187_35_calc_past_context_by_summing_current_and_past_values_weighted_by_query_key_matches::causal_context;
 
 fn main() {
     let states: [[f64; 2]; 3] = [[1.0, 0.0], [0.0, 1.0], [1.0, 1.0]];
-    let context: [[f64; 2]; 3] = calc_past_context_by_summing_current_and_past_values_weighted_by_query_key_matches(&states, &states, &states)
+    let context: [[f64; 2]; 3] = causal_context(&states, &states, &states)
         .unwrap()
         .try_into()
         .expect("ожидался один контекст на каждую из трёх позиций");

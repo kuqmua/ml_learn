@@ -4,14 +4,14 @@
 //! Ноль означает одну и ту же точку. Чем больше результат, тем дальше точки друг от друга.
 //! Чтобы получить обычное расстояние, из этого результата нужно взять квадратный корень.
 
-pub fn calc_squared_point_dist_by_summing_squared_coord_diffs<const N: usize>(point1: &[f64; N], point2: &[f64; N]) -> Result<f64, &'static str> {
-    if N == 0 || point1.iter().chain(point2).any(|value| !value.is_finite()) {
+pub fn squared_distance<const DIMENSION: usize>(point1: &[f64; DIMENSION], point2: &[f64; DIMENSION]) -> Result<f64, &'static str> {
+    if DIMENSION == 0 || point1.iter().chain(point2).any(|value| !value.is_finite()) {
         return Err("точки должны быть непустыми и содержать только конечные координаты");
     }
     let mut squared_sum: f64 = 0.0;
     for coordinate_index in 0..point1.len() {
-        let diff: f64 = point1[coordinate_index] - point2[coordinate_index];
-        squared_sum += diff * diff;
+        let difference: f64 = point1[coordinate_index] - point2[coordinate_index];
+        squared_sum += difference * difference;
     }
     if !squared_sum.is_finite() {
         return Err("квадрат расстояния выходит за пределы f64");

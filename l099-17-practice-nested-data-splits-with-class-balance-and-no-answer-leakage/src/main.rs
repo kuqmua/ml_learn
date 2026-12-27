@@ -14,17 +14,17 @@ fn main() {
         }
         result
     }
-    fn accuracy(training: &[(f64, bool)], validation: &[(f64, bool)], k: usize) -> f64 {
-        assert!(k > 0 && k <= training.len());
+    fn accuracy(training: &[(f64, bool)], validation: &[(f64, bool)], neighbor_count: usize) -> f64 {
+        assert!(neighbor_count > 0 && neighbor_count <= training.len());
         // Параметр подготовки считаем заново только по текущей обучающей части.
-        let mean = training.iter().map(|v| v.0).sum::<f64>() / training.len() as f64;
+        let mean = training.iter().map(|example| example.0).sum::<f64>() / training.len() as f64;
         validation
             .iter()
-            .filter(|&&(x, y)| {
-                let query = x - mean;
+            .filter(|&&(feature, target)| {
+                let query = feature - mean;
                 let mut neighbors: Vec<_> = training.iter().map(|&(value, target)| ((value - mean - query).abs(), target)).collect();
-                neighbors.sort_by(|a, b| a.0.total_cmp(&b.0));
-                (neighbors[..k].iter().filter(|v| v.1).count() * 2 > k) == y
+                neighbors.sort_by(|left, right| left.0.total_cmp(&right.0));
+                (neighbors[..neighbor_count].iter().filter(|example| example.1).count() * 2 > neighbor_count) == target
             })
             .count() as f64
             / validation.len() as f64
@@ -46,40 +46,48 @@ fn main() {
     let mut checked = vec![0; data.len()];
     let mut outer_scores = Vec::new();
     for (fold, outer_indices) in groups(&data, 3).iter().enumerate() {
-        let outer_training: Vec<_> = data.iter().enumerate().filter(|(i, _)| !outer_indices.contains(i)).map(|(_, v)| *v).collect();
+        let outer_training: Vec<_> = data
+            .iter()
+            .enumerate()
+            .filter(|(example_index, _)| !outer_indices.contains(example_index))
+            .map(|(_, example)| *example)
+            .collect();
         let outer_validation: Vec<_> = outer_indices
             .iter()
-            .map(|&i| {
-                checked[i] += 1;
-                data[i]
+            .map(|&example_index| {
+                checked[example_index] += 1;
+                data[example_index]
             })
             .collect();
-        assert_eq!(outer_validation.iter().filter(|v| v.1).count(), 2);
+        assert_eq!(outer_validation.iter().filter(|example| example.1).count(), 2);
         let inner_groups = groups(&outer_training, 2);
         let mut best = (1, -1.0);
-        for k in [1, 3] {
+        for neighbor_count in [1, 3] {
             let mut sum = 0.0;
             for inner_indices in &inner_groups {
                 let training: Vec<_> = outer_training
                     .iter()
                     .enumerate()
-                    .filter(|(i, _)| !inner_indices.contains(i))
-                    .map(|(_, v)| *v)
+                    .filter(|(example_index, _)| !inner_indices.contains(example_index))
+                    .map(|(_, example)| *example)
                     .collect();
-                let validation: Vec<_> = inner_indices.iter().map(|&i| outer_training[i]).collect();
-                sum += accuracy(&training, &validation, k);
+                let validation: Vec<_> = inner_indices.iter().map(|&example_index| outer_training[example_index]).collect();
+                sum += accuracy(&training, &validation, neighbor_count);
             }
             let score = sum / inner_groups.len() as f64;
-            println!("Внешняя группа {fold}: внутренняя оценка k={k}: {score}");
+            println!("Внешняя группа {fold}: внутренняя оценка число соседей={neighbor_count}: {score}");
             if score > best.1 {
-                best = (k, score);
+                best = (neighbor_count, score);
             }
         }
         let score = accuracy(&outer_training, &outer_validation, best.0);
         outer_scores.push(score);
-        println!("Группа {fold}: выбрали k={}, проверили на неиспользованных при выборе данных: {score}", best.0);
+        println!(
+            "Группа {fold}: выбрали число соседей={}, проверили на неиспользованных при выборе данных: {score}",
+            best.0
+        );
     }
-    assert!(checked.iter().all(|&n| n == 1));
+    assert!(checked.iter().all(|&validation_count| validation_count == 1));
     assert!(outer_scores.iter().all(|&score| score == 1.0));
     println!("Средняя внешняя точность={}", outer_scores.iter().sum::<f64>() / outer_scores.len() as f64);
 }

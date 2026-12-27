@@ -57,11 +57,11 @@ fn main() -> candle_core::Result<()> {
     let (input_token_tensor, target_token_tensor): (candle_core::Tensor, candle_core::Tensor) =
         data::sample_text_batch(training_token_ids, 1, 8, &mut random::RandomNumberGenerator::new(settings.random_seed()))?;
     println!(
-        "Пример окна: x={:?}, y={:?}",
+        "Входные символы по номерам: {:?}, цели: {:?}",
         input_token_tensor.to_vec2::<u32>()?,
         target_token_tensor.to_vec2::<u32>()?
     );
-    println!("Для позиции t модель получает x[0..=t] и должна предсказать y[t] = следующий символ.");
+    println!("На каждой позиции модель видит символы до неё включительно и предсказывает следующий символ.");
     model::demonstrate_causal_averaging()?;
     if !settings.demonstrate_only() {
         train::run(&settings, &character_vocabulary, &corpus_token_ids)?;

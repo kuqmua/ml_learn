@@ -5,7 +5,7 @@
 
 use lesson_float_comparison::check_f64_eq_1e_minus_10;
 
-use l051_09_calc_mean_absolute_error_by_summing_absolute_errors_and_dividing_by_count::calc_mean_absolute_error_by_summing_absolute_errors_and_dividing_by_count;
+use l051_09_calc_mean_absolute_error_by_summing_absolute_errors_and_dividing_by_count::mean_absolute_error;
 
 fn main() {
     let targets: [f64; 3] = [2.0, 4.0, 6.0];
@@ -16,8 +16,7 @@ fn main() {
         ("ошибка вдвое больше", &[2.0, 6.0, 6.0], 2.0 / 3.0),
     ];
     for (description, predictions, expected) in cases {
-        let actual = calc_mean_absolute_error_by_summing_absolute_errors_and_dividing_by_count(&targets, predictions)
-            .expect("нужен непустой набор прогнозов и правильных ответов одинаковой длины");
+        let actual = mean_absolute_error(&targets, predictions).expect("нужен непустой набор прогнозов и правильных ответов одинаковой длины");
         assert!(check_f64_eq_1e_minus_10(actual, expected));
 
         println!("{description} — прогнозы {predictions:?}, MAE = {actual:.4}");

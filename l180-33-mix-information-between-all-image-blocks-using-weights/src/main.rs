@@ -4,9 +4,9 @@
 
 use lesson_float_comparison::check_f64_eq_1e_minus_12;
 
-use l179_33_extract_nonoverlapping_square_patches_from_square_image::extract_nonoverlapping_square_patches_from_square_image;
+use l179_33_extract_nonoverlapping_square_patches_from_square_image::extract_square_patches;
 
-fn calc_softmax_probability_weights_by_exponentiating_shifted_scores_then_dividing_by_sum(raw_model_scores: &[f64; 4]) -> [f64; 4] {
+fn softmax_probabilities(raw_model_scores: &[f64; 4]) -> [f64; 4] {
     let maximum: f64 = raw_model_scores.iter().copied().fold(f64::NEG_INFINITY, f64::max);
     let exponential_values: [f64; 4] = std::array::from_fn(|index| (raw_model_scores[index] - maximum).exp());
     let sum_of_exponential_values: f64 = exponential_values.iter().sum();
@@ -15,7 +15,7 @@ fn calc_softmax_probability_weights_by_exponentiating_shifted_scores_then_dividi
 fn main() {
     let image: [[f64; 2]; 2] = [[1.0, 0.0], [0.0, 1.0]];
 
-    let image_patch_representations: [[f64; 2]; 4] = extract_nonoverlapping_square_patches_from_square_image(&image, 1)
+    let image_patch_representations: [[f64; 2]; 4] = extract_square_patches(&image, 1)
         .unwrap()
         .iter()
         .map(|patch| [patch[0], 1.0 - patch[0]])
@@ -23,11 +23,10 @@ fn main() {
         .try_into()
         .expect("ожидалось четыре патча 1×1 из изображения 2×2");
     let patch1_representation: [f64; 2] = image_patch_representations[0];
-    let weights: [f64; 4] =
-        calc_softmax_probability_weights_by_exponentiating_shifted_scores_then_dividing_by_sum(&std::array::from_fn::<f64, 4, _>(|index| {
-            let key = image_patch_representations[index];
-            patch1_representation[0] * key[0] + patch1_representation[1] * key[1]
-        }));
+    let weights: [f64; 4] = softmax_probabilities(&std::array::from_fn::<f64, 4, _>(|index| {
+        let key = image_patch_representations[index];
+        patch1_representation[0] * key[0] + patch1_representation[1] * key[1]
+    }));
     assert!(weights[3] > 0.0);
 
     let mut context = [0.0; 2];

@@ -3,7 +3,7 @@
 
 fn main() {
     for (weight, bias) in [(2.0, 1.0), (3.0, 1.0), (2.0, 5.0)] {
-        let predictions = [0.0, 1.0, 3.0].map(|x| weight * x + bias);
+        let predictions = [0.0, 1.0, 3.0].map(|feature| weight * feature + bias);
         println!("y={weight}*x+{bias}: {predictions:?}");
         assert_eq!(predictions[0], bias);
         assert_eq!(predictions[1] - predictions[0], weight);

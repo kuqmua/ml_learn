@@ -7,7 +7,7 @@
 <progress max="366" value="171"></progress>
 <small>Урок 154 / Токены, словари и эмбеддинги</small>
 <h1>Поиск эмбеддинга</h1>
-<div class="example">
+<div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>Координата</dt><dd>Одно число в векторе. В [3, 4] первая координата равна 3, вторая равна 4.</dd><dt>Размерность</dt><dd>Сколько чисел в одном векторе. В коде это dimension. Длина вектора в геометрии означает другое — расстояние от начала координат.</dd><dt>ID</dt><dd>Номер или метка, по которой можно найти объект. Например, номер токена указывает строку в таблице его векторов.</dd><dt>Эмбеддинг</dt><dd>Набор чисел, который модель хранит для токена. По номеру токена читаем строку из таблицы.</dd></dl></details>
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
@@ -17,7 +17,8 @@
 <aside>Повтор ID повторяет вектор. Число ID не задаёт величину признака.</aside>
 </div>
 
-<div class="history"><p><strong>Знакомые идеи</strong> · <a href="../l153-28-reserve-identifiers-for-unknown-words-and-sequence-boundaries/visual.html">153 · Служебные ID</a></p><details class="review"><summary>Повторить предыдущие уроки (1)</summary><p>Раскрой нужный шаг. В каждом примере свои входные данные.</p><details class="source" name="review"><summary>153 · Служебные ID</summary><div class="example">
+
+<div class="history"><p><strong>Знакомые идеи</strong> · <a href="../l153-28-reserve-identifiers-for-unknown-words-and-sequence-boundaries/visual.html">153 · Номера служебных токенов</a></p><details class="review"><summary>Повторить предыдущие уроки (1)</summary><p>Раскрой нужный шаг. В каждом примере свои входные данные.</p><details class="source" name="review"><summary>153 · Номера служебных токенов</summary><div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>ID</dt><dd>Номер или метка, по которой можно найти объект. Например, номер токена указывает строку в таблице его векторов.</dd><dt>BOS и EOS</dt><dd>Специальные метки начала и конца последовательности. Конец помогает модели понять, когда остановиться.</dd><dt>UNK, PAD и MASK</dt><dd>UNK заменяет неизвестный токен. PAD заполняет пустые места. MASK скрывает токен, который нужно угадать.</dd></dl></details>
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
@@ -25,6 +26,7 @@
 <div class="walk"><div class="stages"><section class="stage"><small>Вход</small><h2>Два слова</h2><div class="matrix"><div class="row"><span class="cell">знакомое</span><span class="cell">новое</span></div></div></section><section class="stage"><small>Преобразование</small><h2>Резерв</h2><div class="matrix"><div class="row"><span class="cell">UNK</span><span class="cell" style="background:rgba(34,138,130,0.045)">0</span></div><div class="row"><span class="cell">начало</span><span class="cell" style="background:rgba(34,138,130,0.160)">1</span></div><div class="row"><span class="cell">конец</span><span class="cell" style="background:rgba(34,138,130,0.275)">2</span></div></div></section><section class="stage"><small>Результат</small><h2>Последовательность</h2><div class="matrix"><div class="row"><span class="cell" style="background:rgba(34,138,130,0.122)">1</span><span class="cell" style="background:rgba(34,138,130,0.275)">3</span><span class="focus">0</span><span class="cell" style="background:rgba(34,138,130,0.198)">2</span></div></div></section></div>
 <ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>Заранее выделяем номера для незнакомого слова и границ фразы.</p></li><li data-stage="0"><small>2 · Расчёт</small><p>Начинаем с 1. Знакомое слово имеет номер 3.</p><div class="matrix"><div class="row"><span class="cell">начало</span><span class="cell">знакомое</span></div><div class="row"><span class="cell" style="background:rgba(34,138,130,0.122)">1</span><span class="cell" style="background:rgba(34,138,130,0.275)">3</span></div></div></li><li data-stage="0"><small>3 · Расчёт</small><p>Новое слово отсутствует в таблице, используем резервный UNK с номером 0.</p></li><li data-stage="1"><small>4 · Проверь себя</small><p>Чем заканчивается последовательность?</p></li><li data-stage="2"><small>5 · Объяснение</small><p>Номером 2. Итог [1, 3, 0, 2]. Ноль здесь представляет слово.</p></li></ol></div>
 <aside>Неизвестный токен остаётся внутри границ фразы.</aside>
-</div><a href="../l153-28-reserve-identifiers-for-unknown-words-and-sequence-boundaries/visual.html">Перейти к уроку 153 →</a></details></details></div>
+</div>
+<a href="../l153-28-reserve-identifiers-for-unknown-words-and-sequence-boundaries/visual.html">Перейти к уроку 153 →</a></details></details></div>
 <footer><code>cargo lesson 154</code><a href="src/main.rs">Пример на Rust</a></footer>
 <nav><a href="../l153-28-reserve-identifiers-for-unknown-words-and-sequence-boundaries/visual.html">← Назад · 153</a><a href="../l155-28-calc-word-vec-similarity-by-multiplying-matching-coords-then-adding/visual.html">Далее → · 155</a></nav></main></body></html>

@@ -13,7 +13,7 @@ fn main() {
     let prediction_variance: f64 = predictions.iter().map(|&input_value| (input_value - mean) * (input_value - mean)).sum::<f64>() / predictions.len() as f64;
 
     println!("Прогнозы={predictions:?}; ответ={target}; смещение среднего={average_prediction_minus_target}; разброс={prediction_variance}");
-    let total_error = predictions.map(|p| (p - target).powi(2)).iter().sum::<f64>() / predictions.len() as f64;
+    let total_error = predictions.map(|prediction| (prediction - target).powi(2)).iter().sum::<f64>() / predictions.len() as f64;
     assert!(check_f64_eq_1e_minus_12(
         total_error - average_prediction_minus_target.powi(2),
         prediction_variance

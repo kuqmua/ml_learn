@@ -7,7 +7,7 @@
 <progress max="366" value="153"></progress>
 <small>Урок 140 / Память последовательности и сигналы</small>
 <h1>Вентиль памяти LSTM</h1>
-<div class="example">
+<div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>Вентиль</dt><dd>Число от 0 до 1 может управлять долей сигнала. В других вариантах, например SwiGLU, множитель может выходить за эти границы.</dd><dt>LSTM</dt><dd>Сеть с отдельной ячейкой памяти. Она выбирает, что забыть, что записать и что передать дальше.</dd></dl></details>
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
@@ -17,7 +17,8 @@
 <aside>Здесь сравнивается вклад прежней памяти при разной степени забывания.</aside>
 </div>
 
-<div class="history"><p><strong>Знакомые идеи</strong> · <a href="../l138-25-calc-memory-states-by-applying-tanh-to-weighted-input-plus-weighted-previous-state/visual.html">138 · Память RNN</a></p><details class="review"><summary>Повторить предыдущие уроки (1)</summary><p>Раскрой нужный шаг. В каждом примере свои входные данные.</p><details class="source" name="review"><summary>138 · Память RNN</summary><div class="example">
+
+<div class="history"><p><strong>Знакомые идеи</strong> · <a href="../l138-25-calc-memory-states-by-applying-tanh-to-weighted-input-plus-weighted-previous-state/visual.html">138 · Память RNN</a></p><details class="review"><summary>Повторить предыдущие уроки (1)</summary><p>Раскрой нужный шаг. В каждом примере свои входные данные.</p><details class="source" name="review"><summary>138 · Память RNN</summary><div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>RNN</dt><dd>Сеть читает последовательность по одному элементу и передаёт своё состояние на следующий шаг.</dd></dl></details>
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
@@ -25,6 +26,7 @@
 <div class="walk"><div class="stages"><section class="stage"><small>Вход</small><h2>Одиночный импульс</h2><div class="matrix"><div class="row"><span class="cell" style="background:rgba(34,138,130,0.275)">1</span><span class="cell" style="background:rgba(34,138,130,0.045)">0</span><span class="cell" style="background:rgba(34,138,130,0.045)">0</span><span class="cell" style="background:rgba(34,138,130,0.045)">0</span></div></div></section><section class="stage"><small>Преобразование</small><h2>С обратной связью</h2><div class="bars"><div><b>0.664</b><i style="height:100.000%"></i></div><div><b>0.434</b><i style="height:65.361%"></i></div><div><b>0.295</b><i style="height:44.428%"></i></div><div><b>0.203</b><i style="height:30.572%"></i></div></div></section><section class="stage"><small>Результат</small><h2>Без связи</h2><div class="bars"><div><b>0.664</b><i style="height:100.000%"></i></div><div><b>0</b><i style="height:0.000%"></i></div><div><b>0</b><i style="height:0.000%"></i></div><div><b>0</b><i style="height:0.000%"></i></div></div></section></div>
 <ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>На вход приходит единица, а затем три нуля. Проверим, останется ли след импульса.</p></li><li data-stage="0"><small>2 · Расчёт</small><p>Первое состояние tanh(0.8 × 1 + 0.7 × 0) ≈ 0.664.</p><div class="matrix"><div class="row"><span class="cell">0.8 × 1</span><span class="cell">0.7 × 0</span></div><div class="row"><span class="cell" style="background:rgba(34,138,130,0.275)">0.8</span><span class="cell" style="background:rgba(34,138,130,0.045)">0</span></div></div></li><li data-stage="0"><small>3 · Расчёт</small><p>На втором вход уже нулевой, но tanh(0.7 × 0.664) ≈ 0.434.</p></li><li data-stage="0"><small>4 · Расчёт</small><p>Повторяем ту же операцию ещё дважды. След ослабевает до 0.295 и 0.203.</p></li><li data-stage="1"><small>5 · Проверь себя</small><p>Что изменится при нулевом весе прошлого?</p></li><li data-stage="2"><small>6 · Объяснение</small><p>Начиная со второго шага получим tanh(0) = 0. Прошлое больше не влияет на состояние.</p></li></ol></div>
 <aside>После импульса новые входы равны нулю, но прошлое состояние ещё влияет на сеть.</aside>
-</div><a href="../l138-25-calc-memory-states-by-applying-tanh-to-weighted-input-plus-weighted-previous-state/visual.html">Перейти к уроку 138 →</a></details></details></div>
+</div>
+<a href="../l138-25-calc-memory-states-by-applying-tanh-to-weighted-input-plus-weighted-previous-state/visual.html">Перейти к уроку 138 →</a></details></details></div>
 <footer><code>cargo lesson 140</code><a href="src/main.rs">Пример на Rust</a></footer>
 <nav><a href="../l139-25-calc-memory-parameter-influence-by-passing-error-changes-back-in-time/visual.html">← Назад · 139</a><a href="../l141-25-calc-gru-state-by-mixing-previous-state-with-candidate-using-update-fraction/visual.html">Далее → · 141</a></nav></main></body></html>

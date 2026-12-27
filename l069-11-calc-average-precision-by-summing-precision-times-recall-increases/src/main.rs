@@ -4,7 +4,7 @@
 
 fn main() {
     let average_precision = |ranked: &[bool]| {
-        let count = ranked.iter().filter(|&&v| v).count();
+        let count = ranked.iter().filter(|&&is_relevant| is_relevant).count();
         assert!(count > 0);
         let mut found = 0;
         let mut sum = 0.0;

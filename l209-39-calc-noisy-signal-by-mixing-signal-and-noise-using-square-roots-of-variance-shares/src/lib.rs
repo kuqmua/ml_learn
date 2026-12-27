@@ -3,12 +3,7 @@
 /// Прямой шаг диффузии при заранее выбранном шуме epsilon.
 /// Прямой шаг диффузии: sqrt(a)·signal + sqrt(1−a)·noise; масштабируем и сигнал, и шум.
 
-pub fn calc_noisy_signal_by_mixing_signal_and_noise_using_square_roots_of_variance_shares(
-    clean: f64,
-    sampled_noise_value: f64,
-
-    original_signal_variance_share: f64,
-) -> Result<f64, &'static str> {
+pub fn mix_signal_with_noise(clean: f64, sampled_noise_value: f64, original_signal_variance_share: f64) -> Result<f64, &'static str> {
     if !(0.0..=1.0).contains(&original_signal_variance_share) {
         return Err("доля исходного сигнала должна быть числом от 0 до 1");
     }

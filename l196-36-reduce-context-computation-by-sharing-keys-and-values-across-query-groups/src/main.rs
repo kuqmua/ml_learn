@@ -5,7 +5,7 @@
 // Представь: Четыре головы Q могут обращаться к меньшему числу общих наборов K/V, экономя хранение.
 // Несколько Q-голов совместно используют меньшее число K/V-голов.
 
-use l186_35_calc_softmax_probability_weights_by_exponentiating_shifted_scores_then_dividing_by_sum::calc_softmax_probability_weights_by_exponentiating_shifted_scores_then_dividing_by_sum;
+use l186_35_calc_softmax_probability_weights_by_exponentiating_shifted_scores_then_dividing_by_sum::softmax_probabilities;
 
 fn main() {
     let queries: [[f64; 2]; 4] = [[1.0, 0.0], [0.0, 1.0], [1.0, 1.0], [-1.0, 1.0]];
@@ -17,7 +17,7 @@ fn main() {
     for (head, query) in queries.iter().enumerate() {
         let group = head / heads_per_group;
         let scores = keys[group].map(|key| (query[0] * key[0] + query[1] * key[1]) / scale);
-        let weights = calc_softmax_probability_weights_by_exponentiating_shifted_scores_then_dividing_by_sum(&scores);
+        let weights = softmax_probabilities(&scores);
         let context: [f64; 2] = std::array::from_fn(|coordinate| weights[0] * values[group][0][coordinate] + weights[1] * values[group][1][coordinate]);
         println!("Голова {head}, группа K/V {group}, веса {weights:.4?}, контекст {context:.4?}");
         // У третьего запроса обе оценки равны, значит получаем среднее двух V.

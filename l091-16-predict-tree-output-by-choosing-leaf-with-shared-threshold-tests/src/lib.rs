@@ -11,7 +11,7 @@ pub struct ObliviousTree {
 impl ObliviousTree {
     /// Биты результатов проверок образуют индекс листа.
     /// Симметричное дерево (oblivious tree): на каждом уровне одна проверка порога; её результат задаёт следующий бит номера листа.
-    pub fn predict_tree_output_by_choosing_leaf_with_shared_threshold_tests(&self, features: &[f64]) -> Result<f64, &'static str> {
+    pub fn predict_from_tree(&self, features: &[f64]) -> Result<f64, &'static str> {
         if self.leaves.len() != 1 << self.splits.len() {
             return Err("число листьев должно быть 2^depth");
         }
@@ -32,10 +32,10 @@ mod tests {
             splits: vec![(0, 0.5), (1, 0.5)],
             leaves: vec![0.0, 1.0, 2.0, 3.0],
         };
-        assert_eq!(tree.predict_tree_output_by_choosing_leaf_with_shared_threshold_tests(&[0.0, 0.0]), Ok(0.0));
-        assert_eq!(tree.predict_tree_output_by_choosing_leaf_with_shared_threshold_tests(&[0.0, 1.0]), Ok(1.0));
-        assert_eq!(tree.predict_tree_output_by_choosing_leaf_with_shared_threshold_tests(&[1.0, 0.0]), Ok(2.0));
-        assert_eq!(tree.predict_tree_output_by_choosing_leaf_with_shared_threshold_tests(&[1.0, 1.0]), Ok(3.0));
-        assert!(tree.predict_tree_output_by_choosing_leaf_with_shared_threshold_tests(&[1.0]).is_err());
+        assert_eq!(tree.predict_from_tree(&[0.0, 0.0]), Ok(0.0));
+        assert_eq!(tree.predict_from_tree(&[0.0, 1.0]), Ok(1.0));
+        assert_eq!(tree.predict_from_tree(&[1.0, 0.0]), Ok(2.0));
+        assert_eq!(tree.predict_from_tree(&[1.0, 1.0]), Ok(3.0));
+        assert!(tree.predict_from_tree(&[1.0]).is_err());
     }
 }

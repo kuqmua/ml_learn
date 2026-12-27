@@ -54,14 +54,14 @@ fn main() {
 
     println!("Обученные пороговые модели: {models:?}");
     assert!(models.iter().any(|model| *model != models[0]));
-    for x in [0.5, 2.5, 4.5] {
-        let votes: Vec<bool> = models.iter().map(|&(threshold, reverse)| (x >= threshold) ^ reverse).collect();
-        let ensemble = votes.iter().filter(|&&v| v).count() * 2 > votes.len();
-        println!("x={x}: отдельные голоса={votes:?}, итог={ensemble}");
-        if x == 0.5 {
+    for feature in [0.5, 2.5, 4.5] {
+        let votes: Vec<bool> = models.iter().map(|&(threshold, reverse)| (feature >= threshold) ^ reverse).collect();
+        let ensemble = votes.iter().filter(|&&vote| vote).count() * 2 > votes.len();
+        println!("x={feature}: отдельные голоса={votes:?}, итог={ensemble}");
+        if feature == 0.5 {
             assert!(!ensemble);
         }
-        if x == 2.5 {
+        if feature == 2.5 {
             assert!(ensemble);
         }
     }

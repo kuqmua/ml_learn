@@ -1,36 +1,33 @@
 use lesson_float_comparison::check_f64_eq_1e_minus_12;
 
-use l191_35_calc_text_context_vecs_by_adding_position_and_weighted_past_context::calc_text_context_vecs_by_adding_position_and_weighted_past_context;
+use l191_35_calc_text_context_vecs_by_adding_position_and_weighted_past_context::text_context_vectors;
 
 #[test]
 fn single_token_adds_its_own_context_and_empty_text_has_no_states() {
-    assert!(calc_text_context_vecs_by_adding_position_and_weighted_past_context(&[]).is_empty());
-    assert_eq!(calc_text_context_vecs_by_adding_position_and_weighted_past_context(&[0]), vec![[2.0, 0.0]]);
-    assert_eq!(calc_text_context_vecs_by_adding_position_and_weighted_past_context(&[1]), vec![[0.0, 2.0]]);
-    assert_eq!(calc_text_context_vecs_by_adding_position_and_weighted_past_context(&[2]), vec![[1.0, 1.0]]);
+    assert!(text_context_vectors(&[]).is_empty());
+    assert_eq!(text_context_vectors(&[0]), vec![[2.0, 0.0]]);
+    assert_eq!(text_context_vectors(&[1]), vec![[0.0, 2.0]]);
+    assert_eq!(text_context_vectors(&[2]), vec![[1.0, 1.0]]);
 }
 
 #[test]
 fn two_tokens_use_position_and_softmax_weighted_past() {
-    let states = calc_text_context_vecs_by_adding_position_and_weighted_past_context(&[0, 1]);
+    let states = text_context_vectors(&[0, 1]);
     assert_eq!(states.len(), 2);
     assert_eq!(states[0], [2.0, 0.0]);
     // Для второй позиции q=[0.1,1]: q·k0=0.1, q·k1=1.01; масштаб sqrt(2).
     let weight1 = 1.0 / (1.0 + ((1.01_f64 - 0.1) / 2.0_f64.sqrt()).exp());
     let expected = [0.2 + 0.9 * weight1, 2.0 - weight1];
-    for coord in 0..2 {
-        assert!(check_f64_eq_1e_minus_12(states[1][coord], expected[coord]));
+    for coordinate in 0..2 {
+        assert!(check_f64_eq_1e_minus_12(states[1][coordinate], expected[coordinate]));
     }
 }
 
 #[test]
 fn future_tokens_do_not_change_any_previous_state() {
     let text = [0, 1, 2, 0];
-    let all_states = calc_text_context_vecs_by_adding_position_and_weighted_past_context(&text);
+    let all_states = text_context_vectors(&text);
     for len in 0..=text.len() {
-        assert_eq!(
-            calc_text_context_vecs_by_adding_position_and_weighted_past_context(&text[..len]).as_slice(),
-            &all_states[..len]
-        );
+        assert_eq!(text_context_vectors(&text[..len]).as_slice(), &all_states[..len]);
     }
 }

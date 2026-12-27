@@ -5,13 +5,7 @@
 /// Причинная свёртка: вес текущего отсчёта умножаем на него и прибавляем взвешенный прошлый отсчёт с заданным отступом.
 /// Возвращает по одному значению на каждый входной отсчёт; длина сигнала может меняться.
 
-pub fn calc_causal_filter_output_by_summing_weighted_current_and_spaced_past_values(
-    input_signal: &[f64],
-    weight_current: f64,
-    weight_previous: f64,
-
-    filter_spacing: usize,
-) -> Result<Vec<f64>, &'static str> {
+pub fn apply_causal_filter(input_signal: &[f64], weight_current: f64, weight_previous: f64, filter_spacing: usize) -> Result<Vec<f64>, &'static str> {
     if filter_spacing == 0 {
         return Err("dilation должен быть положительным");
     }
@@ -26,12 +20,9 @@ pub fn calc_causal_filter_output_by_summing_weighted_current_and_spaced_past_val
 mod tests {
     #[test]
     fn future_does_not_change_past_outputs() {
-        let short: Vec<f64> = super::calc_causal_filter_output_by_summing_weighted_current_and_spaced_past_values(&[1.0, 2.0], 1.0, 2.0, 1).unwrap();
+        let short: Vec<f64> = super::apply_causal_filter(&[1.0, 2.0], 1.0, 2.0, 1).unwrap();
 
-        assert_eq!(
-            short,
-            super::calc_causal_filter_output_by_summing_weighted_current_and_spaced_past_values(&[1.0, 2.0, 999.0], 1.0, 2.0, 1,).unwrap()[..2]
-        );
+        assert_eq!(short, super::apply_causal_filter(&[1.0, 2.0, 999.0], 1.0, 2.0, 1,).unwrap()[..2]);
         assert_eq!(short, [1.0, 4.0]);
     }
 }

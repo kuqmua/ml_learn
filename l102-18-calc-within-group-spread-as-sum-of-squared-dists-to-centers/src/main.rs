@@ -7,16 +7,16 @@ fn main() {
     assert_eq!(points.len(), assignments.len(), "каждой точке нужен номер центра");
     let centers: [[f64; 2]; 2] = [[0.5, 0.0], [5.5, 0.0]];
     assert!(assignments.iter().all(|&index| index < centers.len()), "номер центра выходит за границы списка");
-    let mut _total_squared_dist_to_cluster_centers: f64 = 0.0;
+    let mut _total_squared_distance_to_cluster_centers: f64 = 0.0;
     for points_index in 0..points.len() {
         let delta: f64 = points[points_index][0] - centers[assignments[points_index]][0];
-        _total_squared_dist_to_cluster_centers += delta * delta;
+        _total_squared_distance_to_cluster_centers += delta * delta;
     }
 
-    println!("Сумма квадратов расстояний до назначенных центров={_total_squared_dist_to_cluster_centers}");
-    assert_eq!(_total_squared_dist_to_cluster_centers, 1.0);
-    let single_center_error = points.iter().map(|p| (p[0] - 3.0).powi(2)).sum::<f64>();
-    assert!(single_center_error > _total_squared_dist_to_cluster_centers);
+    println!("Сумма квадратов расстояний до назначенных центров={_total_squared_distance_to_cluster_centers}");
+    assert_eq!(_total_squared_distance_to_cluster_centers, 1.0);
+    let single_center_error = points.iter().map(|point| (point[0] - 3.0).powi(2)).sum::<f64>();
+    assert!(single_center_error > _total_squared_distance_to_cluster_centers);
     println!("Если объединить группы в одну: {single_center_error}");
 }
 

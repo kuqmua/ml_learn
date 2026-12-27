@@ -10,20 +10,20 @@ fn main() {
         ("неверный уверенный прогноз", 1.0, 0.1),
         ("отрицательный класс предсказан верно", 0.0, 0.1),
     ];
-    let mut neg_log_correct_class_probabilities: [f64; 4] = [0.0; 4];
+    let mut negative_log_correct_class_probabilities: [f64; 4] = [0.0; 4];
     for (cases_index, (description, target, probability)) in cases.into_iter().enumerate() {
         assert!(target == 0.0 || target == 1.0);
         assert!(probability > 0.0 && probability < 1.0);
         let probability_assigned_to_correct_class: f64 = if target == 1.0 { probability } else { 1.0 - probability };
         let loss = -probability_assigned_to_correct_class.ln();
-        neg_log_correct_class_probabilities[cases_index] = loss;
+        negative_log_correct_class_probabilities[cases_index] = loss;
         println!("{description}, вероятность верного класса {probability_assigned_to_correct_class:.2} → потеря {loss:.4}");
     }
-    assert!(neg_log_correct_class_probabilities[0] < neg_log_correct_class_probabilities[1]);
-    assert!(neg_log_correct_class_probabilities[1] < neg_log_correct_class_probabilities[2]);
+    assert!(negative_log_correct_class_probabilities[0] < negative_log_correct_class_probabilities[1]);
+    assert!(negative_log_correct_class_probabilities[1] < negative_log_correct_class_probabilities[2]);
     assert!(check_f64_eq_1e_minus_10(
-        neg_log_correct_class_probabilities[0],
-        neg_log_correct_class_probabilities[3]
+        negative_log_correct_class_probabilities[0],
+        negative_log_correct_class_probabilities[3]
     ));
 }
 

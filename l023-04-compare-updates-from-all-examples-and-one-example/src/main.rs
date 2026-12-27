@@ -5,11 +5,17 @@
 fn main() {
     let examples = [(1.0_f64, 2.0_f64), (2.0, 4.0)];
     let weight = 0.0;
-    let slopes = examples.map(|(x, y)| 2.0 * (weight * x - y) * x);
+    let slopes = examples.map(|(feature, target)| 2.0 * (weight * feature - target) * feature);
     let mean_slope = slopes.iter().sum::<f64>() / slopes.len() as f64;
     let batch_weight = weight - 0.1 * mean_slope;
     let single_weight = weight - 0.1 * slopes[0];
-    let loss = |w: f64| examples.iter().map(|(x, y)| (w * x - y).powi(2)).sum::<f64>() / examples.len() as f64;
+    let loss = |candidate_weight: f64| {
+        examples
+            .iter()
+            .map(|(feature, target)| (candidate_weight * feature - target).powi(2))
+            .sum::<f64>()
+            / examples.len() as f64
+    };
     println!("Производные отдельных примеров={slopes:?}; средняя={mean_slope}");
     println!("По первому примеру: вес={single_weight}, общая ошибка={}", loss(single_weight));
     println!("По всему набору: вес={batch_weight}, общая ошибка={}", loss(batch_weight));

@@ -10,7 +10,7 @@ fn main() {
     let word2 = [0.6, 0.4];
     let scores = [prior[0] * word1[0] * word2[0], prior[1] * word1[1] * word2[1]];
     let sum = scores.iter().sum::<f64>();
-    let probabilities = scores.map(|s| s / sum);
+    let probabilities = scores.map(|score| score / sum);
     println!("До слов: {prior:?}; произведения частот: {scores:?}; после нормализации: {probabilities:?}");
     assert!(probabilities[0] > prior[0]);
     assert!(check_f64_eq_1e_minus_12(probabilities.iter().sum::<f64>(), 1.0));

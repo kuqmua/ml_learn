@@ -28,9 +28,9 @@ impl Action {
     }
 }
 
-struct Rng(u64);
+struct RandomGenerator(u64);
 
-impl Rng {
+impl RandomGenerator {
     fn next(&mut self) -> f64 {
         self.0 ^= self.0 << 13;
         self.0 ^= self.0 >> 7;
@@ -95,12 +95,16 @@ impl Agent {
         }
     }
 
-    fn rollout(&self, env: &mut Environment, rng: &mut Rng) -> Vec<Transition> {
+    fn rollout(&self, environment: &mut Environment, random_generator: &mut RandomGenerator) -> Vec<Transition> {
         let mut batch = Vec::with_capacity(ROLLOUT_SIZE);
         for _ in 0..ROLLOUT_SIZE {
-            let state = env.state;
-            let action = if rng.next() < self.policy(state) { Action::Right } else { Action::Left };
-            let (next_state, reward, done) = env.step(action);
+            let state = environment.state;
+            let action = if random_generator.next() < self.policy(state) {
+                Action::Right
+            } else {
+                Action::Left
+            };
+            let (next_state, reward, done) = environment.step(action);
             batch.push(Transition {
                 state,
                 action,
@@ -113,20 +117,20 @@ impl Agent {
                 target_value: 0.0,
             });
             if done {
-                env.reset();
+                environment.reset();
             }
         }
         batch
     }
 
     fn calculate_advantages(batch: &mut [Transition]) {
-        let mut gae = 0.0;
+        let mut advantage_estimate = 0.0;
         for transition in batch.iter_mut().rev() {
             let mask = if transition.done { 0.0 } else { 1.0 };
             let delta = transition.reward + GAMMA * mask * transition.next_value - transition.value;
-            gae = delta + GAMMA * LAMBDA * mask * gae;
-            transition.advantage = gae;
-            transition.target_value = gae + transition.value;
+            advantage_estimate = delta + GAMMA * LAMBDA * mask * advantage_estimate;
+            transition.advantage = advantage_estimate;
+            transition.target_value = advantage_estimate + transition.value;
         }
 
         let batch_size = batch.len() as f64;
@@ -166,12 +170,12 @@ impl Agent {
 }
 
 fn main() {
-    let mut rng = Rng(42);
-    let mut env = Environment { state: 0 };
+    let mut random_generator = RandomGenerator(42);
+    let mut environment = Environment { state: 0 };
     let mut agent = Agent::default();
 
     for iteration in 0..ITERATIONS {
-        let mut batch = agent.rollout(&mut env, &mut rng);
+        let mut batch = agent.rollout(&mut environment, &mut random_generator);
         let mean_reward = batch.iter().map(|transition| transition.reward).sum::<f64>() / batch.len() as f64;
         if iteration % 20 == 0 || iteration == ITERATIONS - 1 {
             println!(
@@ -206,7 +210,7 @@ mod tests {
 
     #[test]
     fn terminal_step_does_not_import_reward_from_next_episode() {
-        let mut batch = Agent::default().rollout(&mut Environment { state: 0 }, &mut Rng(42));
+        let mut batch = Agent::default().rollout(&mut Environment { state: 0 }, &mut RandomGenerator(42));
         batch.truncate(2);
         batch[0].done = true;
         batch[0].reward = 1.0;
@@ -220,7 +224,7 @@ mod tests {
     fn training_increases_probability_of_moving_toward_goal() {
         let mut agent = Agent::default();
         let mut environment = Environment { state: 0 };
-        let mut random = Rng(42);
+        let mut random = RandomGenerator(42);
         for _ in 0..20 {
             let mut batch = agent.rollout(&mut environment, &mut random);
             Agent::calculate_advantages(&mut batch);

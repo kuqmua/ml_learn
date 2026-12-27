@@ -7,7 +7,7 @@
 <progress max="366" value="103"></progress>
 <small>Урок 103 / Валидация, кластеры и PCA</small>
 <h1>Число кластеров</h1>
-<div class="example">
+<div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>Кластер</dt><dd>Группа похожих точек. В k-means число k задаёт количество групп.</dd></dl></details>
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
@@ -16,6 +16,7 @@
 <ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>Сравним один центр с двумя на одних и тех же четырёх точках.</p></li><li data-stage="0"><small>2 · Расчёт</small><p>У центра 5 сумма квадратов равна 25 + 16 + 16 + 25 = 82.</p><div class="matrix"><div class="row"><span class="cell" style="background:rgba(34,138,130,0.045)">0</span><span class="cell" style="background:rgba(34,138,130,0.054)">1</span><span class="cell" style="background:rgba(34,138,130,0.128)">9</span><span class="cell" style="background:rgba(34,138,130,0.137)">10</span></div><div class="row"><span class="cell" style="background:rgba(34,138,130,0.275)">25</span><span class="cell" style="background:rgba(34,138,130,0.192)">16</span><span class="cell" style="background:rgba(34,138,130,0.192)">16</span><span class="cell" style="background:rgba(34,138,130,0.275)">25</span></div></div></li><li data-stage="0"><small>3 · Расчёт</small><p>У центров 0.5 и 9.5 каждая точка удалена от своего центра на 0.5.</p></li><li data-stage="1"><small>4 · Проверь себя</small><p>Какую сумму получим для двух групп?</p></li><li data-stage="2"><small>5 · Объяснение</small><p>4 × 0.5² = 1. Дополнительные центры снижают ошибку, поэтому одной этой меры мало для выбора их числа.</p></li></ol></div>
 <aside>Большое падение указывает на полезное разделение. Дальнейшее дробление тоже может уменьшать сумму.</aside>
 </div>
+
 
 
 <footer><code>cargo lesson 103</code><a href="src/main.rs">Пример на Rust</a></footer>

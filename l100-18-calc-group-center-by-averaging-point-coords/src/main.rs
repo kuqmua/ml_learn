@@ -14,7 +14,12 @@ fn main() {
 
     println!("Точки={cluster:?}; центр={cluster_center:?}");
     assert_eq!(cluster_center, [2.0, 3.0]);
-    let sum_squared = |center: [f64; 2]| cluster.iter().map(|p| (p[0] - center[0]).powi(2) + (p[1] - center[1]).powi(2)).sum::<f64>();
+    let sum_squared = |center: [f64; 2]| {
+        cluster
+            .iter()
+            .map(|point| (point[0] - center[0]).powi(2) + (point[1] - center[1]).powi(2))
+            .sum::<f64>()
+    };
     assert!(sum_squared(cluster_center) < sum_squared(cluster[0]));
     println!(
         "Сумма квадратов расстояний до среднего={}, до первой точки={}",

@@ -7,21 +7,25 @@ fn main() {
     let training: Vec<(f64, f64)> = DATA
         .lines()
         .map(|row| {
-            let (x, y) = row.split_once(',').unwrap();
-            (x.parse().unwrap(), y.parse().unwrap())
+            let (feature, target) = row.split_once(',').unwrap();
+            (feature.parse().unwrap(), target.parse().unwrap())
         })
         .collect();
     let seed: u64 = std::env::args()
         .nth(1)
-        .map(|s| s.parse().expect("seed должен быть целым неотрицательным числом"))
+        .map(|seed_text| seed_text.parse().expect("seed должен быть целым неотрицательным числом"))
         .unwrap_or(42);
     let train = |seed: u64| {
         let state = seed.wrapping_mul(6364136223846793005).wrapping_add(1);
         let mut weight = (state >> 11) as f64 / ((1_u64 << 53) as f64);
-        let loss = |weight: f64| training.iter().map(|&(x, y)| (weight * x - y).powi(2)).sum::<f64>() / training.len() as f64;
+        let loss = |weight: f64| training.iter().map(|&(feature, target)| (weight * feature - target).powi(2)).sum::<f64>() / training.len() as f64;
         let mut history = vec![loss(weight)];
         for _ in 0..50 {
-            let derivative = training.iter().map(|&(x, y)| 2.0 * (weight * x - y) * x).sum::<f64>() / training.len() as f64;
+            let derivative = training
+                .iter()
+                .map(|&(feature, target)| 2.0 * (weight * feature - target) * feature)
+                .sum::<f64>()
+                / training.len() as f64;
             weight -= 0.05 * derivative;
             history.push(loss(weight));
         }
@@ -40,10 +44,10 @@ fn main() {
         run1.1.last().unwrap()
     );
     println!("Другой seed меняет начальную ошибку: {}", other.1[0]);
-    let baseline = training.iter().map(|&(_, y)| y).sum::<f64>() / training.len() as f64;
+    let baseline = training.iter().map(|&(_, target)| target).sum::<f64>() / training.len() as f64;
     let test = [(4.0, 8.0), (5.0, 10.0)];
-    let model_error = test.iter().map(|&(x, y)| (run1.0 * x - y).powi(2)).sum::<f64>() / test.len() as f64;
-    let baseline_error = test.iter().map(|&(_, y)| (baseline - y).powi(2)).sum::<f64>() / test.len() as f64;
+    let model_error = test.iter().map(|&(feature, target)| (run1.0 * feature - target).powi(2)).sum::<f64>() / test.len() as f64;
+    let baseline_error = test.iter().map(|&(_, target)| (baseline - target).powi(2)).sum::<f64>() / test.len() as f64;
     assert!(model_error < baseline_error);
     println!("Отдельный тест: ошибка модели={model_error}, постоянного ответа={baseline_error}");
     let fingerprint = |data: &str| {

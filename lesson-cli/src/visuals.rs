@@ -55,7 +55,27 @@ fn grid(data: &str) -> Result<String> {
     Ok(html + "</div>")
 }
 
-fn example(fields: &[&str], guide: &[&str]) -> Result<String> {
+fn notation_by_lesson(lessons: &Catalog) -> Result<BTreeMap<usize, String>> {
+    let mut notes = BTreeMap::<usize, String>::new();
+    for (index, line) in fs::read_to_string("docs/visuals/notation.txt")?.lines().enumerate() {
+        let fields: Vec<_> = line.split('|').collect();
+        let [numbers, term, explanation] = fields.as_slice() else {
+            bail!("Проверь строку {} в notation.txt", index + 1);
+        };
+        for number in numbers.split_whitespace() {
+            let id = number.parse::<usize>()?;
+            ensure!(lessons.contains_key(&id), "Нет урока {id} из notation.txt");
+            let definitions = notes.entry(id).or_default();
+            write!(definitions, "<dt>{}</dt><dd>{}</dd>", escape(term), escape(explanation))?;
+        }
+    }
+    Ok(notes)
+}
+
+fn example(fields: &[&str], guide: &[&str], definitions: Option<&String>) -> Result<String> {
+    let notation = definitions.map_or_else(String::new, |terms| {
+        format!(r#"<details class="notation"><summary>Что значат обозначения?</summary><dl>{terms}</dl></details>"#)
+    });
     let mut stages = String::new();
     for (stage, description) in ["Вход", "Преобразование", "Результат"].into_iter().zip(&fields[1..4]) {
         let (caption, data) = description.split_once(':').context("Нет подписи")?;
@@ -90,6 +110,7 @@ fn example(fields: &[&str], guide: &[&str]) -> Result<String> {
     }
     Ok(format!(
         include_str!("../templates/example.html"),
+        notation = notation,
         lines = lines,
         stages = stages,
         note = escape(fields[4])
@@ -259,6 +280,7 @@ fn cards(lessons: &Catalog, order: &[usize]) -> Result<Cards> {
         );
     }
     let mut cards = Cards::new();
+    let notation = notation_by_lesson(lessons)?;
     for &id in order {
         let mut code = lessons[&id].dependencies.clone();
         code.sort_by_key(|parent| order.iter().position(|key| key == parent));
@@ -276,7 +298,7 @@ fn cards(lessons: &Catalog, order: &[usize]) -> Result<Cards> {
             id,
             Card {
                 title: escape(fields[0]),
-                html: example(fields, &guides[&id]).with_context(|| format!("Урок {id}"))?,
+                html: example(fields, &guides[&id], notation.get(&id)).with_context(|| format!("Урок {id}"))?,
                 code,
                 ideas: related,
                 previous: order.iter().filter(|id| previous.contains(*id)).copied().collect(),
@@ -398,7 +420,7 @@ mod tests {
         let examples = table(include_str!("../../docs/visuals/examples.txt"), 5)?;
         let guides = table(include_str!("../../docs/visuals/walkthroughs.txt"), 4)?;
         for (number, fields) in examples {
-            let html = example(&fields, &guides[&number])?;
+            let html = example(&fields, &guides[&number], None)?;
             let (_, rest) = html.split_once("Проверь себя").context("Нет вопроса")?;
             ensure!(rest.contains("Объяснение"), "Нет ответа {number}");
         }

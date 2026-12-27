@@ -37,6 +37,8 @@ cargo lesson 199 --visual
 cargo run --locked -p l173-31-practice-query-key-matching-and-weighted-sums-of-values
 ```
 
+В схемах с сокращениями открой «Что значат обозначения?». Например, в [матрице ошибок](l061-11-count-binary-classification-outcomes-from-targets-and-predictions/visual.html) можно проверить, что означают TP и FP. В [справочнике имён](FUNCTION_NAMES.md) есть перевод слов из кода и примеры вычислений.
+
 ## Первый эксперимент
 
 В [уроке 161](l161-29-practice-pair-count-language-model-error-and-text-generation/src/main.rs) всего три обучающие фразы. Прочитай их и попробуй предсказать, что программа напишет после «пёс».

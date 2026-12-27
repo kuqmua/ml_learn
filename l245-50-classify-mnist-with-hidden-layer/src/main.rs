@@ -340,10 +340,10 @@ fn main() -> Result<(), String> {
             // Состояние передаём явно: оба потребителя продолжают одну последовательность seed.
             let next_random = |state: &mut u64| -> u64 {
                 *state = state.wrapping_add(0x9e3779b97f4a7c15);
-                let mut z: u64 = *state;
-                z = (z ^ (z >> 30)).wrapping_mul(0xbf58476d1ce4e5b9);
-                z = (z ^ (z >> 27)).wrapping_mul(0x94d049bb133111eb);
-                z ^ (z >> 31)
+                let mut mixed_bits: u64 = *state;
+                mixed_bits = (mixed_bits ^ (mixed_bits >> 30)).wrapping_mul(0xbf58476d1ce4e5b9);
+                mixed_bits = (mixed_bits ^ (mixed_bits >> 27)).wrapping_mul(0x94d049bb133111eb);
+                mixed_bits ^ (mixed_bits >> 31)
             };
 
             // Fisher–Yates: идём с конца и меняем текущий индекс со случайным индексом 0..=i.
@@ -436,7 +436,7 @@ fn main() -> Result<(), String> {
 
             let (first_moments, second_moments): (Vec<Layer>, Vec<Layer>) = {
                 // Adam помнит историю отдельно для каждого веса и смещения.
-                // Создаём два набора нулей той же формы: среднее градиентов m и среднее их квадратов v.
+                // Для каждого веса храним два средних. Сначала оба равны нулю.
                 // Замыкание нужно только для начального создания этих массивов.
                 let zero_moments = || -> Vec<Layer> {
                     layers
@@ -504,20 +504,33 @@ fn main() -> Result<(), String> {
                                 if !loss.is_finite() {
                                     return Err("Ошибка обучения не конечна; уменьши learning-rate".into());
                                 }
-                                // Начинаем с выхода: G по scores даёт ow/ob выходного слоя и dh по hidden.
+                                // Сначала находим градиенты весов, смещений и входа выходного слоя.
                                 // Веса layers[1] пока не меняем — они ещё нужны для правильного backward.
-                                let (dh, ow, ob): (Vec<ExampleFeatures>, Vec<InputFeatureWeights>, Vec<f32>) =
-                                    dense_backward(&forward_values.hidden_neurons, &layers[1].weights, &gradient);
-                                // Перед первым Dense пропускаем dh через маску ReLU hidden.
-                                // Затем считаем градиенты hw/hb весов и смещений первого слоя; производные по пикселям не нужны.
-                                let (_, hw, hb): (Vec<ExampleFeatures>, Vec<InputFeatureWeights>, Vec<f32>) = dense_backward(
-                                    &forward_values.input_pixels,
-                                    &layers[0].weights,
-                                    &relu_backward(&forward_values.hidden_neurons, &dh),
-                                );
+                                let (hidden_gradients, output_weight_gradients, output_bias_gradients): (
+                                    Vec<ExampleFeatures>,
+                                    Vec<InputFeatureWeights>,
+                                    Vec<f32>,
+                                ) = dense_backward(&forward_values.hidden_neurons, &layers[1].weights, &gradient);
+                                // Перед первым слоем оставляем градиент только там, где ReLU пропустила сигнал.
+                                // Теперь считаем градиенты весов и смещений первого слоя. Пиксели менять не нужно.
+                                let (_, hidden_weight_gradients, hidden_bias_gradients): (Vec<ExampleFeatures>, Vec<InputFeatureWeights>, Vec<f32>) =
+                                    dense_backward(
+                                        &forward_values.input_pixels,
+                                        &layers[0].weights,
+                                        &relu_backward(&forward_values.hidden_neurons, &hidden_gradients),
+                                    );
                                 // Градиенты возвращаем в порядке слоёв: сначала скрытый, затем выходной.
                                 // Вычисляли их в обратном порядке, но обновление всё равно должно попасть в свои веса.
-                                let gradients: Vec<Layer> = vec![Layer { weights: hw, biases: hb }, Layer { weights: ow, biases: ob }];
+                                let gradients: Vec<Layer> = vec![
+                                    Layer {
+                                        weights: hidden_weight_gradients,
+                                        biases: hidden_bias_gradients,
+                                    },
+                                    Layer {
+                                        weights: output_weight_gradients,
+                                        biases: output_bias_gradients,
+                                    },
+                                ];
 
                                 (loss, gradients)
                             };
@@ -526,7 +539,7 @@ fn main() -> Result<(), String> {
                                 // Теперь все производные уже рассчитаны: можно менять веса.
                                 // Обновляем каждый слой по его градиенту, не смешивая новые веса со старым backward.
                                 step += 1;
-                                // В начале m и v равны нулю, поэтому первые средние занижены.
+                                // Сначала оба средних близки к нулю. Поправки ниже учитывают это смещение.
                                 // Деление на 1-β^step исправляет это смещение: β₁=0.9, β₂=0.999.
                                 let correction1: f32 = 1.0 - 0.9f32.powi(step);
                                 let correction2: f32 = 1.0 - 0.999f32.powi(step);
@@ -534,7 +547,7 @@ fn main() -> Result<(), String> {
                                 for layers_index in 0..layers.len() {
                                     // Обновление весов W (поле weights слоя).
                                     // Типы переменных: parameter: &mut f32, m: &mut f32, v: &mut f32, g: f32.
-                                    for (((parameter, m), v), &g) in layers[layers_index]
+                                    for (((parameter, average_gradient), average_squared_gradient), &current_gradient) in layers[layers_index]
                                         .weights
                                         .iter_mut()
                                         .flat_map(|input_feature: &mut InputFeatureWeights| input_feature.output_neurons.iter_mut())
@@ -557,28 +570,30 @@ fn main() -> Result<(), String> {
                                                 .flat_map(|input_feature: &InputFeatureWeights| input_feature.output_neurons.iter()),
                                         )
                                     {
-                                        // m хранит сглаженный градиент, включая его знак: 90% прежнего + 10% нового.
-                                        // v сглаживает квадрат градиента: 99.9% прежнего + 0.1% нового квадрата.
-                                        *m = 0.9 * *m + 0.1 * g;
-                                        *v = 0.999 * *v + 0.001 * g * g;
+                                        // Средний градиент сохраняет знак. Берём 90% старого значения и 10% нового.
+                                        // Средний квадрат градиента показывает размер шага без учёта знака.
+                                        *average_gradient = 0.9 * *average_gradient + 0.1 * current_gradient;
+                                        *average_squared_gradient = 0.999 * *average_squared_gradient + 0.001 * current_gradient * current_gradient;
                                         // Adam: parameter -= learning_rate * m_hat / (sqrt(v_hat)+epsilon).
                                         // Вычитаем направление градиента, чтобы уменьшать ошибку; большой накопленный
                                         // масштаб градиента уменьшает относительный шаг. epsilon=1e-8 защищает от деления на 0.
-                                        *parameter -= learning_rate * (*m / correction1) / ((*v / correction2).sqrt() + 1e-8);
+                                        *parameter -=
+                                            learning_rate * (*average_gradient / correction1) / ((*average_squared_gradient / correction2).sqrt() + 1e-8);
                                     }
                                     // Та же формула Adam для смещений b (поле biases слоя).
                                     // Типы переменных: parameter: &mut f32, m: &mut f32, v: &mut f32, g: f32.
-                                    for (((parameter, m), v), &g) in layers[layers_index]
+                                    for (((parameter, average_gradient), average_squared_gradient), &current_gradient) in layers[layers_index]
                                         .biases
                                         .iter_mut()
                                         .zip(first_moments[layers_index].biases.iter_mut())
                                         .zip(second_moments[layers_index].biases.iter_mut())
                                         .zip(gradients[layers_index].biases.iter())
                                     {
-                                        *m = 0.9 * *m + 0.1 * g;
-                                        *v = 0.999 * *v + 0.001 * g * g;
+                                        *average_gradient = 0.9 * *average_gradient + 0.1 * current_gradient;
+                                        *average_squared_gradient = 0.999 * *average_squared_gradient + 0.001 * current_gradient * current_gradient;
 
-                                        *parameter -= learning_rate * (*m / correction1) / ((*v / correction2).sqrt() + 1e-8);
+                                        *parameter -=
+                                            learning_rate * (*average_gradient / correction1) / ((*average_squared_gradient / correction2).sqrt() + 1e-8);
                                     }
                                 }
                             }

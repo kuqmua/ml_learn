@@ -7,7 +7,7 @@
 <progress max="366" value="99"></progress>
 <small>Урок 099 / Валидация, кластеры и PCA</small>
 <h1>Честный выбор соседей</h1>
-<div class="example">
+<div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>k соседей</dt><dd>Сколько самых близких примеров используем для ответа. В Rust это число называется neighbor_count.</dd><dt>Разбиение / fold</dt><dd>Одну часть данных оставляем для проверки, на остальных учимся. На следующем круге меняем проверочную часть.</dd><dt>Train, validation, test</dt><dd>На первой части учимся, на второй выбираем настройки, на третьей оцениваем готовую модель.</dd></dl></details>
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
@@ -16,6 +16,7 @@
 <ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>Хотим выбрать число соседей k и оценить качество выбора.</p></li><li data-stage="0"><small>2 · Расчёт</small><p>Откладываем C. На внутренних разбиениях A и B подбираем k, обучая масштабирование внутри каждой попытки.</p><div class="matrix"><div class="row"><span class="cell">A и B</span><span class="cell">подбор</span></div><div class="row"><span class="cell">C</span><span class="focus">отложено</span></div></div></li><li data-stage="0"><small>3 · Расчёт</small><p>С лучшим k заново готовим данные A и B вместе.</p></li><li data-stage="1"><small>4 · Проверь себя</small><p>Можно ли изменить k после просмотра ошибки на C?</p></li><li data-stage="2"><small>5 · Объяснение</small><p>Тогда C тоже участвовала бы в выборе. Для честной оценки фиксируем k до обращения к C.</p></li></ol></div>
 <aside>Повтори, меняя внешнюю часть, и сравни полученные оценки.</aside>
 </div>
+
 
 
 <footer><code>cargo lesson 99</code><a href="src/main.rs">Пример на Rust</a></footer>

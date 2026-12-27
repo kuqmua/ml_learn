@@ -7,7 +7,7 @@
 <progress max="366" value="47"></progress>
 <small>Урок 047 / Данные и воспроизводимость</small>
 <h1>Журнал обучения</h1>
-<div class="example">
+<div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>Train, validation, test</dt><dd>На первой части учимся, на второй выбираем настройки, на третьей оцениваем готовую модель.</dd></dl></details>
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
@@ -16,6 +16,7 @@
 <ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>Соединяем номер обновления, текущий вес и ошибку одной записью.</p></li><li data-stage="0"><small>2 · Расчёт</small><p>На шаге 0 вес 0 даёт (0 − 3)² = 9.</p><div class="matrix"><div class="row"><span class="cell">шаг</span><span class="cell">вес</span><span class="cell">ошибка</span></div><div class="row"><span class="cell" style="background:rgba(34,138,130,0.045)">0</span><span class="cell" style="background:rgba(34,138,130,0.045)">0</span><span class="focus">9</span></div></div></li><li data-stage="0"><small>3 · Расчёт</small><p>На шаге 1 вес 1.2 даёт (1.2 − 3)² = 3.24.</p></li><li data-stage="1"><small>4 · Проверь себя</small><p>Какую ошибку записать рядом с 1.92?</p></li><li data-stage="2"><small>5 · Объяснение</small><p>На шаге 2 получаем 1.08² = 1.1664. Теперь можно сравнить шаги по журналу.</p></li></ol></div>
 <aside>По строке журнала можно восстановить, при каком весе измерялась ошибка.</aside>
 </div>
+
 
 
 <footer><code>cargo lesson 47</code><a href="src/main.rs">Пример на Rust</a></footer>

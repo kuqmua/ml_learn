@@ -1,10 +1,10 @@
 use lesson_float_comparison::check_f64_eq_1e_minus_12;
 
-use l186_35_calc_softmax_probability_weights_by_exponentiating_shifted_scores_then_dividing_by_sum::calc_softmax_probability_weights_by_exponentiating_shifted_scores_then_dividing_by_sum;
+use l186_35_calc_softmax_probability_weights_by_exponentiating_shifted_scores_then_dividing_by_sum::softmax_probabilities;
 
 #[test]
-fn known_probabilities_are_pos_and_sum_to_one() {
-    let weights = calc_softmax_probability_weights_by_exponentiating_shifted_scores_then_dividing_by_sum(&[0.0, 1.0, 2.0]);
+fn known_probabilities_are_positive_and_sum_to_one() {
+    let weights = softmax_probabilities(&[0.0, 1.0, 2.0]);
     let expected = [0.09003057317038046, 0.24472847105479764, 0.6652409557748218];
     assert_eq!(weights.len(), expected.len());
     for (actual, expected) in weights.iter().zip(expected) {
@@ -16,9 +16,9 @@ fn known_probabilities_are_pos_and_sum_to_one() {
 
 #[test]
 fn common_shift_does_not_change_weights_or_overflow() {
-    let expected = calc_softmax_probability_weights_by_exponentiating_shifted_scores_then_dividing_by_sum(&[0.0, 1.0, 2.0]);
+    let expected = softmax_probabilities(&[0.0, 1.0, 2.0]);
     for scores in [[1000.0, 1001.0, 1002.0], [-1000.0, -999.0, -998.0]] {
-        let actual = calc_softmax_probability_weights_by_exponentiating_shifted_scores_then_dividing_by_sum(&scores);
+        let actual = softmax_probabilities(&scores);
         assert_eq!(actual, expected);
         assert!(actual.iter().all(|value| value.is_finite()));
     }
@@ -26,17 +26,8 @@ fn common_shift_does_not_change_weights_or_overflow() {
 
 #[test]
 fn empty_single_equal_and_extreme_scores() {
-    assert!(calc_softmax_probability_weights_by_exponentiating_shifted_scores_then_dividing_by_sum(&[]).is_empty());
-    assert_eq!(
-        calc_softmax_probability_weights_by_exponentiating_shifted_scores_then_dividing_by_sum(&[42.0]),
-        vec![1.0]
-    );
-    assert_eq!(
-        calc_softmax_probability_weights_by_exponentiating_shifted_scores_then_dividing_by_sum(&[3.0, 3.0, 3.0, 3.0]),
-        vec![0.25; 4]
-    );
-    assert_eq!(
-        calc_softmax_probability_weights_by_exponentiating_shifted_scores_then_dividing_by_sum(&[-1000.0, 1000.0]),
-        vec![0.0, 1.0]
-    );
+    assert!(softmax_probabilities(&[]).is_empty());
+    assert_eq!(softmax_probabilities(&[42.0]), vec![1.0]);
+    assert_eq!(softmax_probabilities(&[3.0, 3.0, 3.0, 3.0]), vec![0.25; 4]);
+    assert_eq!(softmax_probabilities(&[-1000.0, 1000.0]), vec![0.0, 1.0]);
 }

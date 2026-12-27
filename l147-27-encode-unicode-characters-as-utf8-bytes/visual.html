@@ -7,7 +7,7 @@
 <progress max="366" value="164"></progress>
 <small>Урок 147 / Токены, словари и эмбеддинги</small>
 <h1>Символы и байты UTF-8</h1>
-<div class="example">
+<div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>UTF-8</dt><dd>Способ записать символы байтами. Для одного символа может понадобиться несколько байтов.</dd></dl></details>
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
@@ -16,6 +16,7 @@
 <ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>В строке «кот 🐈» пять символов, включая пробел. Посчитаем байты UTF-8.</p></li><li data-stage="0"><small>2 · Расчёт</small><p>Каждая из трёх кириллических букв занимает два байта. Вместе 6.</p><div class="matrix"><div class="row"><span class="cell">к</span><span class="cell">о</span><span class="cell">т</span></div><div class="row"><span class="cell" style="background:rgba(34,138,130,0.275)">2</span><span class="cell" style="background:rgba(34,138,130,0.275)">2</span><span class="cell" style="background:rgba(34,138,130,0.275)">2</span></div></div></li><li data-stage="0"><small>3 · Расчёт</small><p>Пробел занимает один байт, а эмодзи кодируется четырьмя.</p></li><li data-stage="1"><small>4 · Проверь себя</small><p>Какова длина строки в байтах?</p></li><li data-stage="2"><small>5 · Объяснение</small><p>6 + 1 + 4 = 11. Последние четыре числа нужно декодировать вместе, чтобы увидеть кошку.</p></li></ol></div>
 <aside>Пять символов занимают одиннадцать байтов.</aside>
 </div>
+
 
 
 <footer><code>cargo lesson 147</code><a href="src/main.rs">Пример на Rust</a></footer>

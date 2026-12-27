@@ -10,19 +10,19 @@
 // только положительный класс, в другой — только отрицательный. Стратификация смешивает классы.
 
 fn main() {
-    let pos: [i32; 4] = [1, 3, 5, 7];
-    let bad1: [i32; 4] = pos;
-    let neg: [i32; 4] = [0, 2, 4, 6];
-    let bad2: [i32; 4] = neg;
-    let fold1: [i32; 4] = [pos[0], pos[1], neg[0], neg[1]];
-    let fold2: [i32; 4] = [pos[2], pos[3], neg[2], neg[3]];
-    for (_description, fold1, fold2, expected_pos) in [("разбиение подряд", bad1, bad2, [4, 0]), ("стратификация", fold1, fold2, [2, 2])]
+    let positive_examples: [i32; 4] = [1, 3, 5, 7];
+    let bad1: [i32; 4] = positive_examples;
+    let negative_examples: [i32; 4] = [0, 2, 4, 6];
+    let bad2: [i32; 4] = negative_examples;
+    let fold1: [i32; 4] = [positive_examples[0], positive_examples[1], negative_examples[0], negative_examples[1]];
+    let fold2: [i32; 4] = [positive_examples[2], positive_examples[3], negative_examples[2], negative_examples[3]];
+    for (_description, fold1, fold2, expected_positive) in [("разбиение подряд", bad1, bad2, [4, 0]), ("стратификация", fold1, fold2, [2, 2])]
     {
         let counts: [usize; 2] = [
             fold1.iter().filter(|&&value| value % 2 == 1).count(),
             fold2.iter().filter(|&&value| value % 2 == 1).count(),
         ];
-        assert_eq!(counts, expected_pos);
+        assert_eq!(counts, expected_positive);
     }
     println!("Выборки после стратификации {fold1:?} и {fold2:?}");
 }

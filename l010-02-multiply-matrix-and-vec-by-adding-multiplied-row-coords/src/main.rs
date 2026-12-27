@@ -4,22 +4,23 @@
 // Повторяем для всех индексов первого измерения и получаем список ответов.
 // Размер второго измерения должен совпадать с длиной входного вектора.
 
-use l001_01_multiply_matching_coords_then_add_results::multiply_matching_coords_then_add_results;
+use l001_01_multiply_matching_coords_then_add_results::dot_product;
 
 fn main() {
     let matrix: [[f64; 2]; 2] = [[1.0, 2.0], [3.0, 4.0]];
-    for (description, vec, expected) in [("обычный вектор", [5.0, 6.0], [17.0, 39.0]), ("нулевой вектор", [0.0, 0.0], [0.0, 0.0])] {
-        let mut matrix_vec_output: [f64; 2] = [0.0; 2];
+    for (description, vector, expected) in [("обычный вектор", [5.0, 6.0], [17.0, 39.0]), ("нулевой вектор", [0.0, 0.0], [0.0, 0.0])]
+    {
+        let mut matrix_vector_output: [f64; 2] = [0.0; 2];
         for first_dimension_index in 0..matrix.len() {
-            matrix_vec_output[first_dimension_index] = multiply_matching_coords_then_add_results(&matrix[first_dimension_index], &vec)
-                .expect("размер второго измерения матрицы должен совпадать с числом координат вектора");
+            matrix_vector_output[first_dimension_index] =
+                dot_product(&matrix[first_dimension_index], &vector).expect("размер второго измерения матрицы должен совпадать с числом координат вектора");
         }
-        assert_eq!(matrix_vec_output, expected);
+        assert_eq!(matrix_vector_output, expected);
 
-        println!("{description} — {matrix:?} × {vec:?} = {matrix_vec_output:?}");
+        println!("{description} — {matrix:?} × {vector:?} = {matrix_vector_output:?}");
     }
     let too_short: [f64; 1] = [5.0];
-    let _: &str = multiply_matching_coords_then_add_results(&matrix[0], &too_short).expect_err("разные длины нужно отклонить");
+    let _: &str = dot_product(&matrix[0], &too_short).expect_err("разные длины нужно отклонить");
 }
 
 // Чему учит этот урок:

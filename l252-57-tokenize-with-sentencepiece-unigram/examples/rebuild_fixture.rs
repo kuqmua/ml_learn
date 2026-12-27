@@ -42,14 +42,14 @@ fn main() -> io::Result<()> {
         return Err(io::Error::other("spm_train"));
     }
     let input = "banana\nПривет мир\n  banana   banana  \nＢＡＮＡＮＡ\n🦀\n\n";
-    let ids = convert("spm_encode", "--output_format=id", input)?;
-    let decoded = convert("spm_decode", "--input_format=id", &ids)?;
-    if input.lines().count() != ids.lines().count() || input.lines().count() != decoded.lines().count() {
+    let token_indices = convert("spm_encode", "--output_format=token_index", input)?;
+    let decoded = convert("spm_decode", "--input_format=token_index", &token_indices)?;
+    if input.lines().count() != token_indices.lines().count() || input.lines().count() != decoded.lines().count() {
         return Err(io::Error::other("SentencePiece вернул неверное число строк"));
     }
     let mut reference = String::new();
-    for ((text, ids), decoded) in input.lines().zip(ids.lines()).zip(decoded.lines()) {
-        reference.push_str(&format!("{text}\t{}\t{decoded}\n", ids.replace(' ', ",")));
+    for ((text, token_indices), decoded) in input.lines().zip(token_indices.lines()).zip(decoded.lines()) {
+        reference.push_str(&format!("{text}\t{}\t{decoded}\n", token_indices.replace(' ', ",")));
     }
     fs::write("reference.tsv", reference)
 }

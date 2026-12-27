@@ -6,24 +6,17 @@
 //   число.
 // При уменьшении доли исходного сигнала смесь становится ближе к шуму.
 
-use l209_39_calc_noisy_signal_by_mixing_signal_and_noise_using_square_roots_of_variance_shares::calc_noisy_signal_by_mixing_signal_and_noise_using_square_roots_of_variance_shares;
+use l209_39_calc_noisy_signal_by_mixing_signal_and_noise_using_square_roots_of_variance_shares::mix_signal_with_noise;
 
 fn main() {
     let noise: f64 = -1.0;
     let clean: f64 = 2.0;
     for original_signal_variance_share in [1.0, 0.75, 0.25, 0.0] {
-        let noisy: f64 =
-            calc_noisy_signal_by_mixing_signal_and_noise_using_square_roots_of_variance_shares(clean, noise, original_signal_variance_share).unwrap();
+        let noisy: f64 = mix_signal_with_noise(clean, noise, original_signal_variance_share).unwrap();
         println!("Доля дисперсии сигнала {original_signal_variance_share} → смесь {noisy:.4}");
     }
-    assert_eq!(
-        calc_noisy_signal_by_mixing_signal_and_noise_using_square_roots_of_variance_shares(clean, noise, 1.0).unwrap(),
-        clean
-    );
-    assert_eq!(
-        calc_noisy_signal_by_mixing_signal_and_noise_using_square_roots_of_variance_shares(clean, noise, 0.0).unwrap(),
-        noise
-    );
+    assert_eq!(mix_signal_with_noise(clean, noise, 1.0).unwrap(), clean);
+    assert_eq!(mix_signal_with_noise(clean, noise, 0.0).unwrap(), noise);
 }
 
 // Чему учит этот урок:

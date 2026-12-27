@@ -9,19 +9,21 @@ fn main() {
         Split(f64, Box<Tree>, Box<Tree>),
     }
     fn fit(data: &[(f64, bool)], depth: usize) -> Tree {
-        let positives = data.iter().filter(|v| v.1).count();
+        let positives = data.iter().filter(|example| example.1).count();
         let majority = positives * 2 >= data.len();
         if depth == 0 || positives == 0 || positives == data.len() {
             return Tree::Leaf(majority);
         }
         let mut sorted = data.to_vec();
-        sorted.sort_by(|a, b| a.0.total_cmp(&b.0));
+        sorted.sort_by(|left, right| left.0.total_cmp(&right.0));
         let mixing = |rows: &[(f64, bool)]| {
-            let p = rows.iter().filter(|v| v.1).count() as f64 / rows.len() as f64;
-            rows.len() as f64 * 2.0 * p * (1.0 - p)
+            let positive_share = rows.iter().filter(|example| example.1).count() as f64 / rows.len() as f64;
+            rows.len() as f64 * 2.0 * positive_share * (1.0 - positive_share)
         };
         let cut = (1..sorted.len())
-            .min_by(|&a, &b| (mixing(&sorted[..a]) + mixing(&sorted[a..])).total_cmp(&(mixing(&sorted[..b]) + mixing(&sorted[b..]))))
+            .min_by(|&first_cut, &second_cut| {
+                (mixing(&sorted[..first_cut]) + mixing(&sorted[first_cut..])).total_cmp(&(mixing(&sorted[..second_cut]) + mixing(&sorted[second_cut..])))
+            })
             .unwrap();
         Tree::Split(
             (sorted[cut - 1].0 + sorted[cut].0) / 2.0,
@@ -29,10 +31,10 @@ fn main() {
             Box::new(fit(&sorted[cut..], depth - 1)),
         )
     }
-    fn predict(tree: &Tree, x: f64) -> bool {
+    fn predict(tree: &Tree, feature: f64) -> bool {
         match tree {
-            Tree::Leaf(v) => *v,
-            Tree::Split(t, left, right) => predict(if x < *t { left } else { right }, x),
+            Tree::Leaf(prediction) => *prediction,
+            Tree::Split(threshold, left, right) => predict(if feature < *threshold { left } else { right }, feature),
         }
     }
     // Основное правило: x >= 2. Но у точки 3 намеренно испорчена обучающая метка.
@@ -41,7 +43,7 @@ fn main() {
     let mut errors = Vec::new();
     for depth in [0, 1, 4] {
         let tree = fit(&training, depth);
-        let error = |rows: &[(f64, bool)]| rows.iter().filter(|&&(x, y)| predict(&tree, x) != y).count() as f64 / rows.len() as f64;
+        let error = |rows: &[(f64, bool)]| rows.iter().filter(|&&(feature, label)| predict(&tree, feature) != label).count() as f64 / rows.len() as f64;
         let train_error = error(&training);
         let validation_error = error(&validation);
         println!("Глубина={depth}: ошибка обучения={train_error:.3}, проверки={validation_error:.3}");

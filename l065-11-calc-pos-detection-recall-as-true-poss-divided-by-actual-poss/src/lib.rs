@@ -5,11 +5,11 @@
 
 use l061_11_count_binary_classification_outcomes_from_targets_and_predictions::BinaryClassificationCounts;
 
-pub fn calc_pos_detection_recall_as_true_poss_divided_by_actual_poss(counts: BinaryClassificationCounts) -> Option<f64> {
-    let actual_poss: usize = counts.true_poss_as_correctly_detected_pos_cases + counts.false_negs_as_missed_pos_cases;
-    if actual_poss == 0 {
+pub fn positive_class_recall(counts: BinaryClassificationCounts) -> Option<f64> {
+    let actual_positives: usize = counts.true_positives + counts.false_negatives;
+    if actual_positives == 0 {
         None
     } else {
-        Some(counts.true_poss_as_correctly_detected_pos_cases as f64 / actual_poss as f64)
+        Some(counts.true_positives as f64 / actual_positives as f64)
     }
 }

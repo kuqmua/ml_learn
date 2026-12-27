@@ -5,11 +5,11 @@
 
 use l061_11_count_binary_classification_outcomes_from_targets_and_predictions::BinaryClassificationCounts;
 
-pub fn calc_pos_prediction_precision_as_true_poss_divided_by_pos_predictions(counts: BinaryClassificationCounts) -> Option<f64> {
-    let predicted_poss: usize = counts.true_poss_as_correctly_detected_pos_cases + counts.false_poss_as_false_alarms_on_neg_cases;
-    if predicted_poss == 0 {
+pub fn positive_prediction_precision(counts: BinaryClassificationCounts) -> Option<f64> {
+    let predicted_positives: usize = counts.true_positives + counts.false_positives;
+    if predicted_positives == 0 {
         None
     } else {
-        Some(counts.true_poss_as_correctly_detected_pos_cases as f64 / predicted_poss as f64)
+        Some(counts.true_positives as f64 / predicted_positives as f64)
     }
 }

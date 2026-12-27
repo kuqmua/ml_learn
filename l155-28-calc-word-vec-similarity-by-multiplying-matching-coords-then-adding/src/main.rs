@@ -2,14 +2,14 @@
 // Результат зависит и от направлений, и от длин векторов; смысловое сходство определяется
 // качеством самих представлений.
 
-use l001_01_multiply_matching_coords_then_add_results::multiply_matching_coords_then_add_results;
+use l001_01_multiply_matching_coords_then_add_results::dot_product;
 
 fn main() {
-    let word_vec1: [f64; 2] = [0.8, 0.2];
-    let word_vec2: [f64; 2] = [0.7, 0.3];
-    let same = multiply_matching_coords_then_add_results(&word_vec1, &word_vec1).unwrap();
-    let opposite = multiply_matching_coords_then_add_results(&word_vec1, &word_vec1.map(|x| -x)).unwrap();
-    let similar = multiply_matching_coords_then_add_results(&word_vec1, &word_vec2).unwrap();
+    let word_first_vector: [f64; 2] = [0.8, 0.2];
+    let word_second_vector: [f64; 2] = [0.7, 0.3];
+    let same = dot_product(&word_first_vector, &word_first_vector).unwrap();
+    let opposite = dot_product(&word_first_vector, &word_first_vector.map(|coordinate| -coordinate)).unwrap();
+    let similar = dot_product(&word_first_vector, &word_second_vector).unwrap();
     println!("С собой={same}, с похожим вектором={similar}, с противоположным={opposite}");
     assert!(similar > 0.0 && opposite < 0.0);
 }

@@ -11,21 +11,21 @@ fn main() {
         ("одинаковые оценки", &[0.5, 0.5], &[0.5, 0.5], 0.5),
         ("смешанный порядок", &[0.8, 0.2], &[0.6, 0.4], 0.5),
     ];
-    for (description, pos_scores, neg_scores, expected) in cases {
-        assert!(!pos_scores.is_empty() && !neg_scores.is_empty(), "для ROC-AUC нужны оба класса");
+    for (description, positive_scores, negative_scores, expected) in cases {
+        assert!(!positive_scores.is_empty() && !negative_scores.is_empty(), "для ROC-AUC нужны оба класса");
         let mut ordered_pairs: f64 = 0.0;
-        for &pos in pos_scores {
-            for &neg in neg_scores {
-                ordered_pairs += if pos > neg {
+        for &positive_score in positive_scores {
+            for &negative_score in negative_scores {
+                ordered_pairs += if positive_score > negative_score {
                     1.0
-                } else if pos == neg {
+                } else if positive_score == negative_score {
                     0.5
                 } else {
                     0.0
                 };
             }
         }
-        let pair_count: f64 = (pos_scores.len() * neg_scores.len()) as f64;
+        let pair_count: f64 = (positive_scores.len() * negative_scores.len()) as f64;
         let roc_auc: f64 = ordered_pairs / pair_count;
         assert_eq!(roc_auc, expected);
 

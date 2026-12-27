@@ -119,10 +119,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 values,
             }
         }
-        // Выполняет шаг SGD: вычитает rate × gradient из каждого значения; градиенты не очищает.
-        fn update(&mut self, rate: f32) {
+        // Выполняет шаг SGD: вычитает learning_rate × gradient из каждого значения; градиенты не очищает.
+        fn update(&mut self, learning_rate: f32) {
             for (value, gradient) in self.values.iter_mut().zip(&self.gradients) {
-                *value -= rate * gradient;
+                *value -= learning_rate * gradient;
             }
         }
     }
@@ -142,11 +142,15 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     }
     impl Linear {
         // Создаёт матрицу весов из N(0, 1), масштабирует её на gain/sqrt(inputs) и оставляет кеши пустыми.
-        fn new(inputs: usize, outputs: usize, gain: f32, rng: &mut RandomGenerator) -> Self {
+        fn new(inputs: usize, outputs: usize, gain: f32, random_generator: &mut RandomGenerator) -> Self {
             Self {
                 inputs,
                 outputs,
-                weights: Parameter::new((0..inputs * outputs).map(|_| rng.normal() * gain / (inputs as f32).sqrt()).collect()),
+                weights: Parameter::new(
+                    (0..inputs * outputs)
+                        .map(|_| random_generator.normal() * gain / (inputs as f32).sqrt())
+                        .collect(),
+                ),
                 input: vec![],
                 output: vec![],
             }
@@ -217,16 +221,16 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         fn statistics(input: &[f32], width: usize) -> Result<(Vec<f32>, Vec<f32>), &'static str> {
             // Прямоугольный батч с минимум двумя строками.
             #[derive(Clone, Copy, Debug)]
-            struct BatchColumns<'a> {
+            struct BatchColumns<'left> {
                 // Все строки батча подряд в заимствованном плоском срезе.
-                values: &'a [f32],
+                values: &'left [f32],
                 // Число признаков в строке; длина values обязана делиться на него.
                 width: usize,
             }
-            impl<'a> TryFrom<(&'a [f32], usize)> for BatchColumns<'a> {
+            impl<'left> TryFrom<(&'left [f32], usize)> for BatchColumns<'left> {
                 type Error = &'static str;
                 // Проверяет положительную ширину, целое число строк и наличие минимум двух строк; данные не копирует.
-                fn try_from((values, width): (&'a [f32], usize)) -> Result<Self, Self::Error> {
+                fn try_from((values, width): (&'left [f32], usize)) -> Result<Self, Self::Error> {
                     if width == 0 || !values.len().is_multiple_of(width) || values.len() / width < 2 {
                         return Err("BatchNorm требует положительную ширину и минимум две полные строки");
                     }
@@ -273,7 +277,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         fn forward(&mut self, input: Vec<f32>, training: bool) -> Result<Vec<f32>, &'static str> {
             let (mean, scale): (Vec<f32>, Vec<f32>) = if training {
                 let (mean, variance): (Vec<f32>, Vec<f32>) = Self::statistics(input.as_slice(), self.width)?;
-                let scale: Vec<f32> = variance.iter().map(|v| if self.average_standard_deviation { v.sqrt() } else { *v }).collect();
+                let scale: Vec<f32> = variance
+                    .iter()
+                    .map(|value| if self.average_standard_deviation { value.sqrt() } else { *value })
+                    .collect();
                 for index in 0..self.width {
                     self.running_mean[index] = (1. - self.momentum) * self.running_mean[index] + self.momentum * mean[index];
                     self.running_scale[index] = (1. - self.momentum) * self.running_scale[index] + self.momentum * scale[index];
@@ -284,11 +291,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             };
             self.inverse_scale = scale
                 .iter()
-                .map(|v| {
+                .map(|value| {
                     1. / if self.average_standard_deviation {
-                        v.max(1e-12)
+                        value.max(1e-12)
                     } else {
-                        (v + self.epsilon).sqrt()
+                        (value + self.epsilon).sqrt()
                     }
                 })
                 .collect();
@@ -375,15 +382,15 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             )
         }
         // Создаёт эмбеддинги и цепочку слоёв: deep выбирает глубокую сеть вместо одного скрытого слоя.
-        fn new(vocabulary_size: usize, deep: bool, rng: &mut RandomGenerator) -> Self {
+        fn new(vocabulary_size: usize, deep: bool, random_generator: &mut RandomGenerator) -> Self {
             Self {
-                embeddings: Parameter::new((0..vocabulary_size * 10).map(|_| rng.normal()).collect()),
+                embeddings: Parameter::new((0..vocabulary_size * 10).map(|_| random_generator.normal()).collect()),
                 layers: {
                     let mut layers: Vec<Layer> = vec![];
                     if deep {
                         let mut inputs: usize = 30;
                         for outputs in [100, 100, 100, 100, 100, vocabulary_size] {
-                            layers.push(Layer::Linear(Linear::new(inputs, outputs, 1., rng)));
+                            layers.push(Layer::Linear(Linear::new(inputs, outputs, 1., random_generator)));
                             layers.push(Layer::BatchNorm(BatchNorm::new(outputs, false, outputs == vocabulary_size)));
                             if outputs != vocabulary_size {
                                 layers.push(Layer::Tanh {
@@ -394,14 +401,14 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                             inputs = outputs;
                         }
                     } else {
-                        layers.push(Layer::Linear(Linear::new(30, 200, 5. / 3., rng)));
+                        layers.push(Layer::Linear(Linear::new(30, 200, 5. / 3., random_generator)));
                         layers.push(Layer::BatchNorm(BatchNorm::new(200, true, false)));
                         layers.push(Layer::Tanh {
                             output: vec![],
                             gradient: vec![],
                         });
                         // notebook W2 = randn * 0.01; Linear обычно делит на sqrt(fan_in).
-                        layers.push(Layer::Linear(Linear::new(200, vocabulary_size, 0.01 * 200f32.sqrt(), rng)));
+                        layers.push(Layer::Linear(Linear::new(200, vocabulary_size, 0.01 * 200f32.sqrt(), random_generator)));
                     }
                     layers
                 },
@@ -424,7 +431,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 Layer::Linear(layer) => Ok(layer.forward(values)),
                 Layer::BatchNorm(layer) => layer.forward(values, training),
                 Layer::Tanh { output, .. } => {
-                    *output = values.iter().map(|x| x.tanh()).collect();
+                    *output = values.iter().map(|value| value.tanh()).collect();
                     Ok(output.clone())
                 }
             })
@@ -454,14 +461,14 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 for (row, example) in self.forward(batch, true)?.chunks_exact(self.vocabulary_size).zip(batch) {
                     let probabilities: Vec<f32> = {
                         let (value, mut probabilities): (f32, Vec<f32>) = Model::cross_entropy(
-                            &row.iter().zip(&output_bias.values).map(|(a, b)| a + b).collect::<Vec<f32>>(),
+                            &row.iter().zip(&output_bias.values).map(|(left, right)| left + right).collect::<Vec<f32>>(),
                             example.vocabulary_character_index_target,
                         );
                         loss += value / batch.len() as f32;
                         probabilities[example.vocabulary_character_index_target.0] -= 1.;
-                        for (index, p) in probabilities.iter_mut().enumerate() {
-                            *p /= batch.len() as f32;
-                            output_bias.gradients[index] += *p;
+                        for (index, probability) in probabilities.iter_mut().enumerate() {
+                            *probability /= batch.len() as f32;
+                            output_bias.gradients[index] += *probability;
                         }
                         probabilities
                     };
@@ -474,7 +481,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 Layer::BatchNorm(layer) => layer.backward(upstream),
                 Layer::Tanh { output, gradient } => {
                     *gradient = upstream.clone();
-                    upstream.iter().zip(output).map(|(g, h)| g * (1. - *h * *h)).collect()
+                    upstream
+                        .iter()
+                        .zip(output)
+                        .map(|(upstream_gradient, activation)| upstream_gradient * (1. - *activation * *activation))
+                        .collect()
                 }
             });
             self.embeddings.gradients.fill(0.);
@@ -491,7 +502,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     // Вычисляет выборочное стандартное отклонение с делителем n−1; ожидает минимум два значения.
     fn standard_deviation(values: &[f32]) -> f32 {
         let mean: f32 = values.iter().sum::<f32>() / values.len() as f32;
-        (values.iter().map(|x| (x - mean).powi(2)).sum::<f32>() / (values.len() - 1) as f32).sqrt()
+        (values.iter().map(|value| (value - mean).powi(2)).sum::<f32>() / (values.len() - 1) as f32).sqrt()
     }
 
     #[cfg(test)]
@@ -580,7 +591,12 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                     };
                     let objective = |values: Vec<f32>| -> Result<f32, &'static str> {
                         let mut copy: BatchNorm = layer.clone();
-                        Ok(copy.forward(values, true)?.iter().zip(&upstream).map(|(x, g)| x * g).sum::<f32>())
+                        Ok(copy
+                            .forward(values, true)?
+                            .iter()
+                            .zip(&upstream)
+                            .map(|(value, upstream_gradient)| value * upstream_gradient)
+                            .sum::<f32>())
                     };
                     let numeric: f32 = (objective(plus)? - objective(minus)?) / 0.002;
                     assert!(
@@ -603,9 +619,15 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 };
                 for tensor in 0..model.parameters().len() {
                     let (index, analytic): (usize, f32) = {
-                        let p: &&mut Parameter = &model.parameters()[tensor];
-                        let index: usize = p.gradients.iter().enumerate().max_by(|a, b| a.1.abs().total_cmp(&b.1.abs())).unwrap().0;
-                        (index, p.gradients[index])
+                        let parameter: &&mut Parameter = &model.parameters()[tensor];
+                        let index: usize = parameter
+                            .gradients
+                            .iter()
+                            .enumerate()
+                            .max_by(|left, right| left.1.abs().total_cmp(&right.1.abs()))
+                            .unwrap()
+                            .0;
+                        (index, parameter.gradients[index])
                     };
                     let objective = |offset: f32| -> Result<f32, &'static str> {
                         let mut copy: Model = model.clone();
@@ -628,7 +650,12 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             assert_eq!(variance, layer.running_scale);
             // torch correction=1: variance([1,3]) = 2, а не 1.
             assert_eq!(BatchNorm::statistics(&[1., 3.][..], 1)?, (vec![2.], vec![2.]));
-            assert!(BatchNorm::new(2, false, false).forward(vec![3.; 8], true)?.iter().all(|x| x.is_finite()));
+            assert!(
+                BatchNorm::new(2, false, false)
+                    .forward(vec![3.; 8], true)?
+                    .iter()
+                    .all(|value| value.is_finite())
+            );
         }
         // Проверяем сброс контекста между именами и снижение ошибки после шагов SGD.
         {
@@ -640,8 +667,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 let initial: f32 = model.gradients(&batch, &mut bias)?;
                 for _ in 0..100 {
                     model.gradients(&batch, &mut bias)?;
-                    for p in model.parameters() {
-                        p.update(0.1);
+                    for parameter in model.parameters() {
+                        parameter.update(0.1);
                     }
                     if !deep {
                         bias.update(0.1);
@@ -716,14 +743,14 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     ) = {
         // Проверенный непустой список имён из строчных латинских букв.
         #[derive(Debug)]
-        struct Names<'a>(
+        struct Names<'left>(
             // Ссылки на строки исходного текста: сами имена не копируются.
-            Vec<&'a str>,
+            Vec<&'left str>,
         );
-        impl<'a> TryFrom<&'a str> for Names<'a> {
+        impl<'left> TryFrom<&'left str> for Names<'left> {
             type Error = &'static str;
             // Разбивает текст на имена; возвращает ошибку для пустого списка, пустых имён и символов вне a–z.
-            fn try_from(text: &'a str) -> Result<Self, Self::Error> {
+            fn try_from(text: &'left str) -> Result<Self, Self::Error> {
                 let names: Vec<&str> = text.lines().collect();
                 if names.is_empty()
                     || names
@@ -735,8 +762,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 Ok(Self(names))
             }
         }
-        impl<'a> std::ops::Deref for Names<'a> {
-            type Target = [&'a str];
+        impl<'left> std::ops::Deref for Names<'left> {
+            type Target = [&'left str];
             // Даёт доступ к проверенным именам как к неизменяемому срезу, без копирования строк.
             fn deref(&self) -> &Self::Target {
                 &self.0
@@ -774,7 +801,12 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         let training: Vec<VocabularyTrainingExample> = dataset(&names[..names.len() * 8 / 10])?;
         let validation: Vec<VocabularyTrainingExample> = dataset(&names[names.len() * 8 / 10..names.len() * 9 / 10])?;
         let test: Vec<VocabularyTrainingExample> = dataset(&names[names.len() * 9 / 10..])?;
-        println!("train/dev/test: {}/{}/{} contexts", training.len(), validation.len(), test.len());
+        println!(
+            "Примеров для обучения, проверки и теста: {}/{}/{}",
+            training.len(),
+            validation.len(),
+            test.len()
+        );
         (vocabulary, training, validation, test)
     };
     let vocabulary_size: usize = vocabulary.len();
@@ -784,33 +816,33 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         type PlotPoints = Vec<(f32, f32)>;
         // Записывает точки в SVG-график; при reference -3 в заголовке добавляет горизонтальную линию y = -3.
         fn plot(mut output_file: std::fs::File, points: &[(f32, f32)], title: &str) -> std::io::Result<()> {
-            let min_x: f32 = points.iter().map(|p| p.0).fold(f32::INFINITY, f32::min);
-            let max_x: f32 = points.iter().map(|p| p.0).fold(f32::NEG_INFINITY, f32::max);
-            let (min_y, max_y): (f32, f32) = {
-                let min_y: f32 = points.iter().map(|p| p.1).fold(f32::INFINITY, f32::min);
-                let max_y: f32 = points.iter().map(|p| p.1).fold(f32::NEG_INFINITY, f32::max);
+            let minimum_horizontal: f32 = points.iter().map(|point| point.0).fold(f32::INFINITY, f32::min);
+            let maximum_horizontal: f32 = points.iter().map(|point| point.0).fold(f32::NEG_INFINITY, f32::max);
+            let (minimum_vertical, maximum_vertical): (f32, f32) = {
+                let minimum_vertical: f32 = points.iter().map(|point| point.1).fold(f32::INFINITY, f32::min);
+                let maximum_vertical: f32 = points.iter().map(|point| point.1).fold(f32::NEG_INFINITY, f32::max);
                 if title.contains("reference -3") {
-                    (min_y.min(-3.), max_y.max(-3.))
+                    (minimum_vertical.min(-3.), maximum_vertical.max(-3.))
                 } else {
-                    (min_y, max_y)
+                    (minimum_vertical, maximum_vertical)
                 }
             };
             let svg: String = {
                 let mut svg: String = format!(
-                    "<svg xmlns='http://www.w3.org/2000/svg' width='900' height='500'><rect width='900' height='500' fill='white'/><text x='50' y='25'>{title}; x=[{min_x:.3},{max_x:.3}], y=[{min_y:.3},{max_y:.3}]</text><polyline fill='none' stroke='royalblue' points='"
+                    "<svg xmlns='http://www.w3.org/2000/svg' width='900' height='500'><rect width='900' height='500' fill='white'/><text x='50' y='25'>{title}; x=[{minimum_horizontal:.3},{maximum_horizontal:.3}], y=[{minimum_vertical:.3},{maximum_vertical:.3}]</text><polyline fill='none' stroke='royalblue' points='"
                 );
-                for &(x, y) in points {
+                for &(horizontal, vertical) in points {
                     svg.push_str(&format!(
                         "{:.2},{:.2} ",
-                        50. + 800. * (x - min_x) / (max_x - min_x).max(1e-12),
-                        450. - 400. * (y - min_y) / (max_y - min_y).max(1e-12)
+                        50. + 800. * (horizontal - minimum_horizontal) / (maximum_horizontal - minimum_horizontal).max(1e-12),
+                        450. - 400. * (vertical - minimum_vertical) / (maximum_vertical - minimum_vertical).max(1e-12)
                     ));
                 }
                 svg.push_str("'/>");
-                if title.contains("reference -3") && min_y <= -3. && max_y >= -3. {
+                if title.contains("reference -3") && minimum_vertical <= -3. && maximum_vertical >= -3. {
                     svg.push_str(&format!(
                         "<path d='M50 {}H850' stroke='black' stroke-dasharray='5 5'/>",
-                        450. - 400. * (-3. - min_y) / (max_y - min_y).max(1e-12),
+                        450. - 400. * (-3. - minimum_vertical) / (maximum_vertical - minimum_vertical).max(1e-12),
                     ));
                 }
                 svg.push_str("</svg>");
@@ -820,12 +852,12 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         }
         let prefix: &str = if deep { "deep" } else { "shallow" };
         let (model, bias, curve, update_curves): (Model, Parameter, PlotPoints, Vec<PlotPoints>) = {
-            let mut rng: RandomGenerator = RandomGenerator::new(2147483647);
-            let mut model: Model = Model::new(vocabulary_size, deep, &mut rng);
+            let mut random_generator: RandomGenerator = RandomGenerator::new(2147483647);
+            let mut model: Model = Model::new(vocabulary_size, deep, &mut random_generator);
             let mut bias: Parameter = Parameter::new(vec![0.; vocabulary_size]);
             println!(
                 "{prefix}: {} parameters",
-                model.parameters().iter().map(|p| p.values.len()).sum::<usize>() + if deep { 0 } else { vocabulary_size }
+                model.parameters().iter().map(|parameter| parameter.values.len()).sum::<usize>() + if deep { 0 } else { vocabulary_size }
             );
             let mut losses: std::io::BufWriter<std::fs::File> =
                 std::io::BufWriter::new(files.remove(&format!("{prefix}_loss.csv")).ok_or("файл отсутствует в подготовленном наборе")?);
@@ -868,23 +900,27 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                         std::fmt::Display::fmt(&self.0, formatter)
                     }
                 }
-                let loss: FiniteLoss = FiniteLoss::try_from(model.gradients(
-                    &(0..32).map(|_| training[rng.index(training.len())]).collect::<Vec<VocabularyTrainingExample>>(),
-                    &mut bias,
-                )?)?;
-                let rate: f32 = if step < decay { 0.1 } else { 0.01 };
+                let loss: FiniteLoss = FiniteLoss::try_from(
+                    model.gradients(
+                        &(0..32)
+                            .map(|_| training[random_generator.index(training.len())])
+                            .collect::<Vec<VocabularyTrainingExample>>(),
+                        &mut bias,
+                    )?,
+                )?;
+                let learning_rate: f32 = if step < decay { 0.1 } else { 0.01 };
                 for (index, parameter) in model.parameters().into_iter().enumerate() {
-                    parameter.update(rate);
-                    let ratio: f32 = rate * standard_deviation(&parameter.gradients) / standard_deviation(&parameter.values);
+                    parameter.update(learning_rate);
+                    let ratio: f32 = learning_rate * standard_deviation(&parameter.gradients) / standard_deviation(&parameter.values);
                     std::io::Write::write_fmt(&mut ratios, format_args!("{step},{index},{}\n", ratio.log10()))?;
                     if deep && ratio.is_finite() && ratio > 0. {
                         update_curves[index].push((step as f32, ratio.log10()));
                     }
                 }
                 if !deep {
-                    bias.update(rate);
+                    bias.update(learning_rate);
                 }
-                std::io::Write::write_fmt(&mut losses, format_args!("{step},{rate},{loss},{}\n", loss.get().log10()))?;
+                std::io::Write::write_fmt(&mut losses, format_args!("{step},{learning_rate},{loss},{}\n", loss.get().log10()))?;
                 curve.push((step as f32, loss.get().log10()));
                 if step % 10_000 == 0 {
                     println!("{prefix} {step}/{steps}: {loss:.4}");
@@ -925,7 +961,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 };
                 bins.iter()
                     .enumerate()
-                    .map(|(i, count)| (min + (i as f32 + 0.5) * width, *count as f32 / (values.len() as f32 * width)))
+                    .map(|(bin_index, count)| (min + (bin_index as f32 + 0.5) * width, *count as f32 / (values.len() as f32 * width)))
                     .collect()
             }
             plot(
@@ -939,13 +975,19 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 let mut weight_statistics: std::fs::File = files
                     .remove(&format!("{prefix}_weight_statistics.csv"))
                     .ok_or("файл отсутствует в подготовленном наборе")?;
-                std::io::Write::write_fmt(&mut weight_statistics, format_args!("parameter,gradient_std,data_std,gradient_to_data_std\n"))?;
+                std::io::Write::write_fmt(
+                    &mut weight_statistics,
+                    format_args!("parameter,gradient_standard_deviation,data_standard_deviation,gradient_to_data_std\n"),
+                )?;
                 for (index, parameter) in model.clone().parameters().iter().enumerate() {
-                    let gradient_std: f32 = standard_deviation(&parameter.gradients);
-                    let data_std: f32 = standard_deviation(&parameter.values);
+                    let gradient_standard_deviation: f32 = standard_deviation(&parameter.gradients);
+                    let data_standard_deviation: f32 = standard_deviation(&parameter.values);
                     std::io::Write::write_fmt(
                         &mut weight_statistics,
-                        format_args!("{index},{gradient_std},{data_std},{}\n", gradient_std / data_std),
+                        format_args!(
+                            "{index},{gradient_standard_deviation},{data_standard_deviation},{}\n",
+                            gradient_standard_deviation / data_standard_deviation
+                        ),
                     )?;
                 }
             }
@@ -967,7 +1009,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                             "{index},{kind},{},{},{}\n",
                             values.iter().sum::<f32>() / values.len() as f32,
                             standard_deviation(values),
-                            values.iter().filter(|v| v.abs() > 0.97).count() as f32 / values.len() as f32,
+                            values.iter().filter(|value| value.abs() > 0.97).count() as f32 / values.len() as f32,
                         ),
                     )?;
                     let points: PlotPoints = histogram(values);
@@ -982,8 +1024,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                         .remove(&format!("{prefix}_{index}_{kind}.csv"))
                         .ok_or("файл отсутствует в подготовленном наборе")?;
                     std::io::Write::write_fmt(&mut histogram, format_args!("bin_center,density\n"))?;
-                    for (x, y) in points {
-                        std::io::Write::write_fmt(&mut histogram, format_args!("{x},{y}\n"))?;
+                    for (bin_center, density) in points {
+                        std::io::Write::write_fmt(&mut histogram, format_args!("{bin_center},{density}\n"))?;
                     }
                 }
             }
@@ -1001,7 +1043,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                         for batch in examples.chunks(256) {
                             for (row, example) in model.forward(batch, false)?.chunks_exact(model.vocabulary_size).zip(batch) {
                                 total += Model::cross_entropy(
-                                    &row.iter().zip(&bias.values).map(|(a, b)| a + b).collect::<Vec<f32>>(),
+                                    &row.iter().zip(&bias.values).map(|(left, right)| left + right).collect::<Vec<f32>>(),
                                     example.vocabulary_character_index_target,
                                 )
                                 .0 as f64;
@@ -1023,9 +1065,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                         model.forward(batch, false)?;
                         if let Layer::Linear(first) = &model.layers[0] {
                             for row in first.output.as_chunks::<200>().0 {
-                                for i in 0..200 {
-                                    sums[i] += row[i] as f64;
-                                    squares[i] += (row[i] as f64).powi(2);
+                                for neuron_index in 0..200 {
+                                    sums[neuron_index] += row[neuron_index] as f64;
+                                    squares[neuron_index] += (row[neuron_index] as f64).powi(2);
                                 }
                             }
                         }
@@ -1034,18 +1076,24 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 };
                 let mut calibration: std::fs::File = files.remove("calibration.csv").ok_or("файл отсутствует в подготовленном наборе")?;
                 std::io::Write::write_fmt(&mut calibration, format_args!("neuron,mean,std\n"))?;
-                for i in 0..200 {
-                    let n: f64 = training.len() as f64;
+                for neuron_index in 0..200 {
+                    let example_count: f64 = training.len() as f64;
                     std::io::Write::write_fmt(
                         &mut calibration,
-                        format_args!("{i},{},{}\n", sums[i] / n, ((squares[i] - sums[i] * sums[i] / n) / (n - 1.)).max(0.).sqrt()),
+                        format_args!(
+                            "{neuron_index},{},{}\n",
+                            sums[neuron_index] / example_count,
+                            ((squares[neuron_index] - sums[neuron_index] * sums[neuron_index] / example_count) / (example_count - 1.))
+                                .max(0.)
+                                .sqrt()
+                        ),
                     )?;
                 }
             }
             let mut samples: std::fs::File = files
                 .remove(&format!("{prefix}_samples.txt"))
                 .ok_or("файл отсутствует в подготовленном наборе")?;
-            let mut rng: RandomGenerator = RandomGenerator::new(2147483657);
+            let mut random_generator: RandomGenerator = RandomGenerator::new(2147483657);
             for _ in 0..20 {
                 let name: String = {
                     let mut context: VocabularyContextIndices = [vocabulary.dot_index(); 3];
@@ -1062,19 +1110,19 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                                 )?
                                 .iter()
                                 .zip(&bias.values)
-                                .map(|(a, b)| a + b)
+                                .map(|(left, right)| left + right)
                                 .collect::<Vec<f32>>(),
                             vocabulary.dot_index(),
                         )
                         .1;
-                        let draw: f32 = rng.uniform();
+                        let draw: f32 = random_generator.uniform();
                         let selected: usize = {
                             let mut cumulative: f32 = 0.;
                             let mut selected: usize = vocabulary_size - 1;
-                            for (i, p) in probabilities.iter().enumerate() {
-                                cumulative += p;
+                            for (token_index, probability) in probabilities.iter().enumerate() {
+                                cumulative += probability;
                                 if draw < cumulative {
-                                    selected = i;
+                                    selected = token_index;
                                     break;
                                 }
                             }
@@ -1102,37 +1150,37 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             let mut file: std::fs::File = files.remove("batch_coupling.csv").ok_or("файл отсутствует в подготовленном наборе")?;
             std::io::Write::write_fmt(&mut file, format_args!("x0,example,input,normalized\n"))?;
             let original: Vec<f32> = {
-                let mut rng: RandomGenerator = RandomGenerator::new(2147483648);
-                let original: Vec<f32> = (0..5).map(|_| rng.normal() * 5.).collect();
+                let mut random_generator: RandomGenerator = RandomGenerator::new(2147483648);
+                let original: Vec<f32> = (0..5).map(|_| random_generator.normal() * 5.).collect();
                 original
             };
             std::io::Write::write_all(&mut files.remove("batch_coupling.html").ok_or("файл отсутствует в подготовленном наборе")?, ((r##"<!doctype html><meta charset="utf-8"><title>BatchNorm: связь примеров</title>
 <style>body{font:18px sans-serif;max-width:950px;margin:30px auto}svg{border:1px solid #ccc}label{display:block}</style>
 <h1>BatchNorm: изменение одного примера</h1>
-<label>x₀: <input id="slider" type="range" min="-30" max="30" step="0.5" value="0"><output id="number"></output></label>
-<p>Синие точки — входы, красные — нормализованные значения. Линии связывают один пример до и после нормализации. Кривые — нормальные плотности с исходными mean/std и с mean=0, std=1.</p>
+<label>Первое число: <input id="slider" type="range" min="-30" max="30" step="0.5" value="0"><output id="number"></output></label>
+<p>Синие точки — входы, красные — нормализованные значения. Линии связывают один пример до и после нормализации. Синяя кривая построена по исходному среднему и стандартному отклонению. У красной среднее равно нулю, а стандартное отклонение равно единице.</p>
 <svg id="chart" viewBox="0 0 900 400"></svg><pre id="values"></pre>
 <script>
 const original=ORIGINAL;
 const slider=document.getElementById('slider'),chart=document.getElementById('chart');
 function render(){
- const x=[...original];x[0]=Number(slider.value);
- const mean=x.reduce((a,b)=>a+b)/5;
- const std=Math.sqrt(x.reduce((a,b)=>a+(b-mean)**2,0)/4);
- const z=x.map(a=>(a-mean)/std);
- const px=a=>450+a*12, py=a=>340-a*180;
+ const inputs=[...original];inputs[0]=Number(slider.value);
+ const mean=inputs.reduce((sum,value)=>sum+value)/inputs.length;
+ const standardDeviation=Math.sqrt(inputs.reduce((sum,value)=>sum+(value-mean)**2,0)/(inputs.length-1));
+ const normalized=inputs.map(value=>(value-mean)/standardDeviation);
+ const horizontalPosition=value=>450+value*12, verticalPosition=value=>340-value*180;
  let svg='<path d="M30 340H870" stroke="black"/>';
- for(const [mu,sigma,color] of [[mean,std,'blue'],[0,1,'red']]){
-   let points=[];for(let a=-35;a<=35;a+=.1)points.push(px(a)+','+py(Math.exp(-.5*((a-mu)/sigma)**2)/(sigma*Math.sqrt(2*Math.PI))));
+ for(const [center,spread,color] of [[mean,standardDeviation,'blue'],[0,1,'red']]){
+   let points=[];for(let value=-35;value<=35;value+=.1)points.push(horizontalPosition(value)+','+verticalPosition(Math.exp(-.5*((value-center)/spread)**2)/(spread*Math.sqrt(2*Math.PI))));
    svg+='<polyline fill="none" stroke="'+color+'" points="'+points.join(' ')+'"/>';
  }
- for(let i=0;i<5;i++){
-   svg+='<path d="M'+px(x[i])+' 90L'+px(z[i])+' 300" stroke="#aaa"/>';
-   svg+='<circle cx="'+px(x[i])+'" cy="90" r="6" fill="blue"/><circle cx="'+px(z[i])+'" cy="300" r="6" fill="red"/>';
+ for(let index=0;index<inputs.length;index++){
+   svg+='<path d="M'+horizontalPosition(inputs[index])+' 90L'+horizontalPosition(normalized[index])+' 300" stroke="#aaa"/>';
+   svg+='<circle cx="'+horizontalPosition(inputs[index])+'" cy="90" r="6" fill="blue"/><circle cx="'+horizontalPosition(normalized[index])+'" cy="300" r="6" fill="red"/>';
  }
  chart.innerHTML=svg;
- document.getElementById('number').textContent=x[0];
- document.getElementById('values').textContent='mean='+mean.toFixed(4)+' std='+std.toFixed(4)+'\ninput: '+x.map(a=>a.toFixed(3)).join(', ')+'\nnormalized: '+z.map(a=>a.toFixed(3)).join(', ');
+ document.getElementById('number').textContent=inputs[0];
+ document.getElementById('values').textContent='Среднее: '+mean.toFixed(4)+' Стандартное отклонение: '+standardDeviation.toFixed(4)+'\nВход: '+inputs.map(value=>value.toFixed(3)).join(', ')+'\nПосле нормализации: '+normalized.map(value=>value.toFixed(3)).join(', ');
 }
 slider.addEventListener('input',render);render();
 </script>"##).replace("ORIGINAL", &format!("{original:?}"))).as_bytes())?;
@@ -1143,8 +1191,11 @@ slider.addEventListener('input',render);render();
                     values
                 };
                 let (mean, variance): (Vec<f32>, Vec<f32>) = BatchNorm::statistics(values.as_slice(), 1)?;
-                for (i, x) in values.iter().enumerate() {
-                    std::io::Write::write_fmt(&mut file, format_args!("{},{i},{x},{}\n", values[0], (x - mean[0]) / variance[0].sqrt()))?;
+                for (example_index, value) in values.iter().enumerate() {
+                    std::io::Write::write_fmt(
+                        &mut file,
+                        format_args!("{},{example_index},{value},{}\n", values[0], (value - mean[0]) / variance[0].sqrt()),
+                    )?;
                 }
             }
         }
@@ -1152,16 +1203,19 @@ slider.addEventListener('input',render);render();
         std::io::Write::write_fmt(&mut file, format_args!("batch_norm,tensor,std\n"))?;
         for normalized in [false, true] {
             let (input, mut linear, values, upstream): (Vec<f32>, Linear, Vec<f32>, Vec<f32>) = {
-                let mut rng: RandomGenerator = RandomGenerator::new(2147483647);
-                let input: Vec<f32> = (0..1000).map(|_| rng.normal()).collect();
-                let mut linear: Linear = Linear::new(1000, 1000, 1000f32.sqrt(), &mut rng);
+                let mut random_generator: RandomGenerator = RandomGenerator::new(2147483647);
+                let input: Vec<f32> = (0..1000).map(|_| random_generator.normal()).collect();
+                let mut linear: Linear = Linear::new(1000, 1000, 1000f32.sqrt(), &mut random_generator);
                 let values: Vec<f32> = linear.forward(input.clone());
-                let upstream: Vec<f32> = (0..1000).map(|_| rng.normal()).collect();
+                let upstream: Vec<f32> = (0..1000).map(|_| random_generator.normal()).collect();
                 (input, linear, values, upstream)
             };
-            let (out, gradient): (Vec<f32>, Vec<f32>) = if normalized {
-                let mut bn: BatchNorm = BatchNorm::new(1, false, false);
-                (bn.forward(values.clone(), true)?, bn.backward(upstream.clone()))
+            let (output_values, gradient): (Vec<f32>, Vec<f32>) = if normalized {
+                let mut batch_normalization: BatchNorm = BatchNorm::new(1, false, false);
+                (
+                    batch_normalization.forward(values.clone(), true)?,
+                    batch_normalization.backward(upstream.clone()),
+                )
             } else {
                 (values.clone(), upstream.clone())
             };
@@ -1171,7 +1225,7 @@ slider.addEventListener('input',render);render();
                 ("input", &input),
                 ("weight", &linear.weights.values),
                 ("linear_output", &values),
-                ("output", &out),
+                ("output", &output_values),
                 ("output_gradient", &upstream),
                 ("linear_gradient", &gradient),
                 ("input_gradient", &input_gradient),

@@ -1,13 +1,13 @@
 <!doctype html>
 <html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Служебные ID · ML на Rust</title>
+<title>Номера служебных токенов · ML на Rust</title>
 <link rel="stylesheet" href="../docs/visuals/style.css"><script defer src="../docs/visuals/ui.js"></script>
 <body><main>
 <header><a href="../docs/visuals/index.html#part14">← Все уроки</a><span>Урок по порядку · 170 из 366</span></header>
 <progress max="366" value="170"></progress>
 <small>Урок 153 / Токены, словари и эмбеддинги</small>
-<h1>Служебные ID</h1>
-<div class="example">
+<h1>Номера служебных токенов</h1>
+<div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>ID</dt><dd>Номер или метка, по которой можно найти объект. Например, номер токена указывает строку в таблице его векторов.</dd><dt>BOS и EOS</dt><dd>Специальные метки начала и конца последовательности. Конец помогает модели понять, когда остановиться.</dd><dt>UNK, PAD и MASK</dt><dd>UNK заменяет неизвестный токен. PAD заполняет пустые места. MASK скрывает токен, который нужно угадать.</dd></dl></details>
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
@@ -16,6 +16,7 @@
 <ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>Заранее выделяем номера для незнакомого слова и границ фразы.</p></li><li data-stage="0"><small>2 · Расчёт</small><p>Начинаем с 1. Знакомое слово имеет номер 3.</p><div class="matrix"><div class="row"><span class="cell">начало</span><span class="cell">знакомое</span></div><div class="row"><span class="cell" style="background:rgba(34,138,130,0.122)">1</span><span class="cell" style="background:rgba(34,138,130,0.275)">3</span></div></div></li><li data-stage="0"><small>3 · Расчёт</small><p>Новое слово отсутствует в таблице, используем резервный UNK с номером 0.</p></li><li data-stage="1"><small>4 · Проверь себя</small><p>Чем заканчивается последовательность?</p></li><li data-stage="2"><small>5 · Объяснение</small><p>Номером 2. Итог [1, 3, 0, 2]. Ноль здесь представляет слово.</p></li></ol></div>
 <aside>Неизвестный токен остаётся внутри границ фразы.</aside>
 </div>
+
 
 
 <footer><code>cargo lesson 153</code><a href="src/main.rs">Пример на Rust</a></footer>

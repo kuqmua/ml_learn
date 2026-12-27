@@ -2,7 +2,7 @@
 // По координатам этого вектора принимаем простое решение о классе, связывая внимание с итоговым
 // ответом.
 
-fn calc_softmax_probability_weights_by_exponentiating_shifted_scores_then_dividing_by_sum(values: &[f64; 3]) -> [f64; 3] {
+fn softmax_probabilities(values: &[f64; 3]) -> [f64; 3] {
     let maximum_value: f64 = values.iter().copied().fold(f64::NEG_INFINITY, f64::max);
     let exponential_values: [f64; 3] = std::array::from_fn(|index| (values[index] - maximum_value).exp());
     let sum_of_exponential_values: f64 = exponential_values.iter().sum();
@@ -10,19 +10,18 @@ fn calc_softmax_probability_weights_by_exponentiating_shifted_scores_then_dividi
 }
 fn main() {
     let image_input_representations: [[f64; 2]; 3] = [[1.0, 0.0], [0.0, 1.0], [1.0, 1.0]];
-    let weights: [f64; 3] =
-        calc_softmax_probability_weights_by_exponentiating_shifted_scores_then_dividing_by_sum(&std::array::from_fn::<f64, 3, _>(|index| {
-            let image_input_representation = image_input_representations[index];
-            image_input_representations[0][0] * image_input_representation[0] + image_input_representations[0][1] * image_input_representation[1]
-        }));
+    let weights: [f64; 3] = softmax_probabilities(&std::array::from_fn::<f64, 3, _>(|index| {
+        let image_input_representation = image_input_representations[index];
+        image_input_representations[0][0] * image_input_representation[0] + image_input_representations[0][1] * image_input_representation[1]
+    }));
     let image_classification_summary: [f64; 2] =
         image_input_representations
             .iter()
             .zip(&weights)
-            .fold([0.0; 2], |mut weighted_coord_sums, (patch_value, &weight)| {
-                weighted_coord_sums[0] += weight * patch_value[0];
-                weighted_coord_sums[1] += weight * patch_value[1];
-                weighted_coord_sums
+            .fold([0.0; 2], |mut weighted_coordinate_sums, (patch_value, &weight)| {
+                weighted_coordinate_sums[0] += weight * patch_value[0];
+                weighted_coordinate_sums[1] += weight * patch_value[1];
+                weighted_coordinate_sums
             });
     let class = u8::from(image_classification_summary[0] > image_classification_summary[1]);
     println!("Доли участков={weights:?}; общий вектор={image_classification_summary:?}; выбранный класс={class}");

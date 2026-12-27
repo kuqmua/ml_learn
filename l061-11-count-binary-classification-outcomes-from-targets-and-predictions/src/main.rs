@@ -8,15 +8,12 @@
 // Каждая пара «истина, прогноз» попадает ровно в одну из четырёх ячеек.
 // Эти счётчики затем повторно используются в precision, recall, F1 и сводной практике.
 
-use l061_11_count_binary_classification_outcomes_from_targets_and_predictions::{
-    BinaryClassificationCounts, count_binary_classification_outcomes_from_targets_and_predictions,
-};
+use l061_11_count_binary_classification_outcomes_from_targets_and_predictions::{BinaryClassificationCounts, count_classification_outcomes};
 
 fn main() {
     let truth: [bool; 4] = [true, false, true, false];
     let predicted: [bool; 4] = [true, true, false, false];
-    let counts: BinaryClassificationCounts =
-        count_binary_classification_outcomes_from_targets_and_predictions(&truth, &predicted).expect("число ответов и прогнозов должно совпадать");
+    let counts: BinaryClassificationCounts = count_classification_outcomes(&truth, &predicted).expect("число ответов и прогнозов должно совпадать");
     for truth_index in 0..truth.len() {
         let outcome: &str = match (truth[truth_index], predicted[truth_index]) {
             (true, true) => "TP: верно найден положительный класс",
@@ -30,12 +27,7 @@ fn main() {
         println!("Метка {}, прогноз {} → {outcome}", truth[truth_index], predicted[truth_index]);
     }
     assert_eq!(
-        (
-            counts.true_poss_as_correctly_detected_pos_cases,
-            counts.false_poss_as_false_alarms_on_neg_cases,
-            counts.false_negs_as_missed_pos_cases,
-            counts.true_negs_as_correctly_rejected_neg_cases
-        ),
+        (counts.true_positives, counts.false_positives, counts.false_negatives, counts.true_negatives),
         (1, 1, 1, 1)
     );
 }

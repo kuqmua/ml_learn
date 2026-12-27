@@ -1,10 +1,10 @@
 // Урок 011. Строим новую таблицу из двух исходных таблиц чисел.
-// Для результата [i][j] перебираем общий индекс k: left[i][k] * right[k][j].
+// Для каждой ячейки берём строку левой матрицы и столбец правой. Перемножаем их элементы попарно и складываем.
 // Умножаем числа на одинаковых местах и складываем результаты.
 // Поэтому второе измерение первого массива должно совпадать с первым измерением второго.
 // Например, таблицы 2×3 и 3×4 дают результат 2×4.
 
-use l001_01_multiply_matching_coords_then_add_results::multiply_matching_coords_then_add_results;
+use l001_01_multiply_matching_coords_then_add_results::dot_product;
 
 fn main() {
     let matrix1: [[f64; 2]; 2] = [[1.0, 2.0], [3.0, 4.0]];
@@ -22,8 +22,7 @@ fn main() {
             for second_dimension_index in 0..matrix_on_right[0].len() {
                 let column_values: [f64; 2] = [matrix_on_right[0][second_dimension_index], matrix_on_right[1][second_dimension_index]];
                 multiplied_matrix[first_dimension_index][second_dimension_index] =
-                    multiply_matching_coords_then_add_results(&matrix_on_left[first_dimension_index], &column_values)
-                        .expect("внутренние размеры матриц должны совпадать");
+                    dot_product(&matrix_on_left[first_dimension_index], &column_values).expect("внутренние размеры матриц должны совпадать");
             }
         }
         assert_eq!(multiplied_matrix, expected);

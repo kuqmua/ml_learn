@@ -3,9 +3,9 @@
 
 fn main() {
     let mut passages = [("слабый фрагмент", 0.1_f64), ("важный фрагмент", 0.9), ("дополнительный", 0.5)];
-    passages.sort_by(|a, b| b.1.total_cmp(&a.1));
+    passages.sort_by(|left, right| right.1.total_cmp(&left.1));
     for capacity in [0, 1, 2] {
-        let selected: Vec<_> = passages.iter().take(capacity).map(|p| p.0).collect();
+        let selected: Vec<_> = passages.iter().take(capacity).map(|passage| passage.0).collect();
         println!("Лимит фрагментов={capacity}: {selected:?}");
         assert_eq!(selected.len(), capacity);
         if capacity > 0 {

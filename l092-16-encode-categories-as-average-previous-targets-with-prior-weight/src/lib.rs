@@ -4,12 +4,12 @@
 /// Упорядоченная статистика категории: (сумма предыдущих ответов + prior·strength) / (их число + strength).
 /// Массивы категорий и ответов содержат по `N` строк; это проверяет компилятор.
 
-pub fn encode_categories_as_average_previous_targets_with_prior_weight<const N: usize>(
-    categories: &[&str; N],
-    targets: &[f64; N],
+pub fn encode_from_previous_targets<const EXAMPLE_COUNT: usize>(
+    categories: &[&str; EXAMPLE_COUNT],
+    targets: &[f64; EXAMPLE_COUNT],
     prior: f64,
     strength: f64,
-) -> Result<[f64; N], &'static str> {
+) -> Result<[f64; EXAMPLE_COUNT], &'static str> {
     if strength <= 0.0 || !strength.is_finite() {
         return Err("strength должен быть положительным конечным числом");
     }
@@ -34,12 +34,12 @@ pub fn encode_categories_as_average_previous_targets_with_prior_weight<const N: 
 mod tests {
     #[test]
     fn current_target_cannot_enter_own_encoding() {
-        let encoding1: [f64; 2] = super::encode_categories_as_average_previous_targets_with_prior_weight(&["a", "a"], &[0.0, 1.0], 0.5, 1.0).unwrap();
+        let encoding1: [f64; 2] = super::encode_from_previous_targets(&["a", "a"], &[0.0, 1.0], 0.5, 1.0).unwrap();
         assert_eq!(encoding1[0], 0.5);
         assert_eq!(encoding1[1], 0.25);
         assert_eq!(
             encoding1[1],
-            super::encode_categories_as_average_previous_targets_with_prior_weight(&["a", "a"], &[0.0, 0.0], 0.5, 1.0,).unwrap()[1]
+            super::encode_from_previous_targets(&["a", "a"], &[0.0, 0.0], 0.5, 1.0,).unwrap()[1]
         );
     }
 }

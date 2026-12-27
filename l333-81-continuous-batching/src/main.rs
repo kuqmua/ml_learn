@@ -16,8 +16,8 @@ fn main() {
         ticks += 1;
         println!("Такт {ticks}: {slots:?}");
         for slot in &mut slots {
-            if let Some((id, left)) = *slot {
-                *slot = (left > 1).then_some((id, left - 1));
+            if let Some((request_index, left)) = *slot {
+                *slot = (left > 1).then_some((request_index, left - 1));
             }
         }
     }

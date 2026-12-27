@@ -6,27 +6,35 @@
 use lesson_float_comparison::compare_2_floats_for_approximate_equality;
 
 fn main() {
-    let x: f64 = 2.0;
-    let y: f64 = -1.0;
-    let value = x * x + 3.0 * y * y;
+    let first_input: f64 = 2.0;
+    let second_input: f64 = -1.0;
+    let value = first_input * first_input + 3.0 * second_input * second_input;
     let step = 0.001;
-    let x_derivative = 2.0 * x;
-    let y_derivative = 6.0 * y;
-    let change_when_only_x_moves = (x + step) * (x + step) + 3.0 * y * y - value;
-    let change_when_only_y_moves = x * x + 3.0 * (y + step) * (y + step) - value;
-    println!("f(x,y)=x*x+3*y*y; x={x}, y={y}, результат={value}");
+    let first_partial_derivative = 2.0 * first_input;
+    let second_partial_derivative = 6.0 * second_input;
+    let change_from_first_input = (first_input + step) * (first_input + step) + 3.0 * second_input * second_input - value;
+    let change_from_second_input = first_input * first_input + 3.0 * (second_input + step) * (second_input + step) - value;
+    println!("f(x,y)=x*x+3*y*y; x={first_input}, y={second_input}, результат={value}");
     println!(
-        "Меняем только x на {step}: изменение={change_when_only_x_moves:.6}, оценка={:.6}",
-        x_derivative * step
+        "Меняем только x на {step}: изменение={change_from_first_input:.6}, оценка={:.6}",
+        first_partial_derivative * step
     );
     println!(
-        "Меняем только y на {step}: изменение={change_when_only_y_moves:.6}, оценка={:.6}",
-        y_derivative * step
+        "Меняем только y на {step}: изменение={change_from_second_input:.6}, оценка={:.6}",
+        second_partial_derivative * step
     );
-    assert!(change_when_only_x_moves > 0.0);
-    assert!(change_when_only_y_moves < 0.0);
-    assert!(compare_2_floats_for_approximate_equality(change_when_only_x_moves, x_derivative * step, 2e-6));
-    assert!(compare_2_floats_for_approximate_equality(change_when_only_y_moves, y_derivative * step, 4e-6));
+    assert!(change_from_first_input > 0.0);
+    assert!(change_from_second_input < 0.0);
+    assert!(compare_2_floats_for_approximate_equality(
+        change_from_first_input,
+        first_partial_derivative * step,
+        2e-6
+    ));
+    assert!(compare_2_floats_for_approximate_equality(
+        change_from_second_input,
+        second_partial_derivative * step,
+        4e-6
+    ));
 }
 
 // Чему учит этот урок:

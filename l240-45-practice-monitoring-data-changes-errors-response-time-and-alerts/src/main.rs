@@ -12,7 +12,7 @@ fn main() {
         if number1 > number2 { number1 } else { number2 }
     }
 
-    fn calc_shares_of_feature_values_in_three_bins(data: &[f64]) -> [f64; 3] {
+    fn calculate_shares_of_feature_values_in_three_bins(data: &[f64]) -> [f64; 3] {
         let mut bin_counts: [f64; 3] = [0.0; 3];
         for &feature_value in data {
             let histogram_bin: usize = if feature_value < 0.0 {
@@ -30,9 +30,9 @@ fn main() {
         bin_counts
     }
     /// Индекс стабильности популяции (PSI): суммируем (current−reference)·ln(current/reference) по долям трёх интервалов, ограничивая доли снизу.
-    fn calc_distribution_shift_score_as_sum_of_bin_share_diffs_times_log_share_ratios(reference: &[f64], current: &[f64]) -> f64 {
-        let reference_group_shares: [f64; 3] = calc_shares_of_feature_values_in_three_bins(reference);
-        let current_group_shares: [f64; 3] = calc_shares_of_feature_values_in_three_bins(current);
+    fn distribution_shift_score(reference: &[f64], current: &[f64]) -> f64 {
+        let reference_group_shares: [f64; 3] = calculate_shares_of_feature_values_in_three_bins(reference);
+        let current_group_shares: [f64; 3] = calculate_shares_of_feature_values_in_three_bins(current);
         let mut distribution_shift_score: f64 = 0.0;
         for bin_index in 0..reference_group_shares.len() {
             let reference_group_share: f64 = choose_larger_number(reference_group_shares[bin_index], 1e-6);
@@ -55,7 +55,7 @@ fn main() {
                         power_of_two -= 1;
                     }
                     /// Ряд для ln(x): 2·(t + t³/3 + t⁵/5 + …), где t = (x−1)/(x+1).
-                    fn approximate_natural_log_as_twice_sum_of_odd_ratio_powers_over_odd_numbers(value: f64) -> f64 {
+                    fn approximate_natural_logarithm(value: f64) -> f64 {
                         let ratio: f64 = (value - 1.0) / (value + 1.0);
                         let ratio_squared: f64 = ratio * ratio;
                         let mut term: f64 = ratio;
@@ -67,8 +67,7 @@ fn main() {
                         2.0 * logarithm_series_sum
                     }
 
-                    approximate_natural_log_as_twice_sum_of_odd_ratio_powers_over_odd_numbers(scaled)
-                        + power_of_two as f64 * approximate_natural_log_as_twice_sum_of_odd_ratio_powers_over_odd_numbers(2.0)
+                    approximate_natural_logarithm(scaled) + power_of_two as f64 * approximate_natural_logarithm(2.0)
                 })();
         }
         distribution_shift_score
@@ -80,21 +79,21 @@ fn main() {
     let _ = (
         &(reference.len()),
         &(shifted.len()),
-        &(calc_distribution_shift_score_as_sum_of_bin_share_diffs_times_log_share_ratios(&reference, &stable)),
-        &(calc_distribution_shift_score_as_sum_of_bin_share_diffs_times_log_share_ratios(&reference, &shifted)),
+        &(distribution_shift_score(&reference, &stable)),
+        &(distribution_shift_score(&reference, &shifted)),
     );
 
-    let stable_score = calc_distribution_shift_score_as_sum_of_bin_share_diffs_times_log_share_ratios(&reference, &stable);
-    let shifted_score = calc_distribution_shift_score_as_sum_of_bin_share_diffs_times_log_share_ratios(&reference, &shifted);
+    let stable_score = distribution_shift_score(&reference, &stable);
+    let shifted_score = distribution_shift_score(&reference, &shifted);
     assert!(check_f64_eq_1e_minus_12(stable_score, 0.0));
     assert!(shifted_score > 0.2);
     let targets = [true, false, true, false];
     let features = [-1.0_f64, -2.0, 3.0, 4.0];
     let start = std::time::Instant::now();
-    let predictions = std::hint::black_box(features).map(|x| x >= 0.0);
+    let predictions = std::hint::black_box(features).map(|feature| feature >= 0.0);
     std::hint::black_box(&predictions);
     let duration = start.elapsed();
-    let correct = targets.iter().zip(predictions).filter(|(a, b)| **a == *b).count();
+    let correct = targets.iter().zip(predictions).filter(|(target, prediction)| **target == *prediction).count();
     println!(
         "Наблюдений эталона={}, новых={}; сдвиг без изменений={stable_score}, после изменения={shifted_score}",
         reference.len(),

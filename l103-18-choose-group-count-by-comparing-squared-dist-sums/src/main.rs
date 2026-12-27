@@ -9,7 +9,7 @@ fn main() {
     for centers in center_sets {
         let error = points
             .iter()
-            .map(|&p| centers.iter().map(|&c| (p - c).powi(2)).fold(f64::INFINITY, f64::min))
+            .map(|&point| centers.iter().map(|&center| (point - center).powi(2)).fold(f64::INFINITY, f64::min))
             .sum::<f64>();
         println!("Центров={}, центры={centers:?}, сумма квадратов расстояний={error}", centers.len());
         errors.push(error);

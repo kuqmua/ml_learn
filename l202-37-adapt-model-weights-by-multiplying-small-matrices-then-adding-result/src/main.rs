@@ -1,6 +1,7 @@
 // Урок 202. Обучаем поправку малого ранга, сохраняя исходную матрицу.
-// Прогноз = W*x + B*(A*x). Здесь A содержит 4 веса входного измерения, B — 4 веса выходного измерения.
-// Вместо изменения 16 весов W обучаем 8 весов A и B.
+// Сначала down_projection сводит четыре координаты к одному числу.
+// Затем up_projection превращает это число в четыре поправки к исходному ответу.
+// Обучаем только восемь весов этих двух преобразований. Исходные 16 весов сохраняем.
 
 use l018_03_estimate_derivative_from_two_nearby_function_values::estimate_derivative_from_two_nearby_function_values;
 use lesson_float_comparison::check_f64_eq_1e_minus_7;
@@ -8,21 +9,32 @@ use lesson_float_comparison::check_f64_eq_1e_minus_7;
 fn main() {
     let frozen = [[1.0, 0.0, 0.0, 0.0], [0.0, 1.0, 0.0, 0.0], [0.0, 0.0, 1.0, 0.0], [0.0, 0.0, 0.0, 1.0]];
     let original = frozen;
-    let predict = |input: [f64; 4], a: [f64; 4], b: [f64; 4]| {
-        let projected = a.iter().zip(input).map(|(w, x)| w * x).sum::<f64>();
+    let predict = |input: [f64; 4], down_projection: [f64; 4], up_projection: [f64; 4]| {
+        let projected = down_projection.iter().zip(input).map(|(weight, coordinate)| weight * coordinate).sum::<f64>();
         std::array::from_fn::<f64, 4, _>(|first_dimension_index| {
-            let base = frozen[first_dimension_index].iter().zip(input).map(|(w, x)| w * x).sum::<f64>();
-            base + b[first_dimension_index] * projected
+            let base = frozen[first_dimension_index]
+                .iter()
+                .zip(input)
+                .map(|(weight, coordinate)| weight * coordinate)
+                .sum::<f64>();
+            base + up_projection[first_dimension_index] * projected
         })
     };
     // Новая задача требует добавлять разные доли первой координаты к каждому выходу.
-    let target = |x: [f64; 4]| [2.0 * x[0], x[1] + 0.5 * x[0], x[2] - 0.25 * x[0], x[3] + x[0]];
+    let target = |features: [f64; 4]| {
+        [
+            2.0 * features[0],
+            features[1] + 0.5 * features[0],
+            features[2] - 0.25 * features[0],
+            features[3] + features[0],
+        ]
+    };
     let training = [[1.0, 0.0, 0.0, 0.0], [0.0, 1.0, 0.0, 0.0], [0.0, 0.0, 1.0, 0.0], [0.0, 0.0, 0.0, 1.0]];
-    let loss = |a, b| {
+    let loss = |down_projection, up_projection| {
         training
             .iter()
             .map(|&input| {
-                let prediction = predict(input, a, b);
+                let prediction = predict(input, down_projection, up_projection);
                 let expected = target(input);
                 (0..4)
                     .map(|first_dimension_index| (prediction[first_dimension_index] - expected[first_dimension_index]).powi(2))
@@ -32,82 +44,82 @@ fn main() {
             / 16.0
     };
     // Обе части нельзя начинать с нулей: тогда обе производные останутся нулевыми.
-    let initial_a = [0.1, 0.2, -0.1, 0.05];
-    let mut a = initial_a;
-    let mut b = [0.0; 4];
-    let before = loss(a, b);
-    let gradients = |a: [f64; 4], b: [f64; 4]| {
-        let mut gradient_a = [0.0; 4];
-        let mut gradient_b = [0.0; 4];
+    let initial_down_projection = [0.1, 0.2, -0.1, 0.05];
+    let mut down_projection = initial_down_projection;
+    let mut up_projection = [0.0; 4];
+    let before = loss(down_projection, up_projection);
+    let gradients = |down_projection: [f64; 4], up_projection: [f64; 4]| {
+        let mut down_gradient = [0.0; 4];
+        let mut up_gradient = [0.0; 4];
         for input in training {
-            let projected = a.iter().zip(input).map(|(w, x)| w * x).sum::<f64>();
-            let prediction = predict(input, a, b);
+            let projected = down_projection.iter().zip(input).map(|(weight, coordinate)| weight * coordinate).sum::<f64>();
+            let prediction = predict(input, down_projection, up_projection);
             let expected = target(input);
             for first_dimension_index in 0..4 {
                 let output_derivative = 2.0 * (prediction[first_dimension_index] - expected[first_dimension_index]) / 16.0;
-                gradient_b[first_dimension_index] += output_derivative * projected;
+                up_gradient[first_dimension_index] += output_derivative * projected;
                 for second_dimension_index in 0..4 {
-                    gradient_a[second_dimension_index] += output_derivative * b[first_dimension_index] * input[second_dimension_index];
+                    down_gradient[second_dimension_index] += output_derivative * up_projection[first_dimension_index] * input[second_dimension_index];
                 }
             }
         }
-        (gradient_a, gradient_b)
+        (down_gradient, up_gradient)
     };
     // Проверяем все 8 производных численно общей функцией из урока 018.
-    let probe_b = [0.2, -0.1, 0.3, 0.4];
-    let (derivatives_a, derivatives_b) = gradients(initial_a, probe_b);
+    let sample_up_projection = [0.2, -0.1, 0.3, 0.4];
+    let (down_derivatives, up_derivatives) = gradients(initial_down_projection, sample_up_projection);
     for weights_index in 0..4 {
-        let numerical_a = estimate_derivative_from_two_nearby_function_values(
+        let numerical_down_gradient = estimate_derivative_from_two_nearby_function_values(
             |value| {
-                let mut changed = initial_a;
+                let mut changed = initial_down_projection;
                 changed[weights_index] = value;
-                loss(changed, probe_b)
+                loss(changed, sample_up_projection)
             },
-            initial_a[weights_index],
+            initial_down_projection[weights_index],
             1e-4,
         );
-        let numerical_b = estimate_derivative_from_two_nearby_function_values(
+        let numerical_up_gradient = estimate_derivative_from_two_nearby_function_values(
             |value| {
-                let mut changed = probe_b;
+                let mut changed = sample_up_projection;
                 changed[weights_index] = value;
-                loss(initial_a, changed)
+                loss(initial_down_projection, changed)
             },
-            probe_b[weights_index],
+            sample_up_projection[weights_index],
             1e-4,
         );
-        assert!(check_f64_eq_1e_minus_7(derivatives_a[weights_index], numerical_a));
-        assert!(check_f64_eq_1e_minus_7(derivatives_b[weights_index], numerical_b));
+        assert!(check_f64_eq_1e_minus_7(down_derivatives[weights_index], numerical_down_gradient));
+        assert!(check_f64_eq_1e_minus_7(up_derivatives[weights_index], numerical_up_gradient));
     }
     println!("Все 8 производных совпали с численной проверкой");
     for epoch in 0..2000 {
-        let (gradient_a, gradient_b) = gradients(a, b);
+        let (down_gradient, up_gradient) = gradients(down_projection, up_projection);
         // Обе производные рассчитаны по одним старым весам; лишь теперь обновляем их.
         for weights_index in 0..4 {
-            a[weights_index] -= 0.1 * gradient_a[weights_index];
-            b[weights_index] -= 0.1 * gradient_b[weights_index];
+            down_projection[weights_index] -= 0.1 * down_gradient[weights_index];
+            up_projection[weights_index] -= 0.1 * up_gradient[weights_index];
         }
         if matches!(epoch, 0 | 99 | 499 | 1999) {
-            println!("Шаг {}: ошибка={}", epoch + 1, loss(a, b));
+            println!("Шаг {}: ошибка={}", epoch + 1, loss(down_projection, up_projection));
         }
     }
-    assert_ne!(a, initial_a);
-    assert_ne!(b, [0.0; 4]);
+    assert_ne!(down_projection, initial_down_projection);
+    assert_ne!(up_projection, [0.0; 4]);
     assert_eq!(frozen, original);
-    let after = loss(a, b);
+    let after = loss(down_projection, up_projection);
     assert!(after < before);
     assert!(after < 1e-8);
     // Новые сочетания координат не участвовали в обучении.
     for input in [[1.0, 2.0, 3.0, 4.0], [-2.0, 1.0, 0.5, -1.0]] {
-        let base = predict(input, initial_a, [0.0; 4]);
-        let adapted = predict(input, a, b);
+        let base = predict(input, initial_down_projection, [0.0; 4]);
+        let adapted = predict(input, down_projection, up_projection);
         let expected = target(input);
-        let base_error = (0..4).map(|i| (base[i] - expected[i]).powi(2)).sum::<f64>();
-        let adapted_error = (0..4).map(|i| (adapted[i] - expected[i]).powi(2)).sum::<f64>();
+        let base_error = (0..4).map(|output_index| (base[output_index] - expected[output_index]).powi(2)).sum::<f64>();
+        let adapted_error = (0..4).map(|output_index| (adapted[output_index] - expected[output_index]).powi(2)).sum::<f64>();
         assert!(adapted_error < base_error);
         assert!(adapted_error < 1e-6);
         println!("Вход={input:?}: до={base:?}, после={adapted:?}, цель={expected:?}");
     }
-    println!("Основная матрица не изменилась; обучены 8 весов вместо 16: A={a:?}, B={b:?}");
+    println!("Основная матрица не изменилась; обучены 8 весов вместо 16: A={down_projection:?}, B={up_projection:?}");
 }
 
 // Чему учит этот урок:

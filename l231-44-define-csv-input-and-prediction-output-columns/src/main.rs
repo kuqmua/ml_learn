@@ -7,8 +7,8 @@ fn main() {
     assert_eq!(lines.next(), Some("feature"));
     let mut output = String::from("prediction\n");
     for line in lines {
-        let x: f64 = line.parse().unwrap();
-        output.push_str(&format!("{}\n", 2.0 * x + 1.0));
+        let feature: f64 = line.parse().unwrap();
+        output.push_str(&format!("{}\n", 2.0 * feature + 1.0));
     }
     println!("Вход:\n{input}Выход:\n{output}");
     assert_eq!(output, "prediction\n3\n5\n");

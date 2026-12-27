@@ -2,7 +2,7 @@
 // Считаем ошибку на отдельных примерах и ошибку постоянного прогноза, получая основу для сравнения
 // моделей.
 
-use l050_09_calc_mean_squared_error_by_summing_squared_errors_and_dividing_by_count::calc_mean_squared_error_by_summing_squared_errors_and_dividing_by_count;
+use l050_09_calc_mean_squared_error_by_summing_squared_errors_and_dividing_by_count::mean_squared_error;
 
 fn main() {
     const TRAINING_EXAMPLES: [(f64, f64); 5] = [(0.0, 1.0), (1.0, 3.0), (2.0, 5.0), (3.0, 7.0), (4.0, 9.0)];
@@ -31,8 +31,8 @@ fn main() {
     let targets = test.map(|(_, target)| target);
     let baseline_predictions = test.map(|_| training_mean);
     let predictions = test.map(|(feature, _)| weight * feature + bias);
-    let model_error = calc_mean_squared_error_by_summing_squared_errors_and_dividing_by_count(&targets, &predictions).unwrap();
-    let baseline_error = calc_mean_squared_error_by_summing_squared_errors_and_dividing_by_count(&targets, &baseline_predictions).unwrap();
+    let model_error = mean_squared_error(&targets, &predictions).unwrap();
+    let baseline_error = mean_squared_error(&targets, &baseline_predictions).unwrap();
     println!("Выученные параметры: вес={weight:.6}, прибавка={bias:.6}");
     println!("Тест: прогнозы={predictions:?}, ошибка={model_error:.6}; постоянный ответ: ошибка={baseline_error}");
     assert!(model_error < baseline_error);

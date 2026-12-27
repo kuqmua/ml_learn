@@ -4,10 +4,10 @@
 //! Число координат у обеих точек должно совпадать; это проверяет тип массива.
 //! Бесконечные и неопределённые координаты, а также переполнение дают ошибку.
 
-use l004_01_calc_squared_point_dist_by_summing_squared_coord_diffs::calc_squared_point_dist_by_summing_squared_coord_diffs;
+use l004_01_calc_squared_point_dist_by_summing_squared_coord_diffs::squared_distance;
 
-pub fn calc_point_dist_as_square_root_of_sum_of_squared_coord_diffs(point1: &[f64; 2], point2: &[f64; 2]) -> Result<f64, &'static str> {
-    let squared_sum = calc_squared_point_dist_by_summing_squared_coord_diffs(point1, point2)?;
+pub fn distance_between_points(point1: &[f64; 2], point2: &[f64; 2]) -> Result<f64, &'static str> {
+    let squared_sum = squared_distance(point1, point2)?;
 
     Ok(squared_sum.sqrt())
 }

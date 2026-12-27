@@ -17,6 +17,7 @@
 <aside>Для сравнения классов достаточно этих оценок. Для вероятностей раздели их на сумму.</aside>
 </div>
 
+
 <div class="history"><p><strong>Знакомые идеи</strong> · <a href="../l027-05-update-event-probability-using-observation-rates/visual.html">027 · Пересчёт по Байесу</a></p><details><summary>Как связаны шаги</summary><pre>025
   └─→ 027  Пересчёт по Байесу
 027
@@ -28,7 +29,8 @@
 <div class="walk"><div class="stages"><section class="stage"><small>Вход</small><h2>Положительных тестов</h2><div class="matrix"><div class="row"><span class="focus">4 верных</span><span class="cell">6 ложных</span></div></div></section><section class="stage"><small>Преобразование</small><h2>Оставляем только плюсы</h2><div class="matrix"><div class="row"><span class="cell" style="background:rgba(34,138,130,0.137)">4</span><span class="cell">÷</span><span class="cell" style="background:rgba(34,138,130,0.275)">10</span></div></div></section><section class="stage"><small>Результат</small><h2>Доля верных</h2><div class="matrix"><div class="row"><span class="focus">40%</span></div></div></section></div>
 <ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>Известно, что тест положительный. Ищем долю верных срабатываний.</p></li><li data-stage="0"><small>2 · Расчёт</small><p>Отбрасываем все отрицательные тесты.</p><div class="matrix"><div class="row"><span class="cell">+</span><span class="cell">+</span><span class="cell">+</span><span class="cell">+</span><span class="cell">+</span></div><div class="row"><span class="cell">+</span><span class="cell">+</span><span class="cell">+</span><span class="cell">+</span><span class="cell">+</span></div></div></li><li data-stage="0"><small>3 · Расчёт</small><p>Среди оставшихся 4 верных и 6 ложных, всего 10.</p></li><li data-stage="1"><small>4 · Проверь себя</small><p>Какую долю из десяти составляют четыре?</p></li><li data-stage="2"><small>5 · Объяснение</small><p>4 ÷ 10 = 0.4. Умножаем на 100 и получаем 40%.</p></li></ol></div>
 <aside>В знаменателе только положительные тесты. Это учебные числа.</aside>
-</div><a href="../l025-05-calc-conditional-probability-by-dividing-joint-by-known-event-probability/visual.html">Перейти к уроку 025 →</a></details><details class="source" name="review"><summary>027 · Пересчёт по Байесу</summary><p>025 → 027</p><div class="example">
+</div>
+<a href="../l025-05-calc-conditional-probability-by-dividing-joint-by-known-event-probability/visual.html">Перейти к уроку 025 →</a></details><details class="source" name="review"><summary>027 · Пересчёт по Байесу</summary><p>025 → 027</p><div class="example">
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
@@ -36,6 +38,7 @@
 <div class="walk"><div class="stages"><section class="stage"><small>Вход</small><h2>Из 10000 случаев</h2><div class="matrix"><div class="row"><span class="cell" style="background:rgba(34,138,130,0.047)">100</span><span class="cell" style="background:rgba(34,138,130,0.275)">9900</span></div></div></section><section class="stage"><small>Преобразование</small><h2>Положительные при 90% и 5%</h2><div class="matrix"><div class="row"><span class="cell" style="background:rgba(34,138,130,0.087)">90</span><span class="cell" style="background:rgba(34,138,130,0.275)">495</span></div></div></section><section class="stage"><small>Результат</small><h2>Доля первой группы</h2><div class="matrix"><div class="row"><span class="cell">90 ÷ 585</span><span class="cell">≈</span><span class="focus">15.38%</span></div></div></section></div>
 <ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>В первой группе всего 100 из 10 000 случаев. Выясним, кому принадлежат плюсы.</p></li><li data-stage="0"><small>2 · Расчёт</small><p>Первая группа даёт 100 × 0.9 = 90 плюсов.</p><div class="matrix"><div class="row"><span class="cell" style="background:rgba(34,138,130,0.275)">100</span><span class="cell">×</span><span class="cell" style="background:rgba(34,138,130,0.047)">0.9</span><span class="cell">=</span><span class="focus">90</span></div></div></li><li data-stage="0"><small>3 · Расчёт</small><p>Из остальных 9900 получаем 9900 × 0.05 = 495 ложных плюсов.</p></li><li data-stage="1"><small>4 · Проверь себя</small><p>Сколько всего плюсов надо поставить в знаменатель?</p></li><li data-stage="2"><small>5 · Объяснение</small><p>90 + 495 = 585. Искомая доля 90 ÷ 585 ≈ 15.38%. Редкость первой группы сильно влияет на ответ.</p></li></ol></div>
 <aside>Большая исходная группа может дать больше ложных плюсов, чем малая верных.</aside>
-</div><a href="../l027-05-update-event-probability-using-observation-rates/visual.html">Перейти к уроку 027 →</a></details></details></div>
+</div>
+<a href="../l027-05-update-event-probability-using-observation-rates/visual.html">Перейти к уроку 027 →</a></details></details></div>
 <footer><code>cargo lesson 76</code><a href="src/main.rs">Пример на Rust</a></footer>
 <nav><a href="../l075-12-practice-class-voting-by-nearby-examples-after-feature-scaling/visual.html">← Назад · 075</a><a href="../l077-13-estimate-class-probabilities-as-class-counts-divided-by-training-size/visual.html">Далее → · 077</a></nav></main></body></html>
