@@ -6,7 +6,7 @@
 
 План рассчитан на человека, который уверенно пишет на Rust, но начинает AI и ML с нуля. Цель — понять математику, обучение моделей, честную оценку качества и инженерный путь от данных до работающего приложения. Последовательность намеренно идёт от реализаций своими руками к более крупным системам. Это учебные задачи: после понимания алгоритма можно заменить ручную реализацию библиотекой и сравнить результаты.
 
-**Ритм:** 60 блоков и 264 исполняемых пакета. Проходи их по [маршруту](COURSE.md). Сохранили номера пакетов, поэтому порядок в справочнике ниже отличается от порядка прохождения. В базовой части 001–242 можно работать без внешних данных. [Короткий маршрут к GPT и запуск по номеру](README.md). Узкие уроки переходят к сводной практике, затем к двум итоговым проектам. Пакеты лежат прямо в корне workspace; формулы, впервые введённые в библиотеке урока, используются дальше через локальные зависимости. Запускай пакет командой `cargo run -p ИМЯ_ПАКЕТА`, весь курс проверяй `cargo check --workspace`.
+**Ритм:** 68 блоков и 286 исполняемых пакетов. Проходи их по [маршруту](COURSE.md). Сохранили номера пакетов, поэтому порядок в справочнике ниже отличается от порядка прохождения. В базовой части 001–242 можно работать без внешних данных. [Короткий маршрут к GPT и запуск по номеру](README.md). Узкие уроки переходят к сводной практике, затем к двум итоговым проектам. Пакеты лежат прямо в корне workspace; формулы, впервые введённые в библиотеке урока, используются дальше через локальные зависимости. Запускай пакет командой `cargo run -p ИМЯ_ПАКЕТА`, весь курс проверяй `cargo check --workspace`.
 
 **Короткие имена:** каталоги и пакеты имеют вид `l001-01-описание`: буква `l`, номер урока, номер блока и описание. Точное имя пакета указано в таблице.
 
@@ -16,7 +16,7 @@
 
 **Названия:** заголовок урока и имя пакета объясняют результат и способ его получения: например, «Длина вектора: квадратный корень из суммы квадратов координат». Принятые математические названия даны в пояснениях к коду; [памятка по функциям](FUNCTION_NAMES.md) связывает действия с формулами.
 
-**Самопроверка:** после каждого пакета выполни [задачу для этого урока](SELF_CHECK.md). В уроках 001–242 у каждой задачи есть критерий проверки. В блоках 48–59 используй задания и разборы в конце списка и в README уроков. Затем поставь галочку в [списке прогресса](PROGRESS.md).
+**Самопроверка:** после каждого пакета выполни [задачу для этого урока](SELF_CHECK.md). В уроках 001–242 у каждой задачи есть критерий проверки. В блоках 48–68 используй задания и разборы в конце списка и в README уроков. Затем поставь галочку в [списке прогресса](PROGRESS.md).
 
 **Перед кодом:** для первых шести блоков прочитай [короткие объяснения, ручные примеры и словарь](FOUNDATIONS.md). После каждого пункта воспроизведи расчёт без подсказки, затем перейди к программе и самопроверке.
 
@@ -1025,3 +1025,49 @@
 - [262 · Как изображение попадает в текстовую модель](l262-60-merge-image-patches/README.md) · [Схема](l262-60-merge-image-patches/visual.html)
 - [263 · Проверка черновика и DSpark](l263-60-verify-draft-tokens/README.md) · [Схема](l263-60-verify-draft-tokens/visual.html)
 - [264 · Путь токена через 40 слоёв](l264-60-trace-deepseek-v41-flash/README.md) · [Схема](l264-60-trace-deepseek-v41-flash/visual.html)
+
+## 61. Обновление параметров
+
+- [265 · Общая норма градиента · Global gradient clipping](l265-61-global-gradient-clipping/README.md) · [Схема](l265-61-global-gradient-clipping/visual.html)
+- [266 · Затухание весов · Weight decay в AdamW](l266-61-adamw-weight-decay/README.md) · [Схема](l266-61-adamw-weight-decay/visual.html)
+
+## 62. Память процессора и CUDA
+
+- [267 · NUMA · процессор и локальность памяти](l267-62-numa-memory-locality/README.md) · [Схема](l267-62-numa-memory-locality/visual.html)
+- [268 · Объединение ядер · CUDA kernel fusion (fused)](l268-62-cuda-kernel-fusion/README.md) · [Схема](l268-62-cuda-kernel-fusion/visual.html)
+
+## 63. Индексы и векторный поиск
+
+- [269 · Инвертированный индекс · пересечение списков](l269-63-inverted-index/README.md) · [Схема](l269-63-inverted-index/visual.html)
+- [270 · LSM-tree · обновление поискового индекса](l270-63-lsm-tree/README.md) · [Схема](l270-63-lsm-tree/visual.html)
+- [271 · IVF-Flat · поиск по группам векторов](l271-63-ivf-flat/README.md) · [Схема](l271-63-ivf-flat/visual.html)
+- [272 · HNSW · поиск по слоям графа](l272-63-hnsw-search/README.md) · [Схема](l272-63-hnsw-search/visual.html)
+- [273 · NVIDIA cuVS · пакетный поиск на GPU](l273-63-nvidia-cuvs/README.md) · [Схема](l273-63-nvidia-cuvs/visual.html)
+
+## 64. Политика и критик
+
+- [274 · Actor-Critic · действие и оценка](l274-64-actor-critic/README.md) · [Схема](l274-64-actor-critic/visual.html)
+
+## 65. Поток, признаки и внимание
+
+- [275 · Остаточный поток · Residual stream](l275-65-residual-stream/README.md) · [Схема](l275-65-residual-stream/visual.html)
+- [276 · Разреженный автоэнкодер · Sparse autoencoder](l276-65-sparse-autoencoder/README.md) · [Схема](l276-65-sparse-autoencoder/visual.html)
+- [277 · FlashAttention · softmax по блокам](l277-65-flash-attention/README.md) · [Схема](l277-65-flash-attention/visual.html)
+
+## 66. Оценка и калибровка
+
+- [278 · HellaSwag · выбор продолжения](l278-66-hellaswag/README.md) · [Схема](l278-66-hellaswag/visual.html)
+- [279 · I-quants · importance matrix и legacy](l279-66-importance-quantization/README.md) · [Схема](l279-66-importance-quantization/visual.html)
+
+## 67. Дообучение по демонстрациям
+
+- [280 · Supervised Fine-Tuning · SFT](l280-67-supervised-fine-tuning/README.md) · [Схема](l280-67-supervised-fine-tuning/visual.html)
+- [281 · Instruction fine-tuning · обучение инструкциям](l281-67-instruction-tuning/README.md) · [Схема](l281-67-instruction-tuning/visual.html)
+- [282 · Reasoning fine-tuning · обучение на решениях](l282-67-reasoning-fine-tuning/README.md) · [Схема](l282-67-reasoning-fine-tuning/visual.html)
+
+## 68. Предпочтения и награды
+
+- [283 · Preference fine-tuning · пары ответов](l283-68-preference-fine-tuning/README.md) · [Схема](l283-68-preference-fine-tuning/visual.html)
+- [284 · RLHF · обучение с обратной связью людей](l284-68-rlhf/README.md) · [Схема](l284-68-rlhf/visual.html)
+- [285 · DPO · Direct Preference Optimization](l285-68-direct-preference-optimization/README.md) · [Схема](l285-68-direct-preference-optimization/visual.html)
+- [286 · RLVR · Reinforcement Learning with Verifiable Rewards](l286-68-rlvr/README.md) · [Схема](l286-68-rlvr/visual.html)

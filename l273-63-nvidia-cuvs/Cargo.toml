@@ -1,0 +1,7 @@
+[package]
+name = "l273-63-nvidia-cuvs"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+l271_63_ivf_flat.workspace = true

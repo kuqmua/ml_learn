@@ -1,0 +1,4 @@
+[package]
+name = "l274-64-actor-critic"
+version = "0.1.0"
+edition = "2024"

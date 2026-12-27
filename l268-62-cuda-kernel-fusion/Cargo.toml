@@ -1,0 +1,4 @@
+[package]
+name = "l268-62-cuda-kernel-fusion"
+version = "0.1.0"
+edition = "2024"

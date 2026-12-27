@@ -3,8 +3,8 @@
 <title>Маршрутизация DeepSeek · ML на Rust</title>
 <link rel="stylesheet" href="../docs/visuals/style.css"><script defer src="../docs/visuals/ui.js"></script>
 <body><main>
-<header><a href="../docs/visuals/index.html#part22">← Все уроки</a><span>Урок по порядку · 261 из 264</span></header>
-<progress max="264" value="261"></progress>
+<header><a href="../docs/visuals/index.html#part23">← Все уроки</a><span>Урок по порядку · 283 из 286</span></header>
+<progress max="286" value="283"></progress>
 <small>Урок 261 / DeepSeek-V4.1-Flash-1214</small>
 <h1>Маршрутизация DeepSeek</h1>
 <div class="example">
@@ -17,10 +17,10 @@
 <aside>Смещения определили победителей. Их исходные оценки равны, поэтому веса одинаковы.</aside>
 </div>
 
-<div class="history"><p><strong>Знакомые идеи</strong> · <a href="../l200-36-calc-selected-branch-output-by-combining-two-chosen-branches/visual.html">200 · Выбор двух экспертов</a></p><details><summary>Как связаны шаги</summary><pre>171
+<div class="history"><p><strong>Знакомые идеи</strong> · <a href="../l200-36-calc-selected-branch-output-by-combining-two-chosen-branches/visual.html">200 · Выбор двух экспертов · Mixture of Experts (MoE)</a></p><details><summary>Как связаны шаги</summary><pre>171
   └─→ 186  Устойчивый softmax
 186 + 177
-  └─→ 200  Выбор двух экспертов
+  └─→ 200  Выбор двух экспертов · Mixture of Experts (MoE)
 200
   └─→ 261  Маршрутизация DeepSeek</pre></details><details class="review"><summary>Повторить предыдущие уроки (4)</summary><p>Раскрой нужный шаг. В каждом примере свои входные данные.</p><details class="source" name="review"><summary>171 · Softmax</summary><div class="example">
 <div class="tools" hidden>
@@ -46,7 +46,7 @@
 <div class="walk"><div class="stages"><section class="stage"><small>Вход</small><h2>Логиты</h2><div class="matrix"><div class="row"><span class="cell" style="background:rgba(34,138,130,0.275)">1000</span><span class="cell" style="background:rgba(34,138,130,0.275)">1001</span><span class="cell" style="background:rgba(34,138,130,0.275)">1002</span></div></div></section><section class="stage"><small>Преобразование</small><h2>Вычитаем максимум</h2><div class="matrix"><div class="row"><span class="cell" style="background:rgba(214,97,51,0.275)">-2</span><span class="cell" style="background:rgba(214,97,51,0.160)">-1</span><span class="cell" style="background:rgba(34,138,130,0.045)">0</span></div></div></section><section class="stage"><small>Результат</small><h2>Вероятности</h2><div class="bars"><div><b>0.09003</b><i style="height:13.533%"></i></div><div><b>0.24473</b><i style="height:36.788%"></i></div><div><b>0.66524</b><i style="height:100.000%"></i></div></div></section></div>
 <ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>Большие логиты 1000…1002 могут переполнить экспоненту. Сохраним только различия между ними.</p></li><li data-stage="0"><small>2 · Расчёт</small><p>Вычитаем наибольшее число 1002 из каждого логита.</p><div class="matrix"><div class="row"><span class="cell">1000 − 1002</span><span class="cell">1001 − 1002</span><span class="cell">1002 − 1002</span></div><div class="row"><span class="cell">−2</span><span class="cell">−1</span><span class="focus">0</span></div></div></li><li data-stage="0"><small>3 · Расчёт</small><p>Экспоненты теперь не больше 1. Получаем примерно [0.1353, 0.3679, 1].</p><div class="matrix"><div class="row"><span class="cell">exp(−2)</span><span class="cell">exp(−1)</span><span class="cell">exp(0)</span></div><div class="row"><span class="cell" style="background:rgba(34,138,130,0.076)">0.1353</span><span class="cell" style="background:rgba(34,138,130,0.130)">0.3679</span><span class="cell" style="background:rgba(34,138,130,0.275)">1</span></div></div></li><li data-stage="0"><small>4 · Расчёт</small><p>Сумма 1.5032. Делим каждое значение на неё.</p></li><li data-stage="1"><small>5 · Проверь себя</small><p>Почему сдвиг не поменял вероятности?</p></li><li data-stage="2"><small>6 · Объяснение</small><p>Все экспоненты умножились на один общий коэффициент. При делении он сократился. Наибольшая доля 1 ÷ 1.5032 ≈ 0.66524.</p></li></ol></div>
 <aside>Самая большая экспонента после сдвига равна единице.</aside>
-</div><a href="../l186-35-calc-softmax-probability-weights-by-exponentiating-shifted-scores-then-dividing-by-sum/visual.html">Перейти к уроку 186 →</a></details><details class="source" name="review"><summary>200 · Выбор двух экспертов</summary><p>177 + 186 → 200</p><div class="example">
+</div><a href="../l186-35-calc-softmax-probability-weights-by-exponentiating-shifted-scores-then-dividing-by-sum/visual.html">Перейти к уроку 186 →</a></details><details class="source" name="review"><summary>200 · Выбор двух экспертов · Mixture of Experts (MoE)</summary><p>177 + 186 → 200</p><div class="example">
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>

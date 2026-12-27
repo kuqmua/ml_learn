@@ -1,0 +1,4 @@
+[package]
+name = "l276-65-sparse-autoencoder"
+version = "0.1.0"
+edition = "2024"

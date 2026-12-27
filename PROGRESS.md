@@ -447,3 +447,49 @@
 - [ ] [262 · Как изображение попадает в текстовую модель](l262-60-merge-image-patches/README.md)
 - [ ] [263 · Проверка черновика и DSpark](l263-60-verify-draft-tokens/README.md)
 - [ ] [264 · Путь токена через 40 слоёв](l264-60-trace-deepseek-v41-flash/README.md)
+
+## 61. Обновление параметров
+
+- [ ] [265 · Общая норма градиента · Global gradient clipping](l265-61-global-gradient-clipping/README.md)
+- [ ] [266 · Затухание весов · Weight decay в AdamW](l266-61-adamw-weight-decay/README.md)
+
+## 62. Память процессора и CUDA
+
+- [ ] [267 · NUMA · процессор и локальность памяти](l267-62-numa-memory-locality/README.md)
+- [ ] [268 · Объединение ядер · CUDA kernel fusion (fused)](l268-62-cuda-kernel-fusion/README.md)
+
+## 63. Индексы и векторный поиск
+
+- [ ] [269 · Инвертированный индекс · пересечение списков](l269-63-inverted-index/README.md)
+- [ ] [270 · LSM-tree · обновление поискового индекса](l270-63-lsm-tree/README.md)
+- [ ] [271 · IVF-Flat · поиск по группам векторов](l271-63-ivf-flat/README.md)
+- [ ] [272 · HNSW · поиск по слоям графа](l272-63-hnsw-search/README.md)
+- [ ] [273 · NVIDIA cuVS · пакетный поиск на GPU](l273-63-nvidia-cuvs/README.md)
+
+## 64. Политика и критик
+
+- [ ] [274 · Actor-Critic · действие и оценка](l274-64-actor-critic/README.md)
+
+## 65. Поток, признаки и внимание
+
+- [ ] [275 · Остаточный поток · Residual stream](l275-65-residual-stream/README.md)
+- [ ] [276 · Разреженный автоэнкодер · Sparse autoencoder](l276-65-sparse-autoencoder/README.md)
+- [ ] [277 · FlashAttention · softmax по блокам](l277-65-flash-attention/README.md)
+
+## 66. Оценка и калибровка
+
+- [ ] [278 · HellaSwag · выбор продолжения](l278-66-hellaswag/README.md)
+- [ ] [279 · I-quants · importance matrix и legacy](l279-66-importance-quantization/README.md)
+
+## 67. Дообучение по демонстрациям
+
+- [ ] [280 · Supervised Fine-Tuning · SFT](l280-67-supervised-fine-tuning/README.md)
+- [ ] [281 · Instruction fine-tuning · обучение инструкциям](l281-67-instruction-tuning/README.md)
+- [ ] [282 · Reasoning fine-tuning · обучение на решениях](l282-67-reasoning-fine-tuning/README.md)
+
+## 68. Предпочтения и награды
+
+- [ ] [283 · Preference fine-tuning · пары ответов](l283-68-preference-fine-tuning/README.md)
+- [ ] [284 · RLHF · обучение с обратной связью людей](l284-68-rlhf/README.md)
+- [ ] [285 · DPO · Direct Preference Optimization](l285-68-direct-preference-optimization/README.md)
+- [ ] [286 · RLVR · Reinforcement Learning with Verifiable Rewards](l286-68-rlvr/README.md)

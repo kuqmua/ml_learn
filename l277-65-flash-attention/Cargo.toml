@@ -1,0 +1,7 @@
+[package]
+name = "l277-65-flash-attention"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+l173_31_practice_query_key_matching_and_weighted_sums_of_values.workspace = true

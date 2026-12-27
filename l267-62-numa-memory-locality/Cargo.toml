@@ -1,0 +1,4 @@
+[package]
+name = "l267-62-numa-memory-locality"
+version = "0.1.0"
+edition = "2024"

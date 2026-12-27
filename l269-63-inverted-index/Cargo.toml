@@ -1,0 +1,4 @@
+[package]
+name = "l269-63-inverted-index"
+version = "0.1.0"
+edition = "2024"

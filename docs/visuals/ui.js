@@ -11,13 +11,14 @@ if (search) {
   if (lesson) location.replace(lesson.href);
 
   search.addEventListener("input", () => {
-    const term = search.value.trim().toLowerCase();
+    const normalize = text => text.toLowerCase().replace(/[\s-]+/g, "");
+    const term = normalize(search.value);
     let matches = 0;
     for (const group of document.querySelectorAll(".group")) {
-      const sectionMatches = group.querySelector("h2").textContent.toLowerCase().includes(term);
+      const sectionMatches = normalize(group.querySelector("h2").textContent).includes(term);
       const links = [...group.querySelectorAll("a")];
       for (const link of links) {
-        link.hidden = !sectionMatches && !link.textContent.toLowerCase().includes(term);
+        link.hidden = !sectionMatches && !normalize(link.textContent).includes(term);
         if (!link.hidden) matches++;
       }
       group.hidden = links.every(link => link.hidden);

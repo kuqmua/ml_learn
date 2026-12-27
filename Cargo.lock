@@ -2716,6 +2716,119 @@ dependencies = [
 ]
 
 [[package]]
+name = "l265-61-global-gradient-clipping"
+version = "0.1.0"
+
+[[package]]
+name = "l266-61-adamw-weight-decay"
+version = "0.1.0"
+dependencies = [
+ "l265-61-global-gradient-clipping",
+]
+
+[[package]]
+name = "l267-62-numa-memory-locality"
+version = "0.1.0"
+
+[[package]]
+name = "l268-62-cuda-kernel-fusion"
+version = "0.1.0"
+
+[[package]]
+name = "l269-63-inverted-index"
+version = "0.1.0"
+
+[[package]]
+name = "l270-63-lsm-tree"
+version = "0.1.0"
+
+[[package]]
+name = "l271-63-ivf-flat"
+version = "0.1.0"
+
+[[package]]
+name = "l272-63-hnsw-search"
+version = "0.1.0"
+
+[[package]]
+name = "l273-63-nvidia-cuvs"
+version = "0.1.0"
+dependencies = [
+ "l271-63-ivf-flat",
+]
+
+[[package]]
+name = "l274-64-actor-critic"
+version = "0.1.0"
+
+[[package]]
+name = "l275-65-residual-stream"
+version = "0.1.0"
+
+[[package]]
+name = "l276-65-sparse-autoencoder"
+version = "0.1.0"
+
+[[package]]
+name = "l277-65-flash-attention"
+version = "0.1.0"
+dependencies = [
+ "l173-31-practice-query-key-matching-and-weighted-sums-of-values",
+]
+
+[[package]]
+name = "l278-66-hellaswag"
+version = "0.1.0"
+
+[[package]]
+name = "l279-66-importance-quantization"
+version = "0.1.0"
+
+[[package]]
+name = "l280-67-supervised-fine-tuning"
+version = "0.1.0"
+
+[[package]]
+name = "l281-67-instruction-tuning"
+version = "0.1.0"
+dependencies = [
+ "l280-67-supervised-fine-tuning",
+]
+
+[[package]]
+name = "l282-67-reasoning-fine-tuning"
+version = "0.1.0"
+dependencies = [
+ "l280-67-supervised-fine-tuning",
+]
+
+[[package]]
+name = "l283-68-preference-fine-tuning"
+version = "0.1.0"
+
+[[package]]
+name = "l284-68-rlhf"
+version = "0.1.0"
+dependencies = [
+ "l274-64-actor-critic",
+ "l283-68-preference-fine-tuning",
+]
+
+[[package]]
+name = "l285-68-direct-preference-optimization"
+version = "0.1.0"
+dependencies = [
+ "l283-68-preference-fine-tuning",
+]
+
+[[package]]
+name = "l286-68-rlvr"
+version = "0.1.0"
+dependencies = [
+ "l274-64-actor-critic",
+]
+
+[[package]]
 name = "lazy_static"
 version = "1.5.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"

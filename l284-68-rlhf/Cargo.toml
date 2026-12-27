@@ -1,0 +1,8 @@
+[package]
+name = "l284-68-rlhf"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+l274_64_actor_critic.workspace = true
+l283_68_preference_fine_tuning.workspace = true

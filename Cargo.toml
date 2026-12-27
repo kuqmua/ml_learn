@@ -269,11 +269,38 @@ members = [
     "l262-60-merge-image-patches",
     "l263-60-verify-draft-tokens",
     "l264-60-trace-deepseek-v41-flash",
+    "l265-61-global-gradient-clipping",
+    "l266-61-adamw-weight-decay",
+    "l267-62-numa-memory-locality",
+    "l268-62-cuda-kernel-fusion",
+    "l269-63-inverted-index",
+    "l270-63-lsm-tree",
+    "l271-63-ivf-flat",
+    "l272-63-hnsw-search",
+    "l273-63-nvidia-cuvs",
+    "l274-64-actor-critic",
+    "l275-65-residual-stream",
+    "l276-65-sparse-autoencoder",
+    "l277-65-flash-attention",
+    "l278-66-hellaswag",
+    "l279-66-importance-quantization",
+    "l280-67-supervised-fine-tuning",
+    "l281-67-instruction-tuning",
+    "l282-67-reasoning-fine-tuning",
+    "l283-68-preference-fine-tuning",
+    "l284-68-rlhf",
+    "l285-68-direct-preference-optimization",
+    "l286-68-rlvr",
 ]
 resolver = "3"
 
 # Версии, пути и настройки зависимостей объявляются только здесь.
 [workspace.dependencies]
+l265_61_global_gradient_clipping = { package = "l265-61-global-gradient-clipping", path = "l265-61-global-gradient-clipping" }
+l271_63_ivf_flat = { package = "l271-63-ivf-flat", path = "l271-63-ivf-flat" }
+l274_64_actor_critic = { package = "l274-64-actor-critic", path = "l274-64-actor-critic" }
+l280_67_supervised_fine_tuning = { package = "l280-67-supervised-fine-tuning", path = "l280-67-supervised-fine-tuning" }
+l283_68_preference_fine_tuning = { package = "l283-68-preference-fine-tuning", path = "l283-68-preference-fine-tuning" }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 l255_60_prefill_and_decode_window = { package = "l255-60-prefill-and-decode-window", path = "l255-60-prefill-and-decode-window" }

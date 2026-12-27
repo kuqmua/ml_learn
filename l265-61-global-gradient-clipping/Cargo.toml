@@ -1,0 +1,4 @@
+[package]
+name = "l265-61-global-gradient-clipping"
+version = "0.1.0"
+edition = "2024"

@@ -1,0 +1,7 @@
+[package]
+name = "l285-68-direct-preference-optimization"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+l283_68_preference_fine_tuning.workspace = true

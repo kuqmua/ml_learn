@@ -163,6 +163,8 @@
 - 127 · [Адаптивный шаг Adam](l127-23-calc-adaptive-update-from-running-means-of-slopes-and-squared-slopes/visual.html) · [Rust](l127-23-calc-adaptive-update-from-running-means-of-slopes-and-squared-slopes/src/main.rs)
 - 128 · [Центрирование перед обучением](l128-23-center-training-feature-by-subtracting-its-mean-before-model-update/visual.html) · [Rust](l128-23-center-training-feature-by-subtracting-its-mean-before-model-update/src/main.rs)
 - 129 · [Ограничение градиента](l129-23-prevent-large-updates-by-clamping-error-slopes-to-symmetric-interval/visual.html) · [Rust](l129-23-prevent-large-updates-by-clamping-error-slopes-to-symmetric-interval/src/main.rs)
+- 265 · [Общая норма градиента · Global gradient clipping](l265-61-global-gradient-clipping/visual.html) · [Rust](l265-61-global-gradient-clipping/src/main.rs)
+- 266 · [Затухание весов · Weight decay в AdamW](l266-61-adamw-weight-decay/visual.html) · [Rust](l266-61-adamw-weight-decay/src/main.rs)
 - 130 · [Ранняя остановка](l130-23-stop-when-error-on-validation-data-no-longer-improves/visual.html) · [Rust](l130-23-stop-when-error-on-validation-data-no-longer-improves/src/main.rs)
 - 131 · [Стабильность оптимизации](l131-23-practice-stable-weight-updates-and-stopping-on-validation-error/visual.html) · [Rust](l131-23-practice-stable-weight-updates-and-stopping-on-validation-error/src/main.rs)
 - 250 · [Устройство float32](l250-55-calc-float32-arithmetic-using-integer-bits/visual.html) · [Rust](l250-55-calc-float32-arithmetic-using-integer-bits/src/main.rs)
@@ -219,6 +221,8 @@
 - 161 · [Сглаженная биграмма](l161-29-practice-pair-count-language-model-error-and-text-generation/visual.html) · [Rust](l161-29-practice-pair-count-language-model-error-and-text-generation/src/main.rs)
 - 247 · [Makemore на CPU](l247-52-generate-names-with-makemore-mlp/visual.html) · [Rust](l247-52-generate-names-with-makemore-mlp/src/main.rs)
 - 249 · [BatchNorm в двух режимах](l249-54-makemore-batch-normalization/visual.html) · [Rust](l249-54-makemore-batch-normalization/src/main.rs)
+- 267 · [NUMA · процессор и локальность памяти](l267-62-numa-memory-locality/visual.html) · [Rust](l267-62-numa-memory-locality/src/main.rs)
+- 268 · [Объединение ядер · CUDA kernel fusion (fused)](l268-62-cuda-kernel-fusion/visual.html) · [Rust](l268-62-cuda-kernel-fusion/src/main.rs)
 - 248 · [Батч на GPU](l248-53-train-makemore-mlp-with-cutile/visual.html) · [Rust](l248-53-train-makemore-mlp-with-cutile/src/main.rs)
 
 ## 16. Поиск и ответы по документам
@@ -228,6 +232,11 @@
 - 164 · [Косинус запроса](l164-30-calc-query-document-cos-of-angle-between-vecs/visual.html) · [Rust](l164-30-calc-query-document-cos-of-angle-between-vecs/src/main.rs)
 - 165 · [Ранжирование](l165-30-select-documents-with-highest-scores/visual.html) · [Rust](l165-30-select-documents-with-highest-scores/src/main.rs)
 - 166 · [Поиск по косинусу](l166-30-practice-document-search-by-word-matches-rarity-and-vec-direction/visual.html) · [Rust](l166-30-practice-document-search-by-word-matches-rarity-and-vec-direction/src/main.rs)
+- 269 · [Инвертированный индекс · пересечение списков](l269-63-inverted-index/visual.html) · [Rust](l269-63-inverted-index/src/main.rs)
+- 270 · [LSM-tree · обновление поискового индекса](l270-63-lsm-tree/visual.html) · [Rust](l270-63-lsm-tree/src/main.rs)
+- 271 · [IVF-Flat · поиск по группам векторов](l271-63-ivf-flat/visual.html) · [Rust](l271-63-ivf-flat/src/main.rs)
+- 272 · [HNSW · поиск по слоям графа](l272-63-hnsw-search/visual.html) · [Rust](l272-63-hnsw-search/src/main.rs)
+- 273 · [NVIDIA cuVS · пакетный поиск на GPU](l273-63-nvidia-cuvs/visual.html) · [Rust](l273-63-nvidia-cuvs/src/main.rs)
 - 204 · [Поиск перед ответом](l204-38-provide-found-document-fragment-as-answer-context/visual.html) · [Rust](l204-38-provide-found-document-fragment-as-answer-context/src/main.rs)
 - 205 · [Бюджет контекста](l205-38-limit-found-fragment-count-to-fit-answer-context/visual.html) · [Rust](l205-38-limit-found-fragment-count-to-fit-answer-context/src/main.rs)
 - 206 · [Источник утверждения](l206-38-include-source-document-identifier-in-answer/visual.html) · [Rust](l206-38-include-source-document-identifier-in-answer/src/main.rs)
@@ -245,7 +254,8 @@
 - 218 · [Жадный выбор действия](l218-41-choose-action-with-highest-estimated-reward/visual.html) · [Rust](l218-41-choose-action-with-highest-estimated-reward/src/main.rs)
 - 219 · [Исследование среды](l219-41-balance-exploration-and-known-rewards-by-sometimes-choosing-random-action/visual.html) · [Rust](l219-41-balance-exploration-and-known-rewards-by-sometimes-choosing-random-action/src/main.rs)
 - 220 · [Обучение ценности действий](l220-41-practice-learning-action-values-from-movement-and-rewards/visual.html) · [Rust](l220-41-practice-learning-action-values-from-movement-and-rewards/src/main.rs)
-- 254 · [PPO-Clip](l254-59-train-agent-with-ppo-clip/visual.html) · [Rust](l254-59-train-agent-with-ppo-clip/src/main.rs)
+- 274 · [Actor-Critic · действие и оценка](l274-64-actor-critic/visual.html) · [Rust](l274-64-actor-critic/src/main.rs)
+- 254 · [PPO-Clip · Proximal Policy Optimization](l254-59-train-agent-with-ppo-clip/visual.html) · [Rust](l254-59-train-agent-with-ppo-clip/src/main.rs)
 
 ## 18. Оценка, сохранение и запуск модели
 
@@ -282,7 +292,9 @@
 - 172 · [Маска будущего](l172-31-forbid-using-future-text-positions-in-context/visual.html) · [Rust](l172-31-forbid-using-future-text-positions-in-context/src/main.rs)
 - 173 · [Причинное внимание](l173-31-practice-query-key-matching-and-weighted-sums-of-values/visual.html) · [Rust](l173-31-practice-query-key-matching-and-weighted-sums-of-values/src/main.rs)
 - 174 · [Контекст каждой позиции](l174-32-build-each-position-context-from-other-positions-in-sequence/visual.html) · [Rust](l174-32-build-each-position-context-from-other-positions-in-sequence/src/main.rs)
-- 175 · [Остаточная связь](l175-32-calc-output-by-adding-original-input-to-transformed-output/visual.html) · [Rust](l175-32-calc-output-by-adding-original-input-to-transformed-output/src/main.rs)
+- 175 · [Остаточная связь · Residual connection](l175-32-calc-output-by-adding-original-input-to-transformed-output/visual.html) · [Rust](l175-32-calc-output-by-adding-original-input-to-transformed-output/src/main.rs)
+- 275 · [Остаточный поток · Residual stream](l275-65-residual-stream/visual.html) · [Rust](l275-65-residual-stream/src/main.rs)
+- 276 · [Разреженный автоэнкодер · Sparse autoencoder](l276-65-sparse-autoencoder/visual.html) · [Rust](l276-65-sparse-autoencoder/src/main.rs)
 - 176 · [LayerNorm](l176-32-normalize-coords-by-subtracting-mean-and-dividing-by-root-mean-square/visual.html) · [Rust](l176-32-normalize-coords-by-subtracting-mean-and-dividing-by-root-mean-square/src/main.rs)
 - 177 · [Преобразование позиции](l177-32-calc-position-layer-output-by-weighted-coord-transformation/visual.html) · [Rust](l177-32-calc-position-layer-output-by-weighted-coord-transformation/src/main.rs)
 - 178 · [Блок Transformer](l178-32-practice-context-mixing-input-addition-and-coord-transformation/visual.html) · [Rust](l178-32-practice-context-mixing-input-addition-and-coord-transformation/src/main.rs)
@@ -298,6 +310,7 @@
 - 185 · [Эмбеддинг и позиция](l185-35-create-position-aware-text-vecs-by-adding-text-and-position-vecs/visual.html) · [Rust](l185-35-create-position-aware-text-vecs-by-adding-text-and-position-vecs/src/main.rs)
 - 186 · [Устойчивый softmax](l186-35-calc-softmax-probability-weights-by-exponentiating-shifted-scores-then-dividing-by-sum/visual.html) · [Rust](l186-35-calc-softmax-probability-weights-by-exponentiating-shifted-scores-then-dividing-by-sum/src/main.rs)
 - 187 · [Треугольная видимость](l187-35-calc-past-context-by-summing-current-and-past-values-weighted-by-query-key-matches/visual.html) · [Rust](l187-35-calc-past-context-by-summing-current-and-past-values-weighted-by-query-key-matches/src/main.rs)
+- 277 · [FlashAttention · softmax по блокам](l277-65-flash-attention/visual.html) · [Rust](l277-65-flash-attention/src/main.rs)
 - 188 · [Несколько голов](l188-35-combine-contexts-from-several-query-key-comparisons/visual.html) · [Rust](l188-35-combine-contexts-from-several-query-key-comparisons/src/main.rs)
 - 189 · [Один блок декодера](l189-35-calc-decoder-block-output-by-adding-past-context-and-transformed-normalized-values/visual.html) · [Rust](l189-35-calc-decoder-block-output-by-adding-past-context-and-transformed-normalized-values/src/main.rs)
 - 190 · [Правильная цель сдвинута](l190-35-calc-next-token-loss-as-neg-log-of-target-probability-from-exponentiated-scores/visual.html) · [Rust](l190-35-calc-next-token-loss-as-neg-log-of-target-probability-from-exponentiated-scores/src/main.rs)
@@ -305,6 +318,7 @@
 - 192 · [Жадное продолжение](l192-35-convert-text-identifiers-to-context-then-to-next-token-scores/visual.html) · [Rust](l192-35-convert-text-identifiers-to-context-then-to-next-token-scores/src/main.rs)
 - 193 · [Обучается только выход](l193-35-train-output-weights-while-keeping-context-model-fixed/visual.html) · [Rust](l193-35-train-output-weights-while-keeping-context-model-fixed/src/main.rs)
 - 253 · [GPT предсказывает символ](l253-58-build-gpt-from-scratch/visual.html) · [Rust](l253-58-build-gpt-from-scratch/src/main.rs)
+- 278 · [HellaSwag · выбор продолжения](l278-66-hellaswag/visual.html) · [Rust](l278-66-hellaswag/src/main.rs)
 
 ## 21. Современные блоки и адаптация
 
@@ -314,12 +328,23 @@
 - 197 · [Нормализация Q и K](l197-36-scale-query-and-key-vecs-by-their-root-mean-square/visual.html) · [Rust](l197-36-scale-query-and-key-vecs-by-their-root-mean-square/src/main.rs)
 - 198 · [Вентиль SwiGLU](l198-36-calc-gated-layer-output-as-silu-gate-times-up-value/visual.html) · [Rust](l198-36-calc-gated-layer-output-as-silu-gate-times-up-value/src/main.rs)
 - 199 · [KV-cache на втором шаге](l199-36-avoid-recomputing-past-context-by-reusing-saved-keys-and-values/visual.html) · [Rust](l199-36-avoid-recomputing-past-context-by-reusing-saved-keys-and-values/src/main.rs)
-- 200 · [Выбор двух экспертов](l200-36-calc-selected-branch-output-by-combining-two-chosen-branches/visual.html) · [Rust](l200-36-calc-selected-branch-output-by-combining-two-chosen-branches/src/main.rs)
+- 200 · [Выбор двух экспертов · Mixture of Experts (MoE)](l200-36-calc-selected-branch-output-by-combining-two-chosen-branches/visual.html) · [Rust](l200-36-calc-selected-branch-output-by-combining-two-chosen-branches/src/main.rs)
 - 201 · [Сборка современного блока](l201-36-calc-sequence-block-output-by-normalizing-rotating-and-mixing-past-values-and-gated-features/visual.html) · [Rust](l201-36-calc-sequence-block-output-by-normalizing-rotating-and-mixing-past-values-and-gated-features/src/main.rs)
 - 202 · [Адаптер малого ранга](l202-37-adapt-model-weights-by-multiplying-small-matrices-then-adding-result/visual.html) · [Rust](l202-37-adapt-model-weights-by-multiplying-small-matrices-then-adding-result/src/main.rs)
 - 203 · [Квантование INT8](l203-37-compress-model-weights-by-scaling-and-rounding-to-eight-bit-integers/visual.html) · [Rust](l203-37-compress-model-weights-by-scaling-and-rounding-to-eight-bit-integers/src/main.rs)
+- 279 · [I-quants · importance matrix и legacy](l279-66-importance-quantization/visual.html) · [Rust](l279-66-importance-quantization/src/main.rs)
 
-## 22. DeepSeek-V4.1-Flash-1214
+## 22. Дообучение по примерам и наградам
+
+- 280 · [Supervised Fine-Tuning · SFT](l280-67-supervised-fine-tuning/visual.html) · [Rust](l280-67-supervised-fine-tuning/src/main.rs)
+- 281 · [Instruction fine-tuning · обучение инструкциям](l281-67-instruction-tuning/visual.html) · [Rust](l281-67-instruction-tuning/src/main.rs)
+- 282 · [Reasoning fine-tuning · обучение на решениях](l282-67-reasoning-fine-tuning/visual.html) · [Rust](l282-67-reasoning-fine-tuning/src/main.rs)
+- 283 · [Preference fine-tuning · пары ответов](l283-68-preference-fine-tuning/visual.html) · [Rust](l283-68-preference-fine-tuning/src/main.rs)
+- 284 · [RLHF · обучение с обратной связью людей](l284-68-rlhf/visual.html) · [Rust](l284-68-rlhf/src/main.rs)
+- 285 · [DPO · Direct Preference Optimization](l285-68-direct-preference-optimization/visual.html) · [Rust](l285-68-direct-preference-optimization/src/main.rs)
+- 286 · [RLVR · Reinforcement Learning with Verifiable Rewards](l286-68-rlvr/visual.html) · [Rust](l286-68-rlvr/src/main.rs)
+
+## 23. DeepSeek-V4.1-Flash-1214
 
 - 255 · [Prefill и decode](l255-60-prefill-and-decode-window/visual.html) · [Rust](l255-60-prefill-and-decode-window/src/main.rs)
 - 256 · [Частичный RoPE и общий KV](l256-60-partial-rope-and-shared-kv/visual.html) · [Rust](l256-60-partial-rope-and-shared-kv/src/main.rs)
