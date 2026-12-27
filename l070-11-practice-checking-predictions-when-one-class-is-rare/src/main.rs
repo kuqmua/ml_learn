@@ -1,4 +1,4 @@
-// Урок 11.7. Практика: оценка прогнозов, когда один класс встречается редко.
+// Урок 11.10. Практика: оценка прогнозов, когда один класс встречается редко.
 // Зачем здесь эта тема: Для несбалансированных классов accuracy, precision, recall и AUC отвечают
 //   на разные вопросы.
 // Почему код устроен так: Считаем их рядом на одних прогнозах, чтобы не выбирать метрику по
@@ -17,48 +17,24 @@ use l065_11_calc_pos_detection_recall_as_true_poss_divided_by_actual_poss::calc_
 use l066_11_calc_f1_score_as_twice_precision_times_recall_divided_by_their_sum::calc_f1_score_as_twice_precision_times_recall_divided_by_their_sum;
 
 fn main() {
-    let targets: [bool; 10] = [
-        false, false, false, false, false, false, false, false, false, true,
-    ];
+    let targets: [bool; 10] = [false, false, false, false, false, false, false, false, false, true];
     let scores: [f64; 10] = [0.1, 0.2, 0.3, 0.1, 0.2, 0.4, 0.1, 0.3, 0.2, 0.8];
-    let counts: BinaryClassificationCounts =
-        count_binary_classification_outcomes_from_targets_and_scores_at_threshold(
-            &targets, &scores, 0.5,
-        )
-        .unwrap();
-    let correct_pos_prediction_share: Option<f64> =
-        calc_pos_prediction_precision_as_true_poss_divided_by_pos_predictions(counts);
-    let actual_pos_detection_share: Option<f64> =
-        calc_pos_detection_recall_as_true_poss_divided_by_actual_poss(counts);
-    let _: Option<f64> = calc_f1_score_as_twice_precision_times_recall_divided_by_their_sum(
-        correct_pos_prediction_share,
-        actual_pos_detection_share,
-    );
+    let counts: BinaryClassificationCounts = count_binary_classification_outcomes_from_targets_and_scores_at_threshold(&targets, &scores, 0.5).unwrap();
+    let correct_pos_prediction_share: Option<f64> = calc_pos_prediction_precision_as_true_poss_divided_by_pos_predictions(counts);
+    let actual_pos_detection_share: Option<f64> = calc_pos_detection_recall_as_true_poss_divided_by_actual_poss(counts);
+    let f1_score: Option<f64> = calc_f1_score_as_twice_precision_times_recall_divided_by_their_sum(correct_pos_prediction_share, actual_pos_detection_share);
 
     let all_neg_scores: [f64; 10] = [0.0; 10];
     let useless: BinaryClassificationCounts =
-        count_binary_classification_outcomes_from_targets_and_scores_at_threshold(
-            &targets,
-            &all_neg_scores,
-            0.5,
-        )
-        .unwrap();
+        count_binary_classification_outcomes_from_targets_and_scores_at_threshold(&targets, &all_neg_scores, 0.5).unwrap();
 
-    assert!(
+    assert!(calc_prediction_accuracy_as_correct_predictions_divided_by_all_predictions(useless).unwrap() > 0.8);
+    assert_eq!(calc_pos_detection_recall_as_true_poss_divided_by_actual_poss(useless), Some(0.0));
+
+    println!("Precision {correct_pos_prediction_share:?}, recall {actual_pos_detection_share:?}, F1 {f1_score:?}");
+    println!(
+        "Если всегда отвечать «нет», accuracy = {:?}, recall = 0",
         calc_prediction_accuracy_as_correct_predictions_divided_by_all_predictions(useless)
-            .unwrap()
-            > 0.8
-    );
-    assert_eq!(
-        calc_pos_detection_recall_as_true_poss_divided_by_actual_poss(useless),
-        Some(0.0)
-    );
-
-    // Выполняем вычисления из примера.
-    let _ = (
-        correct_pos_prediction_share,
-        actual_pos_detection_share,
-        calc_prediction_accuracy_as_correct_predictions_divided_by_all_predictions(counts),
     );
 }
 

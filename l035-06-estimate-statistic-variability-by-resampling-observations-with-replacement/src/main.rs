@@ -22,16 +22,10 @@ fn main() {
     assert_eq!(means, bootstrap(&values, 42));
     assert!(means.iter().all(|&mean| (2.0..=6.0).contains(&mean)));
     let mean_of_means = means.iter().sum::<f64>() / means.len() as f64;
-    let variance = means
-        .iter()
-        .map(|mean| (mean - mean_of_means).powi(2))
-        .sum::<f64>()
-        / (means.len() - 1) as f64;
+    let variance = means.iter().map(|mean| (mean - mean_of_means).powi(2)).sum::<f64>() / (means.len() - 1) as f64;
     let standard_error = variance.sqrt();
     println!("Первые 10 средних: {:?}", &means[..10]);
-    println!(
-        "Исходное среднее=4; среднее повторных выборок={mean_of_means}; оценка стандартной ошибки={standard_error}"
-    );
+    println!("Исходное среднее=4; среднее повторных выборок={mean_of_means}; оценка стандартной ошибки={standard_error}");
     assert!(standard_error > 0.8 && standard_error < 1.1);
     // Если все исходные значения одинаковы, повторный выбор не меняет среднее.
     let identical = bootstrap(&[4.0, 4.0, 4.0], 42);

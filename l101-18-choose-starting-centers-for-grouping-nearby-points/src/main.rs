@@ -7,9 +7,6 @@ fn main() {
     let start1: [[f64; 2]; 2] = [points[0], points[2]];
     let start2: [[f64; 2]; 2] = [points[0], points[1]];
 
-    // Выполняем вычисления из примера.
-    let _ = (&points, &start1, &start2);
-
     let error = |centers: [[f64; 2]; 2]| {
         points
             .iter()
@@ -21,14 +18,8 @@ fn main() {
             })
             .sum::<f64>()
     };
-    println!(
-        "Центры из разных скоплений={start1:?}: начальная ошибка={}",
-        error(start1)
-    );
-    println!(
-        "Оба центра рядом={start2:?}: начальная ошибка={}",
-        error(start2)
-    );
+    println!("Центры из разных скоплений={start1:?}: начальная ошибка={}", error(start1));
+    println!("Оба центра рядом={start2:?}: начальная ошибка={}", error(start2));
     assert!(error(start1) < error(start2));
 }
 

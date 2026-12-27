@@ -5,16 +5,8 @@ fn main() {
     let rows = [0, 1, 2, 3, 4, 5];
     let mut held_out_counts = [0; 6];
     for fold_index in 0..3 {
-        let training: Vec<_> = rows
-            .iter()
-            .copied()
-            .filter(|row| row % 3 != fold_index)
-            .collect();
-        let validation: Vec<_> = rows
-            .iter()
-            .copied()
-            .filter(|row| row % 3 == fold_index)
-            .collect();
+        let training: Vec<_> = rows.iter().copied().filter(|row| row % 3 != fold_index).collect();
+        let validation: Vec<_> = rows.iter().copied().filter(|row| row % 3 == fold_index).collect();
         println!("Группа {fold_index}: обучение={training:?}, проверка={validation:?}");
         for &row in &validation {
             assert!(!training.contains(&row));

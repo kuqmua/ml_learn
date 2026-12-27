@@ -17,16 +17,11 @@ fn calc_gated_signal_as_tanh_times_sigmoid_share(filter: f64, raw_gate_score: f6
 fn main() {
     let filter: f64 = 1.5;
 
-    let signal_with_gate_almost_closed: f64 =
-        calc_gated_signal_as_tanh_times_sigmoid_share(filter, -5.0);
-    assert!(
-        calc_gated_signal_as_tanh_times_sigmoid_share(filter, 5.0,)
-            > signal_with_gate_almost_closed
-    );
+    let signal_with_gate_almost_closed: f64 = calc_gated_signal_as_tanh_times_sigmoid_share(filter, -5.0);
+    assert!(calc_gated_signal_as_tanh_times_sigmoid_share(filter, 5.0,) > signal_with_gate_almost_closed);
     assert!(signal_with_gate_almost_closed >= 0.0);
 
-    // Выполняем вычисления из примера.
-    let _ = filter;
+    println!("При почти закрытом вентиле сигнал {signal_with_gate_almost_closed:.5}");
 }
 
 /// tanh сохраняет знак, равен 0 при нулевом входе и насыщается к −1 или 1.

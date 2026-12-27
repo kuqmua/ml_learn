@@ -6,13 +6,9 @@ fn main() {
     let mut image_with_zero_border: [[i32; 4]; 4] = [[0; 4]; 4];
     for first_dimension_index in 0..2 {
         for second_dimension_index in 0..2 {
-            image_with_zero_border[first_dimension_index + 1][second_dimension_index + 1] =
-                image[first_dimension_index][second_dimension_index];
+            image_with_zero_border[first_dimension_index + 1][second_dimension_index + 1] = image[first_dimension_index][second_dimension_index];
         }
     }
-
-    // Выполняем вычисления из примера.
-    let _ = image_with_zero_border;
 
     println!("До={image:?}; с рамкой={image_with_zero_border:?}");
     assert_eq!(image_with_zero_border[0], [0; 4]);

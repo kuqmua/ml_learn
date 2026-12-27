@@ -4,25 +4,15 @@
 
 fn main() {
     const DOCUMENTS: [(&str, &str); 3] = [
-        (
-            "rust.md",
-            "Rust использует владение для управления памятью.",
-        ),
-        (
-            "ml.md",
-            "Модель обучают на примерах и проверяют на отложенных данных.",
-        ),
+        ("rust.md", "Rust использует владение для управления памятью."),
+        ("ml.md", "Модель обучают на примерах и проверяют на отложенных данных."),
         ("math.md", "Градиент указывает направление роста функции."),
     ];
     fn answer_from_matching_document_or_abstain(question: &str) -> String {
         let query_terms: Vec<String> = question
             .to_lowercase()
             .split_whitespace()
-            .map(|raw_word| {
-                raw_word
-                    .trim_matches(|character: char| !character.is_alphabetic())
-                    .to_string()
-            })
+            .map(|raw_word| raw_word.trim_matches(|character: char| !character.is_alphabetic()).to_string())
             .filter(|raw_word| raw_word.len() > 3)
             .collect();
         let best_match: (usize, &str, &str) = DOCUMENTS
@@ -31,10 +21,7 @@ fn main() {
                 let lower: String = document.to_lowercase();
 
                 (
-                    query_terms
-                        .iter()
-                        .filter(|term| lower.contains(term.as_str()))
-                        .count(),
+                    query_terms.iter().filter(|term| lower.contains(term.as_str())).count(),
                     source_identifier,
                     document,
                 )

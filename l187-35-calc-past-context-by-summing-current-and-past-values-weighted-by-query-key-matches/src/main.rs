@@ -10,10 +10,7 @@ use l187_35_calc_past_context_by_summing_current_and_past_values_weighted_by_que
 
 fn main() {
     let states: [[f64; 2]; 3] = [[1.0, 0.0], [0.0, 1.0], [1.0, 1.0]];
-    let context: [[f64; 2]; 3] =
-        calc_past_context_by_summing_current_and_past_values_weighted_by_query_key_matches(
-            &states, &states, &states,
-        )
+    let context: [[f64; 2]; 3] = calc_past_context_by_summing_current_and_past_values_weighted_by_query_key_matches(&states, &states, &states)
         .unwrap()
         .try_into()
         .expect("ожидался один контекст на каждую из трёх позиций");
@@ -22,9 +19,6 @@ fn main() {
     for (context_index, state) in context.iter().enumerate() {
         println!("Позиция {context_index}: доступны 0..={context_index}, контекст={state:?}");
     }
-
-    // Выполняем вычисления из примера.
-    let _ = &states;
 }
 
 // Чему учит этот урок:

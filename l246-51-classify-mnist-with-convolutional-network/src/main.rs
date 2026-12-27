@@ -26,9 +26,7 @@ fn main() -> Result<(), String> {
 
     // Digit и порядок цифр общие для всех четырёх уроков MNIST.
     // Порядок соответствует папкам 0..9 и индексам классов в массивах.
-    use mnist_data::{
-        ALL_DIGITS, Digit, NormalizedPixelBrightnessFiniteFrom0To1InclusiveF64, load_mnist_images, mnist_dataset_directory,
-    };
+    use mnist_data::{ALL_DIGITS, Digit, NormalizedPixelBrightnessFiniteFrom0To1InclusiveF64, load_mnist_images, mnist_dataset_directory};
 
     // Засекаем время загрузки данных, обучения и итоговой оценки.
     let start: std::time::Instant = std::time::Instant::now();
@@ -102,9 +100,8 @@ fn main() -> Result<(), String> {
                     for weights_index in 0..layer.weights.len() {
                         // Типы переменных: biases_index: usize.
                         for biases_index in 0..layer.biases.len() {
-                            output[input_index].features[biases_index] += input[input_index]
-                                .features[weights_index]
-                                * layer.weights[weights_index].output_neurons[biases_index];
+                            output[input_index].features[biases_index] +=
+                                input[input_index].features[weights_index] * layer.weights[weights_index].output_neurons[biases_index];
                         }
                     }
                     // Типы переменных: biases_index: usize.
@@ -128,111 +125,94 @@ fn main() -> Result<(), String> {
             // Свёртка valid с шагом 1: окно kernel×kernel скользит без дополнения границ.
             // channels — каналы входа, side — его сторона. Каждый выходной фильтр смотрит
             // на ВСЕ входные каналы, поэтому в его весах channels*kernel*kernel чисел.
-            let convolution = |input: &Vec<ExampleFeatures>,
-                               layer: &Layer,
-                               channels: usize,
-                               side: usize,
-                               kernel: usize|
-             -> (Vec<ExampleFeatures>, Vec<ExampleFeatures>) {
-                // Количество положений окна по одной оси. Для входа 28 и окна 5: 28-5+1=24.
-                // Крайние положения учитывают только окна, целиком помещающиеся внутри картинки.
-                let out: usize = side - kernel + 1;
-                // Всего пространственных положений окна на одной картинке: out².
-                // Число каналов считаем отдельно — в каждом положении есть ответы всех фильтров.
-                let positions: usize = out * out;
-                // По одному смещению на фильтр: длина b равна числу выходных каналов.
-                // Например, первый слой имеет 8 разных обучаемых фильтров.
-                let outputs: usize = layer.biases.len();
-                assert_eq!(input[0].features.len(), channels * side * side);
-                // Заполняем окна локально; матричное умножение получает неизменяемые window_features.
-                let window_features: Vec<ExampleFeatures> = {
-                    // im2col: первому измерению соответствует окно, второму — признаки его каналов и пикселей.
-                    // Форма [N*out², channels*kernel²]; первый слой при N=64 даёт [64*576,25].
-                    // Один входной пиксель может входить в несколько перекрывающихся окон.
-                    let mut window_features: Vec<ExampleFeatures> = vec![
-                        ExampleFeatures {
-                            features: vec![0.0; channels * kernel * kernel]
-                        };
-                        input.len() * positions
-                    ];
-                    // Типы переменных: examples_index: usize.
-                    for examples_index in 0..input.len() {
-                        // Типы переменных: output_first_dimension_index: usize.
-                        for output_first_dimension_index in 0..out {
-                            // Типы переменных: output_second_dimension_index: usize.
-                            for output_second_dimension_index in 0..out {
-                                // examples_index выбирает картинку; output_first_dimension_index,output_second_dimension_index — положение окна. Это индекс окна в первом измерении im2col:
-                                // сначала все положения картинки 0, затем картинки 1 и так далее.
-                                let windows_index: usize = examples_index * positions
-                                    + output_first_dimension_index * out
-                                    + output_second_dimension_index;
-                                // Типы переменных: channels_index: usize.
-                                for channels_index in 0..channels {
-                                    // Типы переменных: kernel_first_dimension_index: usize.
-                                    for kernel_first_dimension_index in 0..kernel {
-                                        // Типы переменных: kernel_second_dimension_index: usize.
-                                        for kernel_second_dimension_index in 0..kernel {
-                                            // channels_index — канал входа, kernel_first_dimension_index/kernel_second_dimension_index — координаты внутри окна.
-                                            // (channels_index*kernel+kernel_first_dimension_index)*kernel+kernel_second_dimension_index — индекс признака во втором измерении массива окон.
-                                            // (channels_index*side+output_first_dimension_index+kernel_first_dimension_index)*side+output_second_dimension_index+kernel_second_dimension_index — индекс того же пикселя во втором измерении массива карт.
-                                            window_features[windows_index].features[(channels_index
-                                                * kernel
-                                                + kernel_first_dimension_index)
-                                                * kernel
-                                                + kernel_second_dimension_index] = input
-                                                [examples_index]
-                                                .features[(channels_index * side
-                                                + output_first_dimension_index
-                                                + kernel_first_dimension_index)
-                                                * side
-                                                + output_second_dimension_index
-                                                + kernel_second_dimension_index];
+            let convolution =
+                |input: &Vec<ExampleFeatures>, layer: &Layer, channels: usize, side: usize, kernel: usize| -> (Vec<ExampleFeatures>, Vec<ExampleFeatures>) {
+                    // Количество положений окна по одной оси. Для входа 28 и окна 5: 28-5+1=24.
+                    // Крайние положения учитывают только окна, целиком помещающиеся внутри картинки.
+                    let out: usize = side - kernel + 1;
+                    // Всего пространственных положений окна на одной картинке: out².
+                    // Число каналов считаем отдельно — в каждом положении есть ответы всех фильтров.
+                    let positions: usize = out * out;
+                    // По одному смещению на фильтр: длина b равна числу выходных каналов.
+                    // Например, первый слой имеет 8 разных обучаемых фильтров.
+                    let outputs: usize = layer.biases.len();
+                    assert_eq!(input[0].features.len(), channels * side * side);
+                    // Заполняем окна локально; матричное умножение получает неизменяемые window_features.
+                    let window_features: Vec<ExampleFeatures> = {
+                        // im2col: первому измерению соответствует окно, второму — признаки его каналов и пикселей.
+                        // Форма [N*out², channels*kernel²]; первый слой при N=64 даёт [64*576,25].
+                        // Один входной пиксель может входить в несколько перекрывающихся окон.
+                        let mut window_features: Vec<ExampleFeatures> = vec![
+                            ExampleFeatures {
+                                features: vec![0.0; channels * kernel * kernel]
+                            };
+                            input.len() * positions
+                        ];
+                        // Типы переменных: examples_index: usize.
+                        for examples_index in 0..input.len() {
+                            // Типы переменных: output_first_dimension_index: usize.
+                            for output_first_dimension_index in 0..out {
+                                // Типы переменных: output_second_dimension_index: usize.
+                                for output_second_dimension_index in 0..out {
+                                    // examples_index выбирает картинку; output_first_dimension_index,output_second_dimension_index — положение окна. Это индекс окна в первом измерении im2col:
+                                    // сначала все положения картинки 0, затем картинки 1 и так далее.
+                                    let windows_index: usize = examples_index * positions + output_first_dimension_index * out + output_second_dimension_index;
+                                    // Типы переменных: channels_index: usize.
+                                    for channels_index in 0..channels {
+                                        // Типы переменных: kernel_first_dimension_index: usize.
+                                        for kernel_first_dimension_index in 0..kernel {
+                                            // Типы переменных: kernel_second_dimension_index: usize.
+                                            for kernel_second_dimension_index in 0..kernel {
+                                                // channels_index — канал входа, kernel_first_dimension_index/kernel_second_dimension_index — координаты внутри окна.
+                                                // (channels_index*kernel+kernel_first_dimension_index)*kernel+kernel_second_dimension_index — индекс признака во втором измерении массива окон.
+                                                // (channels_index*side+output_first_dimension_index+kernel_first_dimension_index)*side+output_second_dimension_index+kernel_second_dimension_index — индекс того же пикселя во втором измерении массива карт.
+                                                window_features[windows_index].features
+                                                    [(channels_index * kernel + kernel_first_dimension_index) * kernel + kernel_second_dimension_index] = input
+                                                    [examples_index]
+                                                    .features[(channels_index * side + output_first_dimension_index + kernel_first_dimension_index) * side
+                                                    + output_second_dimension_index
+                                                    + kernel_second_dimension_index];
+                                            }
                                         }
                                     }
                                 }
                             }
                         }
-                    }
-                    window_features
-                };
-                // W имеет форму [channels*kernel², outputs]. Умножение считает ответы всех фильтров
-                // сразу для всех окон; одно и то же W используется в каждой позиции.
-                // b прибавляется к каждому окну, поэтому фильтр может учить свой порог срабатывания.
-                let values: Vec<ExampleFeatures> = dense(&window_features, layer);
-                let output: Vec<ExampleFeatures> = {
-                    // Переупаковываем ответы из [N*out², outputs] в [N, outputs*out²].
-                    // Во втором измерении сначала идут значения фильтра 0, потом фильтра 1 и т.д.
-                    // Это только смена расположения чисел, без дополнительного обучения.
-                    let mut output: Vec<ExampleFeatures> = vec![
-                        ExampleFeatures {
-                            features: vec![0.0; outputs * positions]
-                        };
-                        input.len()
-                    ];
-                    // Типы переменных: examples_index: usize.
-                    for examples_index in 0..input.len() {
-                        // Типы переменных: positions_index: usize.
-                        for positions_index in 0..positions {
-                            // Типы переменных: filters_index: usize.
-                            for filters_index in 0..outputs {
-                                output[examples_index].features
-                                    [filters_index * positions + positions_index] = values
-                                    [examples_index * positions + positions_index]
-                                    .features[filters_index];
+                        window_features
+                    };
+                    // W имеет форму [channels*kernel², outputs]. Умножение считает ответы всех фильтров
+                    // сразу для всех окон; одно и то же W используется в каждой позиции.
+                    // b прибавляется к каждому окну, поэтому фильтр может учить свой порог срабатывания.
+                    let values: Vec<ExampleFeatures> = dense(&window_features, layer);
+                    let output: Vec<ExampleFeatures> = {
+                        // Переупаковываем ответы из [N*out², outputs] в [N, outputs*out²].
+                        // Во втором измерении сначала идут значения фильтра 0, потом фильтра 1 и т.д.
+                        // Это только смена расположения чисел, без дополнительного обучения.
+                        let mut output: Vec<ExampleFeatures> = vec![
+                            ExampleFeatures {
+                                features: vec![0.0; outputs * positions]
+                            };
+                            input.len()
+                        ];
+                        // Типы переменных: examples_index: usize.
+                        for examples_index in 0..input.len() {
+                            // Типы переменных: positions_index: usize.
+                            for positions_index in 0..positions {
+                                // Типы переменных: filters_index: usize.
+                                for filters_index in 0..outputs {
+                                    output[examples_index].features[filters_index * positions + positions_index] =
+                                        values[examples_index * positions + positions_index].features[filters_index];
+                                }
                             }
                         }
-                    }
-                    output
+                        output
+                    };
+                    (output, window_features)
                 };
-                (output, window_features)
-            };
             // Max-pool 2×2 с шагом 2: из четырёх соседних значений оставляем максимальное.
             // Сторона карты уменьшается вдвое, число каналов не меняется.
             // Чтобы позже передать градиент, запоминаем исходный индекс выбранного максимума.
-            let max_pool = |input: &Vec<ExampleFeatures>,
-                            channels: usize,
-                            side: usize|
-             -> (Vec<ExampleFeatures>, Vec<PoolingChoices>) {
+            let max_pool = |input: &Vec<ExampleFeatures>, channels: usize, side: usize| -> (Vec<ExampleFeatures>, Vec<PoolingChoices>) {
                 assert_eq!(side % 2, 0);
                 assert_eq!(input[0].features.len(), channels * side * side);
                 let out: usize = side / 2;
@@ -260,39 +240,29 @@ fn main() -> Result<(), String> {
                             for output_second_dimension_index in 0..out {
                                 // Это индекс ячейки уменьшенной карты. Ей соответствует окно во входе,
                                 // начинающееся в (2*output_first_dimension_index,2*output_second_dimension_index) того же канала.
-                                let target: usize =
-                                    (channels_index * out + output_first_dimension_index) * out
-                                        + output_second_dimension_index;
+                                let target: usize = (channels_index * out + output_first_dimension_index) * out + output_second_dimension_index;
                                 // Изменяемый кандидат существует только во время поиска максимума.
                                 let best: usize = {
                                     // Начальный кандидат — верхний левый пиксель окна 2×2.
-                                    let mut best: usize = (channels_index * side
-                                        + 2 * output_first_dimension_index)
-                                        * side
-                                        + 2 * output_second_dimension_index;
+                                    let mut best: usize = (channels_index * side + 2 * output_first_dimension_index) * side + 2 * output_second_dimension_index;
                                     // Типы переменных: window_first_dimension_offset: usize.
                                     for window_first_dimension_offset in 0..2 {
                                         // Типы переменных: window_second_dimension_offset: usize.
                                         for window_second_dimension_offset in 0..2 {
-                                            let index: usize = (channels_index * side
-                                                + 2 * output_first_dimension_index
-                                                + window_first_dimension_offset)
+                                            let index: usize = (channels_index * side + 2 * output_first_dimension_index + window_first_dimension_offset)
                                                 * side
                                                 + 2 * output_second_dimension_index
                                                 + window_second_dimension_offset;
                                             // Строгое > оставляет первый максимум при равенстве: маршрут градиента однозначен.
                                             // Меняем именно индекс best, чтобы сохранить и значение, и его адрес.
-                                            if input[examples_index].features[index]
-                                                > input[examples_index].features[best]
-                                            {
+                                            if input[examples_index].features[index] > input[examples_index].features[best] {
                                                 best = index;
                                             }
                                         }
                                     }
                                     best
                                 };
-                                values[examples_index].features[target] =
-                                    input[examples_index].features[best];
+                                values[examples_index].features[target] = input[examples_index].features[best];
                                 indices[examples_index].input_feature_by_output[target] = best;
                             }
                         }
@@ -303,22 +273,18 @@ fn main() -> Result<(), String> {
 
             // Первый Conv: 1 входной канал, окно 5×5, 8 фильтров.
             // Выход [N,8*24*24]. col1 хранит окна, чтобы потом вычислить градиент этих фильтров.
-            let (first, col1): (Vec<ExampleFeatures>, Vec<ExampleFeatures>) =
-                convolution(input, &layers[0], 1, 28, 5);
+            let (first, col1): (Vec<ExampleFeatures>, Vec<ExampleFeatures>) = convolution(input, &layers[0], 1, 28, 5);
             let first: Vec<ExampleFeatures> = relu(&first);
             // После ReLU уменьшаем каждую из 8 карт 24×24 до 12×12.
             // Итого pool1=[N,1152]; indices1 хранит адреса максимумов в first.
-            let (pool1, indices1): (Vec<ExampleFeatures>, Vec<PoolingChoices>) =
-                max_pool(&first, 8, 24);
+            let (pool1, indices1): (Vec<ExampleFeatures>, Vec<PoolingChoices>) = max_pool(&first, 8, 24);
             // Второй Conv связывает уже найденные признаки: окно 3×3 по 8 каналам,
             // 16 новых фильтров. W=[72,16], карты на выходе 16×10×10.
-            let (second, col2): (Vec<ExampleFeatures>, Vec<ExampleFeatures>) =
-                convolution(&pool1, &layers[1], 8, 12, 3);
+            let (second, col2): (Vec<ExampleFeatures>, Vec<ExampleFeatures>) = convolution(&pool1, &layers[1], 8, 12, 3);
             let second: Vec<ExampleFeatures> = relu(&second);
             // Второй pooling: 16×10×10 -> 16×5×5, то есть 400 признаков на картинку.
             // Данные уже имеют размеры [N,400]: картинки × признаки, поэтому отдельная операция flatten не нужна.
-            let (pool2, indices2): (Vec<ExampleFeatures>, Vec<PoolingChoices>) =
-                max_pool(&second, 16, 10);
+            let (pool2, indices2): (Vec<ExampleFeatures>, Vec<PoolingChoices>) = max_pool(&second, 16, 10);
             // Dense над 400 признаками: W=[400,64], b=[64] -> hidden=[N,64].
             // Он учит сочетания признаков разных фильтров и разных участков изображения.
             let hidden: Vec<ExampleFeatures> = relu(&dense(&pool2, &layers[2]));
@@ -343,58 +309,53 @@ fn main() -> Result<(), String> {
         // Loss не равна доле неверных ответов: учитывает уверенность даже при верном argmax.
         // Здесь сразу вычисляем и L, и производную dL/dscores, нужную для обучения.
         // Форма scores — [N,K], где K=10 — число классов цифр.
-        let cross_entropy =
-            |scores: &Vec<ExampleFeatures>, labels: &[Digit]| -> (f32, Vec<ExampleFeatures>) {
-                assert_eq!(scores.len(), labels.len());
-                assert!(!labels.is_empty());
-                // Изменяемая копия scores нужна только вычислению вероятностей и производной.
-                let (gradient, loss): (Vec<ExampleFeatures>, f32) = {
-                    // Копия сначала содержит scores. По ходу цикла превращаем её в вероятности,
-                    // а затем в производные; исходные scores при этом остаются неизменными.
-                    let mut gradient: Vec<ExampleFeatures> = scores.clone();
-                    let mut loss: f32 = 0.0;
-                    // Типы переменных: example_values: &mut ExampleFeatures, label: Digit.
-                    for (example_values, &label) in gradient.iter_mut().zip(labels) {
-                        assert!((label as usize) < example_values.features.len());
-                        // Softmax: p_c = exp(score_c) / sum(exp(scores)). Вычитаем один максимум
-                        // из всех scores: вероятности сохраняются, а экспоненты не переполняются.
-                        let max: f32 = example_values
-                            .features
-                            .iter()
-                            .copied()
-                            .fold(f32::NEG_INFINITY, f32::max);
-                        // Сохраняем исходный score правильного класса до преобразования значений примера.
-                        // label — вариант Digit; label as usize выбирает значение этой цифры во втором измерении scores.
-                        let target: f32 = example_values.features[label as usize];
-                        // Теперь значения примера равны exp(score_c - max); это положительные ненормированные веса.
-                        // Типы переменных: value: &mut f32.
-                        for value in example_values.features.iter_mut() {
-                            *value = (*value - max).exp();
-                        }
-                        let sum: f32 = example_values.features.iter().sum();
-                        // Это -ln(p_target), записанное как log-sum-exp - score_target.
-                        // Так не нужно вычислять ln почти нулевой вероятности, которая могла округлиться до 0.
-                        loss += max + sum.ln() - target;
-                        // Делим экспоненты на их сумму: получаем вероятности, сумма которых равна 1.
-                        // Типы переменных: value: &mut f32.
-                        for value in example_values.features.iter_mut() {
-                            *value /= sum;
-                        }
-                        // Для softmax вместе с cross-entropy производная равна p - one_hot(label).
-                        // one_hot — массив с единицей у правильного класса и нулями у остальных.
-                        // Пример: p=[0.2,0.8], правильный класс 0 -> производная [-0.8,0.8].
-                        example_values.features[label as usize] -= 1.0;
-                        // Мы учим по СРЕДНЕЙ ошибке batch, поэтому делим производные на фактический N.
-                        // Неполный последний batch тоже считается правильно. Повторно делить градиенты не надо.
-                        // Типы переменных: value: &mut f32.
-                        for value in example_values.features.iter_mut() {
-                            *value /= labels.len() as f32;
-                        }
+        let cross_entropy = |scores: &Vec<ExampleFeatures>, labels: &[Digit]| -> (f32, Vec<ExampleFeatures>) {
+            assert_eq!(scores.len(), labels.len());
+            assert!(!labels.is_empty());
+            // Изменяемая копия scores нужна только вычислению вероятностей и производной.
+            let (gradient, loss): (Vec<ExampleFeatures>, f32) = {
+                // Копия сначала содержит scores. По ходу цикла превращаем её в вероятности,
+                // а затем в производные; исходные scores при этом остаются неизменными.
+                let mut gradient: Vec<ExampleFeatures> = scores.clone();
+                let mut loss: f32 = 0.0;
+                // Типы переменных: example_values: &mut ExampleFeatures, label: Digit.
+                for (example_values, &label) in gradient.iter_mut().zip(labels) {
+                    assert!((label as usize) < example_values.features.len());
+                    // Softmax: p_c = exp(score_c) / sum(exp(scores)). Вычитаем один максимум
+                    // из всех scores: вероятности сохраняются, а экспоненты не переполняются.
+                    let max: f32 = example_values.features.iter().copied().fold(f32::NEG_INFINITY, f32::max);
+                    // Сохраняем исходный score правильного класса до преобразования значений примера.
+                    // label — вариант Digit; label as usize выбирает значение этой цифры во втором измерении scores.
+                    let target: f32 = example_values.features[label as usize];
+                    // Теперь значения примера равны exp(score_c - max); это положительные ненормированные веса.
+                    // Типы переменных: value: &mut f32.
+                    for value in example_values.features.iter_mut() {
+                        *value = (*value - max).exp();
                     }
-                    (gradient, loss)
-                };
-                (loss / labels.len() as f32, gradient)
+                    let sum: f32 = example_values.features.iter().sum();
+                    // Это -ln(p_target), записанное как log-sum-exp - score_target.
+                    // Так не нужно вычислять ln почти нулевой вероятности, которая могла округлиться до 0.
+                    loss += max + sum.ln() - target;
+                    // Делим экспоненты на их сумму: получаем вероятности, сумма которых равна 1.
+                    // Типы переменных: value: &mut f32.
+                    for value in example_values.features.iter_mut() {
+                        *value /= sum;
+                    }
+                    // Для softmax вместе с cross-entropy производная равна p - one_hot(label).
+                    // one_hot — массив с единицей у правильного класса и нулями у остальных.
+                    // Пример: p=[0.2,0.8], правильный класс 0 -> производная [-0.8,0.8].
+                    example_values.features[label as usize] -= 1.0;
+                    // Мы учим по СРЕДНЕЙ ошибке batch, поэтому делим производные на фактический N.
+                    // Неполный последний batch тоже считается правильно. Повторно делить градиенты не надо.
+                    // Типы переменных: value: &mut f32.
+                    for value in example_values.features.iter_mut() {
+                        *value /= labels.len() as f32;
+                    }
+                }
+                (gradient, loss)
             };
+            (loss / labels.len() as f32, gradient)
+        };
         // Один batch: X[картинка][пиксель] имеет размеры [N,784], а labels[картинка] — [N].
         // Индексы выбирают записи; нормализованные f64 пиксели переводим в f32 сети.
         let batch = |digits: &[([NormalizedPixelBrightnessFiniteFrom0To1InclusiveF64; 784], Digit)],
@@ -414,10 +375,8 @@ fn main() -> Result<(), String> {
                     for first_dimension_index in 0..first_dimension_length {
                         // Типы переменных: second_dimension_index: usize.
                         for second_dimension_index in 0..second_dimension_length {
-                            let (examples_index, pixels_index): (usize, usize) =
-                                (first_dimension_index, second_dimension_index);
-                            values[first_dimension_index].features[second_dimension_index] =
-                                digits[examples[examples_index]].0[pixels_index].value() as f32;
+                            let (examples_index, pixels_index): (usize, usize) = (first_dimension_index, second_dimension_index);
+                            values[first_dimension_index].features[second_dimension_index] = digits[examples[examples_index]].0[pixels_index].value() as f32;
                         }
                     }
                     values
@@ -442,17 +401,11 @@ fn main() -> Result<(), String> {
             // При одинаковых scores берём меньший индекс: результат однозначен.
             let argmax = |example_values: &[f32]| -> Digit {
                 let scores_index: usize = (0..example_values.len())
-                    .max_by(
-                        |&first_scores_index: &usize,
-                         &second_scores_index: &usize|
-                         -> std::cmp::Ordering {
-                            example_values[first_scores_index]
-                                .total_cmp(&example_values[second_scores_index])
-                                .then_with(|| -> std::cmp::Ordering {
-                                    second_scores_index.cmp(&first_scores_index)
-                                })
-                        },
-                    )
+                    .max_by(|&first_scores_index: &usize, &second_scores_index: &usize| -> std::cmp::Ordering {
+                        example_values[first_scores_index]
+                            .total_cmp(&example_values[second_scores_index])
+                            .then_with(|| -> std::cmp::Ordering { second_scores_index.cmp(&first_scores_index) })
+                    })
                     .unwrap();
                 // ALL_DIGITS переводит индекс оценки обратно в метку Digit.
                 ALL_DIGITS[scores_index]
@@ -467,8 +420,7 @@ fn main() -> Result<(), String> {
                 let mut loss: f32 = 0.0;
                 // Типы переменных: indices: &[usize].
                 for indices in examples.chunks(batch_size) {
-                    let (input, labels): (Vec<ExampleFeatures>, Vec<Digit>) =
-                        batch(digits, indices);
+                    let (input, labels): (Vec<ExampleFeatures>, Vec<Digit>) = batch(digits, indices);
                     let forward_values: ForwardPass = forward(layers, &input);
                     let scores: &Vec<ExampleFeatures> = &forward_values.digit_scores;
                     // cross_entropy возвращает (loss, градиент); для оценки используем только .0.
@@ -510,64 +462,51 @@ fn main() -> Result<(), String> {
             // Формы: X=[R,D], W=[D,K], G=[R,K]; результаты [R,D], [D,K], [K].
             // R — размер первого измерения: для Dense это N картинок, для im2col — N*out² окон.
             // Результат — (градиент по входу, градиент весов, градиент смещений).
-            let dense_backward =
-                |input: &Vec<ExampleFeatures>,
-                 weights: &Vec<InputFeatureWeights>,
-                 gradient: &Vec<ExampleFeatures>|
-                 -> (Vec<ExampleFeatures>, Vec<InputFeatureWeights>, Vec<f32>) {
-                    let mut input_gradient: Vec<ExampleFeatures> = vec![
-                        ExampleFeatures {
-                            features: vec![0.0; weights.len()]
-                        };
-                        input.len()
-                    ];
-                    let mut weight_gradient: Vec<InputFeatureWeights> = vec![
-                        InputFeatureWeights {
-                            output_neurons: vec![0.0; weights[0].output_neurons.len()]
-                        };
-                        weights.len()
-                    ];
-                    let mut bias_gradient: Vec<f32> = vec![0.0; weights[0].output_neurons.len()];
-                    // Типы переменных: input_index: usize.
-                    for input_index in 0..input.len() {
-                        // Типы переменных: weights_index: usize.
-                        for weights_index in 0..weights.len() {
-                            // Типы переменных: output_neurons_index: usize.
-                            for output_neurons_index in
-                                0..weights[weights_index].output_neurons.len()
-                            {
-                                input_gradient[input_index].features[weights_index] += gradient
-                                    [input_index]
-                                    .features[output_neurons_index]
-                                    * weights[weights_index].output_neurons[output_neurons_index];
-                                weight_gradient[weights_index].output_neurons
-                                    [output_neurons_index] += input[input_index].features
-                                    [weights_index]
-                                    * gradient[input_index].features[output_neurons_index];
-                            }
-                        }
-                        // Типы переменных: biases_index: usize.
-                        for biases_index in 0..bias_gradient.len() {
-                            bias_gradient[biases_index] +=
-                                gradient[input_index].features[biases_index];
+            let dense_backward = |input: &Vec<ExampleFeatures>,
+                                  weights: &Vec<InputFeatureWeights>,
+                                  gradient: &Vec<ExampleFeatures>|
+             -> (Vec<ExampleFeatures>, Vec<InputFeatureWeights>, Vec<f32>) {
+                let mut input_gradient: Vec<ExampleFeatures> = vec![
+                    ExampleFeatures {
+                        features: vec![0.0; weights.len()]
+                    };
+                    input.len()
+                ];
+                let mut weight_gradient: Vec<InputFeatureWeights> = vec![
+                    InputFeatureWeights {
+                        output_neurons: vec![0.0; weights[0].output_neurons.len()]
+                    };
+                    weights.len()
+                ];
+                let mut bias_gradient: Vec<f32> = vec![0.0; weights[0].output_neurons.len()];
+                // Типы переменных: input_index: usize.
+                for input_index in 0..input.len() {
+                    // Типы переменных: weights_index: usize.
+                    for weights_index in 0..weights.len() {
+                        // Типы переменных: output_neurons_index: usize.
+                        for output_neurons_index in 0..weights[weights_index].output_neurons.len() {
+                            input_gradient[input_index].features[weights_index] +=
+                                gradient[input_index].features[output_neurons_index] * weights[weights_index].output_neurons[output_neurons_index];
+                            weight_gradient[weights_index].output_neurons[output_neurons_index] +=
+                                input[input_index].features[weights_index] * gradient[input_index].features[output_neurons_index];
                         }
                     }
-                    (input_gradient, weight_gradient, bias_gradient)
-                };
+                    // Типы переменных: biases_index: usize.
+                    for biases_index in 0..bias_gradient.len() {
+                        bias_gradient[biases_index] += gradient[input_index].features[biases_index];
+                    }
+                }
+                (input_gradient, weight_gradient, bias_gradient)
+            };
             // Производная ReLU равна 1 для положительного входа и 0 для отрицательного.
             // В нуле здесь выбираем 0. Положительность сохранённого выхода ReLU даёт эту маску:
             // пропускаем G там, где нейрон был активен, и обнуляем в остальных координатах.
-            let relu_backward = |activated: &Vec<ExampleFeatures>,
-                                 gradient: &Vec<ExampleFeatures>|
-             -> Vec<ExampleFeatures> {
+            let relu_backward = |activated: &Vec<ExampleFeatures>, gradient: &Vec<ExampleFeatures>| -> Vec<ExampleFeatures> {
                 assert_eq!(activated.len(), gradient.len());
                 let mut result: Vec<ExampleFeatures> = gradient.clone();
                 // Типы переменных: examples_index: usize.
                 for examples_index in 0..activated.len() {
-                    assert_eq!(
-                        activated[examples_index].features.len(),
-                        gradient[examples_index].features.len()
-                    );
+                    assert_eq!(activated[examples_index].features.len(), gradient[examples_index].features.len());
                     // Типы переменных: features_index: usize.
                     for features_index in 0..activated[examples_index].features.len() {
                         if activated[examples_index].features[features_index] <= 0.0 {
@@ -580,124 +519,95 @@ fn main() -> Result<(), String> {
             // Обратный проход свёртки: используем те же окна window_features и СТАРЫЕ веса фильтров.
             // Сначала возвращаем G к форме [N*out², outputs], затем обычный Dense backward
             // даёт производные по окнам, общим весам фильтров и смещениям.
-            let conv_backward =
-                |window_features: &Vec<ExampleFeatures>,
-                 layer: &Layer,
-                 gradient: &Vec<ExampleFeatures>,
-                 channels: usize,
-                 side: usize,
-                 kernel: usize|
-                 -> (Vec<ExampleFeatures>, Vec<InputFeatureWeights>, Vec<f32>) {
-                    // Количество положений окна по одной оси. Для входа 28 и окна 5: 28-5+1=24.
-                    // Крайние положения учитывают только окна, целиком помещающиеся внутри картинки.
-                    let out: usize = side - kernel + 1;
-                    // Всего пространственных положений окна на одной картинке: out².
-                    // Число каналов считаем отдельно — в каждом положении есть ответы всех фильтров.
-                    let positions: usize = out * out;
-                    // По одному смещению на фильтр: длина b равна числу выходных каналов.
-                    // Например, первый слой имеет 8 разных обучаемых фильтров.
-                    let outputs: usize = layer.biases.len();
-                    // После перепаковки градиентов window_gradients используется только для чтения.
-                    let window_gradients: Vec<ExampleFeatures> = {
-                        // Перепаковываем G из [N,outputs*out²] в [N*out²,outputs] для dense_backward.
-                        let mut window_gradients: Vec<ExampleFeatures> = vec![
-                            ExampleFeatures {
-                                features: vec![0.0; outputs]
-                            };
-                            gradient.len()
-                                * positions
-                        ];
-                        // Типы переменных: examples_index: usize.
-                        for examples_index in 0..gradient.len() {
-                            // Типы переменных: positions_index: usize.
-                            for positions_index in 0..positions {
-                                // Типы переменных: filters_index: usize.
-                                for filters_index in 0..outputs {
-                                    window_gradients
-                                        [examples_index * positions + positions_index]
-                                        .features[filters_index] = gradient[examples_index]
-                                        .features[filters_index * positions + positions_index];
-                                }
-                            }
-                        }
-                        window_gradients
-                    };
-                    // dW и db суммируют вклад всех позиций: фильтры были общими для каждого окна.
-                    // dc — производная по каждому элементу каждого окна; это ещё не dL по исходной карте.
-                    let (dc, dw, db): (Vec<ExampleFeatures>, Vec<InputFeatureWeights>, Vec<f32>) =
-                        dense_backward(window_features, &layer.weights, &window_gradients);
-                    // dx хранит производные по исходному входу свёртки. Начинаем с нулей
-                    // и суммируем вклады перекрывающихся окон в каждую координату.
-                    let mut dx: Vec<ExampleFeatures> = vec![
-                        ExampleFeatures {
-                            features: vec![0.0; channels * side * side]
-                        };
-                        gradient.len()
-                    ];
+            let conv_backward = |window_features: &Vec<ExampleFeatures>,
+                                 layer: &Layer,
+                                 gradient: &Vec<ExampleFeatures>,
+                                 channels: usize,
+                                 side: usize,
+                                 kernel: usize|
+             -> (Vec<ExampleFeatures>, Vec<InputFeatureWeights>, Vec<f32>) {
+                // Количество положений окна по одной оси. Для входа 28 и окна 5: 28-5+1=24.
+                // Крайние положения учитывают только окна, целиком помещающиеся внутри картинки.
+                let out: usize = side - kernel + 1;
+                // Всего пространственных положений окна на одной картинке: out².
+                // Число каналов считаем отдельно — в каждом положении есть ответы всех фильтров.
+                let positions: usize = out * out;
+                // По одному смещению на фильтр: длина b равна числу выходных каналов.
+                // Например, первый слой имеет 8 разных обучаемых фильтров.
+                let outputs: usize = layer.biases.len();
+                // После перепаковки градиентов window_gradients используется только для чтения.
+                let window_gradients: Vec<ExampleFeatures> = {
+                    // Перепаковываем G из [N,outputs*out²] в [N*out²,outputs] для dense_backward.
+                    let mut window_gradients: Vec<ExampleFeatures> = vec![ExampleFeatures { features: vec![0.0; outputs] }; gradient.len() * positions];
                     // Типы переменных: examples_index: usize.
                     for examples_index in 0..gradient.len() {
-                        // Типы переменных: output_first_dimension_index: usize.
-                        for output_first_dimension_index in 0..out {
-                            // Типы переменных: output_second_dimension_index: usize.
-                            for output_second_dimension_index in 0..out {
-                                // examples_index выбирает картинку; output_first_dimension_index,output_second_dimension_index — положение окна. Это индекс окна в первом измерении im2col:
-                                // сначала все положения картинки 0, затем картинки 1 и так далее.
-                                let windows_index: usize = examples_index * positions
-                                    + output_first_dimension_index * out
-                                    + output_second_dimension_index;
-                                // Типы переменных: channels_index: usize.
-                                for channels_index in 0..channels {
-                                    // Типы переменных: kernel_first_dimension_index: usize.
-                                    for kernel_first_dimension_index in 0..kernel {
-                                        // Типы переменных: kernel_second_dimension_index: usize.
-                                        for kernel_second_dimension_index in 0..kernel {
-                                            // Один исходный пиксель участвовал во многих окнах. Его общая производная —
-                                            // СУММА их вкладов. Присваивание вместо += потеряло бы часть градиента.
-                                            dx[examples_index].features[(channels_index * side
-                                                + output_first_dimension_index
-                                                + kernel_first_dimension_index)
-                                                * side
-                                                + output_second_dimension_index
-                                                + kernel_second_dimension_index] += dc
-                                                [windows_index]
-                                                .features[(channels_index * kernel
-                                                + kernel_first_dimension_index)
-                                                * kernel
-                                                + kernel_second_dimension_index];
-                                        }
+                        // Типы переменных: positions_index: usize.
+                        for positions_index in 0..positions {
+                            // Типы переменных: filters_index: usize.
+                            for filters_index in 0..outputs {
+                                window_gradients[examples_index * positions + positions_index].features[filters_index] =
+                                    gradient[examples_index].features[filters_index * positions + positions_index];
+                            }
+                        }
+                    }
+                    window_gradients
+                };
+                // dW и db суммируют вклад всех позиций: фильтры были общими для каждого окна.
+                // dc — производная по каждому элементу каждого окна; это ещё не dL по исходной карте.
+                let (dc, dw, db): (Vec<ExampleFeatures>, Vec<InputFeatureWeights>, Vec<f32>) =
+                    dense_backward(window_features, &layer.weights, &window_gradients);
+                // dx хранит производные по исходному входу свёртки. Начинаем с нулей
+                // и суммируем вклады перекрывающихся окон в каждую координату.
+                let mut dx: Vec<ExampleFeatures> = vec![
+                    ExampleFeatures {
+                        features: vec![0.0; channels * side * side]
+                    };
+                    gradient.len()
+                ];
+                // Типы переменных: examples_index: usize.
+                for examples_index in 0..gradient.len() {
+                    // Типы переменных: output_first_dimension_index: usize.
+                    for output_first_dimension_index in 0..out {
+                        // Типы переменных: output_second_dimension_index: usize.
+                        for output_second_dimension_index in 0..out {
+                            // examples_index выбирает картинку; output_first_dimension_index,output_second_dimension_index — положение окна. Это индекс окна в первом измерении im2col:
+                            // сначала все положения картинки 0, затем картинки 1 и так далее.
+                            let windows_index: usize = examples_index * positions + output_first_dimension_index * out + output_second_dimension_index;
+                            // Типы переменных: channels_index: usize.
+                            for channels_index in 0..channels {
+                                // Типы переменных: kernel_first_dimension_index: usize.
+                                for kernel_first_dimension_index in 0..kernel {
+                                    // Типы переменных: kernel_second_dimension_index: usize.
+                                    for kernel_second_dimension_index in 0..kernel {
+                                        // Один исходный пиксель участвовал во многих окнах. Его общая производная —
+                                        // СУММА их вкладов. Присваивание вместо += потеряло бы часть градиента.
+                                        dx[examples_index].features[(channels_index * side + output_first_dimension_index + kernel_first_dimension_index)
+                                            * side
+                                            + output_second_dimension_index
+                                            + kernel_second_dimension_index] += dc[windows_index].features
+                                            [(channels_index * kernel + kernel_first_dimension_index) * kernel + kernel_second_dimension_index];
                                     }
                                 }
                             }
                         }
                     }
-                    (dx, dw, db)
-                };
+                }
+                (dx, dw, db)
+            };
             // Pooling возвращает градиент только в позицию выбранного максимума.
             // Другие три входа окна не повлияли на выход локально и получают нулевой градиент.
-            let pool_backward = |indices: &Vec<PoolingChoices>,
-                                 width: usize,
-                                 gradient: &Vec<ExampleFeatures>|
-             -> Vec<ExampleFeatures> {
+            let pool_backward = |indices: &Vec<PoolingChoices>, width: usize, gradient: &Vec<ExampleFeatures>| -> Vec<ExampleFeatures> {
                 assert_eq!(indices.len(), gradient.len());
-                let mut input: Vec<ExampleFeatures> = vec![
-                    ExampleFeatures {
-                        features: vec![0.0; width]
-                    };
-                    gradient.len()
-                ];
+                let mut input: Vec<ExampleFeatures> = vec![ExampleFeatures { features: vec![0.0; width] }; gradient.len()];
                 // Типы переменных: examples_index: usize, p: usize, g: f32.
                 for examples_index in 0..gradient.len() {
-                    assert_eq!(
-                        indices[examples_index].input_feature_by_output.len(),
-                        gradient[examples_index].features.len()
-                    );
+                    assert_eq!(indices[examples_index].input_feature_by_output.len(), gradient[examples_index].features.len());
                     // Типы переменных: features_index: usize.
                     for features_index in 0..gradient[examples_index].features.len() {
                         let g: f32 = gradient[examples_index].features[features_index];
                         // Сохранённый индекс маршрутизирует производную обратно к нужному пикселю.
                         // Это не обучение индексов: веса учатся в соседних Conv и Dense.
-                        input[examples_index].features
-                            [indices[examples_index].input_feature_by_output[features_index]] += g;
+                        input[examples_index].features[indices[examples_index].input_feature_by_output[features_index]] += g;
                     }
                 }
                 input
@@ -718,8 +628,7 @@ fn main() -> Result<(), String> {
             let shuffle = |items: &mut [usize], state: &mut u64| -> () {
                 // Типы переменных: items_index: usize.
                 for items_index in (1..items.len()).rev() {
-                    let random_items_index: usize =
-                        (next_random(state) % (items_index as u64 + 1)) as usize;
+                    let random_items_index: usize = (next_random(state) % (items_index as u64 + 1)) as usize;
                     items.swap(items_index, random_items_index);
                 }
             };
@@ -780,12 +689,10 @@ fn main() -> Result<(), String> {
                             for first_dimension_index in 0..first_dimension_length {
                                 // Типы переменных: second_dimension_index: usize.
                                 for second_dimension_index in 0..second_dimension_length {
-                                    values[first_dimension_index].output_neurons
-                                        [second_dimension_index] = {
+                                    values[first_dimension_index].output_neurons[second_dimension_index] = {
                                         // Старшие 24 бита превращаем в f32 в [0,1); 2*uniform-1 даёт [-1,1).
                                         // Умножение на bound задаёт нужный диапазон начальных весов.
-                                        let uniform: f32 =
-                                            (next_random(state) >> 40) as f32 / 16777216.0;
+                                        let uniform: f32 = (next_random(state) >> 40) as f32 / 16777216.0;
                                         (2.0 * uniform - 1.0) * bound
                                     };
                                 }
@@ -832,13 +739,9 @@ fn main() -> Result<(), String> {
             };
             // Оцениваем ещё не обученную сеть: это точка отсчёта для сравнения.
             let initial_loss: f32 = {
-                let initial: (f32, f32, [[usize; 10]; 10]) =
-                    evaluate(&layers, &validation_images, &validation, batch_size);
+                let initial: (f32, f32, [[usize; 10]; 10]) = evaluate(&layers, &validation_images, &validation, batch_size);
 
-                println!(
-                    "epoch=0 validation_loss={:.5} validation_accuracy={:.4}",
-                    initial.0, initial.1
-                );
+                println!("epoch=0 validation_loss={:.5} validation_accuracy={:.4}", initial.0, initial.1);
                 initial.0
             };
             // Всё изменяемое состояние обучения живёт только в этом блоке эпох.
@@ -874,35 +777,20 @@ fn main() -> Result<(), String> {
                             // Наружу из этого блока выходят только ошибка batch и градиенты параметров;
                             // активации, окна свёрток и промежуточные производные остаются внутри.
                             let (loss, gradients): (f32, Vec<Layer>) = {
-                                let (input, labels): (Vec<ExampleFeatures>, Vec<Digit>) =
-                                    batch(&train_images, examples);
+                                let (input, labels): (Vec<ExampleFeatures>, Vec<Digit>) = batch(&train_images, examples);
                                 let forward_values: ForwardPass = forward(&layers, &input);
                                 // Получаем среднюю ошибку batch и dL/dscores — начало обратного прохода.
                                 // Ошибка должна быть конечной; NaN/∞ означают, что численный расчёт нарушился.
-                                let (loss, gradient): (f32, Vec<ExampleFeatures>) =
-                                    cross_entropy(&forward_values.digit_scores, &labels);
+                                let (loss, gradient): (f32, Vec<ExampleFeatures>) = cross_entropy(&forward_values.digit_scores, &labels);
                                 if !loss.is_finite() {
-                                    return Err(
-                                        "Ошибка обучения не конечна; уменьши learning-rate".into(),
-                                    );
+                                    return Err("Ошибка обучения не конечна; уменьши learning-rate".into());
                                 }
                                 // Выходной Dense: ow/ob — градиенты W и b; gradient возвращается к hidden.
-                                let (gradient, ow, ob): (
-                                    Vec<ExampleFeatures>,
-                                    Vec<InputFeatureWeights>,
-                                    Vec<f32>,
-                                ) = dense_backward(
-                                    &forward_values.hidden_neurons,
-                                    &layers[3].weights,
-                                    &gradient,
-                                );
+                                let (gradient, ow, ob): (Vec<ExampleFeatures>, Vec<InputFeatureWeights>, Vec<f32>) =
+                                    dense_backward(&forward_values.hidden_neurons, &layers[3].weights, &gradient);
                                 // Через ReLU скрытого слоя возвращаемся к Dense [400,64].
                                 // hw/hb — градиенты его весов и смещений; gradient по pool2 имеет форму [N,400].
-                                let (gradient, hw, hb): (
-                                    Vec<ExampleFeatures>,
-                                    Vec<InputFeatureWeights>,
-                                    Vec<f32>,
-                                ) = dense_backward(
+                                let (gradient, hw, hb): (Vec<ExampleFeatures>, Vec<InputFeatureWeights>, Vec<f32>) = dense_backward(
                                     &forward_values.second_pool,
                                     &layers[2].weights,
                                     &relu_backward(&forward_values.hidden_neurons, &gradient),
@@ -916,11 +804,7 @@ fn main() -> Result<(), String> {
                                 );
                                 // Второй Conv: через ReLU считаем sw/sb — градиенты весов и смещений, а также gradient по pool1.
                                 // Возвращённая производная имеет форму [N,1152]. Нужны forward_values.second_windows и старые W.
-                                let (gradient, sw, sb): (
-                                    Vec<ExampleFeatures>,
-                                    Vec<InputFeatureWeights>,
-                                    Vec<f32>,
-                                ) = conv_backward(
+                                let (gradient, sw, sb): (Vec<ExampleFeatures>, Vec<InputFeatureWeights>, Vec<f32>) = conv_backward(
                                     &forward_values.second_windows,
                                     &layers[1],
                                     &relu_backward(&forward_values.second_convolution, &gradient),
@@ -930,18 +814,11 @@ fn main() -> Result<(), String> {
                                 );
                                 // Обратный проход первого pooling: [N,1152] -> [N,4608]. Возвращаем вклад
                                 // только выбранным максимумам первой свёртки.
-                                let gradient: Vec<ExampleFeatures> = pool_backward(
-                                    &forward_values.first_pool_routes,
-                                    forward_values.first_convolution[0].features.len(),
-                                    &gradient,
-                                );
+                                let gradient: Vec<ExampleFeatures> =
+                                    pool_backward(&forward_values.first_pool_routes, forward_values.first_convolution[0].features.len(), &gradient);
                                 // Первый Conv: через его ReLU получаем fw/fb — градиенты весов и смещений. Производные по пикселям
                                 // не используем: учим фильтры, а не изменяем исходные PNG.
-                                let (_, fw, fb): (
-                                    Vec<ExampleFeatures>,
-                                    Vec<InputFeatureWeights>,
-                                    Vec<f32>,
-                                ) = conv_backward(
+                                let (_, fw, fb): (Vec<ExampleFeatures>, Vec<InputFeatureWeights>, Vec<f32>) = conv_backward(
                                     &forward_values.first_windows,
                                     &layers[0],
                                     &relu_backward(&forward_values.first_convolution, &gradient),
@@ -952,22 +829,10 @@ fn main() -> Result<(), String> {
                                 // Возвращаем градиенты четырёх слоёв в прямом порядке layers:
                                 // Conv1, Conv2, Dense64, Dense10. Пока всё считалось, ни один вес не менялся.
                                 let gradients: Vec<Layer> = vec![
-                                    Layer {
-                                        weights: fw,
-                                        biases: fb,
-                                    },
-                                    Layer {
-                                        weights: sw,
-                                        biases: sb,
-                                    },
-                                    Layer {
-                                        weights: hw,
-                                        biases: hb,
-                                    },
-                                    Layer {
-                                        weights: ow,
-                                        biases: ob,
-                                    },
+                                    Layer { weights: fw, biases: fb },
+                                    Layer { weights: sw, biases: sb },
+                                    Layer { weights: hw, biases: hb },
+                                    Layer { weights: ow, biases: ob },
                                 ];
 
                                 (loss, gradients)
@@ -988,34 +853,25 @@ fn main() -> Result<(), String> {
                                     for (((parameter, m), v), &g) in layers[layers_index]
                                         .weights
                                         .iter_mut()
-                                        .flat_map(|input_feature: &mut InputFeatureWeights| {
-                                            input_feature.output_neurons.iter_mut()
-                                        })
+                                        .flat_map(|input_feature: &mut InputFeatureWeights| input_feature.output_neurons.iter_mut())
                                         .zip(
                                             first_moments[layers_index]
                                                 .weights
                                                 .iter_mut()
-                                                .flat_map(
-                                                    |input_feature: &mut InputFeatureWeights| {
-                                                        input_feature.output_neurons.iter_mut()
-                                                    },
-                                                ),
+                                                .flat_map(|input_feature: &mut InputFeatureWeights| input_feature.output_neurons.iter_mut()),
                                         )
                                         .zip(
                                             second_moments[layers_index]
                                                 .weights
                                                 .iter_mut()
-                                                .flat_map(
-                                                    |input_feature: &mut InputFeatureWeights| {
-                                                        input_feature.output_neurons.iter_mut()
-                                                    },
-                                                ),
+                                                .flat_map(|input_feature: &mut InputFeatureWeights| input_feature.output_neurons.iter_mut()),
                                         )
-                                        .zip(gradients[layers_index].weights.iter().flat_map(
-                                            |input_feature: &InputFeatureWeights| {
-                                                input_feature.output_neurons.iter()
-                                            },
-                                        ))
+                                        .zip(
+                                            gradients[layers_index]
+                                                .weights
+                                                .iter()
+                                                .flat_map(|input_feature: &InputFeatureWeights| input_feature.output_neurons.iter()),
+                                        )
                                     {
                                         // m хранит сглаженный градиент, включая его знак: 90% прежнего + 10% нового.
                                         // v сглаживает квадрат градиента: 99.9% прежнего + 0.1% нового квадрата.
@@ -1024,8 +880,7 @@ fn main() -> Result<(), String> {
                                         // Adam: parameter -= learning_rate * m_hat / (sqrt(v_hat)+epsilon).
                                         // Вычитаем направление градиента, чтобы уменьшать ошибку; большой накопленный
                                         // масштаб градиента уменьшает относительный шаг. epsilon=1e-8 защищает от деления на 0.
-                                        *parameter -= learning_rate * (*m / correction1)
-                                            / ((*v / correction2).sqrt() + 1e-8);
+                                        *parameter -= learning_rate * (*m / correction1) / ((*v / correction2).sqrt() + 1e-8);
                                     }
                                     // Та же формула Adam для смещений b (поле biases слоя).
                                     // Типы переменных: parameter: &mut f32, m: &mut f32, v: &mut f32, g: f32.
@@ -1039,8 +894,7 @@ fn main() -> Result<(), String> {
                                         *m = 0.9 * *m + 0.1 * g;
                                         *v = 0.999 * *v + 0.001 * g * g;
 
-                                        *parameter -= learning_rate * (*m / correction1)
-                                            / ((*v / correction2).sqrt() + 1e-8);
+                                        *parameter -= learning_rate * (*m / correction1) / ((*v / correction2).sqrt() + 1e-8);
                                     }
                                 }
                             }
@@ -1052,8 +906,7 @@ fn main() -> Result<(), String> {
                     };
                     // Validation — отложенные картинки: они помогают выбрать эпоху, но не меняют веса.
                     // Падающая train loss при растущей validation loss может указывать на переобучение.
-                    let metrics: (f32, f32, [[usize; 10]; 10]) =
-                        evaluate(&layers, &validation_images, &validation, batch_size);
+                    let metrics: (f32, f32, [[usize; 10]; 10]) = evaluate(&layers, &validation_images, &validation, batch_size);
                     if !metrics.0.is_finite() {
                         return Err("Validation loss не конечна".into());
                     }
@@ -1084,8 +937,7 @@ fn main() -> Result<(), String> {
             let test_indices: Vec<usize> = (0..test.len()).collect();
             // Итоговый отчёт на официальном test: используем выбранную по validation копию best.
             // По test не выбираем веса, число эпох или скорость обучения.
-            let metrics: (f32, f32, [[usize; 10]; 10]) =
-                evaluate(&best, &test, &test_indices, batch_size);
+            let metrics: (f32, f32, [[usize; 10]; 10]) = evaluate(&best, &test, &test_indices, batch_size);
             println!(
                 "selected_epoch={best_epoch}; test={} loss={:.5} accuracy={:.4} elapsed={:.1}s",
                 test.len(),

@@ -18,13 +18,7 @@ pub fn calc_causal_filter_output_by_summing_weighted_current_and_spaced_past_val
     Ok(input_signal
         .iter()
         .enumerate()
-        .map(|(index, &current)| {
-            weight_current * current
-                + weight_previous
-                    * index
-                        .checked_sub(filter_spacing)
-                        .map_or(0.0, |past| input_signal[past])
-        })
+        .map(|(index, &current)| weight_current * current + weight_previous * index.checked_sub(filter_spacing).map_or(0.0, |past| input_signal[past]))
         .collect())
 }
 
@@ -32,24 +26,11 @@ pub fn calc_causal_filter_output_by_summing_weighted_current_and_spaced_past_val
 mod tests {
     #[test]
     fn future_does_not_change_past_outputs() {
-        let short: Vec<f64> =
-            super::calc_causal_filter_output_by_summing_weighted_current_and_spaced_past_values(
-                &[1.0, 2.0],
-                1.0,
-                2.0,
-                1,
-            )
-            .unwrap();
+        let short: Vec<f64> = super::calc_causal_filter_output_by_summing_weighted_current_and_spaced_past_values(&[1.0, 2.0], 1.0, 2.0, 1).unwrap();
 
         assert_eq!(
             short,
-            super::calc_causal_filter_output_by_summing_weighted_current_and_spaced_past_values(
-                &[1.0, 2.0, 999.0],
-                1.0,
-                2.0,
-                1,
-            )
-            .unwrap()[..2]
+            super::calc_causal_filter_output_by_summing_weighted_current_and_spaced_past_values(&[1.0, 2.0, 999.0], 1.0, 2.0, 1,).unwrap()[..2]
         );
         assert_eq!(short, [1.0, 4.0]);
     }

@@ -1,6 +1,6 @@
 # 249 · Makemore, часть 3: инициализация, BatchNorm и диагностика
 
-Перенос на Rust урока Андрея Карпаты из `/home/sergey/projects/nn-zero-to-hero/lectures/makemore/makemore_part3_bn.ipynb`. Продолжает [CPU-урок 247](../l247-52-generate-names-with-makemore-mlp/README.md); между ними расположен [GPU-урок 248](../l248-53-train-makemore-mlp-with-cutile/README.md). Две модели, ручной backprop, диагностика и бонусные опыты работают на CPU, без PyTorch, Python и внешних зависимостей.
+Перенос на Rust урока Андрея Карпаты из `nn-zero-to-hero/lectures/makemore/makemore_part3_bn.ipynb`. Продолжает [CPU-урок 247](../l247-52-generate-names-with-makemore-mlp/README.md); между ними расположен [GPU-урок 248](../l248-53-train-makemore-mlp-with-cutile/README.md). Две модели, ручной backprop, диагностика и бонусные опыты работают на CPU, без PyTorch, Python и внешних зависимостей.
 
 ## Запуск
 

@@ -12,16 +12,14 @@ fn main() {
         ("умеренный разброс", &[2.0, 4.0, 6.0], 4.0),
         ("значения раздвинули", &[0.0, 4.0, 8.0], 16.0),
     ];
-    for (_description, values, expected) in cases {
-        assert_eq!(
-            calc_sample_variance_from_squared_diffs_from_mean_divided_by_count_minus_one(values)
-                .expect("для выборочной дисперсии нужны хотя бы два значения"),
-            expected
-        );
+    for (description, values, expected) in cases {
+        let actual =
+            calc_sample_variance_from_squared_diffs_from_mean_divided_by_count_minus_one(values).expect("для выборочной дисперсии нужны хотя бы два значения");
+        assert_eq!(actual, expected);
+
+        println!("{description} — выборочная дисперсия {values:?} = {actual}");
     }
-    let _: &str =
-        calc_sample_variance_from_squared_diffs_from_mean_divided_by_count_minus_one(&[4.0])
-            .expect_err("одного значения недостаточно");
+    let _: &str = calc_sample_variance_from_squared_diffs_from_mean_divided_by_count_minus_one(&[4.0]).expect_err("одного значения недостаточно");
 }
 
 // Чему учит этот урок:

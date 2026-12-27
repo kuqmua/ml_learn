@@ -1,24 +1,18 @@
 // Самопроверка для урока 100. Практическое задание находится в SELF_CHECK.md.
 // Сначала реши задачу, затем выбери верный критерий и замени None на Some(1), Some(2) или Some(3).
+#[path = "../../lesson-structure/quiz.rs"]
+mod quiz;
+
 #[test]
 #[ignore = "заполни ответ в tests/self_check.rs и запусти тест с --ignored --nocapture"]
 fn choose_correct_check_for_lesson() {
-    let _question: &str = "Вычисли центр точек [0,0], [2,0], [4,0].";
-    let _choices: [&str; 3] = [
+    let question: &str = "Вычисли центр точек [0,0], [2,0], [4,0].";
+    let choices: [&str; 3] = [
         "Сравни итоговые группы и ошибки; объясни влияние инициализации.",
         "Каждая точка отнесена к ближайшему центру, квадраты расстояний суммированы.",
         "Получается [2,0]; после добавления [10,0] центр меняется предсказуемо.",
     ];
 
     let selected_choice: Option<usize> = None;
-    let selected_choice: usize =
-        selected_choice.expect("замени None на Some(1), Some(2) или Some(3)");
-    assert!(
-        (1..=3).contains(&selected_choice),
-        "номер варианта должен быть от 1 до 3"
-    );
-    assert_eq!(
-        selected_choice, 3,
-        "вернись к примеру и проверь своё объяснение"
-    );
+    quiz::check_choice(question, choices, selected_choice, 3);
 }

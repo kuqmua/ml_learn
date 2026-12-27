@@ -7,7 +7,7 @@
 // Ошибочные строки показываем отдельно, не выдавая их за допустимую модель.
 
 fn main() {
-    for (_description, saved_model_text, should_be_valid) in [
+    for (description, saved_model_text, should_be_valid) in [
         ("допустимая модель", "2.0\n1.0\n", true),
         ("не хватает поля", "2.0\n", false),
         ("лишнее поле", "2.0\n1.0\n3.0\n", false),
@@ -19,16 +19,14 @@ fn main() {
             Err("нужно ровно два параметра")
         } else {
             match (values[0].parse::<f64>(), values[1].parse::<f64>()) {
-                (Ok(weight), Ok(constant_input_weight))
-                    if weight.is_finite() && constant_input_weight.is_finite() =>
-                {
-                    Ok((weight, constant_input_weight))
-                }
+                (Ok(weight), Ok(constant_input_weight)) if weight.is_finite() && constant_input_weight.is_finite() => Ok((weight, constant_input_weight)),
 
                 _ => Err("параметры должны быть конечными числами"),
             }
         };
         assert_eq!(parsed_model_weights.is_ok(), should_be_valid);
+
+        println!("{description} — результат чтения весов {parsed_model_weights:?}");
     }
 }
 

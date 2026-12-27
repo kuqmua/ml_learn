@@ -10,18 +10,11 @@ use lesson_float_comparison::check_f64_eq_1e_minus_12;
 
 /// Остаточная и пропускная связи: возвращаем (input + tanh(input·transform), tanh(input·transform)).
 
-fn calc_input_plus_transform_and_separate_transform_output(
-    input: f64,
-    transform: f64,
-) -> (f64, f64) {
+fn calc_input_plus_transform_and_separate_transform_output(input: f64, transform: f64) -> (f64, f64) {
     let tanh_bounded_transform_between_minus_1_and_1: f64 = calc_tanh(input * transform);
     let input_plus_transformed_value: f64 = input + tanh_bounded_transform_between_minus_1_and_1;
-    let transformed_signal_passed_to_output_without_adding_input: f64 =
-        tanh_bounded_transform_between_minus_1_and_1;
-    (
-        input_plus_transformed_value,
-        transformed_signal_passed_to_output_without_adding_input,
-    )
+    let transformed_signal_passed_to_output_without_adding_input: f64 = tanh_bounded_transform_between_minus_1_and_1;
+    (input_plus_transformed_value, transformed_signal_passed_to_output_without_adding_input)
 }
 fn main() {
     let mut state: f64 = 0.5;
@@ -30,13 +23,10 @@ fn main() {
         let (next, transformed_signal_passed_to_output_without_adding_input): (f64, f64) =
             calc_input_plus_transform_and_separate_transform_output(state, transform);
         state = next;
-        sum_of_transformed_signals_from_all_layers +=
-            transformed_signal_passed_to_output_without_adding_input;
+        sum_of_transformed_signals_from_all_layers += transformed_signal_passed_to_output_without_adding_input;
     }
-    assert!(check_f64_eq_1e_minus_12(
-        state,
-        0.5 + sum_of_transformed_signals_from_all_layers
-    ));
+    assert!(check_f64_eq_1e_minus_12(state, 0.5 + sum_of_transformed_signals_from_all_layers));
+    println!("Итоговое состояние {state}, сумма преобразований {sum_of_transformed_signals_from_all_layers}");
 }
 
 /// tanh сохраняет знак, равен 0 при нулевом входе и насыщается к −1 или 1.

@@ -113,4 +113,5 @@ fn main() {
         [27.75, 27.75, 27.75, 27.75, 52.25, 52.25, 52.25, 52.25]
     );
     assert_eq!(mean_squared_error_after_each_round, [216.0, 69.0, 32.25, 23.0625]);
+    println!("MSE по раундам {mean_squared_error_after_each_round:.4?}");
 }

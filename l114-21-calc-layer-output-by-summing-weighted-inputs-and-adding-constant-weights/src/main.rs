@@ -15,12 +15,7 @@ fn main() {
         }
     }
 
-    // Выполняем вычисления из примера.
-    let _ = weights;
-
-    println!(
-        "Вход={input:?}; веса={weights:?}; прибавки={constant_input_weights:?}; выход={output:?}"
-    );
+    println!("Вход={input:?}; веса={weights:?}; прибавки={constant_input_weights:?}; выход={output:?}");
     assert!(check_f64_eq_1e_minus_12(output[0], 1.0));
     assert!(check_f64_eq_1e_minus_12(output[1], 1.1));
 }

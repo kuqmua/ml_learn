@@ -14,11 +14,11 @@ fn main() {
         ("вдвое длиннее", [6.0, 8.0], 10.0),
         ("нулевой вектор", [0.0, 0.0], 0.0),
     ];
-    for (_description, vec, expected) in cases {
-        assert!(check_f64_eq_1e_minus_10(
-            calc_vec_len_as_square_root_of_sum_of_squared_coords(&vec),
-            expected
-        ));
+    for (description, vec, expected) in cases {
+        let actual = calc_vec_len_as_square_root_of_sum_of_squared_coords(&vec);
+        assert!(check_f64_eq_1e_minus_10(actual, expected));
+
+        println!("{description} — длина {vec:?} = {actual}");
     }
 }
 

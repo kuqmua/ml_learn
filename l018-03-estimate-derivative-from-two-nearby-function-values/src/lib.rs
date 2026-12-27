@@ -3,15 +3,8 @@
 /// Функция должна быть гладкой около x, а step — положительным и конечным.
 /// Это численная оценка: слишком большой шаг даёт погрешность приближения,
 /// слишком маленький усиливает влияние округления f64.
-pub fn estimate_derivative_from_two_nearby_function_values(
-    function: impl Fn(f64) -> f64,
-    x: f64,
-    step: f64,
-) -> f64 {
-    assert!(
-        step.is_finite() && step > 0.0,
-        "шаг должен быть положительным и конечным"
-    );
+pub fn estimate_derivative_from_two_nearby_function_values(function: impl Fn(f64) -> f64, x: f64, step: f64) -> f64 {
+    assert!(step.is_finite() && step > 0.0, "шаг должен быть положительным и конечным");
     let right_input = x + step;
     let left_input = x - step;
     let right_output = function(right_input);

@@ -10,14 +10,12 @@ fn predict_result_before_running() {
     let expected: Option<f64> = None;
     let expected = expected.expect("впиши ответ перед запуском");
     assert!(check_f64_eq_1e_minus_12(
-        calc_prediction_accuracy_as_correct_predictions_divided_by_all_predictions(
-            BinaryClassificationCounts {
-                true_poss_as_correctly_detected_pos_cases: 3,
-                false_poss_as_false_alarms_on_neg_cases: 2,
-                true_negs_as_correctly_rejected_neg_cases: 4,
-                false_negs_as_missed_pos_cases: 1,
-            },
-        )
+        calc_prediction_accuracy_as_correct_predictions_divided_by_all_predictions(BinaryClassificationCounts {
+            true_poss_as_correctly_detected_pos_cases: 3,
+            false_poss_as_false_alarms_on_neg_cases: 2,
+            true_negs_as_correctly_rejected_neg_cases: 4,
+            false_negs_as_missed_pos_cases: 1,
+        },)
         .unwrap(),
         expected
     ));

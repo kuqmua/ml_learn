@@ -10,9 +10,7 @@ fn main() {
     let before = weight * input + bias;
     let changed_weight = (weight + 0.2) * input + bias;
     let changed_bias = weight * input + bias + 0.2;
-    println!(
-        "Тот же вход={input}: исходный ответ={before}, вес +0.2 -> {changed_weight}, прибавка +0.2 -> {changed_bias}"
-    );
+    println!("Тот же вход={input}: исходный ответ={before}, вес +0.2 -> {changed_weight}, прибавка +0.2 -> {changed_bias}");
     assert!(check_f64_eq_1e_minus_12(changed_weight - before, 0.4_f64));
     assert!(check_f64_eq_1e_minus_12(changed_bias - before, 0.2_f64));
 }

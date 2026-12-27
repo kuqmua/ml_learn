@@ -4,10 +4,7 @@
 //! Ноль означает точные прогнозы. Большие промахи получают особенно большой вклад:
 //! ошибка на 2 даёт вклад 4, а ошибка на 10 — вклад 100.
 
-fn validate_equal_lens_of_targets_and_predictions(
-    targets: &[f64],
-    predictions: &[f64],
-) -> Result<(), &'static str> {
+fn validate_equal_lens_of_targets_and_predictions(targets: &[f64], predictions: &[f64]) -> Result<(), &'static str> {
     if targets.len() != predictions.len() {
         return Err("число прогнозов должно совпадать с числом ответов");
     }
@@ -19,10 +16,7 @@ fn validate_equal_lens_of_targets_and_predictions(
 
 /// Средний квадрат ошибки с проверкой числа пар.
 /// Средняя квадратичная ошибка (MSE): суммируем квадраты разностей прогноза и ответа, делим на число пар.
-pub fn calc_mean_squared_error_by_summing_squared_errors_and_dividing_by_count(
-    targets: &[f64],
-    predictions: &[f64],
-) -> Result<f64, &'static str> {
+pub fn calc_mean_squared_error_by_summing_squared_errors_and_dividing_by_count(targets: &[f64], predictions: &[f64]) -> Result<f64, &'static str> {
     validate_equal_lens_of_targets_and_predictions(targets, predictions)?;
     let mut squared_sum: f64 = 0.0;
     for targets_index in 0..targets.len() {

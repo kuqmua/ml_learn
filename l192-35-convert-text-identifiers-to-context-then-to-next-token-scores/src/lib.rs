@@ -5,9 +5,7 @@
 /// Возвращает один набор оценок для каждой позиции входной последовательности.
 use l191_35_calc_text_context_vecs_by_adding_position_and_weighted_past_context::calc_text_context_vecs_by_adding_position_and_weighted_past_context;
 
-pub fn convert_text_identifiers_to_context_then_to_next_token_scores(
-    text_unit_identifiers: &[usize],
-) -> Vec<[f64; 3]> {
+pub fn convert_text_identifiers_to_context_then_to_next_token_scores(text_unit_identifiers: &[usize]) -> Vec<[f64; 3]> {
     calc_text_context_vecs_by_adding_position_and_weighted_past_context(text_unit_identifiers)
         .into_iter()
         .map(|hidden| [hidden[0], hidden[1], (hidden[0] + hidden[1]) * 0.5])

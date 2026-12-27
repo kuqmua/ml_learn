@@ -11,11 +11,8 @@ fn main() {
         ("одинаковые оценки", &[0.5, 0.5], &[0.5, 0.5], 0.5),
         ("смешанный порядок", &[0.8, 0.2], &[0.6, 0.4], 0.5),
     ];
-    for (_description, pos_scores, neg_scores, expected) in cases {
-        assert!(
-            !pos_scores.is_empty() && !neg_scores.is_empty(),
-            "для ROC-AUC нужны оба класса"
-        );
+    for (description, pos_scores, neg_scores, expected) in cases {
+        assert!(!pos_scores.is_empty() && !neg_scores.is_empty(), "для ROC-AUC нужны оба класса");
         let mut ordered_pairs: f64 = 0.0;
         for &pos in pos_scores {
             for &neg in neg_scores {
@@ -31,6 +28,8 @@ fn main() {
         let pair_count: f64 = (pos_scores.len() * neg_scores.len()) as f64;
         let roc_auc: f64 = ordered_pairs / pair_count;
         assert_eq!(roc_auc, expected);
+
+        println!("{description} — ROC AUC = {roc_auc}");
     }
 }
 

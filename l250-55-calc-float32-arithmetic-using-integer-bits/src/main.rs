@@ -19,8 +19,8 @@ fn main() -> Result<(), &'static str> {
         Normal,
         PositiveInfinity, // +бесконечность: знак 0, порядок из единиц, дробь из нулей.
         NegativeInfinity, // −бесконечность: знак 1, порядок из единиц, дробь из нулей.
-        PositiveNan, // NaN с битом знака 0; это не положительное число.
-        NegativeNan, // NaN с битом знака 1; это не отрицательное число.
+        PositiveNan,      // NaN с битом знака 0; это не положительное число.
+        NegativeNan,      // NaN с битом знака 1; это не отрицательное число.
     }
     // В отдельных u8 можно передать 2 или 255 вместо бита, поэтому нужен TryFrom.
     impl TryFrom<(u8, [u8; 8], [u8; 23])> for Float32 {
@@ -39,13 +39,13 @@ fn main() -> Result<(), &'static str> {
     impl Float32 {
         // Собираем массивы из целых значений полей, без преобразования во float.
         fn from_integer_fields(sign: u8, exponent: u32, mantissa: u32) -> Self {
-            let exponent_bits = std::array::from_fn(|index| {
-                ((exponent / 2_u32.pow(7 - index as u32)) % 2) as u8
-            });
-            let mantissa_bits = std::array::from_fn(|index| {
-                ((mantissa / 2_u32.pow(22 - index as u32)) % 2) as u8
-            });
-            Self { sign, exponent_bits, mantissa_bits }
+            let exponent_bits = std::array::from_fn(|index| ((exponent / 2_u32.pow(7 - index as u32)) % 2) as u8);
+            let mantissa_bits = std::array::from_fn(|index| ((mantissa / 2_u32.pow(22 - index as u32)) % 2) as u8);
+            Self {
+                sign,
+                exponent_bits,
+                mantissa_bits,
+            }
         }
 
         fn add(self, other: Self) -> Self {
@@ -75,22 +75,22 @@ fn main() -> Result<(), &'static str> {
             let left_fraction = bits_as_integer(&self.mantissa_bits);
             let right_fraction = bits_as_integer(&other.mantissa_bits);
             // Порядок 255 обозначает NaN или бесконечность.
-            if (left_exponent == 255 && left_fraction != 0)
-                || (right_exponent == 255 && right_fraction != 0)
-            {
+            if (left_exponent == 255 && left_fraction != 0) || (right_exponent == 255 && right_fraction != 0) {
                 return Self::from_integer_fields(0, 255, 4_194_304); // Quiet NaN.
             }
             if left_exponent == 255 && right_exponent == 255 && self.sign != other.sign {
                 return Self::from_integer_fields(0, 255, 4_194_304); // +∞ + −∞ = NaN.
             }
-            if left_exponent == 255 { return self; }
-            if right_exponent == 255 { return other; }
+            if left_exponent == 255 {
+                return self;
+            }
+            if right_exponent == 255 {
+                return other;
+            }
             // У Normal добавляем скрытую единицу на позиции 23: 2^23 = 8388608.
             // Здесь мантисса целая: её дробная точка мысленно на 23 позиции справа.
-            let left_mantissa = u64::from(left_fraction)
-                + if left_exponent == 0 { 0 } else { 8_388_608 };
-            let right_mantissa = u64::from(right_fraction)
-                + if right_exponent == 0 { 0 } else { 8_388_608 };
+            let left_mantissa = u64::from(left_fraction) + if left_exponent == 0 { 0 } else { 8_388_608 };
+            let right_mantissa = u64::from(right_fraction) + if right_exponent == 0 { 0 } else { 8_388_608 };
             // Subnormal и Normal с полем порядка 1 имеют одну степень −126.
             let left_exponent = left_exponent.max(1);
             let right_exponent = right_exponent.max(1);
@@ -99,12 +99,11 @@ fn main() -> Result<(), &'static str> {
                 return Self::from_integer_fields(self.sign & other.sign, 0, 0);
             }
             // Ставим больший по модулю операнд первым, чтобы вычитать без отрицательных u64.
-            let (large, small, mut exponent, small_exponent, sign, small_sign) =
-                if (left_exponent, left_mantissa) >= (right_exponent, right_mantissa) {
-                    (left_mantissa, right_mantissa, left_exponent, right_exponent, self.sign, other.sign)
-                } else {
-                    (right_mantissa, left_mantissa, right_exponent, left_exponent, other.sign, self.sign)
-                };
+            let (large, small, mut exponent, small_exponent, sign, small_sign) = if (left_exponent, left_mantissa) >= (right_exponent, right_mantissa) {
+                (left_mantissa, right_mantissa, left_exponent, right_exponent, self.sign, other.sign)
+            } else {
+                (right_mantissa, left_mantissa, right_exponent, left_exponent, other.sign, self.sign)
+            };
             // Умножение на 8 оставляет три младших бита для округления.
             let large = large * 8;
             let small = divide_with_sticky(small * 8, exponent - small_exponent);
@@ -160,7 +159,8 @@ fn main() -> Result<(), &'static str> {
             let right_infinity = matches!(right, FloatClass::PositiveInfinity | FloatClass::NegativeInfinity);
             if matches!(left, FloatClass::PositiveNan | FloatClass::NegativeNan)
                 || matches!(right, FloatClass::PositiveNan | FloatClass::NegativeNan)
-                || (left_zero && right_infinity) || (left_infinity && right_zero)
+                || (left_zero && right_infinity)
+                || (left_infinity && right_zero)
             {
                 return Self::from_integer_fields(0, 255, 4_194_304);
             }
@@ -175,8 +175,7 @@ fn main() -> Result<(), &'static str> {
             // Каждая целая мантисса содержит 23 дробных разряда.
             // (A × 2^(ea−23)) × (B × 2^(eb−23)) = (A×B) × 2^(ea+eb−46).
             // Произведение двух 24-битных чисел помещается в u64 без потерь.
-            Self::round_integer_result(sign, left_mantissa * right_mantissa,
-                left_exponent + right_exponent - 46)
+            Self::round_integer_result(sign, left_mantissa * right_mantissa, left_exponent + right_exponent - 46)
         }
 
         fn div(self, other: Self) -> Self {
@@ -189,7 +188,8 @@ fn main() -> Result<(), &'static str> {
             let right_infinity = matches!(right, FloatClass::PositiveInfinity | FloatClass::NegativeInfinity);
             if matches!(left, FloatClass::PositiveNan | FloatClass::NegativeNan)
                 || matches!(right, FloatClass::PositiveNan | FloatClass::NegativeNan)
-                || (left_zero && right_zero) || (left_infinity && right_infinity)
+                || (left_zero && right_zero)
+                || (left_infinity && right_infinity)
             {
                 return Self::from_integer_fields(0, 255, 4_194_304);
             }
@@ -208,8 +208,7 @@ fn main() -> Result<(), &'static str> {
             // Ненулевой остаток отмечаем младшим битом (sticky).
             // Этот бит будет отброшен при округлении, но повлияет на его направление.
             let quotient = if remainder != 0 { quotient | 1 } else { quotient };
-            Self::round_integer_result(sign, quotient,
-                numerator_exponent - denominator_exponent - 32)
+            Self::round_integer_result(sign, quotient, numerator_exponent - denominator_exponent - 32)
         }
 
         // Для конечного ненулевого числа: модуль = mantissa × 2^(exponent−23).
@@ -274,8 +273,7 @@ fn main() -> Result<(), &'static str> {
             if exponent > 127 {
                 return Self::from_integer_fields(sign, 255, 0);
             }
-            Self::from_integer_fields(sign, (exponent + 127) as u32,
-                (mantissa - 8_388_608) as u32)
+            Self::from_integer_fields(sign, (exponent + 127) as u32, (mantissa - 8_388_608) as u32)
         }
 
         fn classify(&self) -> FloatClass {
@@ -283,12 +281,30 @@ fn main() -> Result<(), &'static str> {
             let exponent_is_all_ones = self.exponent_bits == [1; 8];
             let mantissa_is_zero = self.mantissa_bits == [0; 23];
             match (exponent_is_zero, exponent_is_all_ones, mantissa_is_zero) {
-                (true, _, true) => if self.sign == 0 { FloatClass::PositiveZero } else { FloatClass::NegativeZero },
+                (true, _, true) => {
+                    if self.sign == 0 {
+                        FloatClass::PositiveZero
+                    } else {
+                        FloatClass::NegativeZero
+                    }
+                }
                 (true, _, false) => FloatClass::Subnormal,
-                (_, true, true) => if self.sign == 0 { FloatClass::PositiveInfinity } else { FloatClass::NegativeInfinity },
-                (_, true, false) => if self.sign == 0 { FloatClass::PositiveNan } else { FloatClass::NegativeNan },
+                (_, true, true) => {
+                    if self.sign == 0 {
+                        FloatClass::PositiveInfinity
+                    } else {
+                        FloatClass::NegativeInfinity
+                    }
+                }
+                (_, true, false) => {
+                    if self.sign == 0 {
+                        FloatClass::PositiveNan
+                    } else {
+                        FloatClass::NegativeNan
+                    }
+                }
                 // Порядок от 1 до 254: не все биты нулевые и не все единичные.
-                (false, false, true) => FloatClass::Normal, // Все биты мантиссы нулевые.
+                (false, false, true) => FloatClass::Normal,  // Все биты мантиссы нулевые.
                 (false, false, false) => FloatClass::Normal, // В мантиссе есть единицы.
             }
         }
@@ -412,24 +428,34 @@ fn main() -> Result<(), &'static str> {
         // При порядке 0 или 255 действуют другие правила; они описаны в README.
     ))?;
     // Теперь из учебной структуры получаем встроенное число f32.
-    let _value: f32 = number.to_f32(); // −3.25
+    let value: f32 = number.to_f32(); // −3.25
     // −3.25 + 1.0 = −2.25.
     let one = Float32::try_from((0, [0, 1, 1, 1, 1, 1, 1, 1], [0; 23]))?;
-    let _sum = number.add(one);
-    let _difference = number.sub(one); // −3.25 − 1 = −4.25.
+    let sum = number.add(one);
+    let difference = number.sub(one); // −3.25 − 1 = −4.25.
     let two = Float32::try_from((0, [1, 0, 0, 0, 0, 0, 0, 0], [0; 23]))?;
-    let _product = number.mul(two); // −3.25 × 2 = −6.5.
-    let _quotient = number.div(two); // −3.25 / 2 = −1.625.
+    let product = number.mul(two); // −3.25 × 2 = −6.5.
+    let quotient = number.div(two); // −3.25 / 2 = −1.625.
 
     // Самое большое положительное Subnormal + минимальный положительный шаг.
     let largest_subnormal = Float32::try_from((0, [0; 8], [1; 23]))?;
-    let smallest_subnormal = Float32::try_from((
-        0,
-        [0; 8],
-        [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
-    ))?;
+    let smallest_subnormal = Float32::try_from((0, [0; 8], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1]))?;
     // Результат: порядок [0, 0, 0, 0, 0, 0, 0, 1], мантисса [0; 23].
     // classify() вернёт Normal — это самое маленькое положительное нормальное число.
-    let _smallest_normal = largest_subnormal.add(smallest_subnormal);
+    let smallest_normal = largest_subnormal.add(smallest_subnormal);
+    println!("Число {value}, биты {:032b}", value.to_bits());
+    assert_eq!(value, -3.25);
+    for (operation, result, reference) in [
+        ("+ 1", sum, value + 1.0),
+        ("− 1", difference, value - 1.0),
+        ("× 2", product, value * 2.0),
+        ("÷ 2", quotient, value / 2.0),
+    ] {
+        let actual = result.to_f32();
+        println!("{value} {operation} = {actual}");
+        assert_eq!(actual.to_bits(), reference.to_bits());
+    }
+    assert_eq!(smallest_normal.to_f32().to_bits(), f32::MIN_POSITIVE.to_bits());
+    println!("Переход от субнормального числа к нормальному → {:e}", smallest_normal.to_f32());
     Ok(())
 }

@@ -11,39 +11,19 @@ fn main() {
     let identity: [[f64; 2]; 2] = [[1.0, 0.0], [0.0, 1.0]];
     let matrix2: [[f64; 2]; 2] = [[5.0, 6.0], [7.0, 8.0]];
     for (_description, matrix_on_left, matrix_on_right, expected) in [
-        (
-            "обычный порядок",
-            matrix1,
-            matrix2,
-            [[19.0, 22.0], [43.0, 50.0]],
-        ),
-        (
-            "обратный порядок",
-            matrix2,
-            matrix1,
-            [[23.0, 34.0], [31.0, 46.0]],
-        ),
+        ("обычный порядок", matrix1, matrix2, [[19.0, 22.0], [43.0, 50.0]]),
+        ("обратный порядок", matrix2, matrix1, [[23.0, 34.0], [31.0, 46.0]]),
         ("единичная справа", matrix1, identity, matrix1),
         ("единичная слева", identity, matrix1, matrix1),
     ] {
-        assert_eq!(
-            matrix_on_left[0].len(),
-            matrix_on_right.len(),
-            "внутренние размеры матриц должны совпадать"
-        );
+        assert_eq!(matrix_on_left[0].len(), matrix_on_right.len(), "внутренние размеры матриц должны совпадать");
         let mut multiplied_matrix: [[f64; 2]; 2] = [[0.0; 2]; 2];
         for first_dimension_index in 0..matrix_on_left.len() {
             for second_dimension_index in 0..matrix_on_right[0].len() {
-                let column_values: [f64; 2] = [
-                    matrix_on_right[0][second_dimension_index],
-                    matrix_on_right[1][second_dimension_index],
-                ];
+                let column_values: [f64; 2] = [matrix_on_right[0][second_dimension_index], matrix_on_right[1][second_dimension_index]];
                 multiplied_matrix[first_dimension_index][second_dimension_index] =
-                    multiply_matching_coords_then_add_results(
-                        &matrix_on_left[first_dimension_index],
-                        &column_values,
-                    )
-                    .expect("внутренние размеры матриц должны совпадать");
+                    multiply_matching_coords_then_add_results(&matrix_on_left[first_dimension_index], &column_values)
+                        .expect("внутренние размеры матриц должны совпадать");
             }
         }
         assert_eq!(multiplied_matrix, expected);
@@ -54,10 +34,7 @@ fn main() {
     assert_ne!(incompatible_left_shape.1, incompatible_right_shape.0);
     println!(
         "Матрицы {:?} и {:?} нельзя умножить: внутренние размеры {} и {} различаются",
-        incompatible_left_shape,
-        incompatible_right_shape,
-        incompatible_left_shape.1,
-        incompatible_right_shape.0
+        incompatible_left_shape, incompatible_right_shape, incompatible_left_shape.1, incompatible_right_shape.0
     );
 }
 

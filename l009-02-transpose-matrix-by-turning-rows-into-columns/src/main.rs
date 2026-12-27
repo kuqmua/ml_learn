@@ -10,22 +10,19 @@ fn main() {
     let mut transposed: [[i32; 2]; 3] = [[0; 2]; 3];
     for first_dimension_index in 0..2 {
         for second_dimension_index in 0..3 {
-            transposed[second_dimension_index][first_dimension_index] =
-                matrix[first_dimension_index][second_dimension_index];
+            transposed[second_dimension_index][first_dimension_index] = matrix[first_dimension_index][second_dimension_index];
         }
     }
 
     let mut restored: [[i32; 3]; 2] = [[0; 3]; 2];
     for first_dimension_index in 0..transposed.len() {
         for second_dimension_index in 0..transposed[first_dimension_index].len() {
-            restored[second_dimension_index][first_dimension_index] =
-                transposed[first_dimension_index][second_dimension_index];
+            restored[second_dimension_index][first_dimension_index] = transposed[first_dimension_index][second_dimension_index];
         }
     }
     assert_eq!(restored, matrix);
 
-    // Выполняем вычисления из примера.
-    let _ = transposed;
+    println!("{matrix:?} → после транспонирования {transposed:?}");
 }
 
 // Чему учит этот урок:

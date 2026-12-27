@@ -2098,7 +2098,7 @@ version = "0.1.0"
 name = "l178-32-practice-context-mixing-input-addition-and-coord-transformation"
 version = "0.1.0"
 dependencies = [
- "l001-01-multiply-matching-coords-then-add-results",
+ "l173-31-practice-query-key-matching-and-weighted-sums-of-values",
 ]
 
 [[package]]
@@ -2237,7 +2237,7 @@ dependencies = [
 name = "l199-36-avoid-recomputing-past-context-by-reusing-saved-keys-and-values"
 version = "0.1.0"
 dependencies = [
- "l186-35-calc-softmax-probability-weights-by-exponentiating-shifted-scores-then-dividing-by-sum",
+ "l173-31-practice-query-key-matching-and-weighted-sums-of-values",
  "l187-35-calc-past-context-by-summing-current-and-past-values-weighted-by-query-key-matches",
  "lesson-float-comparison",
 ]

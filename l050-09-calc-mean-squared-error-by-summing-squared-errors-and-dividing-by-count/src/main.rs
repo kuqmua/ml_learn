@@ -15,21 +15,15 @@ fn main() {
         ("ошибка на 1", &[2.0, 5.0, 6.0], 1.0 / 3.0),
         ("ошибка на 2", &[2.0, 6.0, 6.0], 4.0 / 3.0),
     ];
-    for (_description, predictions, expected) in cases {
-        assert!(check_f64_eq_1e_minus_10(
-            calc_mean_squared_error_by_summing_squared_errors_and_dividing_by_count(
-                &targets,
-                predictions,
-            )
-            .expect("нужен непустой набор прогнозов и правильных ответов одинаковой длины"),
-            expected
-        ));
+    for (description, predictions, expected) in cases {
+        let actual = calc_mean_squared_error_by_summing_squared_errors_and_dividing_by_count(&targets, predictions)
+            .expect("нужен непустой набор прогнозов и правильных ответов одинаковой длины");
+        assert!(check_f64_eq_1e_minus_10(actual, expected));
+
+        println!("{description} — прогнозы {predictions:?}, MSE = {actual:.4}");
     }
-    let _: &str = calc_mean_squared_error_by_summing_squared_errors_and_dividing_by_count(
-        &targets,
-        &[2.0, 4.0],
-    )
-    .expect_err("ожидалась ошибка: число прогнозов и ответов различается");
+    let _: &str = calc_mean_squared_error_by_summing_squared_errors_and_dividing_by_count(&targets, &[2.0, 4.0])
+        .expect_err("ожидалась ошибка: число прогнозов и ответов различается");
 }
 
 // Чему учит этот урок:

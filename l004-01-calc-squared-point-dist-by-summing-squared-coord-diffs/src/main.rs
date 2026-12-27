@@ -10,18 +10,11 @@ fn main() {
     let point1 = [1.0, 2.0];
     let point2 = [4.0, 6.0];
 
-    assert_eq!(
-        calc_squared_point_dist_by_summing_squared_coord_diffs(&point1, &point2,).unwrap(),
-        25.0
-    );
-    assert_eq!(
-        calc_squared_point_dist_by_summing_squared_coord_diffs(&point2, &point1),
-        Ok(25.0)
-    );
-    assert_eq!(
-        calc_squared_point_dist_by_summing_squared_coord_diffs(&point1, &point1),
-        Ok(0.0)
-    );
+    let squared_distance = calc_squared_point_dist_by_summing_squared_coord_diffs(&point1, &point2).unwrap();
+    assert_eq!(squared_distance, 25.0);
+    assert_eq!(calc_squared_point_dist_by_summing_squared_coord_diffs(&point2, &point1), Ok(25.0));
+    assert_eq!(calc_squared_point_dist_by_summing_squared_coord_diffs(&point1, &point1), Ok(0.0));
+    println!("Квадрат расстояния между {point1:?} и {point2:?} = {squared_distance:?}");
 }
 
 // Чему учит этот урок:

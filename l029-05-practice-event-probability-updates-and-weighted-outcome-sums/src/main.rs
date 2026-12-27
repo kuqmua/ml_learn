@@ -44,26 +44,18 @@ fn main() {
 
             let pos_test_probability_given_disease: f64 = 0.9;
 
-            let true_pos_probability: f64 = disease_probability_before_observing_test_result
-                * pos_test_probability_given_disease;
+            let true_pos_probability: f64 = disease_probability_before_observing_test_result * pos_test_probability_given_disease;
 
             let neg_test_probability_given_no_disease: f64 = 0.95;
             true_pos_probability
-                / (true_pos_probability
-                    + (1.0 - disease_probability_before_observing_test_result)
-                        * (1.0 - neg_test_probability_given_no_disease))
+                / (true_pos_probability + (1.0 - disease_probability_before_observing_test_result) * (1.0 - neg_test_probability_given_no_disease))
         })()),
     );
-
-    // Выполняем вычисления из примера.
-    let _ = (&pos_test_count, &true_pos_count);
 
     let observed = true_pos_count as f64 / pos_test_count as f64;
     let calculated = 0.01 * 0.9 / (0.01 * 0.9 + 0.99 * 0.05);
     println!("Симуляция: {true_pos_count}/{pos_test_count}={observed:.4}; формула={calculated:.4}");
-    assert!(compare_2_floats_for_approximate_equality(
-        observed, calculated, 0.02
-    ));
+    assert!(compare_2_floats_for_approximate_equality(observed, calculated, 0.02));
 }
 
 // Чему учит этот урок:

@@ -12,6 +12,5 @@ pub fn calc_noisy_signal_by_mixing_signal_and_noise_using_square_roots_of_varian
     if !(0.0..=1.0).contains(&original_signal_variance_share) {
         return Err("доля исходного сигнала должна быть числом от 0 до 1");
     }
-    Ok(original_signal_variance_share.sqrt() * clean
-        + (1.0 - original_signal_variance_share).sqrt() * sampled_noise_value)
+    Ok(original_signal_variance_share.sqrt() * clean + (1.0 - original_signal_variance_share).sqrt() * sampled_noise_value)
 }

@@ -3,12 +3,7 @@
 use l209_39_calc_noisy_signal_by_mixing_signal_and_noise_using_square_roots_of_variance_shares::calc_noisy_signal_by_mixing_signal_and_noise_using_square_roots_of_variance_shares;
 
 fn main() {
-    let mix = |clean, noise| {
-        calc_noisy_signal_by_mixing_signal_and_noise_using_square_roots_of_variance_shares(
-            clean, noise, 0.64,
-        )
-        .unwrap()
-    };
+    let mix = |clean, noise| calc_noisy_signal_by_mixing_signal_and_noise_using_square_roots_of_variance_shares(clean, noise, 0.64).unwrap();
     let mut training = Vec::new();
     for clean in [-1.0, 0.0, 1.0] {
         for noise in [-1.0, 0.0, 1.0] {
@@ -17,11 +12,7 @@ fn main() {
     }
     let mut weight = 0.0;
     for _ in 0..200 {
-        let derivative = training
-            .iter()
-            .map(|&(noisy, noise)| 2.0 * (weight * noisy - noise) * noisy)
-            .sum::<f64>()
-            / training.len() as f64;
+        let derivative = training.iter().map(|&(noisy, noise)| 2.0 * (weight * noisy - noise) * noisy).sum::<f64>() / training.len() as f64;
         weight -= 0.1 * derivative;
     }
     // Прогноз принимает только noisy: исходный clean и правильный noise недоступны.
@@ -39,16 +30,12 @@ fn main() {
     }
     assert!(model_error < baseline_error);
     assert!(model_error > 0.0);
-    println!(
-        "Вес={weight}; ошибка на новых парах={model_error}, нулевого прогноза={baseline_error}"
-    );
+    println!("Вес={weight}; ошибка на новых парах={model_error}, нулевого прогноза={baseline_error}");
     // Один наблюдаемый вход может иметь разные объяснения: 0.8*clean + 0.6*noise.
     // Для clean=0.75, noise=-1 и clean=-0.75, noise=1 получаем около нуля.
     let input1 = mix(0.75, -1.0);
     let input2 = mix(-0.75, 1.0);
-    println!(
-        "Разный шум -1 и 1 даёт почти одинаковые входы {input1:e} и {input2:e}; точно угадать его только по входу нельзя."
-    );
+    println!("Разный шум -1 и 1 даёт почти одинаковые входы {input1:e} и {input2:e}; точно угадать его только по входу нельзя.");
 }
 
 // Чему учит этот урок:

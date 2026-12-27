@@ -8,13 +8,8 @@ pub fn calc_f1_score_as_twice_precision_times_recall_divided_by_their_sum(
     actual_pos_detection_share: Option<f64>,
 ) -> Option<f64> {
     match (correct_pos_prediction_share, actual_pos_detection_share) {
-        (Some(correct_pos_prediction_share), Some(actual_pos_detection_share))
-            if correct_pos_prediction_share + actual_pos_detection_share > 0.0 =>
-        {
-            Some(
-                2.0 * correct_pos_prediction_share * actual_pos_detection_share
-                    / (correct_pos_prediction_share + actual_pos_detection_share),
-            )
+        (Some(correct_pos_prediction_share), Some(actual_pos_detection_share)) if correct_pos_prediction_share + actual_pos_detection_share > 0.0 => {
+            Some(2.0 * correct_pos_prediction_share * actual_pos_detection_share / (correct_pos_prediction_share + actual_pos_detection_share))
         }
 
         _ => None,

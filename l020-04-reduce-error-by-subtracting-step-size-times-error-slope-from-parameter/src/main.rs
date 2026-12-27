@@ -12,9 +12,7 @@ fn main() {
         let before = loss(parameter);
         parameter -= rate * slope;
         let after = loss(parameter);
-        println!(
-            "Размер шага={rate}: параметр {initial_parameter} -> {parameter}; ошибка {before} -> {after}"
-        );
+        println!("Размер шага={rate}: параметр {initial_parameter} -> {parameter}; ошибка {before} -> {after}");
         if rate == 0.1 {
             assert!(after < before);
         }

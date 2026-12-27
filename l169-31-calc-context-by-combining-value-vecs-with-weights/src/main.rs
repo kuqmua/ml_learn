@@ -9,9 +9,6 @@ fn main() {
         weights[0] * values[0][1] + weights[1] * values[1][1],
     ];
 
-    // Выполняем вычисления из примера.
-    let _ = output;
-
     println!("Значения={values:?}; доли={weights:?}; смесь={output:?}");
     assert_eq!(output, [0.25, 1.5]);
     let only_first = [1.0 * values[0][0], 1.0 * values[0][1]];

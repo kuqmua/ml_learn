@@ -2,10 +2,7 @@
 // Эти значения задают отправную точку классификации до учёта признаков нового объекта.
 
 fn main() {
-    for targets in [
-        vec!["code", "code", "code", "ml"],
-        vec!["code", "ml", "ml", "ml"],
-    ] {
+    for targets in [vec!["code", "code", "code", "ml"], vec!["code", "ml", "ml", "ml"]] {
         let code = targets.iter().filter(|&&v| v == "code").count() as f64 / targets.len() as f64;
         let ml = 1.0 - code;
         println!("Ответы={targets:?}; P(code)={code}, P(ml)={ml}");

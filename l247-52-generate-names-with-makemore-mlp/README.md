@@ -1,6 +1,8 @@
 # 247 · Makemore, часть 2: генерация имён с помощью MLP
 
-Перенос урока Андрея Карпаты `makemore_part2_mlp.ipynb` на Rust. Исходник для сверки: `/home/sergey/projects/nn-zero-to-hero/lectures/makemore/makemore_part2_mlp.ipynb`. Урок учит предсказывать следующий символ по трём предыдущим, используя фиксированные представления букв и обучая веса двух слоёв. Для запуска нужны Rust и Cargo; все вычисления идут на CPU. Параметры, активации, градиенты и ошибка вычисляются в FP32 (`f32`); у модели одна копия параметров. `rand` и `rand_distr` используются для случайных чисел, `derive_more` — для генерации `Deref` у `NonEmptyVec<T>`, `NonEmptySlice`, а также `IntoIterator` у `NonEmptyVec<T>`.
+Перенос урока Андрея Карпаты `makemore_part2_mlp.ipynb` на Rust. Урок учит предсказывать следующий символ по трём предыдущим, используя фиксированные представления букв и обучая веса двух слоёв. Для запуска нужны Rust и Cargo; все вычисления идут на CPU. Параметры, активации, градиенты и ошибка вычисляются в FP32 (`f32`); у модели одна копия параметров. `rand` и `rand_distr` используются для случайных чисел, `derive_more` — для генерации `Deref` у `NonEmptyVec<T>`, `NonEmptySlice`, а также `IntoIterator` у `NonEmptyVec<T>`.
+
+> **Об архивных замерах.** Каталог `benchmarks/` со скриптами и исходными логами экспериментов отсутствует в репозитории. Ниже сохранены исторические результаты и названия файлов. Для прохождения урока используй команды Cargo из раздела запуска.
 
 ## Запуск
 
@@ -176,7 +178,7 @@ Loss отдельных мини-батчей колеблется, поскол
 В отдельном запуске 1000 шагов при seed 42 dev loss снизился с 42.087425 до 3.073958;
 все четыре группы обучаемых весов и смещений изменились, замороженные эмбеддинги сохранились.
 
-[Проверка прежнего режима BF16 mixed](benchmarks/applied_mixed_precision/results.txt) сохранена как исторический эксперимент: пять обучений по 125 000 шагов (seed 42–46) дали средний test loss 2.20458433454. Это не результат текущей FP32-реализации.
+Проверка прежнего режима BF16 mixed (архив `benchmarks/applied_mixed_precision/results.txt`) сохранена как исторический эксперимент: пять обучений по 125 000 шагов (seed 42–46) дали средний test loss 2.20458433454. Это не результат текущей FP32-реализации.
 
 Исторические таблицы ниже сохраняют исходные режимы точности и оценки памяти. `8 × parameters` означает FP32-параметры плюс FP32-градиенты, что соответствует текущему способу хранения.
 
@@ -242,7 +244,8 @@ train=2.18501663, dev=2.21287227, test=2.20417547. Это результат о�
 
 ```bash
 cargo test -p l247-52-generate-names-with-makemore-mlp
-python3 l247-52-generate-names-with-makemore-mlp/benchmarks/frozen_embeddings/verify_applied.py
+# Архивная команда, требуется отдельный скрипт
+# python3 l247-52-generate-names-with-makemore-mlp/benchmarks/frozen_embeddings/verify_applied.py
 ```
 
 Далее сохранена история экспериментов. Формулировки о прежних настройках
@@ -263,7 +266,7 @@ python3 l247-52-generate-names-with-makemore-mlp/benchmarks/frozen_embeddings/ve
 `StandardNormal`-инициализацию, SGD и последовательный обход мини-батчей.
 Урок 248 использует другие размеры, инициализацию и GPU-тайлы: его замеры
 не подменяют этот эксперимент. Основной код и настройки урока не меняются;
-[скрипт](benchmarks/model_sizes/run.py) создаёт временные Cargo examples,
+архивный скрипт `benchmarks/model_sizes/run.py` создаёт временные Cargo examples,
 из зафиксированного `source_snapshot.rs`, меняя только E/H и добавляя независимый
 seed инициализации и вывод метрик. `--source путь` позволяет явно выбрать другую
 версию исходника для нового эксперимента.
@@ -272,7 +275,8 @@ seed инициализации и вывод метрик. `--source путь` 
 Воспроизведение из корня workspace:
 
 ```bash
-python3 l247-52-generate-names-with-makemore-mlp/benchmarks/model_sizes/run.py
+# Архивная команда, требуется отдельный скрипт
+# python3 l247-52-generate-names-with-makemore-mlp/benchmarks/model_sizes/run.py
 ```
 
 Условия: Ryzen 7 9800X3D, профиль dev с `opt-level=3` из workspace;
@@ -291,8 +295,7 @@ NLL не более 0.02 относительно E=10/H=200 (около +2.02% 
 изолированных замеров скрипт поддерживает `--jobs 1`. Сборка, оценка loss
 и генерация исключены из времени обучения.
 
-Исходные логи, SHA-256 кода и данных, настройки и CSV:
-[benchmarks/model_sizes](benchmarks/model_sizes/).
+Исходные логи, настройки и CSV этой серии в репозиторий не включены.
 
 После первого seed основного sweep добавлена проверка границы: E=6/8 при
 H=48/64 (ещё по три seed). Варианты выбраны по dev, до итогового усреднения;
@@ -300,14 +303,16 @@ H=48/64 (ещё по три seed). Варианты выбраны по dev, д�
 Дополнительный запуск (его два процесса работали одновременно с основными):
 
 ```bash
-python3 l247-52-generate-names-with-makemore-mlp/benchmarks/model_sizes/run.py --jobs 2 --sizes 6x64 8x64 6x48 8x48 --output l247-52-generate-names-with-makemore-mlp/benchmarks/model_sizes/frontier
+# Архивная команда, требуется отдельный скрипт
+# python3 l247-52-generate-names-with-makemore-mlp/benchmarks/model_sizes/run.py --jobs 2 --sizes 6x64 8x64 6x48 8x48 --output l247-52-generate-names-with-makemore-mlp/benchmarks/model_sizes/frontier
 ```
 
 Также проверены E=10/H=64 и E=10/H=48, чтобы отделить уменьшение скрытого
 слоя от уменьшения эмбеддинга (третий запуск, один дополнительный процесс):
 
 ```bash
-python3 l247-52-generate-names-with-makemore-mlp/benchmarks/model_sizes/run.py --jobs 1 --sizes 10x64 10x48 --output l247-52-generate-names-with-makemore-mlp/benchmarks/model_sizes/hidden_only
+# Архивная команда, требуется отдельный скрипт
+# python3 l247-52-generate-names-with-makemore-mlp/benchmarks/model_sizes/run.py --jobs 1 --sizes 10x64 10x48 --output l247-52-generate-names-with-makemore-mlp/benchmarks/model_sizes/hidden_only
 ```
 
 Завершено 45 полных прогонов: 15 архитектур × 3 seed. Ни один прогон не был
@@ -383,7 +388,8 @@ learning rate, других инициализаций и ранней оста�
 выборок и расчёт сводной таблицы:
 
 ```bash
-python3 l247-52-generate-names-with-makemore-mlp/benchmarks/model_sizes/summarize.py
+# Архивная команда, требуется отдельный скрипт
+# python3 l247-52-generate-names-with-makemore-mlp/benchmarks/model_sizes/summarize.py
 ```
 
 ## Бенчмарк фиксированных эмбеддингов (24 октября 2026)
@@ -427,12 +433,13 @@ Test loss ухудшился во всех трёх парах. Фиксиров
 оставлен выделенным, поэтому уменьшение памяти **не измерялось и не заявляется**.
 Основной код урока не изменён: эмбеддинги по-прежнему обучаются.
 
-[Исходные логи, CSV, зафиксированный исходник и настройки](benchmarks/frozen_embeddings/).
+Исходные логи, CSV, зафиксированный исходник и настройки (архив `benchmarks/frozen_embeddings/`).
 Скрипт собирает временные Cargo examples из снимка исходника, затем удаляет
 временные файлы. Воспроизведение из корня workspace:
 
 ```bash
-python3 l247-52-generate-names-with-makemore-mlp/benchmarks/frozen_embeddings/run.py
+# Архивная команда, требуется отдельный скрипт
+# python3 l247-52-generate-names-with-makemore-mlp/benchmarks/frozen_embeddings/run.py
 ```
 
 ### Фиксированные эмбеддинги из regular cube: прежняя версия с тремя осями
@@ -475,11 +482,12 @@ python3 l247-52-generate-names-with-makemore-mlp/benchmarks/frozen_embeddings/ru
 другой порядок назначения символов и отдельная настройка обучения здесь
 не проверялись. Основной код по результатам этого сравнения не менялся.
 
-[Логи, CSV и настройки новой серии](benchmarks/frozen_embeddings/cube/).
+Логи, CSV и настройки новой серии (архив `benchmarks/frozen_embeddings/cube/`).
 Воспроизведение использует тот же снимок исходника, что и предыдущий опыт:
 
 ```bash
-python3 l247-52-generate-names-with-makemore-mlp/benchmarks/frozen_embeddings/run_cube.py
+# Архивная команда, требуется отдельный скрипт
+# python3 l247-52-generate-names-with-makemore-mlp/benchmarks/frozen_embeddings/run_cube.py
 ```
 
 ### Исправленный regular cube: все восемь координат
@@ -522,11 +530,12 @@ train/dev/test loss предыдущих серий. Среднее ± выбо�
 обучаемые эмбеддинги с нормальной инициализацией; исправленная функция
 включается через `USE_REGULAR_CUBE_EMBEDDINGS`.
 
-[Исходник эксперимента, логи, CSV и настройки](benchmarks/frozen_embeddings/cube_all_coordinates/).
+Исходник эксперимента, логи, CSV и настройки (архив `benchmarks/frozen_embeddings/cube_all_coordinates/`).
 Старый бенчмарк куба сохранён отдельно. Повтор нового:
 
 ```bash
-python3 l247-52-generate-names-with-makemore-mlp/benchmarks/frozen_embeddings/run_cube.py --all-coordinates
+# Архивная команда, требуется отдельный скрипт
+# python3 l247-52-generate-names-with-makemore-mlp/benchmarks/frozen_embeddings/run_cube.py --all-coordinates
 ```
 
 
@@ -628,12 +637,14 @@ python3 l247-52-generate-names-with-makemore-mlp/benchmarks/frozen_embeddings/ru
 по номерам. Настройки SGD и начальных весов отдельно не подбирались;
 все выводы относятся к одному split и этой модели 8×64.
 
-[Все логи, настройки, геометрия и сводные CSV](benchmarks/frozen_embeddings/geometry_analysis/).
+Все логи, настройки, геометрия и сводные CSV (архив `benchmarks/frozen_embeddings/geometry_analysis/`).
 Воспроизведение из корня workspace (Cargo dev с opt-level=3 для урока):
 
 ```bash
-python3 l247-52-generate-names-with-makemore-mlp/benchmarks/frozen_embeddings/analyze_geometry.py
-python3 l247-52-generate-names-with-makemore-mlp/benchmarks/frozen_embeddings/geometry_analysis/summarize.py
+# Архивная команда, требуется отдельный скрипт
+# python3 l247-52-generate-names-with-makemore-mlp/benchmarks/frozen_embeddings/analyze_geometry.py
+# Архивная команда, требуется отдельный скрипт
+# python3 l247-52-generate-names-with-makemore-mlp/benchmarks/frozen_embeddings/geometry_analysis/summarize.py
 ```
 
 
@@ -706,12 +717,14 @@ seed из трёх: нельзя утверждать, что куб выигр�
 одному split и текущим параметрам обучения; отдельной настройки скорости
 обучения и масштаба начальных весов для каждой активации не было.
 
-[Снимки исходников, логи, параметры и CSV](benchmarks/frozen_embeddings/activations/).
+Снимки исходников, логи, параметры и CSV (архив `benchmarks/frozen_embeddings/activations/`).
 Воспроизведение из корня workspace:
 
 ```bash
-python3 l247-52-generate-names-with-makemore-mlp/benchmarks/frozen_embeddings/run_activations.py
-python3 l247-52-generate-names-with-makemore-mlp/benchmarks/frozen_embeddings/activations/summarize.py
+# Архивная команда, требуется отдельный скрипт
+# python3 l247-52-generate-names-with-makemore-mlp/benchmarks/frozen_embeddings/run_activations.py
+# Архивная команда, требуется отдельный скрипт
+# python3 l247-52-generate-names-with-makemore-mlp/benchmarks/frozen_embeddings/activations/summarize.py
 ```
 
 
@@ -813,20 +826,21 @@ SHA-256 исходников, данных и логов. Пилотные ло�
 (28 × два split × две группы seed) — в `paired_comparisons.csv`.
 Основная модель урока не менялась.
 
-[Логи, сводки, проверки и параметры расширенной серии](benchmarks/frozen_embeddings/activations_20_seeds/).
+Логи, сводки, проверки и параметры расширенной серии (архив `benchmarks/frozen_embeddings/activations_20_seeds/`).
 Повтор/продолжение обучения:
 
 ```bash
-python3 l247-52-generate-names-with-makemore-mlp/benchmarks/frozen_embeddings/expand_activations.py
+# Архивная команда, требуется отдельный скрипт
+# python3 l247-52-generate-names-with-makemore-mlp/benchmarks/frozen_embeddings/expand_activations.py
 ```
 
 Для статистической сводки нужны NumPy и SciPy; точные версии записаны в
 `activations_20_seeds/requirements.txt`. Например, отдельное окружение:
 
 ```bash
-python3 -m venv /tmp/ml-learn-activation-stats
-/tmp/ml-learn-activation-stats/bin/pip install -r l247-52-generate-names-with-makemore-mlp/benchmarks/frozen_embeddings/activations_20_seeds/requirements.txt
-/tmp/ml-learn-activation-stats/bin/python l247-52-generate-names-with-makemore-mlp/benchmarks/frozen_embeddings/activations_20_seeds/summarize.py
+# python3 -m venv /tmp/ml-learn-activation-stats
+# /tmp/ml-learn-activation-stats/bin/pip install -r l247-52-generate-names-with-makemore-mlp/benchmarks/frozen_embeddings/activations_20_seeds/requirements.txt
+# /tmp/ml-learn-activation-stats/bin/python l247-52-generate-names-with-makemore-mlp/benchmarks/frozen_embeddings/activations_20_seeds/summarize.py
 ```
 
 
@@ -982,16 +996,21 @@ const LEARNING_RATE_CHANGE_STEP: usize = 100_000;
 начальных параметров; для остановок 110/125/150 тысяч это общая траектория
 с исходным обучением до 200 тысяч.
 
-[Все настройки, исходники, логи и CSV](benchmarks/frozen_embeddings/cube_reductions/).
+Все настройки, исходники, логи и CSV (архив `benchmarks/frozen_embeddings/cube_reductions/`).
 Порядок воспроизведения из корня workspace:
 
 ```bash
-python3 l247-52-generate-names-with-makemore-mlp/benchmarks/frozen_embeddings/reduce_cube.py screen
-python3 l247-52-generate-names-with-makemore-mlp/benchmarks/frozen_embeddings/reduce_cube.py refine
-python3 l247-52-generate-names-with-makemore-mlp/benchmarks/frozen_embeddings/reduce_cube.py combos
-python3 l247-52-generate-names-with-makemore-mlp/benchmarks/frozen_embeddings/reduce_cube.py stops
-python3 l247-52-generate-names-with-makemore-mlp/benchmarks/frozen_embeddings/reduce_cube.py confirm
-/tmp/ml-learn-activation-stats/bin/python l247-52-generate-names-with-makemore-mlp/benchmarks/frozen_embeddings/cube_reductions/summarize.py confirm
+# Архивная команда, требуется отдельный скрипт
+# python3 l247-52-generate-names-with-makemore-mlp/benchmarks/frozen_embeddings/reduce_cube.py screen
+# Архивная команда, требуется отдельный скрипт
+# python3 l247-52-generate-names-with-makemore-mlp/benchmarks/frozen_embeddings/reduce_cube.py refine
+# Архивная команда, требуется отдельный скрипт
+# python3 l247-52-generate-names-with-makemore-mlp/benchmarks/frozen_embeddings/reduce_cube.py combos
+# Архивная команда, требуется отдельный скрипт
+# python3 l247-52-generate-names-with-makemore-mlp/benchmarks/frozen_embeddings/reduce_cube.py stops
+# Архивная команда, требуется отдельный скрипт
+# python3 l247-52-generate-names-with-makemore-mlp/benchmarks/frozen_embeddings/reduce_cube.py confirm
+# /tmp/ml-learn-activation-stats/bin/python l247-52-generate-names-with-makemore-mlp/benchmarks/frozen_embeddings/cube_reductions/summarize.py confirm
 ```
 
 Готовые запуски подхватываются по проверенным логам. Статистическая сводка
@@ -1005,4 +1024,4 @@ python3 l247-52-generate-names-with-makemore-mlp/benchmarks/frozen_embeddings/re
 
 Удаление ln на обучающих шагах не изменило итоговые веса или метрики ни в одной из 15 пар, но устойчивого ускорения не показало. Экспериментальная замена softmax рациональной нормализацией убирает exp из обучающего прохода полностью, однако дала test NLL 2.290230 при ускорении лишь около 1.16×. Основной код урока по результатам этого сравнения не изменён.
 
-[Полные результаты, формулы, ограничения и воспроизведение](benchmarks/simplified/README.md).
+Полные результаты, формулы, ограничения и воспроизведение (архив `benchmarks/simplified/README.md`).

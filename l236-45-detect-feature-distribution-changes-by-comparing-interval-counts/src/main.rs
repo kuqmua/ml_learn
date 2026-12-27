@@ -14,13 +14,15 @@ fn main() {
         ("без сдвига", [0.2, 0.3, 0.7, 0.8], [2, 2]),
         ("сдвиг к большим значениям", [0.6, 0.7, 0.8, 0.9], [0, 4]),
     ];
-    for (_description, values, expected) in cases {
+    for (description, values, expected) in cases {
         let mut bins: [i32; 2] = [0; 2];
         for value in values {
             let index: usize = if value < 0.5 { 0 } else { 1 };
             bins[index] += 1;
         }
         assert_eq!(bins, expected);
+
+        println!("{description} — {values:?} → частоты по интервалам {bins:?}");
     }
 }
 

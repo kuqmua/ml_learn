@@ -7,17 +7,11 @@ fn main() {
     let truth = [true, false, true, false];
     let scores = [0.9, 0.6, 0.5, 0.1];
     for threshold in [0.5, 0.7] {
-        let _ = count_binary_classification_outcomes_from_targets_and_scores_at_threshold(
-            &truth, &scores, threshold,
-        )
-        .unwrap();
+        let _ = count_binary_classification_outcomes_from_targets_and_scores_at_threshold(&truth, &scores, threshold).unwrap();
     }
 
     for threshold in [0.5, 0.7] {
-        let counts = count_binary_classification_outcomes_from_targets_and_scores_at_threshold(
-            &truth, &scores, threshold,
-        )
-        .unwrap();
+        let counts = count_binary_classification_outcomes_from_targets_and_scores_at_threshold(&truth, &scores, threshold).unwrap();
         println!("Порог {threshold}: {counts:?}");
         if threshold == 0.5 {
             assert_eq!(counts.false_poss_as_false_alarms_on_neg_cases, 1);

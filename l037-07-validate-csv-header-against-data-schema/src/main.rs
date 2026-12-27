@@ -9,20 +9,16 @@
 // Зачем это нужно: Схема задаёт имена колонок и ожидаемые типы. Проверка заголовка предотвращает
 // незаметную перестановку признаков.
 
-// Точка входа: все определения и шаги примера выполняются внутри этой функции.
-
 fn main() {
     let comma_separated_values_text: &str = "feature,target\n1.5,0\n2.5,1\n";
     let mut lines: std::str::Lines<'_> = comma_separated_values_text.lines();
 
     assert_eq!(
-        lines
-            .next()
-            .expect("CSV пустой: ожидается строка заголовка"),
+        lines.next().expect("CSV пустой: ожидается строка заголовка"),
         "feature,target",
         "неверная схема CSV"
     );
-    let _: usize = lines.count();
+    println!("Заголовок соответствует схеме feature,target. Строк данных {}", lines.count());
 }
 
 // Чему учит этот урок:

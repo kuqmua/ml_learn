@@ -8,20 +8,12 @@ fn main() {
     let prior = [0.5, 0.5];
     let word1 = [0.8, 0.2];
     let word2 = [0.6, 0.4];
-    let scores = [
-        prior[0] * word1[0] * word2[0],
-        prior[1] * word1[1] * word2[1],
-    ];
+    let scores = [prior[0] * word1[0] * word2[0], prior[1] * word1[1] * word2[1]];
     let sum = scores.iter().sum::<f64>();
     let probabilities = scores.map(|s| s / sum);
-    println!(
-        "До слов: {prior:?}; произведения частот: {scores:?}; после нормализации: {probabilities:?}"
-    );
+    println!("До слов: {prior:?}; произведения частот: {scores:?}; после нормализации: {probabilities:?}");
     assert!(probabilities[0] > prior[0]);
-    assert!(check_f64_eq_1e_minus_12(
-        probabilities.iter().sum::<f64>(),
-        1.0
-    ));
+    assert!(check_f64_eq_1e_minus_12(probabilities.iter().sum::<f64>(), 1.0));
     println!("Произведение предполагает независимость слов при известном классе.");
 }
 

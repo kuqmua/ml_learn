@@ -11,9 +11,6 @@ fn main() {
         weights[1][0] * text_units[0] + weights[1][1] * text_units[1],
     ];
 
-    // Выполняем вычисления из примера.
-    let _ = context;
-
     println!("Входы={text_units:?}; строки весов={weights:?}; контексты={context:?}");
     assert!(check_f64_eq_1e_minus_12(context[0], 1.4_f64));
     assert!(check_f64_eq_1e_minus_12(context[1], 2.2_f64));

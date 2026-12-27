@@ -4,11 +4,7 @@
 
 type FunctionPath = Vec<String>;
 
-fn imports(
-    tree: &syn::UseTree,
-    prefix: FunctionPath,
-    names: &mut std::collections::BTreeMap<String, FunctionPath>,
-) {
+fn imports(tree: &syn::UseTree, prefix: FunctionPath, names: &mut std::collections::BTreeMap<String, FunctionPath>) {
     match tree {
         syn::UseTree::Path(path) => {
             let mut prefix = prefix;
@@ -59,12 +55,7 @@ impl<'ast> syn::visit::Visit<'ast> for Calls {
 
     fn visit_expr_call(&mut self, call: &'ast syn::ExprCall) {
         if let syn::Expr::Path(function) = &*call.func {
-            let mut path: Vec<_> = function
-                .path
-                .segments
-                .iter()
-                .map(|s| s.ident.to_string())
-                .collect();
+            let mut path: Vec<_> = function.path.segments.iter().map(|s| s.ident.to_string()).collect();
             if let Some(imported) = path.first().and_then(|name| self.names.get(name)) {
                 let mut resolved = imported.clone();
                 resolved.extend(path.into_iter().skip(1));
@@ -77,8 +68,7 @@ impl<'ast> syn::visit::Visit<'ast> for Calls {
 
     fn visit_macro(&mut self, mac: &'ast syn::Macro) {
         // Calls inside assert_eq! and other macros are expressions too.
-        let expressions =
-            syn::punctuated::Punctuated::<syn::Expr, syn::Token![,]>::parse_terminated;
+        let expressions = syn::punctuated::Punctuated::<syn::Expr, syn::Token![,]>::parse_terminated;
         if let Ok(expressions) = syn::parse::Parser::parse2(expressions, mac.tokens.clone()) {
             for expression in &expressions {
                 syn::visit::Visit::visit_expr(self, expression);
@@ -110,12 +100,7 @@ fn calls_in_main(source: &str) -> std::collections::BTreeSet<FunctionPath> {
     calls.paths
 }
 
-fn exported_functions(
-    items: &[syn::Item],
-    directory: &std::path::Path,
-    prefix: &[String],
-    result: &mut Vec<FunctionPath>,
-) {
+fn exported_functions(items: &[syn::Item], directory: &std::path::Path, prefix: &[String], result: &mut Vec<FunctionPath>) {
     for item in items {
         match item {
             syn::Item::Fn(function) if matches!(function.vis, syn::Visibility::Public(_)) => {
@@ -135,17 +120,13 @@ fn exported_functions(
                     } else {
                         child.join("mod.rs")
                     };
-                    let source = std::fs::read_to_string(&file)
-                        .unwrap_or_else(|error| panic!("{}: {error}", file.display()));
-                    let parsed =
-                        syn::parse_file(&source).expect("модуль должен быть корректным Rust");
+                    let source = std::fs::read_to_string(&file).unwrap_or_else(|error| panic!("{}: {error}", file.display()));
+                    let parsed = syn::parse_file(&source).expect("модуль должен быть корректным Rust");
                     exported_functions(&parsed.items, &child, &path, result);
                 }
             }
             syn::Item::Use(item) if matches!(item.vis, syn::Visibility::Public(_)) => {
-                panic!(
-                    "Учебные операции должны иметь один крейт-владелец; используйте прямую зависимость вместо pub use"
-                );
+                panic!("Учебные операции должны иметь один крейт-владелец; используйте прямую зависимость вместо pub use");
             }
             _ => {}
         }
@@ -154,9 +135,7 @@ fn exported_functions(
 
 #[test]
 fn every_public_lesson_operation_is_demonstrated_in_its_own_main() {
-    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-        .parent()
-        .unwrap();
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).parent().unwrap();
     let mut missing = Vec::new();
     let mut checked = 0;
     let mut lessons = 0;
@@ -164,6 +143,7 @@ fn every_public_lesson_operation_is_demonstrated_in_its_own_main() {
         let directory = entry.unwrap().path();
         let name = directory.file_name().unwrap().to_string_lossy();
         if !directory.is_dir()
+            || !directory.join("Cargo.toml").is_file()
             || name.len() < 5
             || name.as_bytes()[0] != b'l'
             || !name.as_bytes()[1..4].iter().all(u8::is_ascii_digit)
@@ -186,8 +166,7 @@ fn every_public_lesson_operation_is_demonstrated_in_its_own_main() {
             functions
         };
         let calls = {
-            let main = std::fs::read_to_string(source.join("main.rs"))
-                .expect("у урока должен быть main.rs");
+            let main = std::fs::read_to_string(source.join("main.rs")).unwrap_or_else(|error| panic!("{name} — отсутствует src/main.rs ({error})"));
             calls_in_main(&main)
         };
         for function in functions {
@@ -197,10 +176,7 @@ fn every_public_lesson_operation_is_demonstrated_in_its_own_main() {
             }
         }
     }
-    assert!(
-        lessons > 0 && checked > 0,
-        "проверка не должна проходить на пустом наборе уроков"
-    );
+    assert!(lessons > 0 && checked > 0, "проверка не должна проходить на пустом наборе уроков");
     assert!(
         missing.is_empty(),
         "Публичные функции без демонстрации в main своего крейта:\n{}\nВынесите самостоятельную операцию в отдельную часть с main и тестами.",
@@ -254,22 +230,10 @@ fn comments_strings_unused_helpers_and_other_crates_do_not_demonstrate_a_functio
 
 #[test]
 fn indirect_library_call_still_needs_its_own_demonstration() {
-    let library =
-        syn::parse_file("pub fn dist() { squared(); } pub fn squared() {} fn helper() {}").unwrap();
+    let library = syn::parse_file("pub fn dist() { squared(); } pub fn squared() {} fn helper() {}").unwrap();
     let mut functions = Vec::new();
-    exported_functions(
-        &library.items,
-        std::path::Path::new("."),
-        &["lesson".into()],
-        &mut functions,
-    );
+    exported_functions(&library.items, std::path::Path::new("."), &["lesson".into()], &mut functions);
     let calls = calls_in_main("fn main() { lesson::dist(); }");
-    let missing: Vec<_> = functions
-        .into_iter()
-        .filter(|function| !calls.contains(function))
-        .collect();
-    assert_eq!(
-        missing,
-        vec![vec!["lesson".to_string(), "squared".to_string()]]
-    );
+    let missing: Vec<_> = functions.into_iter().filter(|function| !calls.contains(function)).collect();
+    assert_eq!(missing, vec![vec!["lesson".to_string(), "squared".to_string()]]);
 }

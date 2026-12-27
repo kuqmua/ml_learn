@@ -1,3 +1,7 @@
+//! Урок 254. PPO-Clip. Актор выбирает направление, критик оценивает
+//! ожидаемую награду. Обе таблицы индексируются номером клетки.
+//! Один rollout используется несколько эпох, старая вероятность остаётся фиксированной.
+
 const STATES: usize = 5;
 const GOAL: usize = STATES - 1;
 const GAMMA: f64 = 0.99;
@@ -73,6 +77,12 @@ struct Agent {
     critic: [f64; STATES],
 }
 
+// Градиент обнуляется только при выходе за границу в выгодную сторону.
+// При отрицательном преимуществе выгодно уменьшать вероятность действия.
+fn actor_gradient_is_clipped(ratio: f64, advantage: f64) -> bool {
+    (advantage > 0.0 && ratio > 1.0 + EPSILON) || (advantage < 0.0 && ratio < 1.0 - EPSILON)
+}
+
 impl Agent {
     fn policy(&self, state: usize) -> f64 {
         1.0 / (1.0 + (-self.actor[state]).exp())
@@ -113,15 +123,15 @@ impl Agent {
         let mut gae = 0.0;
         for transition in batch.iter_mut().rev() {
             let mask = if transition.done { 0.0 } else { 1.0 };
-            let delta = transition.reward + GAMMA * transition.next_value - transition.value;
+            let delta = transition.reward + GAMMA * mask * transition.next_value - transition.value;
             gae = delta + GAMMA * LAMBDA * mask * gae;
             transition.advantage = gae;
             transition.target_value = gae + transition.value;
         }
 
-        let n = batch.len() as f64;
-        let mean = batch.iter().map(|t| t.advantage).sum::<f64>() / n;
-        let variance = batch.iter().map(|t| (t.advantage - mean).powi(2)).sum::<f64>() / n;
+        let batch_size = batch.len() as f64;
+        let mean = batch.iter().map(|transition| transition.advantage).sum::<f64>() / batch_size;
+        let variance = batch.iter().map(|transition| (transition.advantage - mean).powi(2)).sum::<f64>() / batch_size;
         let std = variance.sqrt() + 1e-8;
         for transition in batch {
             transition.advantage = (transition.advantage - mean) / std;
@@ -137,7 +147,7 @@ impl Agent {
                 let state = transition.state;
                 let ratio = self.probability(state, transition.action) / transition.old_probability;
                 let advantage = transition.advantage;
-                let clipped = (advantage > 0.0 && ratio > 1.0 + EPSILON) || (advantage < 0.0 && ratio < 1.0 - EPSILON);
+                let clipped = actor_gradient_is_clipped(ratio, advantage);
 
                 if !clipped {
                     let log_probability_gradient = transition.action.number() - self.policy(state);
@@ -146,10 +156,10 @@ impl Agent {
                 critic_gradient[state] += transition.target_value - self.critic[state];
             }
 
-            let n = batch.len() as f64;
+            let batch_size = batch.len() as f64;
             for state in 0..STATES {
-                self.actor[state] += ACTOR_LR * actor_gradient[state] / n;
-                self.critic[state] += CRITIC_LR * critic_gradient[state] / n;
+                self.actor[state] += ACTOR_LR * actor_gradient[state] / batch_size;
+                self.critic[state] += CRITIC_LR * critic_gradient[state] / batch_size;
             }
         }
     }
@@ -162,7 +172,7 @@ fn main() {
 
     for iteration in 0..ITERATIONS {
         let mut batch = agent.rollout(&mut env, &mut rng);
-        let mean_reward = batch.iter().map(|t| t.reward).sum::<f64>() / batch.len() as f64;
+        let mean_reward = batch.iter().map(|transition| transition.reward).sum::<f64>() / batch.len() as f64;
         if iteration % 20 == 0 || iteration == ITERATIONS - 1 {
             println!(
                 "Iteration: {iteration:3} | Reward/step: {mean_reward:.4} | P(Right at 0): {:.4}",
@@ -178,5 +188,46 @@ fn main() {
         let left = agent.probability(state, Action::Left) * 100.0;
         let right = agent.probability(state, Action::Right) * 100.0;
         println!("State {state}: Left = {left:.2}%, Right = {right:.2}%");
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn clipping_depends_on_sign_of_advantage() {
+        assert!(actor_gradient_is_clipped(1.4, 1.0));
+        assert!(!actor_gradient_is_clipped(1.4, -1.0));
+        assert!(actor_gradient_is_clipped(0.6, -1.0));
+        assert!(!actor_gradient_is_clipped(0.6, 1.0));
+        assert!(!actor_gradient_is_clipped(1.0, 1.0));
+    }
+
+    #[test]
+    fn terminal_step_does_not_import_reward_from_next_episode() {
+        let mut batch = Agent::default().rollout(&mut Environment { state: 0 }, &mut Rng(42));
+        batch.truncate(2);
+        batch[0].done = true;
+        batch[0].reward = 1.0;
+        batch[0].next_value = 10.0;
+        batch[1].reward = 100.0;
+        Agent::calculate_advantages(&mut batch);
+        assert_eq!(batch[0].target_value, 1.0);
+    }
+
+    #[test]
+    fn training_increases_probability_of_moving_toward_goal() {
+        let mut agent = Agent::default();
+        let mut environment = Environment { state: 0 };
+        let mut random = Rng(42);
+        for _ in 0..20 {
+            let mut batch = agent.rollout(&mut environment, &mut random);
+            Agent::calculate_advantages(&mut batch);
+            agent.update(&batch);
+        }
+        for state in 0..GOAL {
+            assert!(agent.policy(state) > 0.5);
+        }
     }
 }

@@ -25,16 +25,8 @@ fn main() {
     );
     assert!(change_when_only_x_moves > 0.0);
     assert!(change_when_only_y_moves < 0.0);
-    assert!(compare_2_floats_for_approximate_equality(
-        change_when_only_x_moves,
-        x_derivative * step,
-        2e-6
-    ));
-    assert!(compare_2_floats_for_approximate_equality(
-        change_when_only_y_moves,
-        y_derivative * step,
-        4e-6
-    ));
+    assert!(compare_2_floats_for_approximate_equality(change_when_only_x_moves, x_derivative * step, 2e-6));
+    assert!(compare_2_floats_for_approximate_equality(change_when_only_y_moves, y_derivative * step, 4e-6));
 }
 
 // Чему учит этот урок:

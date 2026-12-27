@@ -16,10 +16,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         fn next(&mut self) -> u64 {
             self.0 = self.0.wrapping_add(0x9e3779b97f4a7c15);
             let mixed_bits: u64 = self.0;
-            let mixed_bits: u64 =
-                (mixed_bits ^ (mixed_bits >> 30)).wrapping_mul(0xbf58476d1ce4e5b9);
-            let mixed_bits: u64 =
-                (mixed_bits ^ (mixed_bits >> 27)).wrapping_mul(0x94d049bb133111eb);
+            let mixed_bits: u64 = (mixed_bits ^ (mixed_bits >> 30)).wrapping_mul(0xbf58476d1ce4e5b9);
+            let mixed_bits: u64 = (mixed_bits ^ (mixed_bits >> 27)).wrapping_mul(0x94d049bb133111eb);
             mixed_bits ^ (mixed_bits >> 31)
         }
         // Масштабирует старшие 24 случайных бита в f32 для выборки и инициализации; округление может дать 1.
@@ -38,8 +36,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         }
         // Получает число из стандартного нормального распределения N(0, 1) преобразованием Бокса — Мюллера.
         fn normal(&mut self) -> f32 {
-            (-2.0 * self.uniform().ln()).sqrt()
-                * (2.0 * std::f32::consts::PI * self.uniform()).cos()
+            (-2.0 * self.uniform().ln()).sqrt() * (2.0 * std::f32::consts::PI * self.uniform()).cos()
         }
     }
 
@@ -58,10 +55,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     impl Vocabulary {
         // Отбирает из текста буквы a–z, сортирует, удаляет повторы и добавляет точку под индексом 0.
         fn new(text: &str) -> Self {
-            let mut characters: Vec<char> = text
-                .chars()
-                .filter(|character| character.is_ascii_lowercase())
-                .collect();
+            let mut characters: Vec<char> = text.chars().filter(|character| character.is_ascii_lowercase()).collect();
             characters.sort_unstable();
             characters.dedup();
             characters.insert(0, '.');
@@ -93,10 +87,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         }
         // Возвращает символ по числовой позиции, проверяя границы; принадлежность индекса словарю не проверяется.
         fn character(&self, index: VocabularyCharacterIndex) -> Result<char, &'static str> {
-            self.0
-                .get(index.0)
-                .copied()
-                .ok_or("индекс символа должен быть меньше размера словаря")
+            self.0.get(index.0).copied().ok_or("индекс символа должен быть меньше размера словаря")
         }
     }
 
@@ -155,11 +146,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             Self {
                 inputs,
                 outputs,
-                weights: Parameter::new(
-                    (0..inputs * outputs)
-                        .map(|_| rng.normal() * gain / (inputs as f32).sqrt())
-                        .collect(),
-                ),
+                weights: Parameter::new((0..inputs * outputs).map(|_| rng.normal() * gain / (inputs as f32).sqrt()).collect()),
                 input: vec![],
                 output: vec![],
             }
@@ -168,14 +155,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         fn forward(&mut self, input: Vec<f32>) -> Vec<f32> {
             let output: Vec<f32> = {
                 let mut output: Vec<f32> = vec![0.; input.len() / self.inputs * self.outputs];
-                for (row, result) in input
-                    .chunks_exact(self.inputs)
-                    .zip(output.chunks_exact_mut(self.outputs))
-                {
+                for (row, result) in input.chunks_exact(self.inputs).zip(output.chunks_exact_mut(self.outputs)) {
                     for (index, &value) in row.iter().enumerate() {
-                        for (target, &weight) in result.iter_mut().zip(
-                            &self.weights.values[index * self.outputs..(index + 1) * self.outputs],
-                        ) {
+                        for (target, &weight) in result.iter_mut().zip(&self.weights.values[index * self.outputs..(index + 1) * self.outputs]) {
                             *target += value * weight;
                         }
                     }
@@ -198,10 +180,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             {
                 for index in 0..self.inputs {
                     for target in 0..self.outputs {
-                        self.weights.gradients[index * self.outputs + target] +=
-                            input[index] * upstream[target];
-                        downstream[index] +=
-                            self.weights.values[index * self.outputs + target] * upstream[target];
+                        self.weights.gradients[index * self.outputs + target] += input[index] * upstream[target];
+                        downstream[index] += self.weights.values[index * self.outputs + target] * upstream[target];
                     }
                 }
             }
@@ -247,11 +227,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 type Error = &'static str;
                 // Проверяет положительную ширину, целое число строк и наличие минимум двух строк; данные не копирует.
                 fn try_from((values, width): (&'a [f32], usize)) -> Result<Self, Self::Error> {
-                    if width == 0 || !values.len().is_multiple_of(width) || values.len() / width < 2
-                    {
-                        return Err(
-                            "BatchNorm требует положительную ширину и минимум две полные строки",
-                        );
+                    if width == 0 || !values.len().is_multiple_of(width) || values.len() / width < 2 {
+                        return Err("BatchNorm требует положительную ширину и минимум две полные строки");
                     }
                     Ok(Self { values, width })
                 }
@@ -295,23 +272,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         // Нормализует вход и применяет gamma/beta; при обучении обновляет статистики, при оценке использует накопленные.
         fn forward(&mut self, input: Vec<f32>, training: bool) -> Result<Vec<f32>, &'static str> {
             let (mean, scale): (Vec<f32>, Vec<f32>) = if training {
-                let (mean, variance): (Vec<f32>, Vec<f32>) =
-                    Self::statistics(input.as_slice(), self.width)?;
-                let scale: Vec<f32> = variance
-                    .iter()
-                    .map(|v| {
-                        if self.average_standard_deviation {
-                            v.sqrt()
-                        } else {
-                            *v
-                        }
-                    })
-                    .collect();
+                let (mean, variance): (Vec<f32>, Vec<f32>) = Self::statistics(input.as_slice(), self.width)?;
+                let scale: Vec<f32> = variance.iter().map(|v| if self.average_standard_deviation { v.sqrt() } else { *v }).collect();
                 for index in 0..self.width {
-                    self.running_mean[index] = (1. - self.momentum) * self.running_mean[index]
-                        + self.momentum * mean[index];
-                    self.running_scale[index] = (1. - self.momentum) * self.running_scale[index]
-                        + self.momentum * scale[index];
+                    self.running_mean[index] = (1. - self.momentum) * self.running_mean[index] + self.momentum * mean[index];
+                    self.running_scale[index] = (1. - self.momentum) * self.running_scale[index] + self.momentum * scale[index];
                 }
                 (mean, scale)
             } else {
@@ -330,18 +295,13 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             self.normalized = input
                 .iter()
                 .enumerate()
-                .map(|(index, value)| {
-                    (value - mean[index % self.width]) * self.inverse_scale[index % self.width]
-                })
+                .map(|(index, value)| (value - mean[index % self.width]) * self.inverse_scale[index % self.width])
                 .collect();
             Ok(self
                 .normalized
                 .iter()
                 .enumerate()
-                .map(|(index, value)| {
-                    self.gain.values[index % self.width] * value
-                        + self.bias.values[index % self.width]
-                })
+                .map(|(index, value)| self.gain.values[index % self.width] * value + self.bias.values[index % self.width])
                 .collect())
         }
         // По сохранённым значениям обучающего forward вычисляет градиенты gamma/beta и возвращает градиенты входа.
@@ -398,20 +358,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     }
     impl Model {
         // Возвращает (cross-entropy для правильного символа, вероятности всех символов), устойчиво вычисляя softmax.
-        fn cross_entropy(
-            character_scores: &[f32],
-            vocabulary_character_index_target: VocabularyCharacterIndex,
-        ) -> (f32, Vec<f32>) {
+        fn cross_entropy(character_scores: &[f32], vocabulary_character_index_target: VocabularyCharacterIndex) -> (f32, Vec<f32>) {
             // Вычитаем максимальную оценку перед exp; cross-entropy считаем через log-sum-exp без log(вероятности).
-            let maximum_score: f32 = character_scores
-                .iter()
-                .copied()
-                .fold(f32::NEG_INFINITY, f32::max);
+            let maximum_score: f32 = character_scores.iter().copied().fold(f32::NEG_INFINITY, f32::max);
             let (character_probabilities, exponential_sum): (Vec<f32>, f32) = {
-                let mut character_probabilities: Vec<f32> = character_scores
-                    .iter()
-                    .map(|character_score| (character_score - maximum_score).exp())
-                    .collect();
+                let mut character_probabilities: Vec<f32> = character_scores.iter().map(|character_score| (character_score - maximum_score).exp()).collect();
                 let exponential_sum: f32 = character_probabilities.iter().sum();
                 for character_probability in &mut character_probabilities {
                     *character_probability /= exponential_sum;
@@ -419,28 +370,21 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 (character_probabilities, exponential_sum)
             };
             (
-                (maximum_score - character_scores[vocabulary_character_index_target.0])
-                    + exponential_sum.ln(),
+                (maximum_score - character_scores[vocabulary_character_index_target.0]) + exponential_sum.ln(),
                 character_probabilities,
             )
         }
         // Создаёт эмбеддинги и цепочку слоёв: deep выбирает глубокую сеть вместо одного скрытого слоя.
         fn new(vocabulary_size: usize, deep: bool, rng: &mut RandomGenerator) -> Self {
             Self {
-                embeddings: Parameter::new(
-                    (0..vocabulary_size * 10).map(|_| rng.normal()).collect(),
-                ),
+                embeddings: Parameter::new((0..vocabulary_size * 10).map(|_| rng.normal()).collect()),
                 layers: {
                     let mut layers: Vec<Layer> = vec![];
                     if deep {
                         let mut inputs: usize = 30;
                         for outputs in [100, 100, 100, 100, 100, vocabulary_size] {
                             layers.push(Layer::Linear(Linear::new(inputs, outputs, 1., rng)));
-                            layers.push(Layer::BatchNorm(BatchNorm::new(
-                                outputs,
-                                false,
-                                outputs == vocabulary_size,
-                            )));
+                            layers.push(Layer::BatchNorm(BatchNorm::new(outputs, false, outputs == vocabulary_size)));
                             if outputs != vocabulary_size {
                                 layers.push(Layer::Tanh {
                                     output: vec![],
@@ -457,12 +401,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                             gradient: vec![],
                         });
                         // notebook W2 = randn * 0.01; Linear обычно делит на sqrt(fan_in).
-                        layers.push(Layer::Linear(Linear::new(
-                            200,
-                            vocabulary_size,
-                            0.01 * 200f32.sqrt(),
-                            rng,
-                        )));
+                        layers.push(Layer::Linear(Linear::new(200, vocabulary_size, 0.01 * 200f32.sqrt(), rng)));
                     }
                     layers
                 },
@@ -471,32 +410,24 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         }
         // Собирает эмбеддинги и проводит батч через слои, обновляя сохранённые входы/выходы.
         // training также управляет статистиками BatchNorm; возвращаются оценки символов без внешнего b2.
-        fn forward(
-            &mut self,
-            batch: &[VocabularyTrainingExample],
-            training: bool,
-        ) -> Result<Vec<f32>, &'static str> {
+        fn forward(&mut self, batch: &[VocabularyTrainingExample], training: bool) -> Result<Vec<f32>, &'static str> {
             let values: Vec<f32> = {
                 let mut values: Vec<f32> = Vec::with_capacity(batch.len() * 30);
                 for example in batch {
                     for &character in &example.vocabulary_context_indices {
-                        values.extend_from_slice(
-                            &self.embeddings.values[character.0 * 10..character.0 * 10 + 10],
-                        );
+                        values.extend_from_slice(&self.embeddings.values[character.0 * 10..character.0 * 10 + 10]);
                     }
                 }
                 values
             };
-            self.layers
-                .iter_mut()
-                .try_fold(values, |values, layer| match layer {
-                    Layer::Linear(layer) => Ok(layer.forward(values)),
-                    Layer::BatchNorm(layer) => layer.forward(values, training),
-                    Layer::Tanh { output, .. } => {
-                        *output = values.iter().map(|x| x.tanh()).collect();
-                        Ok(output.clone())
-                    }
-                })
+            self.layers.iter_mut().try_fold(values, |values, layer| match layer {
+                Layer::Linear(layer) => Ok(layer.forward(values)),
+                Layer::BatchNorm(layer) => layer.forward(values, training),
+                Layer::Tanh { output, .. } => {
+                    *output = values.iter().map(|x| x.tanh()).collect();
+                    Ok(output.clone())
+                }
+            })
         }
         // Собирает изменяемые ссылки на эмбеддинги, веса и gamma/beta слоёв; внешний b2 в список не входит.
         fn parameters(&mut self) -> Vec<&mut Parameter> {
@@ -515,26 +446,15 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         }
         // Выполняет обучающий forward/backward: обновляет статистики BatchNorm и перезаписывает градиенты.
         // Возвращает среднюю cross-entropy; значения параметров модели и внешнего b2 не обновляет.
-        fn gradients(
-            &mut self,
-            batch: &[VocabularyTrainingExample],
-            output_bias: &mut Parameter,
-        ) -> Result<f32, &'static str> {
+        fn gradients(&mut self, batch: &[VocabularyTrainingExample], output_bias: &mut Parameter) -> Result<f32, &'static str> {
             let (gradient, loss): (Vec<f32>, f32) = {
                 let mut gradient: Vec<f32> = vec![];
                 let mut loss: f32 = 0.;
                 output_bias.gradients.fill(0.);
-                for (row, example) in self
-                    .forward(batch, true)?
-                    .chunks_exact(self.vocabulary_size)
-                    .zip(batch)
-                {
+                for (row, example) in self.forward(batch, true)?.chunks_exact(self.vocabulary_size).zip(batch) {
                     let probabilities: Vec<f32> = {
                         let (value, mut probabilities): (f32, Vec<f32>) = Model::cross_entropy(
-                            &row.iter()
-                                .zip(&output_bias.values)
-                                .map(|(a, b)| a + b)
-                                .collect::<Vec<f32>>(),
+                            &row.iter().zip(&output_bias.values).map(|(a, b)| a + b).collect::<Vec<f32>>(),
                             example.vocabulary_character_index_target,
                         );
                         loss += value / batch.len() as f32;
@@ -549,28 +469,19 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 }
                 (gradient, loss)
             };
-            let gradient: Vec<f32> =
-                self.layers
-                    .iter_mut()
-                    .rev()
-                    .fold(gradient, |upstream, layer| match layer {
-                        Layer::Linear(layer) => layer.backward(upstream),
-                        Layer::BatchNorm(layer) => layer.backward(upstream),
-                        Layer::Tanh { output, gradient } => {
-                            *gradient = upstream.clone();
-                            upstream
-                                .iter()
-                                .zip(output)
-                                .map(|(g, h)| g * (1. - *h * *h))
-                                .collect()
-                        }
-                    });
+            let gradient: Vec<f32> = self.layers.iter_mut().rev().fold(gradient, |upstream, layer| match layer {
+                Layer::Linear(layer) => layer.backward(upstream),
+                Layer::BatchNorm(layer) => layer.backward(upstream),
+                Layer::Tanh { output, gradient } => {
+                    *gradient = upstream.clone();
+                    upstream.iter().zip(output).map(|(g, h)| g * (1. - *h * *h)).collect()
+                }
+            });
             self.embeddings.gradients.fill(0.);
             for (example, row) in batch.iter().zip(gradient.as_chunks::<30>().0.iter()) {
                 for (position, character) in example.vocabulary_context_indices.iter().enumerate() {
                     for coordinate in 0..10 {
-                        self.embeddings.gradients[character.0 * 10 + coordinate] +=
-                            row[position * 10 + coordinate];
+                        self.embeddings.gradients[character.0 * 10 + coordinate] += row[position * 10 + coordinate];
                     }
                 }
             }
@@ -592,38 +503,25 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         let dataset = |names: &[&str]| -> Result<Vec<VocabularyTrainingExample>, &'static str> {
             let mut examples: Vec<VocabularyTrainingExample> = Vec::new();
             for name in names {
-                let mut vocabulary_context_indices: VocabularyContextIndices =
-                    [vocabulary.dot_index(); 3];
+                let mut vocabulary_context_indices: VocabularyContextIndices = [vocabulary.dot_index(); 3];
                 for next_character in name.chars().chain(std::iter::once('.')) {
-                    let vocabulary_character_index_target: VocabularyCharacterIndex =
-                        vocabulary.index_of(next_character)?;
+                    let vocabulary_character_index_target: VocabularyCharacterIndex = vocabulary.index_of(next_character)?;
                     examples.push(VocabularyTrainingExample {
                         vocabulary_context_indices,
                         vocabulary_character_index_target,
                     });
-                    vocabulary_context_indices = [
-                        vocabulary_context_indices[1],
-                        vocabulary_context_indices[2],
-                        vocabulary_character_index_target,
-                    ];
+                    vocabulary_context_indices = [vocabulary_context_indices[1], vocabulary_context_indices[2], vocabulary_character_index_target];
                 }
             }
             Ok(examples)
         };
 
         // Проверяем словари из одной точки, трёх и 27 символов, границы индексов и неизвестный символ.
-        for vocabulary in [
-            Vocabulary::new(""),
-            Vocabulary::new("ab"),
-            Vocabulary::new("abcdefghijklmnopqrstuvwxyz"),
-        ] {
+        for vocabulary in [Vocabulary::new(""), Vocabulary::new("ab"), Vocabulary::new("abcdefghijklmnopqrstuvwxyz")] {
             let vocabulary_size: usize = vocabulary.len();
             assert_eq!(vocabulary.character_index(0)?.0, 0);
             assert_eq!(vocabulary.character(vocabulary.dot_index())?, '.');
-            assert_eq!(
-                vocabulary.character_index(vocabulary_size - 1)?.0,
-                vocabulary_size - 1
-            );
+            assert_eq!(vocabulary.character_index(vocabulary_size - 1)?.0, vocabulary_size - 1);
             assert!(vocabulary.character_index(vocabulary_size).is_err());
             assert!(vocabulary.character_index(usize::MAX).is_err());
             assert_eq!(vocabulary.character(vocabulary.index_of('.')?)?, '.');
@@ -682,12 +580,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                     };
                     let objective = |values: Vec<f32>| -> Result<f32, &'static str> {
                         let mut copy: BatchNorm = layer.clone();
-                        Ok(copy
-                            .forward(values, true)?
-                            .iter()
-                            .zip(&upstream)
-                            .map(|(x, g)| x * g)
-                            .sum::<f32>())
+                        Ok(copy.forward(values, true)?.iter().zip(&upstream).map(|(x, g)| x * g).sum::<f32>())
                     };
                     let numeric: f32 = (objective(plus)? - objective(minus)?) / 0.002;
                     assert!(
@@ -711,13 +604,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 for tensor in 0..model.parameters().len() {
                     let (index, analytic): (usize, f32) = {
                         let p: &&mut Parameter = &model.parameters()[tensor];
-                        let index: usize = p
-                            .gradients
-                            .iter()
-                            .enumerate()
-                            .max_by(|a, b| a.1.abs().total_cmp(&b.1.abs()))
-                            .unwrap()
-                            .0;
+                        let index: usize = p.gradients.iter().enumerate().max_by(|a, b| a.1.abs().total_cmp(&b.1.abs())).unwrap().0;
                         (index, p.gradients[index])
                     };
                     let objective = |offset: f32| -> Result<f32, &'static str> {
@@ -726,10 +613,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                         copy.gradients(&batch, &mut bias.clone())
                     };
                     let numeric: f32 = (objective(0.001)? - objective(-0.001)?) / 0.002;
-                    assert!(
-                        (numeric - analytic).abs() < 0.003,
-                        "deep={deep} tensor={tensor}: {numeric} vs {analytic}"
-                    );
+                    assert!((numeric - analytic).abs() < 0.003, "deep={deep} tensor={tensor}: {numeric} vs {analytic}");
                 }
             }
         }
@@ -739,31 +623,17 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             layer.forward(vec![1., 2., 3., 7., -2., 4.], true)?;
             let mean: Vec<f32> = layer.running_mean.clone();
             let variance: Vec<f32> = layer.running_scale.clone();
-            assert_eq!(
-                layer.forward(vec![1., 2.], false)?,
-                &layer.forward(vec![1., 2., 100., -30.], false)?[..2],
-            );
+            assert_eq!(layer.forward(vec![1., 2.], false)?, &layer.forward(vec![1., 2., 100., -30.], false)?[..2],);
             assert_eq!(mean, layer.running_mean);
             assert_eq!(variance, layer.running_scale);
             // torch correction=1: variance([1,3]) = 2, а не 1.
-            assert_eq!(
-                BatchNorm::statistics(&[1., 3.][..], 1)?,
-                (vec![2.], vec![2.])
-            );
-            assert!(
-                BatchNorm::new(2, false, false)
-                    .forward(vec![3.; 8], true)?
-                    .iter()
-                    .all(|x| x.is_finite())
-            );
+            assert_eq!(BatchNorm::statistics(&[1., 3.][..], 1)?, (vec![2.], vec![2.]));
+            assert!(BatchNorm::new(2, false, false).forward(vec![3.; 8], true)?.iter().all(|x| x.is_finite()));
         }
         // Проверяем сброс контекста между именами и снижение ошибки после шагов SGD.
         {
             let batch: Vec<VocabularyTrainingExample> = dataset(&["ab", "ab", "ab", "ab"])?;
-            assert_eq!(
-                batch[3].vocabulary_context_indices,
-                [vocabulary.dot_index(); 3]
-            );
+            assert_eq!(batch[3].vocabulary_context_indices, [vocabulary.dot_index(); 3]);
             for deep in [false, true] {
                 let mut model: Model = Model::new(3, deep, &mut RandomGenerator::new(42));
                 let mut bias: Parameter = Parameter::new(vec![0.; 3]);
@@ -778,18 +648,14 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                     }
                 }
                 let final_loss: f32 = model.gradients(&batch, &mut bias)?;
-                assert!(
-                    final_loss < initial * 0.5,
-                    "{deep}: {initial} -> {final_loss}"
-                );
+                assert!(final_loss < initial * 0.5, "{deep}: {initial} -> {final_loss}");
             }
         }
         return Ok(());
     }
 
     let mut files: std::collections::BTreeMap<String, std::fs::File> = {
-        let output_directory: std::path::PathBuf =
-            std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("output");
+        let output_directory: std::path::PathBuf = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("output");
         std::fs::create_dir_all(&output_directory)?;
         let file_names: Vec<String> = {
             let mut file_names: Vec<String> = vec![
@@ -836,13 +702,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             }
             file_names
         };
-        let mut files: std::collections::BTreeMap<String, std::fs::File> =
-            std::collections::BTreeMap::new();
+        let mut files: std::collections::BTreeMap<String, std::fs::File> = std::collections::BTreeMap::new();
         for name in file_names {
-            files.insert(
-                name.clone(),
-                std::fs::File::create(output_directory.join(name))?,
-            );
+            files.insert(name.clone(), std::fs::File::create(output_directory.join(name))?);
         }
         files
     };
@@ -864,10 +726,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             fn try_from(text: &'a str) -> Result<Self, Self::Error> {
                 let names: Vec<&str> = text.lines().collect();
                 if names.is_empty()
-                    || names.iter().any(|name| {
-                        name.is_empty()
-                            || !name.chars().all(|character| character.is_ascii_lowercase())
-                    })
+                    || names
+                        .iter()
+                        .any(|name| name.is_empty() || !name.chars().all(|character| character.is_ascii_lowercase()))
                 {
                     return Err("нужен непустой набор непустых имён из букв a–z");
                 }
@@ -881,8 +742,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 &self.0
             }
         }
-        let text: &str =
-            include_str!("../../l247-52-generate-names-with-makemore-mlp/data/names.txt");
+        let text: &str = include_str!("../../l247-52-generate-names-with-makemore-mlp/data/names.txt");
         let names: Names<'_> = Names::try_from(text)?;
         let vocabulary: Vocabulary = Vocabulary::new(text);
 
@@ -891,20 +751,14 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         let dataset = |names: &[&str]| -> Result<Vec<VocabularyTrainingExample>, &'static str> {
             let mut examples: Vec<VocabularyTrainingExample> = Vec::new();
             for name in names {
-                let mut vocabulary_context_indices: VocabularyContextIndices =
-                    [vocabulary.dot_index(); 3];
+                let mut vocabulary_context_indices: VocabularyContextIndices = [vocabulary.dot_index(); 3];
                 for next_character in name.chars().chain(std::iter::once('.')) {
-                    let vocabulary_character_index_target: VocabularyCharacterIndex =
-                        vocabulary.index_of(next_character)?;
+                    let vocabulary_character_index_target: VocabularyCharacterIndex = vocabulary.index_of(next_character)?;
                     examples.push(VocabularyTrainingExample {
                         vocabulary_context_indices,
                         vocabulary_character_index_target,
                     });
-                    vocabulary_context_indices = [
-                        vocabulary_context_indices[1],
-                        vocabulary_context_indices[2],
-                        vocabulary_character_index_target,
-                    ];
+                    vocabulary_context_indices = [vocabulary_context_indices[1], vocabulary_context_indices[2], vocabulary_character_index_target];
                 }
             }
             Ok(examples)
@@ -913,38 +767,23 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             let mut names: Names<'_> = names;
             let mut generator: RandomGenerator = RandomGenerator::new(42);
             for current_index in (1..names.0.len()).rev() {
-                names
-                    .0
-                    .swap(current_index, generator.index(current_index + 1));
+                names.0.swap(current_index, generator.index(current_index + 1));
             }
             names
         };
         let training: Vec<VocabularyTrainingExample> = dataset(&names[..names.len() * 8 / 10])?;
-        let validation: Vec<VocabularyTrainingExample> =
-            dataset(&names[names.len() * 8 / 10..names.len() * 9 / 10])?;
+        let validation: Vec<VocabularyTrainingExample> = dataset(&names[names.len() * 8 / 10..names.len() * 9 / 10])?;
         let test: Vec<VocabularyTrainingExample> = dataset(&names[names.len() * 9 / 10..])?;
-        println!(
-            "train/dev/test: {}/{}/{} contexts",
-            training.len(),
-            validation.len(),
-            test.len()
-        );
+        println!("train/dev/test: {}/{}/{} contexts", training.len(), validation.len(), test.len());
         (vocabulary, training, validation, test)
     };
     let vocabulary_size: usize = vocabulary.len();
     // Обучаем две сети: неглубокую 200 000 шагов и глубокую 1001 шаг; третий элемент — шаг снижения lr.
-    for (deep, steps, decay) in [
-        (false, 200_000usize, 100_000usize),
-        (true, 1001usize, 150_000usize),
-    ] {
+    for (deep, steps, decay) in [(false, 200_000usize, 100_000usize), (true, 1001usize, 150_000usize)] {
         // Точки графика: горизонтальная и вертикальная координаты.
         type PlotPoints = Vec<(f32, f32)>;
         // Записывает точки в SVG-график; при reference -3 в заголовке добавляет горизонтальную линию y = -3.
-        fn plot(
-            mut output_file: std::fs::File,
-            points: &[(f32, f32)],
-            title: &str,
-        ) -> std::io::Result<()> {
+        fn plot(mut output_file: std::fs::File, points: &[(f32, f32)], title: &str) -> std::io::Result<()> {
             let min_x: f32 = points.iter().map(|p| p.0).fold(f32::INFINITY, f32::min);
             let max_x: f32 = points.iter().map(|p| p.0).fold(f32::NEG_INFINITY, f32::max);
             let (min_y, max_y): (f32, f32) = {
@@ -986,31 +825,17 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             let mut bias: Parameter = Parameter::new(vec![0.; vocabulary_size]);
             println!(
                 "{prefix}: {} parameters",
-                model
-                    .parameters()
-                    .iter()
-                    .map(|p| p.values.len())
-                    .sum::<usize>()
-                    + if deep { 0 } else { vocabulary_size }
+                model.parameters().iter().map(|p| p.values.len()).sum::<usize>() + if deep { 0 } else { vocabulary_size }
             );
-            let mut losses: std::io::BufWriter<std::fs::File> = std::io::BufWriter::new(
-                files
-                    .remove(&format!("{prefix}_loss.csv"))
-                    .ok_or("файл отсутствует в подготовленном наборе")?,
-            );
+            let mut losses: std::io::BufWriter<std::fs::File> =
+                std::io::BufWriter::new(files.remove(&format!("{prefix}_loss.csv")).ok_or("файл отсутствует в подготовленном наборе")?);
             let mut ratios: std::io::BufWriter<std::fs::File> = std::io::BufWriter::new(
                 files
                     .remove(&format!("{prefix}_updates.csv"))
                     .ok_or("файл отсутствует в подготовленном наборе")?,
             );
-            std::io::Write::write_fmt(
-                &mut losses,
-                format_args!("step,learning_rate,loss,log10_loss\n"),
-            )?;
-            std::io::Write::write_fmt(
-                &mut ratios,
-                format_args!("step,parameter,log10_update_to_data_std\n"),
-            )?;
+            std::io::Write::write_fmt(&mut losses, format_args!("step,learning_rate,loss,log10_loss\n"))?;
+            std::io::Write::write_fmt(&mut ratios, format_args!("step,parameter,log10_update_to_data_std\n"))?;
             let mut curve: PlotPoints = Vec::new();
             let mut update_curves: Vec<PlotPoints> = vec![Vec::new(); model.parameters().len()];
             for step in 0..steps {
@@ -1043,23 +868,15 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                         std::fmt::Display::fmt(&self.0, formatter)
                     }
                 }
-                let loss: FiniteLoss = FiniteLoss::try_from(
-                    model.gradients(
-                        &(0..32)
-                            .map(|_| training[rng.index(training.len())])
-                            .collect::<Vec<VocabularyTrainingExample>>(),
-                        &mut bias,
-                    )?,
-                )?;
+                let loss: FiniteLoss = FiniteLoss::try_from(model.gradients(
+                    &(0..32).map(|_| training[rng.index(training.len())]).collect::<Vec<VocabularyTrainingExample>>(),
+                    &mut bias,
+                )?)?;
                 let rate: f32 = if step < decay { 0.1 } else { 0.01 };
                 for (index, parameter) in model.parameters().into_iter().enumerate() {
                     parameter.update(rate);
-                    let ratio: f32 = rate * standard_deviation(&parameter.gradients)
-                        / standard_deviation(&parameter.values);
-                    std::io::Write::write_fmt(
-                        &mut ratios,
-                        format_args!("{step},{index},{}\n", ratio.log10()),
-                    )?;
+                    let ratio: f32 = rate * standard_deviation(&parameter.gradients) / standard_deviation(&parameter.values);
+                    std::io::Write::write_fmt(&mut ratios, format_args!("{step},{index},{}\n", ratio.log10()))?;
                     if deep && ratio.is_finite() && ratio > 0. {
                         update_curves[index].push((step as f32, ratio.log10()));
                     }
@@ -1067,10 +884,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 if !deep {
                     bias.update(rate);
                 }
-                std::io::Write::write_fmt(
-                    &mut losses,
-                    format_args!("{step},{rate},{loss},{}\n", loss.get().log10()),
-                )?;
+                std::io::Write::write_fmt(&mut losses, format_args!("{step},{rate},{loss},{}\n", loss.get().log10()))?;
                 curve.push((step as f32, loss.get().log10()));
                 if step % 10_000 == 0 {
                     println!("{prefix} {step}/{steps}: {loss:.4}");
@@ -1081,9 +895,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             (model, bias, curve, update_curves)
         };
         plot(
-            files
-                .remove(&format!("{prefix}_loss.svg"))
-                .ok_or("файл отсутствует в подготовленном наборе")?,
+            files.remove(&format!("{prefix}_loss.svg")).ok_or("файл отсутствует в подготовленном наборе")?,
             &curve,
             "log10 loss",
         )?;
@@ -1103,9 +915,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             // Возвращает центры 50 интервалов и плотность частот для графика распределения значений.
             fn histogram(values: &[f32]) -> PlotPoints {
                 let min: f32 = values.iter().copied().fold(f32::INFINITY, f32::min);
-                let width: f32 = ((values.iter().copied().fold(f32::NEG_INFINITY, f32::max) - min)
-                    / 50.)
-                    .max(1e-12);
+                let width: f32 = ((values.iter().copied().fold(f32::NEG_INFINITY, f32::max) - min) / 50.).max(1e-12);
                 let bins: [usize; 50] = {
                     let mut bins: [usize; 50] = [0usize; 50];
                     for value in values {
@@ -1115,12 +925,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 };
                 bins.iter()
                     .enumerate()
-                    .map(|(i, count)| {
-                        (
-                            min + (i as f32 + 0.5) * width,
-                            *count as f32 / (values.len() as f32 * width),
-                        )
-                    })
+                    .map(|(i, count)| (min + (i as f32 + 0.5) * width, *count as f32 / (values.len() as f32 * width)))
                     .collect()
             }
             plot(
@@ -1134,29 +939,20 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 let mut weight_statistics: std::fs::File = files
                     .remove(&format!("{prefix}_weight_statistics.csv"))
                     .ok_or("файл отсутствует в подготовленном наборе")?;
-                std::io::Write::write_fmt(
-                    &mut weight_statistics,
-                    format_args!("parameter,gradient_std,data_std,gradient_to_data_std\n"),
-                )?;
+                std::io::Write::write_fmt(&mut weight_statistics, format_args!("parameter,gradient_std,data_std,gradient_to_data_std\n"))?;
                 for (index, parameter) in model.clone().parameters().iter().enumerate() {
                     let gradient_std: f32 = standard_deviation(&parameter.gradients);
                     let data_std: f32 = standard_deviation(&parameter.values);
                     std::io::Write::write_fmt(
                         &mut weight_statistics,
-                        format_args!(
-                            "{index},{gradient_std},{data_std},{}\n",
-                            gradient_std / data_std
-                        ),
+                        format_args!("{index},{gradient_std},{data_std},{}\n", gradient_std / data_std),
                     )?;
                 }
             }
             let mut file: std::fs::File = files
                 .remove(&format!("{prefix}_diagnostics.csv"))
                 .ok_or("файл отсутствует в подготовленном наборе")?;
-            std::io::Write::write_fmt(
-                &mut file,
-                format_args!("layer,kind,mean,std,saturated_fraction\n"),
-            )?;
+            std::io::Write::write_fmt(&mut file, format_args!("layer,kind,mean,std,saturated_fraction\n"))?;
             for (index, layer) in model.layers.iter().enumerate() {
                 for (kind, values) in match layer {
                     Layer::Tanh { output, gradient } => {
@@ -1171,8 +967,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                             "{index},{kind},{},{},{}\n",
                             values.iter().sum::<f32>() / values.len() as f32,
                             standard_deviation(values),
-                            values.iter().filter(|v| v.abs() > 0.97).count() as f32
-                                / values.len() as f32,
+                            values.iter().filter(|v| v.abs() > 0.97).count() as f32 / values.len() as f32,
                         ),
                     )?;
                     let points: PlotPoints = histogram(values);
@@ -1186,10 +981,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                     let mut histogram: std::fs::File = files
                         .remove(&format!("{prefix}_{index}_{kind}.csv"))
                         .ok_or("файл отсутствует в подготовленном наборе")?;
-                    std::io::Write::write_fmt(
-                        &mut histogram,
-                        format_args!("bin_center,density\n"),
-                    )?;
+                    std::io::Write::write_fmt(&mut histogram, format_args!("bin_center,density\n"))?;
                     for (x, y) in points {
                         std::io::Write::write_fmt(&mut histogram, format_args!("{x},{y}\n"))?;
                     }
@@ -1203,22 +995,13 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 let mut metrics: std::fs::File = files
                     .remove(&format!("{prefix}_metrics.txt"))
                     .ok_or("файл отсутствует в подготовленном наборе")?;
-                for (name, examples) in
-                    [("train", &training), ("dev", &validation), ("test", &test)]
-                {
+                for (name, examples) in [("train", &training), ("dev", &validation), ("test", &test)] {
                     let loss: f64 = {
                         let mut total: f64 = 0.;
                         for batch in examples.chunks(256) {
-                            for (row, example) in model
-                                .forward(batch, false)?
-                                .chunks_exact(model.vocabulary_size)
-                                .zip(batch)
-                            {
+                            for (row, example) in model.forward(batch, false)?.chunks_exact(model.vocabulary_size).zip(batch) {
                                 total += Model::cross_entropy(
-                                    &row.iter()
-                                        .zip(&bias.values)
-                                        .map(|(a, b)| a + b)
-                                        .collect::<Vec<f32>>(),
+                                    &row.iter().zip(&bias.values).map(|(a, b)| a + b).collect::<Vec<f32>>(),
                                     example.vocabulary_character_index_target,
                                 )
                                 .0 as f64;
@@ -1249,21 +1032,13 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                     }
                     (sums, squares)
                 };
-                let mut calibration: std::fs::File = files
-                    .remove("calibration.csv")
-                    .ok_or("файл отсутствует в подготовленном наборе")?;
+                let mut calibration: std::fs::File = files.remove("calibration.csv").ok_or("файл отсутствует в подготовленном наборе")?;
                 std::io::Write::write_fmt(&mut calibration, format_args!("neuron,mean,std\n"))?;
                 for i in 0..200 {
                     let n: f64 = training.len() as f64;
                     std::io::Write::write_fmt(
                         &mut calibration,
-                        format_args!(
-                            "{i},{},{}\n",
-                            sums[i] / n,
-                            ((squares[i] - sums[i] * sums[i] / n) / (n - 1.))
-                                .max(0.)
-                                .sqrt()
-                        ),
+                        format_args!("{i},{},{}\n", sums[i] / n, ((squares[i] - sums[i] * sums[i] / n) / (n - 1.)).max(0.).sqrt()),
                     )?;
                 }
             }
@@ -1305,8 +1080,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                             }
                             selected
                         };
-                        let selected: VocabularyCharacterIndex =
-                            vocabulary.character_index(selected)?;
+                        let selected: VocabularyCharacterIndex = vocabulary.character_index(selected)?;
                         name.push(vocabulary.character(selected)?);
                         if selected.0 == 0 {
                             break;
@@ -1325,9 +1099,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     {
         // Бонус: HTML-слайдер и CSV показывают влияние x0 на нормализацию всех пяти примеров (шаг x0 = 0.5).
         {
-            let mut file: std::fs::File = files
-                .remove("batch_coupling.csv")
-                .ok_or("файл отсутствует в подготовленном наборе")?;
+            let mut file: std::fs::File = files.remove("batch_coupling.csv").ok_or("файл отсутствует в подготовленном наборе")?;
             std::io::Write::write_fmt(&mut file, format_args!("x0,example,input,normalized\n"))?;
             let original: Vec<f32> = {
                 let mut rng: RandomGenerator = RandomGenerator::new(2147483648);
@@ -1370,23 +1142,13 @@ slider.addEventListener('input',render);render();
                     values[0] = -30. + step as f32 * 0.5;
                     values
                 };
-                let (mean, variance): (Vec<f32>, Vec<f32>) =
-                    BatchNorm::statistics(values.as_slice(), 1)?;
+                let (mean, variance): (Vec<f32>, Vec<f32>) = BatchNorm::statistics(values.as_slice(), 1)?;
                 for (i, x) in values.iter().enumerate() {
-                    std::io::Write::write_fmt(
-                        &mut file,
-                        format_args!(
-                            "{},{i},{x},{}\n",
-                            values[0],
-                            (x - mean[0]) / variance[0].sqrt()
-                        ),
-                    )?;
+                    std::io::Write::write_fmt(&mut file, format_args!("{},{i},{x},{}\n", values[0], (x - mean[0]) / variance[0].sqrt()))?;
                 }
             }
         }
-        let mut file: std::fs::File = files
-            .remove("linear_statistics.csv")
-            .ok_or("файл отсутствует в подготовленном наборе")?;
+        let mut file: std::fs::File = files.remove("linear_statistics.csv").ok_or("файл отсутствует в подготовленном наборе")?;
         std::io::Write::write_fmt(&mut file, format_args!("batch_norm,tensor,std\n"))?;
         for normalized in [false, true] {
             let (input, mut linear, values, upstream): (Vec<f32>, Linear, Vec<f32>, Vec<f32>) = {
@@ -1399,10 +1161,7 @@ slider.addEventListener('input',render);render();
             };
             let (out, gradient): (Vec<f32>, Vec<f32>) = if normalized {
                 let mut bn: BatchNorm = BatchNorm::new(1, false, false);
-                (
-                    bn.forward(values.clone(), true)?,
-                    bn.backward(upstream.clone()),
-                )
+                (bn.forward(values.clone(), true)?, bn.backward(upstream.clone()))
             } else {
                 (values.clone(), upstream.clone())
             };
@@ -1418,16 +1177,10 @@ slider.addEventListener('input',render);render();
                 ("input_gradient", &input_gradient),
                 ("weight_gradient", &linear.weights.gradients),
             ] {
-                std::io::Write::write_fmt(
-                    &mut file,
-                    format_args!("{normalized},{name},{}\n", standard_deviation(values)),
-                )?;
+                std::io::Write::write_fmt(&mut file, format_args!("{normalized},{name},{}\n", standard_deviation(values)))?;
             }
         }
     }
-    println!(
-        "Общее время работы программы: {:.2} с",
-        program_started_at.elapsed().as_secs_f64()
-    );
+    println!("Общее время работы программы: {:.2} с", program_started_at.elapsed().as_secs_f64());
     Ok(())
 }

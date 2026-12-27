@@ -3,15 +3,11 @@
 
 fn main() {
     let outcomes: [f64; 6] = [1.0, 2.0, 3.0, 4.0, 5.0, 6.0];
-    assert!(
-        !outcomes.is_empty(),
-        "для среднего нужен хотя бы один исход"
-    );
+    assert!(!outcomes.is_empty(), "для среднего нужен хотя бы один исход");
     let probability: f64 = 1.0 / outcomes.len() as f64;
     let mut _expected_outcome_as_probability_weighted_average_over_repeated_trials: f64 = 0.0;
     for outcome in outcomes {
-        _expected_outcome_as_probability_weighted_average_over_repeated_trials +=
-            outcome * probability;
+        _expected_outcome_as_probability_weighted_average_over_repeated_trials += outcome * probability;
     }
 
     let expected = outcomes.iter().sum::<f64>() / outcomes.len() as f64;

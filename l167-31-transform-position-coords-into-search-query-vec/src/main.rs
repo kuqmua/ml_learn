@@ -9,18 +9,11 @@ fn main() {
         query_weights[1][0] * text_unit[0] + query_weights[1][1] * text_unit[1],
     ];
 
-    // Выполняем вычисления из примера.
-    let _ = query;
-
-    println!(
-        "Представление позиции={text_unit:?}; матрица запроса={query_weights:?}; запрос={query:?}"
-    );
+    println!("Представление позиции={text_unit:?}; матрица запроса={query_weights:?}; запрос={query:?}");
     assert_eq!(query, [1.0, 1.0]);
     let original_score = text_unit[0] + text_unit[1];
     let query_score = query[0] + query[1];
-    println!(
-        "Совпадение с ключом [1,1]: без преобразования={original_score}, с преобразованием={query_score}"
-    );
+    println!("Совпадение с ключом [1,1]: без преобразования={original_score}, с преобразованием={query_score}");
     assert_ne!(original_score, query_score);
 }
 

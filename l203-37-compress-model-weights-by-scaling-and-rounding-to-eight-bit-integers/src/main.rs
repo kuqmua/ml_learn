@@ -6,33 +6,28 @@
 //   отличаться.
 // Масштабируем веса в i8 и измеряем погрешность после восстановления.
 
-fn main() {
-    let weights: [f64; 5] = [-1.0, -0.5, 0.0, 0.25, 1.0];
-
-    let weight_value_per_integer_step_setting_rounding_error_bound: f64 =
-        weights.iter().copied().map(f64::abs).fold(0.0, f64::max) / 127.0;
-
-    assert!(
-        weights
-            .iter()
-            .zip(
-                &weights
-                    .map(|weight_value| (weight_value
-                        / weight_value_per_integer_step_setting_rounding_error_bound)
-                        .round()
-                        .clamp(-127.0, 127.0) as i8)
-                    .map(
-                        |reduced_precision_weight| f64::from(reduced_precision_weight)
-                            * weight_value_per_integer_step_setting_rounding_error_bound
-                    )
-            )
-            .map(|(value1, value2)| (value1 - value2).abs())
-            .fold(0.0, f64::max)
-            <= weight_value_per_integer_step_setting_rounding_error_bound / 2.0 + 1e-12
-    );
+// Симметричная шкала использует диапазон от −127 до 127.
+// Для нулевого тензора любой положительный шаг точно восстанавливает нули.
+fn quantize<const COUNT: usize>(weights: [f64; COUNT]) -> ([i8; COUNT], f64) {
+    let peak = weights.iter().copied().map(f64::abs).fold(0.0, f64::max);
+    let scale = if peak == 0.0 { 1.0 } else { peak / 127.0 };
+    let codes = weights.map(|weight| (weight / scale).round().clamp(-127.0, 127.0) as i8);
+    (codes, scale)
 }
 
-// Чему учит этот урок:
-// Учимся хранить веса приближённо в восьмибитных целых числах с общим масштабом.
-// Восстанавливаем значения и проверяем границу ошибки округления, чтобы видеть цену сокращения
-// размера представления.
+fn main() {
+    let weights = [-1.0, -0.5, 0.0, 0.25, 1.0];
+    let (codes, scale) = quantize(weights);
+    let restored = codes.map(|code| f64::from(code) * scale);
+    println!("Веса {weights:?} → коды {codes:?}, шаг {scale:.5} → восстановленные веса {restored:.5?}");
+    for (original, approximation) in weights.iter().zip(restored) {
+        assert!((original - approximation).abs() <= scale / 2.0 + 1e-12);
+    }
+}
+
+#[test]
+fn zeros_have_a_valid_scale() {
+    let (codes, scale) = quantize([0.0; 3]);
+    assert_eq!(codes, [0; 3]);
+    assert!(scale > 0.0);
+}

@@ -23,8 +23,6 @@ fn approximate_square_root_by_repeated_averaging(value: f64) -> f64 {
 /// Например, для [3, 4]: sqrt(9 + 16) = 5.
 pub fn calc_vec_len_as_square_root_of_sum_of_squared_coords(vec: &[f64]) -> f64 {
     approximate_square_root_by_repeated_averaging(
-        multiply_matching_coords_then_add_results(vec, vec).expect(
-            "внутренняя ошибка: сравнение вектора с самим собой не должно завершаться ошибкой",
-        ),
+        multiply_matching_coords_then_add_results(vec, vec).expect("внутренняя ошибка: сравнение вектора с самим собой не должно завершаться ошибкой"),
     )
 }

@@ -16,9 +16,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         }
         let mut output_comma_separated_values: String = String::from("prediction\n");
         for (row_index, line) in lines.enumerate() {
-            let feature_value: f64 = line
-                .parse()
-                .map_err(|_| format!("строка {}: не число", row_index + 2))?;
+            let feature_value: f64 = line.parse().map_err(|_| format!("строка {}: не число", row_index + 2))?;
             if !feature_value.is_finite() {
                 return Err(format!("строка {}: не конечное число", row_index + 2));
             }

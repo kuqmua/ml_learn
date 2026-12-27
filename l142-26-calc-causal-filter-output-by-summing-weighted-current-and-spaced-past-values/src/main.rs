@@ -10,17 +10,13 @@ use l142_26_calc_causal_filter_output_by_summing_weighted_current_and_spaced_pas
 
 fn main() {
     let signal: [f64; 4] = [1.0, 2.0, 3.0, 4.0];
-    let output: [f64; 4] =
-        calc_causal_filter_output_by_summing_weighted_current_and_spaced_past_values(
-            &signal, 1.0, 2.0, 1,
-        )
+    let output: [f64; 4] = calc_causal_filter_output_by_summing_weighted_current_and_spaced_past_values(&signal, 1.0, 2.0, 1)
         .unwrap()
         .try_into()
         .expect("ожидалось по одному выходу на каждый отсчёт сигнала");
     assert_eq!(output, [1.0, 4.0, 7.0, 10.0]);
 
-    // Выполняем вычисления из примера.
-    let _ = (&signal, &output);
+    println!("Сигнал {signal:?} → причинная свёртка {output:?}");
 }
 
 // Чему учит этот урок:

@@ -7,12 +7,7 @@ use l061_11_count_binary_classification_outcomes_from_targets_and_predictions::B
 use l064_11_calc_pos_prediction_precision_as_true_poss_divided_by_pos_predictions::calc_pos_prediction_precision_as_true_poss_divided_by_pos_predictions;
 
 fn main() {
-    for (
-        _description,
-        true_poss_as_correctly_detected_pos_cases,
-        false_poss_as_false_alarms_on_neg_cases,
-        expected,
-    ) in [
+    for (description, true_poss_as_correctly_detected_pos_cases, false_poss_as_false_alarms_on_neg_cases, expected) in [
         ("все положительные прогнозы верны", 8, 0, Some(1.0)),
         ("часть прогнозов ошибочна", 8, 2, Some(0.8)),
         ("все положительные прогнозы ошибочны", 0, 2, Some(0.0)),
@@ -28,10 +23,10 @@ fn main() {
             false_negs_as_missed_pos_cases: 0,
         };
 
-        assert_eq!(
-            calc_pos_prediction_precision_as_true_poss_divided_by_pos_predictions(counts),
-            expected
-        );
+        let actual = calc_pos_prediction_precision_as_true_poss_divided_by_pos_predictions(counts);
+        assert_eq!(actual, expected);
+
+        println!("{description} — precision = {actual:?}");
     }
 }
 

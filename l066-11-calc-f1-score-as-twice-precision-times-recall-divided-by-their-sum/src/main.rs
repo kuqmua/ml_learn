@@ -1,4 +1,4 @@
-// Урок 11.4. Оценка F1: удвоенное произведение точности и полноты, делённое на их сумму.
+// Урок 11.6. Оценка F1: удвоенное произведение точности и полноты, делённое на их сумму.
 // Зачем здесь эта тема: Precision и recall могут расходиться; F1 сводит их в число, чувствительное
 //   к меньшему из двух.
 // Почему код устроен так: Используем гармоническое среднее и рассматриваем нулевые знаменатели.
@@ -11,19 +11,16 @@
 use l066_11_calc_f1_score_as_twice_precision_times_recall_divided_by_their_sum::calc_f1_score_as_twice_precision_times_recall_divided_by_their_sum;
 
 fn main() {
-    for (_description, correct_pos_prediction_share, actual_pos_detection_share, expected) in [
+    for (description, correct_pos_prediction_share, actual_pos_detection_share, expected) in [
         ("обе метрики высоки", 1.0, 1.0, Some(1.0)),
         ("одна ниже", 1.0, 0.5, Some(2.0 / 3.0)),
         ("одна равна нулю", 0.0, 0.5, Some(0.0)),
         ("обе равны нулю", 0.0, 0.0, None),
     ] {
-        assert_eq!(
-            calc_f1_score_as_twice_precision_times_recall_divided_by_their_sum(
-                Some(correct_pos_prediction_share),
-                Some(actual_pos_detection_share),
-            ),
-            expected
-        );
+        let actual = calc_f1_score_as_twice_precision_times_recall_divided_by_their_sum(Some(correct_pos_prediction_share), Some(actual_pos_detection_share));
+        assert_eq!(actual, expected);
+
+        println!("{description} — F1 = {actual:?}");
     }
 }
 

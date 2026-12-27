@@ -8,47 +8,35 @@
 // Чем выше вероятность правильных токенов, тем меньше ошибка. Для вероятности 1
 // вклад равен нулю; вероятность 0 запрещена, потому что её логарифм не определён.
 
+fn mean_negative_log_probability(probabilities: &[f64]) -> Option<f64> {
+    if probabilities.is_empty() || !probabilities.iter().all(|&probability| probability > 0.0 && probability <= 1.0) {
+        return None;
+    }
+    let loss_sum: f64 = probabilities.iter().map(|probability| -probability.ln()).sum();
+    Some(loss_sum / probabilities.len() as f64)
+}
+
 fn main() {
     let cases: [(&str, &[f64]); 3] = [
         ("идеальная уверенность", &[1.0, 1.0]),
         ("правильные токены вероятны", &[0.8, 0.5]),
         ("правильные токены маловероятны", &[0.2, 0.1]),
     ];
-    let mut previous_error: f64 = 0.0;
-    for (cases_index, (_description, probabilities)) in cases.into_iter().enumerate() {
-        assert!(!probabilities.is_empty(), "нужна хотя бы одна вероятность");
-        assert!(
-            probabilities.iter().all(|&p| p > 0.0 && p <= 1.0),
-            "вероятность должна быть больше 0 и не больше 1"
-        );
-        let mut neg_log_sum: f64 = 0.0;
-        for &probability in probabilities {
-            let ratio: f64 = (probability - 1.0) / (probability + 1.0);
-            let mut term: f64 = ratio;
-            let mut logarithm: f64 = 0.0;
-            for odd_divisor in (1..=99).step_by(2) {
-                logarithm += term / odd_divisor as f64;
-                term *= ratio * ratio;
-            }
-            neg_log_sum -= 2.0 * logarithm;
-        }
-        let average_neg_log_correct_token_probability: f64 =
-            neg_log_sum / probabilities.len() as f64;
-        if cases_index > 0 {
-            assert!(average_neg_log_correct_token_probability > previous_error);
-        }
-        println!("{_description}: средняя ошибка={average_neg_log_correct_token_probability}");
-        previous_error = average_neg_log_correct_token_probability;
+    let mut previous_loss = 0.0;
+    for (description, probabilities) in cases {
+        let loss = mean_negative_log_probability(probabilities).unwrap();
+        println!("{description}, вероятности целей {probabilities:?} → средняя ошибка {loss:.4}");
+        assert!(loss >= previous_loss);
+        previous_loss = loss;
     }
-    let invalid: [f64; 2] = [0.0, 0.5];
-    let valid = invalid.iter().all(|&p| p > 0.0 && p <= 1.0);
-    assert!(!valid);
-    println!(
-        "Вероятности {invalid:?} отклоняем: логарифмическую ошибку с нулём как конечное число вычислить нельзя."
-    );
+    assert_eq!(mean_negative_log_probability(&[0.0, 0.5]), None);
 }
 
-// Чему учит этот урок:
-// Учимся оценивать последовательность прогнозов средним минус логарифмом вероятностей правильных
-// токенов.
-// На примерах проверяем: чем меньше эти вероятности, тем больше ошибка.
+#[test]
+fn rare_token_and_invalid_inputs() {
+    let loss = mean_negative_log_probability(&[1e-100, 1.0]).unwrap();
+    assert!((loss - 50.0 * 10_f64.ln()).abs() < 1e-12);
+    for invalid in [&[][..], &[0.0], &[-0.1], &[1.1], &[f64::NAN]] {
+        assert_eq!(mean_negative_log_probability(invalid), None);
+    }
+}

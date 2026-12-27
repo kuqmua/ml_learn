@@ -11,13 +11,12 @@ fn main() {
     let states: [[f64; 2]; 3] = std::array::from_fn(|position| {
         let text_unit_identifier = text_unit_identifiers[position];
         [
-            text_unit_dense_representation[text_unit_identifier][0]
-                + position_dense_representation[position][0],
-            text_unit_dense_representation[text_unit_identifier][1]
-                + position_dense_representation[position][1],
+            text_unit_dense_representation[text_unit_identifier][0] + position_dense_representation[position][0],
+            text_unit_dense_representation[text_unit_identifier][1] + position_dense_representation[position][1],
         ]
     });
     assert_ne!(states[0], states[2]);
+    println!("ID {text_unit_identifiers:?} → представления с учётом позиции {states:?}");
 }
 
 // Чему учит этот урок:

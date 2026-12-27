@@ -14,10 +14,8 @@ fn main() {
         false_negs_as_missed_pos_cases: 1,
     };
 
-    assert_eq!(
-        calc_prediction_accuracy_as_correct_predictions_divided_by_all_predictions(counts),
-        Some(0.9)
-    );
+    let accuracy = calc_prediction_accuracy_as_correct_predictions_divided_by_all_predictions(counts);
+    assert_eq!(accuracy, Some(0.9));
 
     let empty = BinaryClassificationCounts {
         true_poss_as_correctly_detected_pos_cases: 0,
@@ -25,7 +23,8 @@ fn main() {
         true_negs_as_correctly_rejected_neg_cases: 0,
         false_negs_as_missed_pos_cases: 0,
     };
-    let _ = &(calc_prediction_accuracy_as_correct_predictions_divided_by_all_predictions(empty));
+    assert_eq!(calc_prediction_accuracy_as_correct_predictions_divided_by_all_predictions(empty), None);
+    println!("Доля верных ответов = {accuracy:?}");
 }
 
 // Чему учит этот урок:

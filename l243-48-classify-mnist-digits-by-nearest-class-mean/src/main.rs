@@ -23,9 +23,7 @@ fn main() -> Result<(), String> {
 
     // Digit и порядок цифр общие для всех четырёх уроков MNIST.
     // Порядок соответствует папкам 0..9; при равном расстоянии выбирается меньшая цифра.
-    use mnist_data::{
-        ALL_DIGITS, Digit, NormalizedPixelBrightnessFiniteFrom0To1InclusiveF64, load_mnist_images, mnist_dataset_directory,
-    };
+    use mnist_data::{ALL_DIGITS, Digit, NormalizedPixelBrightnessFiniteFrom0To1InclusiveF64, load_mnist_images, mnist_dataset_directory};
     // Результат распознавания одной картинки: правильная цифра и ответ модели.
     struct DigitPrediction {
         actual_digit: Digit,
@@ -61,10 +59,7 @@ fn main() -> Result<(), String> {
     ) = load_mnist_images(&dataset_directory)?;
     let mean_image_by_digit: DataByDigit<[f64; 784]> = {
         // Теперь обучаем модель только по train_images.
-        let (training_image_count_by_digit, zero_initialized_pixel_brightness_sums_by_digit): (
-            DataByDigit<usize>,
-            DataByDigit<[f64; 784]>,
-        ) = {
+        let (training_image_count_by_digit, zero_initialized_pixel_brightness_sums_by_digit): (DataByDigit<usize>, DataByDigit<[f64; 784]>) = {
             // Для каждой цифры считаем только обучающие примеры.
             // Эти числа нужны для деления суммы пикселей на число картинок.
             let mut training_image_count_by_digit: DataByDigit<usize> = DataByDigit {
@@ -83,75 +78,59 @@ fn main() -> Result<(), String> {
             // После деления получим десять средних изображений, каждое из 784 чисел.
             // Изначально суммы равны нулю: каждое из десяти полей содержит 784 значения 0.0.
             // Далее к ним прибавляем яркости пикселей обучающих картинок.
-            let mut zero_initialized_pixel_brightness_sums_by_digit: DataByDigit<[f64; 784]> =
-                DataByDigit {
-                    zero: [0.0; 784],
-                    one: [0.0; 784],
-                    two: [0.0; 784],
-                    three: [0.0; 784],
-                    four: [0.0; 784],
-                    five: [0.0; 784],
-                    six: [0.0; 784],
-                    seven: [0.0; 784],
-                    eight: [0.0; 784],
-                    nine: [0.0; 784],
-                };
+            let mut zero_initialized_pixel_brightness_sums_by_digit: DataByDigit<[f64; 784]> = DataByDigit {
+                zero: [0.0; 784],
+                one: [0.0; 784],
+                two: [0.0; 784],
+                three: [0.0; 784],
+                four: [0.0; 784],
+                five: [0.0; 784],
+                six: [0.0; 784],
+                seven: [0.0; 784],
+                eight: [0.0; 784],
+                nine: [0.0; 784],
+            };
             // Типы переменных: normalized_pixels: &[NormalizedPixelBrightnessFiniteFrom0To1InclusiveF64; 784], actual_digit: &Digit.
             for (normalized_pixels, actual_digit) in &train_images {
                 // Выбираем счётчик и сумму яркостей для правильной цифры.
-                let (
-                    training_image_count_for_actual_digit,
-                    zero_initialized_pixel_brightness_sums_for_actual_digit,
-                ): (&mut usize, &mut [f64; 784]) = match *actual_digit {
-                    Digit::Zero => (
-                        &mut training_image_count_by_digit.zero,
-                        &mut zero_initialized_pixel_brightness_sums_by_digit.zero,
-                    ),
-                    Digit::One => (
-                        &mut training_image_count_by_digit.one,
-                        &mut zero_initialized_pixel_brightness_sums_by_digit.one,
-                    ),
-                    Digit::Two => (
-                        &mut training_image_count_by_digit.two,
-                        &mut zero_initialized_pixel_brightness_sums_by_digit.two,
-                    ),
-                    Digit::Three => (
-                        &mut training_image_count_by_digit.three,
-                        &mut zero_initialized_pixel_brightness_sums_by_digit.three,
-                    ),
-                    Digit::Four => (
-                        &mut training_image_count_by_digit.four,
-                        &mut zero_initialized_pixel_brightness_sums_by_digit.four,
-                    ),
-                    Digit::Five => (
-                        &mut training_image_count_by_digit.five,
-                        &mut zero_initialized_pixel_brightness_sums_by_digit.five,
-                    ),
-                    Digit::Six => (
-                        &mut training_image_count_by_digit.six,
-                        &mut zero_initialized_pixel_brightness_sums_by_digit.six,
-                    ),
-                    Digit::Seven => (
-                        &mut training_image_count_by_digit.seven,
-                        &mut zero_initialized_pixel_brightness_sums_by_digit.seven,
-                    ),
-                    Digit::Eight => (
-                        &mut training_image_count_by_digit.eight,
-                        &mut zero_initialized_pixel_brightness_sums_by_digit.eight,
-                    ),
-                    Digit::Nine => (
-                        &mut training_image_count_by_digit.nine,
-                        &mut zero_initialized_pixel_brightness_sums_by_digit.nine,
-                    ),
-                };
+                let (training_image_count_for_actual_digit, zero_initialized_pixel_brightness_sums_for_actual_digit): (&mut usize, &mut [f64; 784]) =
+                    match *actual_digit {
+                        Digit::Zero => (
+                            &mut training_image_count_by_digit.zero,
+                            &mut zero_initialized_pixel_brightness_sums_by_digit.zero,
+                        ),
+                        Digit::One => (&mut training_image_count_by_digit.one, &mut zero_initialized_pixel_brightness_sums_by_digit.one),
+                        Digit::Two => (&mut training_image_count_by_digit.two, &mut zero_initialized_pixel_brightness_sums_by_digit.two),
+                        Digit::Three => (
+                            &mut training_image_count_by_digit.three,
+                            &mut zero_initialized_pixel_brightness_sums_by_digit.three,
+                        ),
+                        Digit::Four => (
+                            &mut training_image_count_by_digit.four,
+                            &mut zero_initialized_pixel_brightness_sums_by_digit.four,
+                        ),
+                        Digit::Five => (
+                            &mut training_image_count_by_digit.five,
+                            &mut zero_initialized_pixel_brightness_sums_by_digit.five,
+                        ),
+                        Digit::Six => (&mut training_image_count_by_digit.six, &mut zero_initialized_pixel_brightness_sums_by_digit.six),
+                        Digit::Seven => (
+                            &mut training_image_count_by_digit.seven,
+                            &mut zero_initialized_pixel_brightness_sums_by_digit.seven,
+                        ),
+                        Digit::Eight => (
+                            &mut training_image_count_by_digit.eight,
+                            &mut zero_initialized_pixel_brightness_sums_by_digit.eight,
+                        ),
+                        Digit::Nine => (
+                            &mut training_image_count_by_digit.nine,
+                            &mut zero_initialized_pixel_brightness_sums_by_digit.nine,
+                        ),
+                    };
                 *training_image_count_for_actual_digit += 1;
                 // println!("@{training_image_count_for_actual_digit}");
                 // Типы переменных: pixel_brightness_sum: &mut f64, pixel_brightness: &NormalizedPixelBrightnessFiniteFrom0To1InclusiveF64.
-                for (pixel_brightness_sum, pixel_brightness) in
-                    zero_initialized_pixel_brightness_sums_for_actual_digit
-                        .iter_mut()
-                        .zip(normalized_pixels)
-                {
+                for (pixel_brightness_sum, pixel_brightness) in zero_initialized_pixel_brightness_sums_for_actual_digit.iter_mut().zip(normalized_pixels) {
                     // Складываем яркости в одной и той же координате изображения.
                     *pixel_brightness_sum += pixel_brightness.value();
                 }
@@ -172,10 +151,7 @@ fn main() -> Result<(), String> {
             }) {
                 return Err("В train нужны все десять классов".into());
             }
-            (
-                training_image_count_by_digit,
-                zero_initialized_pixel_brightness_sums_by_digit,
-            )
+            (training_image_count_by_digit, zero_initialized_pixel_brightness_sums_by_digit)
         };
         // println!("{training_image_count_by_digit:#?}");
         // println!("{zero_initialized_pixel_brightness_sums_by_digit:#?}");
@@ -183,51 +159,20 @@ fn main() -> Result<(), String> {
         let mean_image_by_digit: DataByDigit<[f64; 784]> = {
             // Для каждой цифры делим сумму яркостей на число её обучающих картинок.
             // Обучение этой простой модели на этом заканчивается — итераций и градиентов здесь нет.
-            let mut mean_image_by_digit: DataByDigit<[f64; 784]> =
-                zero_initialized_pixel_brightness_sums_by_digit;
+            let mut mean_image_by_digit: DataByDigit<[f64; 784]> = zero_initialized_pixel_brightness_sums_by_digit;
             // Типы переменных: digit: Digit.
             for digit in ALL_DIGITS {
                 let (mean_image, image_count): (&mut [f64; 784], usize) = match digit {
-                    Digit::Zero => (
-                        &mut mean_image_by_digit.zero,
-                        training_image_count_by_digit.zero,
-                    ),
-                    Digit::One => (
-                        &mut mean_image_by_digit.one,
-                        training_image_count_by_digit.one,
-                    ),
-                    Digit::Two => (
-                        &mut mean_image_by_digit.two,
-                        training_image_count_by_digit.two,
-                    ),
-                    Digit::Three => (
-                        &mut mean_image_by_digit.three,
-                        training_image_count_by_digit.three,
-                    ),
-                    Digit::Four => (
-                        &mut mean_image_by_digit.four,
-                        training_image_count_by_digit.four,
-                    ),
-                    Digit::Five => (
-                        &mut mean_image_by_digit.five,
-                        training_image_count_by_digit.five,
-                    ),
-                    Digit::Six => (
-                        &mut mean_image_by_digit.six,
-                        training_image_count_by_digit.six,
-                    ),
-                    Digit::Seven => (
-                        &mut mean_image_by_digit.seven,
-                        training_image_count_by_digit.seven,
-                    ),
-                    Digit::Eight => (
-                        &mut mean_image_by_digit.eight,
-                        training_image_count_by_digit.eight,
-                    ),
-                    Digit::Nine => (
-                        &mut mean_image_by_digit.nine,
-                        training_image_count_by_digit.nine,
-                    ),
+                    Digit::Zero => (&mut mean_image_by_digit.zero, training_image_count_by_digit.zero),
+                    Digit::One => (&mut mean_image_by_digit.one, training_image_count_by_digit.one),
+                    Digit::Two => (&mut mean_image_by_digit.two, training_image_count_by_digit.two),
+                    Digit::Three => (&mut mean_image_by_digit.three, training_image_count_by_digit.three),
+                    Digit::Four => (&mut mean_image_by_digit.four, training_image_count_by_digit.four),
+                    Digit::Five => (&mut mean_image_by_digit.five, training_image_count_by_digit.five),
+                    Digit::Six => (&mut mean_image_by_digit.six, training_image_count_by_digit.six),
+                    Digit::Seven => (&mut mean_image_by_digit.seven, training_image_count_by_digit.seven),
+                    Digit::Eight => (&mut mean_image_by_digit.eight, training_image_count_by_digit.eight),
+                    Digit::Nine => (&mut mean_image_by_digit.nine, training_image_count_by_digit.nine),
                 };
                 // Типы переменных: pixel_brightness: &mut f64.
                 for pixel_brightness in mean_image {
@@ -265,112 +210,93 @@ fn main() -> Result<(), String> {
     // mean_image_by_digit берём из окружающего блока: это уже обученные средние изображения.
     // images_with_actual_digits — картинки с правильными ответами.
     // Для каждой картинки сохраняем правильную и предсказанную цифры, затем печатаем точность.
-    let evaluate_digit_predictions =
-        |images_with_actual_digits: &[([NormalizedPixelBrightnessFiniteFrom0To1InclusiveF64; 784], Digit)]| -> () {
-            // Список пополняется только во время обхода проверяемых картинок.
-            let predictions: Vec<DigitPrediction> = {
-                let mut predictions: Vec<DigitPrediction> =
-                    Vec::with_capacity(images_with_actual_digits.len());
-                // Типы переменных: normalized_pixels: &[NormalizedPixelBrightnessFiniteFrom0To1InclusiveF64; 784], actual_digit: &Digit.
-                for (normalized_pixels, actual_digit) in images_with_actual_digits {
-                    // Проверяем все десять классов и выбираем наименьшее расстояние до среднего.
-                    // Метка текущей картинки не участвует в выборе; её используем позже для проверки ответа.
-                    let predicted_digit: Digit = ALL_DIGITS
-                        .into_iter()
-                        .min_by(
-                            |&first_candidate_digit: &Digit,
-                             &second_candidate_digit: &Digit|
-                             -> std::cmp::Ordering {
-                                // Представляем картинку как точку с 784 координатами:
-                                // каждая координата — нормализованная яркость одного пикселя, а не его положение (x, y).
-                                // Среднее изображение цифры — тоже точка с 784 координатами.
-                                // Сравниваем яркости в одинаковых позициях: чем меньше сумма квадратов разниц,
-                                // тем ближе эти точки и тем больше картинка похожа на среднее изображение.
-                                // min_by выбирает цифру, среднее изображение которой ближе всего.
-                                // Квадрат евклидова расстояния: sum_p((pixel_brightness[p]-mean_image[c,p])²).
-                                // Квадраты не дают положительным и отрицательным различиям сократиться.
-                                // Корень не нужен: он не меняет порядок расстояний и выбранную цифру.
-                                let squared_distance_to_mean_image = |digit: Digit| -> f64 {
-                                    normalized_pixels
-                                        .iter()
-                                        .zip(match digit {
-                                            Digit::Zero => &mean_image_by_digit.zero,
-                                            Digit::One => &mean_image_by_digit.one,
-                                            Digit::Two => &mean_image_by_digit.two,
-                                            Digit::Three => &mean_image_by_digit.three,
-                                            Digit::Four => &mean_image_by_digit.four,
-                                            Digit::Five => &mean_image_by_digit.five,
-                                            Digit::Six => &mean_image_by_digit.six,
-                                            Digit::Seven => &mean_image_by_digit.seven,
-                                            Digit::Eight => &mean_image_by_digit.eight,
-                                            Digit::Nine => &mean_image_by_digit.nine,
-                                        })
-                                        .map(
-                                            |(image_pixel_brightness, mean_pixel_brightness): (
-                                                &NormalizedPixelBrightnessFiniteFrom0To1InclusiveF64,
-                                                &f64,
-                                            )|
-                                             -> f64 {
-                                                // println!(
-                                                //     "digit={digit:?}, image_pixel_brightness={image_pixel_brightness}, mean_pixel_brightness={mean_pixel_brightness}"
-                                                // );
-                                                (image_pixel_brightness.value()
-                                                    - mean_pixel_brightness)
-                                                    .powi(2)
-                                            },
-                                        )
-                                        .sum::<f64>()
-                                };
-                                let first: f64 =
-                                    squared_distance_to_mean_image(first_candidate_digit);
-                                let second: f64 =
-                                    squared_distance_to_mean_image(second_candidate_digit);
-                                println!("first {first}, second {second}");
-                                first.total_cmp(&second)
-                            },
-                        )
-                        .unwrap();
-                    predictions.push(DigitPrediction {
-                        actual_digit: *actual_digit,
-                        predicted_digit,
-                    });
-                }
-                predictions
-            };
-            let image_count: usize = predictions.len();
-            // Ответ правильный, если предсказанная цифра совпадает с настоящей.
-            let model_correct_count: usize = predictions
-                .iter()
-                .filter(|prediction: &&DigitPrediction| -> bool {
-                    prediction.actual_digit == prediction.predicted_digit
-                })
-                .count();
-            // Accuracy = model_correct_count/image_count. Например, 8 из 10 дают 0.8.
-            println!(
-                "n={image_count}, accuracy={:.4}",
-                model_correct_count as f64 / image_count as f64
-            );
-            // if dataset_name == "test" {
-            //     println!("Матрица ошибок: строки — истинные цифры, столбцы — прогнозы 0..9");
-            //     // Типы переменных: actual_digit: Digit.
-            //     for actual_digit in ALL_DIGITS {
-            //         // Для каждой предсказанной цифры считаем записи с нужной парой цифр.
-            //         let counts_for_actual_digit: Vec<usize> = ALL_DIGITS
-            //             .into_iter()
-            //             .map(|predicted_digit: Digit| -> usize {
-            //                 predictions
-            //                     .iter()
-            //                     .filter(|prediction: &&DigitPrediction| -> bool {
-            //                         prediction.actual_digit == actual_digit
-            //                             && prediction.predicted_digit == predicted_digit
-            //                     })
-            //                     .count()
-            //             })
-            //             .collect();
-            //         println!("{counts_for_actual_digit:?}");
-            //     }
-            // }
+    let evaluate_digit_predictions = |images_with_actual_digits: &[([NormalizedPixelBrightnessFiniteFrom0To1InclusiveF64; 784], Digit)]| -> () {
+        // Список пополняется только во время обхода проверяемых картинок.
+        let predictions: Vec<DigitPrediction> = {
+            let mut predictions: Vec<DigitPrediction> = Vec::with_capacity(images_with_actual_digits.len());
+            // Типы переменных: normalized_pixels: &[NormalizedPixelBrightnessFiniteFrom0To1InclusiveF64; 784], actual_digit: &Digit.
+            for (normalized_pixels, actual_digit) in images_with_actual_digits {
+                // Проверяем все десять классов и выбираем наименьшее расстояние до среднего.
+                // Метка текущей картинки не участвует в выборе; её используем позже для проверки ответа.
+                let predicted_digit: Digit = ALL_DIGITS
+                    .into_iter()
+                    .min_by(|&first_candidate_digit: &Digit, &second_candidate_digit: &Digit| -> std::cmp::Ordering {
+                        // Представляем картинку как точку с 784 координатами:
+                        // каждая координата — нормализованная яркость одного пикселя, а не его положение (x, y).
+                        // Среднее изображение цифры — тоже точка с 784 координатами.
+                        // Сравниваем яркости в одинаковых позициях: чем меньше сумма квадратов разниц,
+                        // тем ближе эти точки и тем больше картинка похожа на среднее изображение.
+                        // min_by выбирает цифру, среднее изображение которой ближе всего.
+                        // Квадрат евклидова расстояния: sum_p((pixel_brightness[p]-mean_image[c,p])²).
+                        // Квадраты не дают положительным и отрицательным различиям сократиться.
+                        // Корень не нужен: он не меняет порядок расстояний и выбранную цифру.
+                        let squared_distance_to_mean_image = |digit: Digit| -> f64 {
+                            normalized_pixels
+                                .iter()
+                                .zip(match digit {
+                                    Digit::Zero => &mean_image_by_digit.zero,
+                                    Digit::One => &mean_image_by_digit.one,
+                                    Digit::Two => &mean_image_by_digit.two,
+                                    Digit::Three => &mean_image_by_digit.three,
+                                    Digit::Four => &mean_image_by_digit.four,
+                                    Digit::Five => &mean_image_by_digit.five,
+                                    Digit::Six => &mean_image_by_digit.six,
+                                    Digit::Seven => &mean_image_by_digit.seven,
+                                    Digit::Eight => &mean_image_by_digit.eight,
+                                    Digit::Nine => &mean_image_by_digit.nine,
+                                })
+                                .map(
+                                    |(image_pixel_brightness, mean_pixel_brightness): (&NormalizedPixelBrightnessFiniteFrom0To1InclusiveF64, &f64)| -> f64 {
+                                        // println!(
+                                        //     "digit={digit:?}, image_pixel_brightness={image_pixel_brightness}, mean_pixel_brightness={mean_pixel_brightness}"
+                                        // );
+                                        (image_pixel_brightness.value() - mean_pixel_brightness).powi(2)
+                                    },
+                                )
+                                .sum::<f64>()
+                        };
+                        let first: f64 = squared_distance_to_mean_image(first_candidate_digit);
+                        let second: f64 = squared_distance_to_mean_image(second_candidate_digit);
+                        println!("first {first}, second {second}");
+                        first.total_cmp(&second)
+                    })
+                    .unwrap();
+                predictions.push(DigitPrediction {
+                    actual_digit: *actual_digit,
+                    predicted_digit,
+                });
+            }
+            predictions
         };
+        let image_count: usize = predictions.len();
+        // Ответ правильный, если предсказанная цифра совпадает с настоящей.
+        let model_correct_count: usize = predictions
+            .iter()
+            .filter(|prediction: &&DigitPrediction| -> bool { prediction.actual_digit == prediction.predicted_digit })
+            .count();
+        // Accuracy = model_correct_count/image_count. Например, 8 из 10 дают 0.8.
+        println!("n={image_count}, accuracy={:.4}", model_correct_count as f64 / image_count as f64);
+        // if dataset_name == "test" {
+        //     println!("Матрица ошибок: строки — истинные цифры, столбцы — прогнозы 0..9");
+        //     // Типы переменных: actual_digit: Digit.
+        //     for actual_digit in ALL_DIGITS {
+        //         // Для каждой предсказанной цифры считаем записи с нужной парой цифр.
+        //         let counts_for_actual_digit: Vec<usize> = ALL_DIGITS
+        //             .into_iter()
+        //             .map(|predicted_digit: Digit| -> usize {
+        //                 predictions
+        //                     .iter()
+        //                     .filter(|prediction: &&DigitPrediction| -> bool {
+        //                         prediction.actual_digit == actual_digit
+        //                             && prediction.predicted_digit == predicted_digit
+        //                     })
+        //                     .count()
+        //             })
+        //             .collect();
+        //         println!("{counts_for_actual_digit:?}");
+        //     }
+        // }
+    };
 
     // Проверяем готовые наборы validation и test, не изменяя обученные средние изображения.
     evaluate_digit_predictions(&validation_images);

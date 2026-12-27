@@ -47,8 +47,7 @@ fn main() {
         if value > 20.0 {
             return 1.0;
         }
-        let exponential_value: f64 =
-            approximate_e_to_power_by_summing_power_over_factorial_terms(2.0 * value);
+        let exponential_value: f64 = approximate_e_to_power_by_summing_power_over_factorial_terms(2.0 * value);
         (exponential_value - 1.0) / (exponential_value + 1.0)
     }
 
@@ -91,43 +90,31 @@ fn main() {
 
     let mut graph: Graph = Graph(vec![]);
     let input_index: usize = graph.append_input_value_node_to_computation_graph(2.0);
-    let squared_index: usize = graph.append_input_value_node_to_computation_graph(
-        graph.0[input_index].value * graph.0[input_index].value,
-    );
+    let squared_index: usize = graph.append_input_value_node_to_computation_graph(graph.0[input_index].value * graph.0[input_index].value);
     graph.0[squared_index].operation = Operation::Mul(input_index, input_index);
-    let doubled_square_index: usize =
-        graph.append_input_value_node_to_computation_graph(graph.0[squared_index].value * 2.0);
+    let doubled_square_index: usize = graph.append_input_value_node_to_computation_graph(graph.0[squared_index].value * 2.0);
     graph.0[doubled_square_index].operation = Operation::Add(squared_index, squared_index);
-    let output_index: usize = graph.append_input_value_node_to_computation_graph(calc_tanh(
-        graph.0[doubled_square_index].value,
-    ));
-    graph.0[output_index].operation =
-        Operation::TanhAsSignedSignalBoundedBetweenMinus1And1(doubled_square_index);
+    let output_index: usize = graph.append_input_value_node_to_computation_graph(calc_tanh(graph.0[doubled_square_index].value));
+    graph.0[output_index].operation = Operation::TanhAsSignedSignalBoundedBetweenMinus1And1(doubled_square_index);
     graph.0[output_index].output_rate_of_change_with_respect_to_node_value = 1.0;
     for node_index in (0..=output_index).rev() {
-        let incoming_loss_rate_of_change: f64 =
-            graph.0[node_index].output_rate_of_change_with_respect_to_node_value;
+        let incoming_loss_rate_of_change: f64 = graph.0[node_index].output_rate_of_change_with_respect_to_node_value;
         match graph.0[node_index].operation {
             Operation::Input => {}
 
             Operation::Add(left_index, right_index) => {
-                graph.0[left_index].output_rate_of_change_with_respect_to_node_value +=
-                    incoming_loss_rate_of_change;
-                graph.0[right_index].output_rate_of_change_with_respect_to_node_value +=
-                    incoming_loss_rate_of_change;
+                graph.0[left_index].output_rate_of_change_with_respect_to_node_value += incoming_loss_rate_of_change;
+                graph.0[right_index].output_rate_of_change_with_respect_to_node_value += incoming_loss_rate_of_change;
             }
 
             Operation::Mul(left_index, right_index) => {
-                graph.0[left_index].output_rate_of_change_with_respect_to_node_value +=
-                    incoming_loss_rate_of_change * graph.0[right_index].value;
-                graph.0[right_index].output_rate_of_change_with_respect_to_node_value +=
-                    incoming_loss_rate_of_change * graph.0[left_index].value;
+                graph.0[left_index].output_rate_of_change_with_respect_to_node_value += incoming_loss_rate_of_change * graph.0[right_index].value;
+                graph.0[right_index].output_rate_of_change_with_respect_to_node_value += incoming_loss_rate_of_change * graph.0[left_index].value;
             }
 
             Operation::TanhAsSignedSignalBoundedBetweenMinus1And1(left_index) => {
                 let output_value: f64 = graph.0[node_index].value;
-                graph.0[left_index].output_rate_of_change_with_respect_to_node_value +=
-                    incoming_loss_rate_of_change * (1.0 - output_value * output_value);
+                graph.0[left_index].output_rate_of_change_with_respect_to_node_value += incoming_loss_rate_of_change * (1.0 - output_value * output_value);
             }
         }
     }
@@ -135,9 +122,6 @@ fn main() {
         &(graph.0[output_index].value),
         &(graph.0[input_index].output_rate_of_change_with_respect_to_node_value),
     );
-
-    // Выполняем вычисления из примера.
-    let _ = graph;
 
     let actual = graph.0[input_index].output_rate_of_change_with_respect_to_node_value;
     let h = 0.0001;

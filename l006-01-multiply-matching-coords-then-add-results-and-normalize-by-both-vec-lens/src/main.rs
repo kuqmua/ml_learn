@@ -19,23 +19,17 @@ fn main() {
         ("противоположные направления", &[-2.0, 0.0], -1.0),
     ];
 
-    for (_description, vec2, expected) in cases {
-        assert!(check_f64_eq_1e_minus_10(
-            multiply_matching_coords_then_add_results_and_normalize_by_both_vec_lens(&vec1, vec2)
-                .expect(
-                    "для вычисления cos нужны два ненулевых вектора с одинаковым числом координат"
-                ),
-            expected
-        ));
+    for (description, vec2, expected) in cases {
+        let actual = multiply_matching_coords_then_add_results_and_normalize_by_both_vec_lens(&vec1, vec2)
+            .expect("для вычисления cos нужны два ненулевых вектора с одинаковым числом координат");
+        assert!(check_f64_eq_1e_minus_10(actual, expected));
+
+        println!("{description} — косинус для {vec1:?} и {vec2:?} = {actual}");
     }
 
-    for (_description, vec2) in [
-        ("нулевой вектор", &[0.0, 0.0][..]),
-        ("разное число координат", &[1.0][..]),
-    ] {
-        let _: &str =
-            multiply_matching_coords_then_add_results_and_normalize_by_both_vec_lens(&vec1, vec2)
-                .expect_err("ожидалась ошибка для нулевого вектора или разного числа координат");
+    for (_description, vec2) in [("нулевой вектор", &[0.0, 0.0][..]), ("разное число координат", &[1.0][..])] {
+        let _: &str = multiply_matching_coords_then_add_results_and_normalize_by_both_vec_lens(&vec1, vec2)
+            .expect_err("ожидалась ошибка для нулевого вектора или разного числа координат");
     }
 }
 

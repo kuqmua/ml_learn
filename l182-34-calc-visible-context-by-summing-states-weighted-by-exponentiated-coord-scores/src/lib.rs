@@ -3,9 +3,7 @@
 /// Полное self-attention: каждая позиция видит обе стороны последовательности.
 /// Двунаправленное внимание: для каждого состояния считаем произведения координат с видимыми состояниями, делим на sqrt(2), применяем softmax и суммируем состояния с этими весами.
 
-pub fn calc_visible_context_by_summing_states_weighted_by_exponentiated_coord_scores<
-    const N: usize,
->(
+pub fn calc_visible_context_by_summing_states_weighted_by_exponentiated_coord_scores<const N: usize>(
     states: &[[f64; 2]; N],
     visible: &[bool; N],
 ) -> Result<[[f64; 2]; N], &'static str> {
@@ -21,10 +19,7 @@ pub fn calc_visible_context_by_summing_states_weighted_by_exponentiated_coord_sc
             .map(|(_, key)| (query[0] * key[0] + query[1] * key[1]) / 2.0_f64.sqrt())
             .collect();
         let maximum: f64 = scores.iter().copied().fold(f64::NEG_INFINITY, f64::max);
-        let exponential_values: Vec<f64> = scores
-            .iter()
-            .map(|&input_value| (input_value - maximum).exp())
-            .collect();
+        let exponential_values: Vec<f64> = scores.iter().map(|&input_value| (input_value - maximum).exp()).collect();
         let sum_of_exponential_values: f64 = exponential_values.iter().sum();
         let mut output: [f64; 2] = [0.0; 2];
         let mut index: usize = 0;
@@ -45,16 +40,8 @@ mod tests {
     #[test]
     fn masked_padding_does_not_change_real_output() {
         assert_eq!(
-            super::calc_visible_context_by_summing_states_weighted_by_exponentiated_coord_scores(
-                &[[1.0, 0.0]],
-                &[true],
-            )
-            .unwrap()[0],
-            super::calc_visible_context_by_summing_states_weighted_by_exponentiated_coord_scores(
-                &[[1.0, 0.0], [999.0, 999.0]],
-                &[true, false],
-            )
-            .unwrap()[0]
+            super::calc_visible_context_by_summing_states_weighted_by_exponentiated_coord_scores(&[[1.0, 0.0]], &[true],).unwrap()[0],
+            super::calc_visible_context_by_summing_states_weighted_by_exponentiated_coord_scores(&[[1.0, 0.0], [999.0, 999.0]], &[true, false],).unwrap()[0]
         );
     }
 }

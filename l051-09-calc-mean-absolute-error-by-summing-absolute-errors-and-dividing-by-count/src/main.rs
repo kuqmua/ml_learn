@@ -15,15 +15,12 @@ fn main() {
         ("ошибка ниже ответа", &[2.0, 3.0, 6.0], 1.0 / 3.0),
         ("ошибка вдвое больше", &[2.0, 6.0, 6.0], 2.0 / 3.0),
     ];
-    for (_description, predictions, expected) in cases {
-        assert!(check_f64_eq_1e_minus_10(
-            calc_mean_absolute_error_by_summing_absolute_errors_and_dividing_by_count(
-                &targets,
-                predictions,
-            )
-            .expect("нужен непустой набор прогнозов и правильных ответов одинаковой длины"),
-            expected
-        ));
+    for (description, predictions, expected) in cases {
+        let actual = calc_mean_absolute_error_by_summing_absolute_errors_and_dividing_by_count(&targets, predictions)
+            .expect("нужен непустой набор прогнозов и правильных ответов одинаковой длины");
+        assert!(check_f64_eq_1e_minus_10(actual, expected));
+
+        println!("{description} — прогнозы {predictions:?}, MAE = {actual:.4}");
     }
 }
 

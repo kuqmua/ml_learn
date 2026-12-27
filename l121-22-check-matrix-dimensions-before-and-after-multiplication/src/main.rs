@@ -8,7 +8,7 @@
 // Матрицы (a,b) и (c,d) можно умножить, только если b=c; ответ имеет форму (a,d).
 
 fn main() {
-    for (_description, left_shape, right_shape, expected) in [
+    for (description, left_shape, right_shape, expected) in [
         ("совместимые формы", (2, 3), (3, 4), Some((2, 4))),
         ("квадратные матрицы", (2, 2), (2, 2), Some((2, 2))),
         ("несовместимые формы", (2, 3), (2, 4), None),
@@ -19,6 +19,8 @@ fn main() {
             None
         };
         assert_eq!(result_shape, expected);
+
+        println!("{description} — {left_shape:?} × {right_shape:?} → {result_shape:?}");
     }
 }
 

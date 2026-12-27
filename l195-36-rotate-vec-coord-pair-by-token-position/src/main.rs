@@ -16,22 +16,19 @@ fn multiply_matching_coords_then_add_results(value1: [f64; 2], value2: [f64; 2])
 fn main() {
     let query_vec: [f64; 2] = [1.0, 0.0];
     let key_vec: [f64; 2] = [1.0, 0.0];
-    let query_key_match_after_equal_position_rotation: f64 =
-        multiply_matching_coords_then_add_results(
-            rotate_vec_coord_pair_by_token_position(query_vec, 3, 0.2),
-            rotate_vec_coord_pair_by_token_position(key_vec, 3, 0.2),
-        );
+    let query_key_match_after_equal_position_rotation: f64 = multiply_matching_coords_then_add_results(
+        rotate_vec_coord_pair_by_token_position(query_vec, 3, 0.2),
+        rotate_vec_coord_pair_by_token_position(key_vec, 3, 0.2),
+    );
 
-    assert!(check_f64_eq_1e_minus_12(
-        query_key_match_after_equal_position_rotation,
-        1.0
-    ));
+    assert!(check_f64_eq_1e_minus_12(query_key_match_after_equal_position_rotation, 1.0));
     assert!(
         multiply_matching_coords_then_add_results(
             rotate_vec_coord_pair_by_token_position(query_vec, 3, 0.2),
             rotate_vec_coord_pair_by_token_position(key_vec, 8, 0.2),
         ) < query_key_match_after_equal_position_rotation
     );
+    println!("Скалярное произведение после одинакового поворота {query_key_match_after_equal_position_rotation:.4}");
 }
 
 // Чему учит этот урок:

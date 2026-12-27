@@ -56,11 +56,7 @@ mod tests {
     // Определяем вычисление `separates_all_four_classification_outcomes` для этого примера.
     fn separates_all_four_classification_outcomes() {
         let counts: crate::BinaryClassificationCounts =
-            super::count_binary_classification_outcomes_from_targets_and_predictions(
-                &[true, false, true, false],
-                &[true, true, false, false],
-            )
-            .unwrap();
+            super::count_binary_classification_outcomes_from_targets_and_predictions(&[true, false, true, false], &[true, true, false, false]).unwrap();
         assert_eq!(
             (
                 counts.true_poss_as_correctly_detected_pos_cases,
@@ -70,9 +66,6 @@ mod tests {
             ),
             (1, 1, 1, 1)
         );
-        assert!(
-            super::count_binary_classification_outcomes_from_targets_and_predictions(&[true], &[])
-                .is_err()
-        );
+        assert!(super::count_binary_classification_outcomes_from_targets_and_predictions(&[true], &[]).is_err());
     }
 }

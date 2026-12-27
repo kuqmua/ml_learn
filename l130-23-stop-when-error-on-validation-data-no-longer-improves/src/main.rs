@@ -10,20 +10,12 @@
 
 fn main() {
     let cases: [(&str, &[f64], Option<usize>); 3] = [
-        (
-            "два ухудшения подряд",
-            &[0.8, 0.6, 0.5, 0.52, 0.55, 0.58],
-            Some(4),
-        ),
-        (
-            "улучшение сбрасывает счётчик",
-            &[0.8, 0.9, 0.7, 0.8, 0.6],
-            None,
-        ),
+        ("два ухудшения подряд", &[0.8, 0.6, 0.5, 0.52, 0.55, 0.58], Some(4)),
+        ("улучшение сбрасывает счётчик", &[0.8, 0.9, 0.7, 0.8, 0.6], None),
         ("каждая эпоха лучше", &[0.8, 0.7, 0.6, 0.5], None),
     ];
     let allowed_non_improving_epochs_before_stopping: i32 = 2;
-    for (_description, validation_losses, expected_stop) in cases {
+    for (description, validation_losses, expected_stop) in cases {
         let mut best: f64 = f64::INFINITY;
         let mut consecutive_epochs_without_lower_validation_error: i32 = 0;
         let mut stopped_at: Option<usize> = None;
@@ -34,18 +26,15 @@ fn main() {
             } else {
                 consecutive_epochs_without_lower_validation_error += 1;
             }
-            if consecutive_epochs_without_lower_validation_error
-                >= allowed_non_improving_epochs_before_stopping
-            {
+            if consecutive_epochs_without_lower_validation_error >= allowed_non_improving_epochs_before_stopping {
                 stopped_at = Some(epoch);
                 break;
             }
         }
         assert_eq!(stopped_at, expected_stop);
-    }
 
-    // Выполняем вычисления из примера.
-    let _ = cases;
+        println!("{description} — остановка на эпохе {stopped_at:?}");
+    }
 }
 
 // Чему учит этот урок:

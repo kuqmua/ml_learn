@@ -12,9 +12,6 @@ fn main() {
         weight_history[examples_index + 1] = ((examples_index + 1) as f64, weight);
     }
 
-    // Выполняем вычисления из примера.
-    let _ = weight_history;
-
     println!("Последовательные обновления (шаг, вес): {weight_history:?}");
     assert_ne!(weight_history[0].1, weight_history[1].1);
     assert_ne!(weight_history[1].1, weight_history[2].1);

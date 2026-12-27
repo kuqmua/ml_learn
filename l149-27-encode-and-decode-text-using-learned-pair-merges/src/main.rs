@@ -11,21 +11,14 @@ use l148_27_train_text_tokenizer_by_repeatedly_merging_most_frequent_adjacent_pa
 
 fn main() {
     let model: BytePairEncoding =
-        BytePairEncoding::train_text_tokenizer_by_repeatedly_merging_most_frequent_adjacent_pair(
-            &["кот спит", "кот ест", "пёс спит"],
-            24,
-        );
+        BytePairEncoding::train_text_tokenizer_by_repeatedly_merging_most_frequent_adjacent_pair(&["кот спит", "кот ест", "пёс спит"], 24);
     let unseen: &str = "кот 🐈 спит";
 
-    assert_eq!(model
-        .restore_text_by_joining_token_bytes_and_decoding_them(&model
-        .encode_text_as_token_identifiers_by_converting_bytes_and_applying_learned_merges(unseen))
-        .expect("не удалось восстановить текст: неизвестный ID токена или неверная последовательность UTF-8"), unseen);
-    assert!(
-        model
-            .restore_text_by_joining_token_bytes_and_decoding_them(&[usize::MAX])
-            .is_err()
-    );
+    let identifiers = model.encode_text_as_token_identifiers_by_converting_bytes_and_applying_learned_merges(unseen);
+    let restored = model.restore_text_by_joining_token_bytes_and_decoding_them(&identifiers).unwrap();
+    println!("{unseen:?} → {identifiers:?} → {restored:?}");
+    assert_eq!(restored, unseen);
+    assert!(model.restore_text_by_joining_token_bytes_and_decoding_them(&[usize::MAX]).is_err());
 }
 
 // Чему учит этот урок:

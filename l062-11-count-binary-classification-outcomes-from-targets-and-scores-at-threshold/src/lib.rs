@@ -16,11 +16,5 @@ pub fn count_binary_classification_outcomes_from_targets_and_scores_at_threshold
         return Err("число оценок должно совпадать с числом ответов");
     }
 
-    count_binary_classification_outcomes_from_targets_and_predictions(
-        truth,
-        &scores
-            .iter()
-            .map(|&score| score >= threshold)
-            .collect::<Vec<_>>(),
-    )
+    count_binary_classification_outcomes_from_targets_and_predictions(truth, &scores.iter().map(|&score| score >= threshold).collect::<Vec<_>>())
 }

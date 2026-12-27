@@ -14,9 +14,7 @@ pub fn calc_memory_states_by_applying_tanh_to_weighted_input_plus_weighted_previ
     input_sequence
         .iter()
         .map(|&input_value| {
-            memory_state_bounded_between_minus_1_and_1 = (input_weight * input_value
-                + recurrent_weight * memory_state_bounded_between_minus_1_and_1)
-                .tanh();
+            memory_state_bounded_between_minus_1_and_1 = (input_weight * input_value + recurrent_weight * memory_state_bounded_between_minus_1_and_1).tanh();
             memory_state_bounded_between_minus_1_and_1
         })
         .collect()
@@ -25,10 +23,9 @@ pub fn calc_memory_states_by_applying_tanh_to_weighted_input_plus_weighted_previ
 mod tests {
     #[test]
     fn future_does_not_change_past() {
-        assert_eq!(super::calc_memory_states_by_applying_tanh_to_weighted_input_plus_weighted_previous_state(&[1.0, 2.0], 0.4, 0.6), super::calc_memory_states_by_applying_tanh_to_weighted_input_plus_weighted_previous_state(
-            &[1.0, 2.0, 999.0],
-            0.4,
-            0.6,
-        )[..2]);
+        assert_eq!(
+            super::calc_memory_states_by_applying_tanh_to_weighted_input_plus_weighted_previous_state(&[1.0, 2.0], 0.4, 0.6),
+            super::calc_memory_states_by_applying_tanh_to_weighted_input_plus_weighted_previous_state(&[1.0, 2.0, 999.0], 0.4, 0.6,)[..2]
+        );
     }
 }

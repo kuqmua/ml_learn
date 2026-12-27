@@ -12,18 +12,12 @@ fn main() {
 
     let input_with_padding_rows: [[f64; 2]; 3] = [[1.0, 0.0], [0.0, 1.0], [100.0, 100.0]];
 
+    let context = calc_visible_context_by_summing_states_weighted_by_exponentiated_coord_scores(&real, &[true, true]).unwrap();
     assert_eq!(
-        calc_visible_context_by_summing_states_weighted_by_exponentiated_coord_scores(
-            &real,
-            &[true, true],
-        )
-        .unwrap(),
-        calc_visible_context_by_summing_states_weighted_by_exponentiated_coord_scores(
-            &input_with_padding_rows,
-            &[true, true, false],
-        )
-        .unwrap()[..2]
+        context,
+        calc_visible_context_by_summing_states_weighted_by_exponentiated_coord_scores(&input_with_padding_rows, &[true, true, false],).unwrap()[..2]
     );
+    println!("Контекст реальных позиций до и после добавления padding = {context:?}");
 }
 
 // Чему учит этот урок:

@@ -6,39 +6,18 @@ use l018_03_estimate_derivative_from_two_nearby_function_values::estimate_deriva
 use lesson_float_comparison::check_f64_eq_1e_minus_7;
 
 fn main() {
-    let frozen = [
-        [1.0, 0.0, 0.0, 0.0],
-        [0.0, 1.0, 0.0, 0.0],
-        [0.0, 0.0, 1.0, 0.0],
-        [0.0, 0.0, 0.0, 1.0],
-    ];
+    let frozen = [[1.0, 0.0, 0.0, 0.0], [0.0, 1.0, 0.0, 0.0], [0.0, 0.0, 1.0, 0.0], [0.0, 0.0, 0.0, 1.0]];
     let original = frozen;
     let predict = |input: [f64; 4], a: [f64; 4], b: [f64; 4]| {
         let projected = a.iter().zip(input).map(|(w, x)| w * x).sum::<f64>();
         std::array::from_fn::<f64, 4, _>(|first_dimension_index| {
-            let base = frozen[first_dimension_index]
-                .iter()
-                .zip(input)
-                .map(|(w, x)| w * x)
-                .sum::<f64>();
+            let base = frozen[first_dimension_index].iter().zip(input).map(|(w, x)| w * x).sum::<f64>();
             base + b[first_dimension_index] * projected
         })
     };
     // Новая задача требует добавлять разные доли первой координаты к каждому выходу.
-    let target = |x: [f64; 4]| {
-        [
-            2.0 * x[0],
-            x[1] + 0.5 * x[0],
-            x[2] - 0.25 * x[0],
-            x[3] + x[0],
-        ]
-    };
-    let training = [
-        [1.0, 0.0, 0.0, 0.0],
-        [0.0, 1.0, 0.0, 0.0],
-        [0.0, 0.0, 1.0, 0.0],
-        [0.0, 0.0, 0.0, 1.0],
-    ];
+    let target = |x: [f64; 4]| [2.0 * x[0], x[1] + 0.5 * x[0], x[2] - 0.25 * x[0], x[3] + x[0]];
+    let training = [[1.0, 0.0, 0.0, 0.0], [0.0, 1.0, 0.0, 0.0], [0.0, 0.0, 1.0, 0.0], [0.0, 0.0, 0.0, 1.0]];
     let loss = |a, b| {
         training
             .iter()
@@ -46,10 +25,7 @@ fn main() {
                 let prediction = predict(input, a, b);
                 let expected = target(input);
                 (0..4)
-                    .map(|first_dimension_index| {
-                        (prediction[first_dimension_index] - expected[first_dimension_index])
-                            .powi(2)
-                    })
+                    .map(|first_dimension_index| (prediction[first_dimension_index] - expected[first_dimension_index]).powi(2))
                     .sum::<f64>()
             })
             .sum::<f64>()
@@ -68,14 +44,10 @@ fn main() {
             let prediction = predict(input, a, b);
             let expected = target(input);
             for first_dimension_index in 0..4 {
-                let output_derivative = 2.0
-                    * (prediction[first_dimension_index] - expected[first_dimension_index])
-                    / 16.0;
+                let output_derivative = 2.0 * (prediction[first_dimension_index] - expected[first_dimension_index]) / 16.0;
                 gradient_b[first_dimension_index] += output_derivative * projected;
                 for second_dimension_index in 0..4 {
-                    gradient_a[second_dimension_index] += output_derivative
-                        * b[first_dimension_index]
-                        * input[second_dimension_index];
+                    gradient_a[second_dimension_index] += output_derivative * b[first_dimension_index] * input[second_dimension_index];
                 }
             }
         }
@@ -103,14 +75,8 @@ fn main() {
             probe_b[weights_index],
             1e-4,
         );
-        assert!(check_f64_eq_1e_minus_7(
-            derivatives_a[weights_index],
-            numerical_a
-        ));
-        assert!(check_f64_eq_1e_minus_7(
-            derivatives_b[weights_index],
-            numerical_b
-        ));
+        assert!(check_f64_eq_1e_minus_7(derivatives_a[weights_index], numerical_a));
+        assert!(check_f64_eq_1e_minus_7(derivatives_b[weights_index], numerical_b));
     }
     println!("Все 8 производных совпали с численной проверкой");
     for epoch in 0..2000 {
@@ -136,9 +102,7 @@ fn main() {
         let adapted = predict(input, a, b);
         let expected = target(input);
         let base_error = (0..4).map(|i| (base[i] - expected[i]).powi(2)).sum::<f64>();
-        let adapted_error = (0..4)
-            .map(|i| (adapted[i] - expected[i]).powi(2))
-            .sum::<f64>();
+        let adapted_error = (0..4).map(|i| (adapted[i] - expected[i]).powi(2)).sum::<f64>();
         assert!(adapted_error < base_error);
         assert!(adapted_error < 1e-6);
         println!("Вход={input:?}: до={base:?}, после={adapted:?}, цель={expected:?}");

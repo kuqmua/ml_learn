@@ -14,7 +14,7 @@ fn main() {
         ("сильный выброс", &[2.0, 4.0, 6.0, 100.0], 5.0),
         ("одно значение", &[7.0], 7.0),
     ];
-    for (_description, source, expected) in cases {
+    for (description, source, expected) in cases {
         assert!(!source.is_empty(), "медиана пустого набора не определена");
         let mut values: Vec<f64> = source.to_vec();
         values.sort_by(f64::total_cmp);
@@ -25,6 +25,8 @@ fn main() {
             values[middle]
         };
         assert_eq!(median, expected);
+
+        println!("{description} — медиана {source:?} = {median}");
     }
 }
 

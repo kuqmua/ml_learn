@@ -9,16 +9,11 @@ fn main() {
         leaves: vec![0.0, 1.0, 2.0, 3.0],
     };
     for input in [[0.0, 0.0], [0.0, 1.0], [1.0, 0.0], [1.0, 1.0]] {
-        let _ = &(tree
-            .predict_tree_output_by_choosing_leaf_with_shared_threshold_tests(&input)
-            .unwrap());
+        let _ = &(tree.predict_tree_output_by_choosing_leaf_with_shared_threshold_tests(&input).unwrap());
     }
 
     let inputs = [[0.0, 0.0], [0.0, 1.0], [1.0, 0.0], [1.0, 1.0]];
-    let outputs = inputs.map(|input| {
-        tree.predict_tree_output_by_choosing_leaf_with_shared_threshold_tests(&input)
-            .unwrap()
-    });
+    let outputs = inputs.map(|input| tree.predict_tree_output_by_choosing_leaf_with_shared_threshold_tests(&input).unwrap());
     println!("Входы={inputs:?}; значения листьев={outputs:?}");
     let mut sorted = outputs;
     sorted.sort_by(f64::total_cmp);

@@ -11,14 +11,10 @@ use l212_40_calc_memory_states_by_repeatedly_adding_weighted_input_to_retained_p
 
 fn main() {
     let input: [f64; 4] = [1.0, 0.0, 0.0, 0.0];
-    let states: [f64; 4] =
-        calc_memory_states_by_repeatedly_adding_weighted_input_to_retained_previous_state(
-            &input, 0.5, 1.0,
-        );
+    let states: [f64; 4] = calc_memory_states_by_repeatedly_adding_weighted_input_to_retained_previous_state(&input, 0.5, 1.0);
     assert_eq!(states, [1.0, 0.5, 0.25, 0.125]);
 
-    // Выполняем вычисления из примера.
-    let _ = &states;
+    println!("Вход {input:?} → состояния памяти {states:?}");
 }
 
 // Чему учит этот урок:

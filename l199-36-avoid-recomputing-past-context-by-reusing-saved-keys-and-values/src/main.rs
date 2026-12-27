@@ -1,56 +1,67 @@
-// Урок 36.6. Повторное использование контекста: сохранение прошлых ключей и значений при генерации.
-// Зачем здесь эта тема: При генерации новые токены повторно обращаются к старому префиксу.
-// Почему код устроен так: Сохраняем K/V прошлых позиций и считаем для нового шага только новые
-//   значения.
-// Представь: При добавлении нового токена старые K/V берём из кэша, а не вычисляем снова для всего
-//   префикса.
-// Сохраняем K/V прошлых токенов и сверяем последний выход с полным причинным пересчётом.
-
+// Урок 36.6. KV-cache одной головы причинного внимания.
+// Каждый шаг добавляет одну пару K/V. Все предыдущие ключи по-прежнему
+// участвуют в сравнении с новым запросом. Старые запросы больше не нужны.
 use lesson_float_comparison::check_f64_eq_1e_minus_12;
 
-use l186_35_calc_softmax_probability_weights_by_exponentiating_shifted_scores_then_dividing_by_sum::calc_softmax_probability_weights_by_exponentiating_shifted_scores_then_dividing_by_sum;
+use l173_31_practice_query_key_matching_and_weighted_sums_of_values::attention_for_prefix;
 use l187_35_calc_past_context_by_summing_current_and_past_values_weighted_by_query_key_matches::calc_past_context_by_summing_current_and_past_values_weighted_by_query_key_matches;
 
 fn main() {
-    let mut cached_keys: Vec<[f64; 2]> = Vec::new();
-    let mut cached_values: Vec<[f64; 2]> = Vec::new();
-    let mut cached_outputs: Vec<[f64; 2]> = Vec::new();
-    let states: [[f64; 2]; 3] = [[1.0, 0.0], [0.0, 1.0], [1.0, 1.0]];
-    for &new_state in &states {
-        cached_keys.push(new_state);
-        cached_values.push(new_state);
+    // Здесь Q, K и V уже вычислены. Строка соответствует одной позиции.
+    let queries = [[1.0, 0.0], [0.0, 1.0], [1.0, 1.0]];
+    let keys = [[1.0, 0.0], [0.0, 1.0], [0.0, 0.0]];
+    let values = [[2.0, 0.0], [0.0, 4.0], [1.0, 2.0]];
+    check_cached_attention(&queries, &keys, &values);
+}
 
-        cached_outputs.push(
-            calc_softmax_probability_weights_by_exponentiating_shifted_scores_then_dividing_by_sum(
-                &cached_keys
-                    .iter()
-                    .map(|key| (new_state[0] * key[0] + new_state[1] * key[1]) / 2.0_f64.sqrt())
-                    .collect::<Vec<_>>(),
-            )
-            .iter()
-            .zip(&cached_values)
-            .fold(
-                [0.0; 2],
-                |mut output_state, (&weight_value, cached_value)| {
-                    output_state[0] += weight_value * cached_value[0];
-                    output_state[1] += weight_value * cached_value[1];
-                    output_state
-                },
-            ),
-        );
-    }
-    for (cached, recomputed) in cached_outputs.iter().zip(
-        calc_past_context_by_summing_current_and_past_values_weighted_by_query_key_matches(
-            &states, &states, &states,
-        )
-        .unwrap(),
-    ) {
-        assert!(check_f64_eq_1e_minus_12(cached[0], recomputed[0]));
-        assert!(check_f64_eq_1e_minus_12(cached[1], recomputed[1]));
+#[derive(Default)]
+struct AttentionCache<const DIMENSION: usize> {
+    keys: Vec<[f64; DIMENSION]>,
+    values: Vec<[f64; DIMENSION]>,
+}
+
+impl<const DIMENSION: usize> AttentionCache<DIMENSION> {
+    fn step(&mut self, query: [f64; DIMENSION], key: [f64; DIMENSION], value: [f64; DIMENSION]) -> [f64; DIMENSION] {
+        assert!(DIMENSION > 0);
+        // Позиция видит и саму себя, поэтому добавляем пару до softmax.
+        self.keys.push(key);
+        self.values.push(value);
+        // Урок 173 вычисляет ровно одну строку внимания. Историю Q хранить не нужно.
+        let (_, context) = attention_for_prefix(&query, &self.keys, &self.values);
+        context
     }
 }
 
-// Чему учит этот урок:
-// Учимся сохранять ключи и значения прошлого при последовательном добавлении новых элементов.
-// Сравниваем результаты с полным пересчётом, проверяя, что повторное использование сохранённых
-// данных не меняет ответ.
+fn check_cached_attention<const DIMENSION: usize>(queries: &[[f64; DIMENSION]], keys: &[[f64; DIMENSION]], values: &[[f64; DIMENSION]]) {
+    let mut cache = AttentionCache::default();
+    for position in 0..queries.len() {
+        let context = cache.step(queries[position], keys[position], values[position]);
+        // Эталон из урока 187 нужен только для проверки. Пересчитываем весь доступный префикс.
+        let reference =
+            calc_past_context_by_summing_current_and_past_values_weighted_by_query_key_matches(&queries[..=position], &keys[..=position], &values[..=position])
+                .unwrap();
+        assert_eq!(cache.keys.len(), position + 1);
+        assert_eq!(cache.values.len(), position + 1);
+        for (actual, expected) in context.iter().zip(reference[position]) {
+            assert!(check_f64_eq_1e_minus_12(*actual, expected));
+        }
+        println!(
+            "Позиция {position}, пар K/V в кэше {}, контекст {context:.4?}, полный пересчёт {:.4?}",
+            cache.keys.len(),
+            reference[position]
+        );
+    }
+}
+
+#[test]
+fn three_coordinates_and_two_positions() {
+    let states = [[1.0, 0.0, 2.0], [0.0, 1.0, -1.0]];
+    check_cached_attention(&states, &states, &states);
+}
+
+#[test]
+fn equal_scores_average_values_including_current_position() {
+    let mut cache = AttentionCache::default();
+    assert_eq!(cache.step([0.0], [1.0], [2.0]), [2.0]);
+    assert_eq!(cache.step([0.0], [9.0], [6.0]), [4.0]);
+}

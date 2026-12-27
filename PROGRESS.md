@@ -401,6 +401,18 @@
 
 - [ ] [246 · Свёрточная нейросеть для PNG](l246-51-classify-mnist-with-convolutional-network/README.md)
 
+## 52. Makemore на CPU
+
+- [ ] [247 · Makemore на CPU](l247-52-generate-names-with-makemore-mlp/README.md)
+
+## 53. Makemore на GPU с cuTile
+
+- [ ] [248 · Makemore на GPU с cuTile](l248-53-train-makemore-mlp-with-cutile/README.md)
+
+## 54. BatchNorm и глубокая сеть
+
+- [ ] [249 · BatchNorm и глубокая сеть](l249-54-makemore-batch-normalization/README.md)
+
 ## 55. Float32: арифметика через целые числа и биты
 
 - [ ] [250 · Явная реализация Float32](l250-55-calc-float32-arithmetic-using-integer-bits/)

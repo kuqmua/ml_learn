@@ -17,8 +17,5 @@ fn predict_vec_len_after_doubling_coords() {
         calc_vec_len_as_square_root_of_sum_of_squared_coords(&[6.0, 8.0]),
         expected_scaled
     ));
-    assert!(check_f64_eq_1e_minus_10(
-        expected_scaled,
-        2.0 * expected_original
-    ));
+    assert!(check_f64_eq_1e_minus_10(expected_scaled, 2.0 * expected_original));
 }

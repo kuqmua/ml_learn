@@ -5,22 +5,10 @@
 fn main() {
     let truth: [bool; 3] = [true, false, true];
     let predicted: [bool; 3] = [true, true, true];
-    assert_eq!(
-        truth.len(),
-        predicted.len(),
-        "число прогнозов должно совпадать с числом ответов"
-    );
-    assert!(
-        !truth.is_empty(),
-        "для accuracy нужна хотя бы одна пара значений"
-    );
-    let correct: usize = (0..truth.len())
-        .filter(|&index| truth[index] == predicted[index])
-        .count();
+    assert_eq!(truth.len(), predicted.len(), "число прогнозов должно совпадать с числом ответов");
+    assert!(!truth.is_empty(), "для accuracy нужна хотя бы одна пара значений");
+    let correct: usize = (0..truth.len()).filter(|&index| truth[index] == predicted[index]).count();
     let _ = &(correct as f64 / truth.len() as f64);
-
-    // Выполняем вычисления из примера.
-    let _ = (&truth, &correct);
 
     let accuracy = correct as f64 / truth.len() as f64;
     println!(

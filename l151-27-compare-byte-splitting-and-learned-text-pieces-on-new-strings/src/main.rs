@@ -9,11 +9,7 @@ use l148_27_train_text_tokenizer_by_repeatedly_merging_most_frequent_adjacent_pa
 
 fn main() {
     let training_data: [&str; 3] = ["кот спит", "кот ест", "пёс спит"];
-    let model: BytePairEncoding =
-        BytePairEncoding::train_text_tokenizer_by_repeatedly_merging_most_frequent_adjacent_pair(
-            &training_data,
-            30,
-        );
+    let model: BytePairEncoding = BytePairEncoding::train_text_tokenizer_by_repeatedly_merging_most_frequent_adjacent_pair(&training_data, 30);
     let validation: [&str; 2] = ["кот играет", "🐈 спит"];
     let rows: [(&str, usize, usize); 5] = training_data
         .iter()
@@ -42,8 +38,7 @@ fn main() {
         );
     }
 
-    // Выполняем вычисления из примера.
-    let _ = &rows;
+    println!("Текст, число байтов и число токенов BPE {rows:?}");
 }
 
 // График строится отдельно от проверки кодирования.

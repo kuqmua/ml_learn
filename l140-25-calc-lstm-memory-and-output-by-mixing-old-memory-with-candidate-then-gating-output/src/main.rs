@@ -18,30 +18,21 @@ fn calc_lstm_memory_and_output_by_mixing_old_memory_with_candidate_then_gating_o
     previous_cell: f64,
     forget_constant_input_weight: f64,
 ) -> (f64, f64) {
-    let memory_after_retaining_old_information_and_adding_candidate: f64 =
-        calc_sigmoid_as_one_divided_by_one_plus_e_to_neg_score(forget_constant_input_weight)
-            * previous_cell
-            + calc_sigmoid_as_one_divided_by_one_plus_e_to_neg_score(input) * calc_tanh(input);
+    let memory_after_retaining_old_information_and_adding_candidate: f64 = calc_sigmoid_as_one_divided_by_one_plus_e_to_neg_score(forget_constant_input_weight)
+        * previous_cell
+        + calc_sigmoid_as_one_divided_by_one_plus_e_to_neg_score(input) * calc_tanh(input);
     let bounded_memory_multiplied_by_output_share: f64 =
-        calc_sigmoid_as_one_divided_by_one_plus_e_to_neg_score(input)
-            * calc_tanh(memory_after_retaining_old_information_and_adding_candidate);
+        calc_sigmoid_as_one_divided_by_one_plus_e_to_neg_score(input) * calc_tanh(memory_after_retaining_old_information_and_adding_candidate);
     (
         memory_after_retaining_old_information_and_adding_candidate,
         bounded_memory_multiplied_by_output_share,
     )
 }
 fn main() {
-    let remembered: f64 =
-        calc_lstm_memory_and_output_by_mixing_old_memory_with_candidate_then_gating_output(
-            0.0, 1.0, 5.0,
-        )
-        .0;
-    let forgotten: f64 =
-        calc_lstm_memory_and_output_by_mixing_old_memory_with_candidate_then_gating_output(
-            0.0, 1.0, -5.0,
-        )
-        .0;
+    let remembered: f64 = calc_lstm_memory_and_output_by_mixing_old_memory_with_candidate_then_gating_output(0.0, 1.0, 5.0).0;
+    let forgotten: f64 = calc_lstm_memory_and_output_by_mixing_old_memory_with_candidate_then_gating_output(0.0, 1.0, -5.0).0;
     assert!(remembered > forgotten);
+    println!("Сохранение памяти {remembered:.4}, забывание {forgotten:.4}");
 }
 
 /// tanh сохраняет знак, равен 0 при нулевом входе и насыщается к −1 или 1.

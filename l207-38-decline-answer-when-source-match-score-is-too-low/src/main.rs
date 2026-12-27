@@ -9,7 +9,7 @@
 
 fn main() {
     let minimum_reliable_score: f64 = 0.5;
-    for (_description, document_relevance_score, expected_answer) in [
+    for (description, document_relevance_score, expected_answer) in [
         ("слабый источник", 0.1, "нет надёжного источника"),
         ("ровно на пороге", 0.5, "подтверждённый ответ"),
         ("сильный источник", 0.9, "подтверждённый ответ"),
@@ -21,10 +21,9 @@ fn main() {
             "нет надёжного источника"
         };
         assert_eq!(answer, expected_answer);
-    }
 
-    // Выполняем вычисления из примера.
-    let _ = minimum_reliable_score;
+        println!("{description} — оценка {document_relevance_score}, ответ {answer}");
+    }
 }
 
 // Чему учит этот урок:

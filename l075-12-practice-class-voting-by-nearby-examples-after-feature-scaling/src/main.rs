@@ -10,12 +10,7 @@ fn main() {
         value * value
     }
 
-    let training_examples: [([f64; 2], bool); 4] = [
-        ([0.0, 0.0], false),
-        ([0.0, 1.0], false),
-        ([2.0, 2.0], true),
-        ([2.0, 3.0], true),
-    ];
+    let training_examples: [([f64; 2], bool); 4] = [([0.0, 0.0], false), ([0.0, 1.0], false), ([2.0, 2.0], true), ([2.0, 3.0], true)];
     for neighbor_count in [1, 3] {
         let _ = &((|| -> bool {
             let training_examples: &[([f64; 2], bool)] = &training_examples;
@@ -30,17 +25,13 @@ fn main() {
                 .map(|&(features, target)| {
                     (
                         (calc_square_by_multiplying_number_by_itself(features[0] - query_point[0])
-                            + calc_square_by_multiplying_number_by_itself(
-                                features[1] - query_point[1],
-                            )),
+                            + calc_square_by_multiplying_number_by_itself(features[1] - query_point[1])),
                         target,
                     )
                 })
                 .collect();
 
-            nearest_neighbor_vote_uses_selected_count.sort_by(|left_neighbor, right_neighbor| {
-                left_neighbor.0.total_cmp(&right_neighbor.0)
-            });
+            nearest_neighbor_vote_uses_selected_count.sort_by(|left_neighbor, right_neighbor| left_neighbor.0.total_cmp(&right_neighbor.0));
 
             nearest_neighbor_vote_uses_selected_count
                 .iter()
@@ -52,22 +43,13 @@ fn main() {
         })());
     }
 
-    // Выполняем вычисления из примера.
-    let _ = training_examples;
-
     // Признак 2 измерен в тысячных долях других единиц: без масштаба он подавляет признак 1.
     let examples = [([0.0_f64, 900.0], false), ([2.0, 1000.0], true)];
     let query = [0.0_f64, 1000.0];
     for scales in [[1.0_f64, 1.0], [1.0, 1000.0]] {
         let mut distances: Vec<_> = examples
             .iter()
-            .map(|(p, y)| {
-                (
-                    ((p[0] - query[0]) / scales[0]).powi(2)
-                        + ((p[1] - query[1]) / scales[1]).powi(2),
-                    *y,
-                )
-            })
+            .map(|(p, y)| (((p[0] - query[0]) / scales[0]).powi(2) + ((p[1] - query[1]) / scales[1]).powi(2), *y))
             .collect();
         distances.sort_by(|a, b| a.0.total_cmp(&b.0));
         let prediction = distances[0].1;

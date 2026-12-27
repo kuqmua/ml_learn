@@ -29,8 +29,7 @@ fn main() {
             let derivative_by_score = probability(embeddings[id]) - target;
             // Обновляется только строка текущего слова. Оба её числа — параметры модели.
             for coordinate_index in 0..2 {
-                embeddings[id][coordinate_index] -=
-                    0.2 * derivative_by_score * readout[coordinate_index];
+                embeddings[id][coordinate_index] -= 0.2 * derivative_by_score * readout[coordinate_index];
             }
         }
     }
@@ -41,10 +40,7 @@ fn main() {
         let id = vocabulary[word];
         let p = probability(embeddings[id]);
         assert_eq!(p >= 0.5, target == 1.0);
-        println!(
-            "{word}: id={id}, вектор={:?}, вероятность животного={p}",
-            embeddings[id]
-        );
+        println!("{word}: id={id}, вектор={:?}, вероятность животного={p}", embeddings[id]);
     }
     let ids: Vec<_> = "кот неизвестно кот"
         .split_whitespace()

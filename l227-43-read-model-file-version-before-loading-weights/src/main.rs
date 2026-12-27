@@ -9,13 +9,9 @@
 // Загрузчик различает поддерживаемый формат, другую версию и отсутствие строки версии.
 
 fn main() {
-    for (_description, saved_model_text, expected) in [
+    for (description, saved_model_text, expected) in [
         ("поддерживаемый формат", "model_v1\n2.0\n1.0\n", "model_v1"),
-        (
-            "другая версия",
-            "model_v2\n2.0\n1.0\n",
-            "неизвестный формат",
-        ),
+        ("другая версия", "model_v2\n2.0\n1.0\n", "неизвестный формат"),
         ("пустой файл", "", "нет версии"),
     ] {
         let status: &str = match saved_model_text.lines().next() {
@@ -26,6 +22,8 @@ fn main() {
             None => "нет версии",
         };
         assert_eq!(status, expected);
+
+        println!("{description} — версия модели → {status:?}");
     }
 }
 

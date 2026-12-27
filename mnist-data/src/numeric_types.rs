@@ -158,9 +158,7 @@ impl TryFrom<f32> for NonNegativeFiniteF32 {
     type Error = String;
     fn try_from(value: f32) -> Result<Self, Self::Error> {
         if !value.is_finite() || value < 0.0 {
-            return Err(format!(
-                "Недопустимое значение для NonNegativeFiniteF32: {value}"
-            ));
+            return Err(format!("Недопустимое значение для NonNegativeFiniteF32: {value}"));
         }
         Ok(Self(value))
     }

@@ -10,21 +10,15 @@ use l182_34_calc_visible_context_by_summing_states_weighted_by_exponentiated_coo
 
 fn main() {
     let states: [[f64; 2]; 3] = [[1.0, 0.0], [0.0, 1.0], [1.0, 1.0]];
-    let output: [[f64; 2]; 3] =
-        calc_visible_context_by_summing_states_weighted_by_exponentiated_coord_scores(
-            &states, &[true; 3],
-        )
-        .unwrap();
+    let output: [[f64; 2]; 3] = calc_visible_context_by_summing_states_weighted_by_exponentiated_coord_scores(&states, &[true; 3]).unwrap();
     let changed: [[f64; 2]; 3] = [[1.0, 0.0], [0.0, 1.0], [9.0, 9.0]];
 
     assert_ne!(
         output[0],
-        calc_visible_context_by_summing_states_weighted_by_exponentiated_coord_scores(
-            &changed, &[true; 3],
-        )
-        .unwrap()[0]
+        calc_visible_context_by_summing_states_weighted_by_exponentiated_coord_scores(&changed, &[true; 3],).unwrap()[0]
     );
     let _ = &(output[0]);
+    println!("Выходы внимания {output:.4?}");
 }
 
 // Чему учит этот урок:

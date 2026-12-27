@@ -12,6 +12,7 @@ fn main() {
         states.as_slice(),
         &calc_text_context_vecs_by_adding_position_and_weighted_past_context(&[0, 1, 2])[..2]
     );
+    println!("ID {identifiers:?} → контекстные векторы {states:.4?}");
 }
 
 // Чему учит этот урок:

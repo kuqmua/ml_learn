@@ -7,7 +7,7 @@
 use lesson_float_comparison::check_f64_eq_1e_minus_10;
 
 fn main() {
-    for (_description, pos_class_share) in [
+    for (description, pos_class_share) in [
         ("только отрицательный класс", 0.0),
         ("четверть положительных", 0.25),
         ("классы поровну", 0.5),
@@ -25,19 +25,18 @@ fn main() {
                     logarithm += term / odd_divisor as f64;
                     term *= ratio * ratio;
                 }
-                binary_class_entropy_in_bits -=
-                    probability * (2.0 * logarithm) / std::f64::consts::LN_2;
+                binary_class_entropy_in_bits -= probability * (2.0 * logarithm) / std::f64::consts::LN_2;
             }
         }
-        assert!(
-            binary_class_entropy_in_bits >= -1e-10 && binary_class_entropy_in_bits <= 1.0 + 1e-10
-        );
+        assert!(binary_class_entropy_in_bits >= -1e-10 && binary_class_entropy_in_bits <= 1.0 + 1e-10);
         if pos_class_share == 0.0 || pos_class_share == 1.0 {
             assert!(check_f64_eq_1e_minus_10(binary_class_entropy_in_bits, 0.0));
         }
         if pos_class_share == 0.5 {
             assert!(check_f64_eq_1e_minus_10(binary_class_entropy_in_bits, 1.0));
         }
+
+        println!("{description} — энтропия {binary_class_entropy_in_bits:.4} бит");
     }
 }
 

@@ -6,9 +6,7 @@
 
 use l030_06_calc_mean_by_summing_values_and_dividing_by_count::calc_mean_by_summing_values_and_dividing_by_count;
 
-pub fn calc_sample_variance_from_squared_diffs_from_mean_divided_by_count_minus_one(
-    values: &[f64],
-) -> Result<f64, &'static str> {
+pub fn calc_sample_variance_from_squared_diffs_from_mean_divided_by_count_minus_one(values: &[f64]) -> Result<f64, &'static str> {
     if values.len() < 2 {
         return Err("для выборочной дисперсии нужны хотя бы два значения");
     }

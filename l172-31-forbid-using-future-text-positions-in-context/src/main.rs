@@ -15,27 +15,14 @@ fn main() {
     for current_position in 0..raw_weights.len() {
         let mut future_position_filtered_weights: [f64; 3] = [0.0; 3];
         let sum_of_allowed_weights: f64 = raw_weights[..=current_position].iter().sum();
-        assert!(
-            sum_of_allowed_weights > 0.0,
-            "доступные позиции должны иметь положительную сумму весов"
-        );
+        assert!(sum_of_allowed_weights > 0.0, "доступные позиции должны иметь положительную сумму весов");
         for allowed_position_index in 0..=current_position {
-            future_position_filtered_weights[allowed_position_index] =
-                raw_weights[allowed_position_index] / sum_of_allowed_weights;
+            future_position_filtered_weights[allowed_position_index] = raw_weights[allowed_position_index] / sum_of_allowed_weights;
         }
-        assert!(check_f64_eq_1e_minus_10(
-            future_position_filtered_weights.iter().sum::<f64>(),
-            1.0
-        ));
-        assert!(
-            future_position_filtered_weights[current_position + 1..]
-                .iter()
-                .all(|&weight| weight == 0.0)
-        );
+        assert!(check_f64_eq_1e_minus_10(future_position_filtered_weights.iter().sum::<f64>(), 1.0));
+        assert!(future_position_filtered_weights[current_position + 1..].iter().all(|&weight| weight == 0.0));
+        println!("позиция {current_position}, веса после маски {future_position_filtered_weights:.3?}");
     }
-
-    // Выполняем вычисления из примера.
-    let _ = raw_weights;
 }
 
 // Чему учит этот урок:

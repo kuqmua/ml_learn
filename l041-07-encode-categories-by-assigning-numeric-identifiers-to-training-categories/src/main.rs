@@ -9,11 +9,8 @@
 
 /// Словарь категорий: каждой новой категории обучения назначаем номер, начиная с 1.
 
-fn build_category_dictionary_by_assigning_identifiers_to_unique_training_categories(
-    training_data: &[&str],
-) -> std::collections::BTreeMap<String, usize> {
-    let mut known_text_units: std::collections::BTreeMap<String, usize> =
-        std::collections::BTreeMap::new();
+fn build_category_dictionary_by_assigning_identifiers_to_unique_training_categories(training_data: &[&str]) -> std::collections::BTreeMap<String, usize> {
+    let mut known_text_units: std::collections::BTreeMap<String, usize> = std::collections::BTreeMap::new();
     for &category in training_data {
         if !known_text_units.contains_key(category) {
             let category_identifier: usize = known_text_units.len() + 1;
@@ -30,15 +27,12 @@ fn encode_categories_by_replacing_with_known_identifiers_or_zero<const N: usize>
     std::array::from_fn(|index| known_text_units.get(values[index]).copied().unwrap_or(0))
 }
 fn main() {
-    assert_eq!(
-        encode_categories_by_replacing_with_known_identifiers_or_zero(
-            &build_category_dictionary_by_assigning_identifiers_to_unique_training_categories(&[
-                "red", "blue", "red",
-            ]),
-            &["blue", "green"],
-        )[1],
-        0
-    );
+    let dictionary = build_category_dictionary_by_assigning_identifiers_to_unique_training_categories(&["red", "blue", "red"]);
+    let categories = ["blue", "green"];
+    let identifiers = encode_categories_by_replacing_with_known_identifiers_or_zero(&dictionary, &categories);
+    println!("{categories:?} → {identifiers:?}. Ноль обозначает неизвестную категорию.");
+    assert_ne!(identifiers[0], 0);
+    assert_eq!(identifiers[1], 0);
 }
 
 // Чему учит этот урок:

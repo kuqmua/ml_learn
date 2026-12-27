@@ -6,38 +6,18 @@ use l092_16_encode_categories_as_average_previous_targets_with_prior_weight::enc
 fn main() {
     let categories = ["A", "B", "A", "B", "A", "B"];
     let targets = [1.0_f64, 0.0, 1.0, 0.0, 1.0, 0.0];
-    let features = encode_categories_as_average_previous_targets_with_prior_weight(
-        &categories,
-        &targets,
-        0.5,
-        1.0,
-    )
-    .unwrap();
+    let features = encode_categories_as_average_previous_targets_with_prior_weight(&categories, &targets, 0.5, 1.0).unwrap();
     let mut candidates = features.to_vec();
     candidates.sort_by(f64::total_cmp);
     candidates.dedup();
-    let thresholds: Vec<_> = candidates
-        .windows(2)
-        .map(|pair| (pair[0] + pair[1]) / 2.0)
-        .collect();
+    let thresholds: Vec<_> = candidates.windows(2).map(|pair| (pair[0] + pair[1]) / 2.0).collect();
     let mut predictions = [0.5; 6];
     let mut trees = Vec::new();
     let rate = 0.5;
-    let loss = |predictions: &[f64]| {
-        predictions
-            .iter()
-            .zip(targets)
-            .map(|(&p, y)| (p - y).powi(2))
-            .sum::<f64>()
-            / targets.len() as f64
-    };
+    let loss = |predictions: &[f64]| predictions.iter().zip(targets).map(|(&p, y)| (p - y).powi(2)).sum::<f64>() / targets.len() as f64;
     let before = loss(&predictions);
     for iteration in 0..5 {
-        let residuals: Vec<_> = targets
-            .iter()
-            .zip(predictions)
-            .map(|(&y, p)| y - p)
-            .collect();
+        let residuals: Vec<_> = targets.iter().zip(predictions).map(|(&y, p)| y - p).collect();
         let mut best: Option<(f64, ObliviousTree)> = None;
         for &threshold in &thresholds {
             let mut sums = [0.0; 2];
@@ -56,10 +36,7 @@ fn main() {
                 .zip(&residuals)
                 .map(|(&x, &r)| (leaves[usize::from(x > threshold)] - r).powi(2))
                 .sum::<f64>();
-            if best
-                .as_ref()
-                .is_none_or(|(best_error, _)| error < *best_error)
-            {
+            if best.as_ref().is_none_or(|(best_error, _)| error < *best_error) {
                 best = Some((
                     error,
                     ObliviousTree {
@@ -71,10 +48,7 @@ fn main() {
         }
         let (_, tree) = best.unwrap();
         for (prediction, &feature) in predictions.iter_mut().zip(&features) {
-            *prediction += rate
-                * tree
-                    .predict_tree_output_by_choosing_leaf_with_shared_threshold_tests(&[feature])
-                    .unwrap();
+            *prediction += rate * tree.predict_tree_output_by_choosing_leaf_with_shared_threshold_tests(&[feature]).unwrap();
         }
         println!(
             "Шаг {iteration}: порог={}, листья={:?}, ошибка={}",
@@ -101,17 +75,10 @@ fn main() {
             + rate
                 * trees
                     .iter()
-                    .map(|tree| {
-                        tree.predict_tree_output_by_choosing_leaf_with_shared_threshold_tests(&[
-                            feature,
-                        ])
-                        .unwrap()
-                    })
+                    .map(|tree| tree.predict_tree_output_by_choosing_leaf_with_shared_threshold_tests(&[feature]).unwrap())
                     .sum::<f64>();
         test_error += (prediction - expected).powi(2) / 2.0;
-        println!(
-            "Новый объект {category}: признак={feature}, прогноз={prediction}, ответ={expected}"
-        );
+        println!("Новый объект {category}: признак={feature}, прогноз={prediction}, ответ={expected}");
     }
     assert!(test_error < 0.25); // Постоянный прогноз 0.5 имеет MSE=0.25.
     println!("Ошибка новых объектов={test_error}, baseline=0.25");

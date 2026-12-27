@@ -9,23 +9,18 @@
 // и условная вероятность на этих данных не определена.
 
 fn main() {
-    for (_description, pos_tests, sick_and_pos, expected) in [
+    for (description, pos_tests, sick_and_pos, expected) in [
         ("часть положительных тестов верна", 20.0, 8.0, Some(0.4)),
         ("все положительные тесты верны", 20.0, 20.0, Some(1.0)),
         ("ни один положительный тест не верен", 20.0, 0.0, Some(0.0)),
         ("положительных тестов не было", 0.0, 0.0, None),
     ] {
         assert!(pos_tests >= 0.0 && sick_and_pos >= 0.0);
-        assert!(
-            sick_and_pos <= pos_tests,
-            "совместных случаев не может быть больше всех случаев B"
-        );
-        let disease_probability_given_pos_test: Option<f64> = if pos_tests == 0.0 {
-            None
-        } else {
-            Some(sick_and_pos / pos_tests)
-        };
+        assert!(sick_and_pos <= pos_tests, "совместных случаев не может быть больше всех случаев B");
+        let disease_probability_given_pos_test: Option<f64> = if pos_tests == 0.0 { None } else { Some(sick_and_pos / pos_tests) };
         assert_eq!(disease_probability_given_pos_test, expected);
+
+        println!("{description} — P(болезнь | тест положительный) = {disease_probability_given_pos_test:?}");
     }
 }
 

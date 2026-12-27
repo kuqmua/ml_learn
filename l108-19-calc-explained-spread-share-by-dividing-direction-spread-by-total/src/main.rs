@@ -15,21 +15,20 @@ fn main() {
         ("первая ось ничего не сохраняет", [0.0, 4.0], Some(0.0)),
         ("изменчивости нет", [0.0, 0.0], None),
     ];
-    for (_description, variances_along_principal_axes, expected) in cases {
+    for (description, variances_along_principal_axes, expected) in cases {
         assert!(
-            variances_along_principal_axes
-                .iter()
-                .all(|&value| value >= 0.0),
+            variances_along_principal_axes.iter().all(|&value| value >= 0.0),
             "дисперсия не может быть отрицательной"
         );
-        let total_variance: f64 =
-            variances_along_principal_axes[0] + variances_along_principal_axes[1];
+        let total_variance: f64 = variances_along_principal_axes[0] + variances_along_principal_axes[1];
         let variance_share_explained_by_axis1: Option<f64> = if total_variance == 0.0 {
             None
         } else {
             Some(variances_along_principal_axes[0] / total_variance)
         };
         assert_eq!(variance_share_explained_by_axis1, expected);
+
+        println!("{description} — доля дисперсии первой оси {variance_share_explained_by_axis1:?}");
     }
 }
 

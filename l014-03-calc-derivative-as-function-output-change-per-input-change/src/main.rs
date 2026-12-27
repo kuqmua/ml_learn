@@ -22,28 +22,15 @@ fn main() {
         // После деления на h остаётся 2*x+h: при уменьшении h приближаемся к 2*x.
         println!("Шаг={step}: x={next_x}, x*x={next_value:.6}, изменение={actual_change:.6}");
         println!("Изменение / шаг={change_per_input_unit:.6}; производная={derivative}");
-        println!(
-            "Ожидали изменение около {predicted_change:.6}, отличие={:.6}",
-            actual_change - predicted_change
-        );
-        assert!(check_f64_eq_1e_minus_9(
-            change_per_input_unit,
-            derivative + step
-        ));
-        assert!(check_f64_eq_1e_minus_9(
-            actual_change - predicted_change,
-            step * step
-        ));
+        println!("Ожидали изменение около {predicted_change:.6}, отличие={:.6}", actual_change - predicted_change);
+        assert!(check_f64_eq_1e_minus_9(change_per_input_unit, derivative + step));
+        assert!(check_f64_eq_1e_minus_9(actual_change - predicted_change, step * step));
     }
     // Знак производной указывает сторону уменьшения функции.
     for x in [-3.0_f64, 3.0] {
         let derivative = 2.0 * x;
         let updated_x = x - 0.1 * derivative;
-        println!(
-            "Уменьшаем x*x: x={x} -> {updated_x}, результат={} -> {}",
-            x * x,
-            updated_x * updated_x
-        );
+        println!("Уменьшаем x*x: x={x} -> {updated_x}, результат={} -> {}", x * x, updated_x * updated_x);
         assert!(updated_x * updated_x < x * x);
     }
 }

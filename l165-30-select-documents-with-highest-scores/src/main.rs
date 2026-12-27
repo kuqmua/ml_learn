@@ -6,9 +6,6 @@ fn main() {
     ranked.sort_by(|candidate1, candidate2| candidate2.1.total_cmp(&candidate1.1));
     let highest_ranked_items: &[(&str, f64)] = &ranked[..2];
 
-    // Выполняем вычисления из примера.
-    let _ = highest_ranked_items;
-
     println!("Результаты по убыванию: {ranked:?}; выбраны={highest_ranked_items:?}");
     assert_eq!(highest_ranked_items[0].0, "doc-c");
     assert_eq!(highest_ranked_items[1].0, "doc-a");

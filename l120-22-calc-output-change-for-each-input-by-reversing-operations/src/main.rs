@@ -11,10 +11,7 @@ fn main() {
     let h = 0.001;
     let numeric_x = (f(x + h, y) - f(x - h, y)) / (2.0 * h);
     let numeric_y = (f(x, y + h) - f(x, y - h)) / (2.0 * h);
-    println!(
-        "f=x*y+x: выход={}; по x два вклада {y}+1={dx}; по y один вклад={dy}",
-        f(x, y)
-    );
+    println!("f=x*y+x: выход={}; по x два вклада {y}+1={dx}; по y один вклад={dy}", f(x, y));
     println!("Численная проверка: {numeric_x}, {numeric_y}");
     assert!(check_f64_eq_1e_minus_9(numeric_x, dx));
     assert!(check_f64_eq_1e_minus_9(numeric_y, dy));

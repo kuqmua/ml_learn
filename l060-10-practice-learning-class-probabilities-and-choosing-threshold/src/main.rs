@@ -1,212 +1,71 @@
-// Урок 060. Обучать вес и постоянную прибавку модели, выдающей вероятность одного из двух классов.
-// Соединяем сигмоиду, ошибку вероятностного прогноза и повторное обновление параметров.
+// Урок 060. Логистическая регрессия. Сначала учим оценку вероятности,
+// затем сравниваем два порога решения при неизменных параметрах.
+
+fn sigmoid(score: f64) -> f64 {
+    // В обеих ветвях показатель экспоненты неположительный.
+    if score >= 0.0 {
+        1.0 / (1.0 + (-score).exp())
+    } else {
+        let exponential = score.exp();
+        exponential / (1.0 + exponential)
+    }
+}
+
+// Эквивалент −y ln(p) − (1−y) ln(1−p) при p = sigmoid(score).
+// ln_1p вычисляет ln(1 + число) и сохраняет точность при малой добавке.
+fn binary_loss(score: f64, target: f64) -> f64 {
+    score.max(0.0) - target * score + (-score.abs()).exp().ln_1p()
+}
+
+fn mean_loss(examples: &[(f64, f64)], weight: f64, bias: f64) -> f64 {
+    let total: f64 = examples.iter().map(|&(feature, target)| binary_loss(weight * feature + bias, target)).sum();
+    total / examples.len() as f64
+}
 
 fn main() {
-    /// e^x по ряду Тейлора. Деление аргумента пополам ускоряет сходимость.
-    /// Учебный аналог `f64::exp`; показывает вычисление ряда и может работать медленнее.
-    /// При замене возможны небольшие отличия из-за точности и обработки крайних значений.
-    /// Экспонента eˣ: ряд Тейлора 1 + x + x²/2! + x³/3! + … с уменьшением аргумента и восстановлением масштаба.
-    fn approximate_e_to_power_by_summing_power_over_factorial_terms(value: f64) -> f64 {
-        if value == f64::NEG_INFINITY || value < -745.0 {
-            return 0.0;
+    let training = [(-3.0, 0.0), (-2.0, 0.0), (-1.0, 0.0), (1.0, 1.0), (2.0, 1.0), (3.0, 1.0)];
+    let validation = [(-1.5, 0.0), (-0.25, 0.0), (0.25, 1.0), (1.5, 1.0)];
+    // При нулевых параметрах p = 0,5 для всех объектов. Это доля единиц в train.
+    let mut weight = 0.0;
+    let mut bias = 0.0;
+    let baseline = mean_loss(&validation, weight, bias);
+    for _ in 0..300 {
+        let mut weight_gradient = 0.0;
+        let mut bias_gradient = 0.0;
+        for (feature, target) in training {
+            // Производная бинарной кросс-энтропии по логиту равна p − y.
+            let score_gradient = sigmoid(weight * feature + bias) - target;
+            weight_gradient += score_gradient * feature;
+            bias_gradient += score_gradient;
         }
-        if value == f64::INFINITY || value > 709.0 {
-            return f64::INFINITY;
-        }
-        if value < 0.0 {
-            return 1.0 / approximate_e_to_power_by_summing_power_over_factorial_terms(-value);
-        }
-        let mut reduced: f64 = value;
-        let mut halving_count: i32 = 0;
-        while reduced > 0.5 {
-            reduced /= 2.0;
-            halving_count += 1;
-        }
-        let mut term: f64 = 1.0;
-        let mut exponential_approximation: f64 = 1.0;
-        for term_index in 1..=30 {
-            term *= reduced / term_index as f64;
-            exponential_approximation += term;
-        }
-        for _ in 0..halving_count {
-            exponential_approximation *= exponential_approximation;
-        }
-        exponential_approximation
+        weight -= 0.1 * weight_gradient / training.len() as f64;
+        bias -= 0.1 * bias_gradient / training.len() as f64;
     }
 
-    const TRAINING_EXAMPLES: [(f64, f64); 6] = [
-        (-3.0, 0.0),
-        (-2.0, 0.0),
-        (-1.0, 0.0),
-        (1.0, 1.0),
-        (2.0, 1.0),
-        (3.0, 1.0),
-    ];
-
-    /// Бинарная перекрёстная энтропия: среднее −y·ln(p) − (1−y)·ln(1−p), вычисленное устойчиво из оценок линейной модели.
-    fn calc_binary_classification_loss_as_average_neg_log_target_probability(
-        data: &[(f64, f64)],
-
-        weight: f64,
-
-        constant_input_weight: f64,
-    ) -> f64 {
-        let mut loss_sum: f64 = 0.0;
-        for &(feature_value, target) in data {
-            let raw_model_score: f64 = weight * feature_value + constant_input_weight;
-            loss_sum += (|| -> f64 {
-                let raw_score_to_compare: f64 = raw_model_score;
-                let zero_to_compare: f64 = 0.0;
-                if raw_score_to_compare > zero_to_compare {
-                    raw_score_to_compare
-                } else {
-                    zero_to_compare
-                }
-            })() - target * raw_model_score
-                + (|| -> f64 {
-                    let value: f64 = 1.0
-                        + approximate_e_to_power_by_summing_power_over_factorial_terms(
-                            -(|| -> f64 {
-                                let value: f64 = raw_model_score;
-                                if value < 0.0 { -value } else { value }
-                            })(),
-                        );
-                    assert!(
-                        value > 0.0,
-                        "логарифм определён только для положительных чисел"
-                    );
-                    if value == f64::INFINITY {
-                        return f64::INFINITY;
-                    }
-                    let mut scaled: f64 = value;
-                    let mut power_of_two: i32 = 0i32;
-                    while scaled >= 2.0 {
-                        scaled /= 2.0;
-                        power_of_two += 1;
-                    }
-                    while scaled < 1.0 {
-                        scaled *= 2.0;
-                        power_of_two -= 1;
-                    }
-                    /// Ряд для ln(x): 2·(t + t³/3 + t⁵/5 + …), где t = (x−1)/(x+1).
-                    fn approximate_natural_log_as_twice_sum_of_odd_ratio_powers_over_odd_numbers(
-                        value: f64,
-                    ) -> f64 {
-                        let ratio: f64 = (value - 1.0) / (value + 1.0);
-                        let ratio_squared: f64 = ratio * ratio;
-                        let mut term: f64 = ratio;
-                        let mut logarithm_series_sum: f64 = 0.0;
-                        for term_index in 0..40 {
-                            logarithm_series_sum += term / (2 * term_index + 1) as f64;
-                            term *= ratio_squared;
-                        }
-                        2.0 * logarithm_series_sum
-                    }
-
-                    approximate_natural_log_as_twice_sum_of_odd_ratio_powers_over_odd_numbers(
-                        scaled,
-                    ) + power_of_two as f64
-                        * approximate_natural_log_as_twice_sum_of_odd_ratio_powers_over_odd_numbers(
-                            2.0,
-                        )
-                })();
-        }
-        loss_sum / data.len() as f64
-    }
-
-    let _: f64 = calc_binary_classification_loss_as_average_neg_log_target_probability(
-        &TRAINING_EXAMPLES,
-        0.0,
-        0.0,
-    );
-    /// Сигмоида: 1 / (1 + e^(−score)); число от 0 до 1 — вероятность класса или доля пропускаемого сигнала.
-    fn calc_sigmoid_as_one_divided_by_one_plus_e_to_neg_score(raw_model_score: f64) -> f64 {
-        if raw_model_score >= 0.0 {
-            1.0 / (1.0
-                + approximate_e_to_power_by_summing_power_over_factorial_terms(-raw_model_score))
-        } else {
-            let prediction_error: f64 =
-                approximate_e_to_power_by_summing_power_over_factorial_terms(raw_model_score);
-            prediction_error / (1.0 + prediction_error)
-        }
-    }
-
-    let (weight, constant_input_weight): (f64, f64) = (|| -> (f64, f64) {
-        let (mut weight, mut constant_input_weight): (f64, f64) = (0.0, 0.0);
-        for epoch in 0..300 {
-            let (weight_loss_rate_of_change, constant_input_weight_loss_rate_of_change): (
-                f64,
-                f64,
-            ) = (|| -> (f64, f64) {
-                let data: &[(f64, f64)] = &TRAINING_EXAMPLES;
-                let weight: f64 = weight;
-                let constant_input_weight: f64 = constant_input_weight;
-                let (mut weight_loss_rate_of_change, mut constant_input_weight_loss_rate_of_change): (f64, f64) =
-                        (0.0, 0.0);
-                for &(feature_value, target) in data {
-                    let prediction_error: f64 =
-                        calc_sigmoid_as_one_divided_by_one_plus_e_to_neg_score(
-                            weight * feature_value + constant_input_weight,
-                        ) - target;
-                    weight_loss_rate_of_change += prediction_error * feature_value;
-                    constant_input_weight_loss_rate_of_change += prediction_error;
-                }
-                (
-                    weight_loss_rate_of_change / data.len() as f64,
-                    constant_input_weight_loss_rate_of_change / data.len() as f64,
-                )
-            })();
-            weight -= 0.1 * weight_loss_rate_of_change;
-            constant_input_weight -= 0.1 * constant_input_weight_loss_rate_of_change;
-            if matches!(epoch, 0 | 1 | 9 | 99 | 299) {
-                let _: f64 = calc_binary_classification_loss_as_average_neg_log_target_probability(
-                    &TRAINING_EXAMPLES,
-                    weight,
-                    constant_input_weight,
-                );
-                let _ = &(epoch + 1);
-            }
-        }
-        (weight, constant_input_weight)
-    })();
-    let _ = (
-        &(calc_binary_classification_loss_as_average_neg_log_target_probability(
-            &TRAINING_EXAMPLES,
-            weight,
-            constant_input_weight,
-        )),
-        &(calc_sigmoid_as_one_divided_by_one_plus_e_to_neg_score(
-            2.0 * weight + constant_input_weight,
-        )),
-    );
-
-    // Выполняем вычисления из примера.
-    let _ = (&weight, &constant_input_weight);
-
-    let before = calc_binary_classification_loss_as_average_neg_log_target_probability(
-        &TRAINING_EXAMPLES,
-        0.0,
-        0.0,
-    );
-    let after = calc_binary_classification_loss_as_average_neg_log_target_probability(
-        &TRAINING_EXAMPLES,
-        weight,
-        constant_input_weight,
-    );
-    println!("Ошибка вероятностей до обучения={before:.6}, после={after:.6}");
-    assert!(after < before);
-    for x in [-2.0, 0.0, 2.0] {
-        let probability = calc_sigmoid_as_one_divided_by_one_plus_e_to_neg_score(
-            weight * x + constant_input_weight,
-        );
+    let trained = mean_loss(&validation, weight, bias);
+    println!("Вес {weight:.4}, смещение {bias:.4}. Log-loss на validation до обучения {baseline:.4}, после {trained:.4}");
+    assert!(trained < baseline);
+    for (feature, target) in validation {
+        let probability = sigmoid(weight * feature + bias);
         println!(
-            "x={x}: вероятность={probability:.4}, класс при пороге 0.5={}, при 0.8={}",
-            probability >= 0.5,
-            probability >= 0.8
+            "Признак {feature}, цель {target}, вероятность {probability:.4}, класс при пороге 0,5 → {}, при 0,8 → {}",
+            u8::from(probability >= 0.5),
+            u8::from(probability >= 0.8)
         );
     }
 }
 
-// Чему учит этот урок:
-// Учимся обучать вес и постоянную прибавку модели, выдающей вероятность одного из двух классов.
-// Соединяем сигмоиду, ошибку вероятностного прогноза и повторное обновление параметров.
+#[test]
+fn confident_wrong_predictions_have_large_finite_loss() {
+    assert_eq!(binary_loss(1000.0, 0.0), 1000.0);
+    assert_eq!(binary_loss(-1000.0, 1.0), 1000.0);
+}
+
+#[test]
+fn gradient_matches_finite_difference() {
+    let step = 1e-5;
+    for target in [0.0, 1.0] {
+        let numerical = (binary_loss(0.3 + step, target) - binary_loss(0.3 - step, target)) / (2.0 * step);
+        assert!((numerical - (sigmoid(0.3) - target)).abs() < 1e-9);
+    }
+}

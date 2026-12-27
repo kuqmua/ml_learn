@@ -18,11 +18,7 @@ fn main() {
     };
     let good = [true, true, false, false];
     let bad = [false, false, true, true];
-    println!(
-        "Нужные объекты в начале: {}; в конце: {}",
-        average_precision(&good),
-        average_precision(&bad)
-    );
+    println!("Нужные объекты в начале: {}; в конце: {}", average_precision(&good), average_precision(&bad));
     assert_eq!(average_precision(&good), 1.0);
     assert!(average_precision(&bad) < 0.5);
 }

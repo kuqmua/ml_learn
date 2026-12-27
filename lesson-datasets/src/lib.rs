@@ -22,33 +22,20 @@ fn read_prepared_dataset(path: &std::path::Path) -> std::io::Result<String> {
 }
 
 fn invalid_data(line: usize, message: &str) -> std::io::Error {
-    std::io::Error::new(
-        std::io::ErrorKind::InvalidData,
-        format!("строка {line}: {message}"),
-    )
+    std::io::Error::new(std::io::ErrorKind::InvalidData, format!("строка {line}: {message}"))
 }
 
 fn parse_finite_float(value: &str, line: usize, field: &str) -> std::io::Result<f64> {
-    let parsed = value.parse::<f64>().map_err(|_| {
-        invalid_data(
-            line,
-            &format!("{field}: требуется число, получено {value:?}"),
-        )
-    })?;
+    let parsed = value
+        .parse::<f64>()
+        .map_err(|_| invalid_data(line, &format!("{field}: требуется число, получено {value:?}")))?;
     if !parsed.is_finite() {
-        return Err(invalid_data(
-            line,
-            &format!("{field}: число должно быть конечным"),
-        ));
+        return Err(invalid_data(line, &format!("{field}: число должно быть конечным")));
     }
     Ok(parsed)
 }
 
-fn parse_fixed_features<const COUNT: usize>(
-    fields: &[&str],
-    line: usize,
-    field: &str,
-) -> std::io::Result<[f64; COUNT]> {
+fn parse_fixed_features<const COUNT: usize>(fields: &[&str], line: usize, field: &str) -> std::io::Result<[f64; COUNT]> {
     let mut features = [0.0; COUNT];
     for (index, feature) in features.iter_mut().enumerate() {
         *feature = parse_finite_float(fields[index], line, field)?;
@@ -126,9 +113,7 @@ pub fn load_wine_quality_red_records() -> std::io::Result<Vec<WineQualityRedReco
     load_wine_quality_red_records_from_path(&prepared_dataset_path("wine_quality_red.csv"))
 }
 
-pub fn load_wine_quality_red_records_from_path(
-    path: &std::path::Path,
-) -> std::io::Result<Vec<WineQualityRedRecord>> {
+pub fn load_wine_quality_red_records_from_path(path: &std::path::Path) -> std::io::Result<Vec<WineQualityRedRecord>> {
     parse_wine_quality_red_records(&read_prepared_dataset(path)?)
 }
 
@@ -146,10 +131,7 @@ fn parse_wine_quality_red_records(text: &str) -> std::io::Result<Vec<WineQuality
         let number = index + 2;
         let fields: Vec<&str> = line.split(',').collect();
         if fields.len() != 12 {
-            return Err(invalid_data(
-                number,
-                "ожидалось одиннадцать признаков и оценка качества",
-            ));
+            return Err(invalid_data(number, "ожидалось одиннадцать признаков и оценка качества"));
         }
         let features = parse_fixed_features(&fields, number, "признак Wine Quality")?;
         let quality = parse_finite_float(fields[11], number, "quality")?;
@@ -171,9 +153,7 @@ pub fn load_sms_spam_records() -> std::io::Result<Vec<SmsSpamRecord>> {
     load_sms_spam_records_from_path(&prepared_dataset_path("sms_spam.tsv"))
 }
 
-pub fn load_sms_spam_records_from_path(
-    path: &std::path::Path,
-) -> std::io::Result<Vec<SmsSpamRecord>> {
+pub fn load_sms_spam_records_from_path(path: &std::path::Path) -> std::io::Result<Vec<SmsSpamRecord>> {
     parse_sms_spam_records(&read_prepared_dataset(path)?)
 }
 
@@ -185,19 +165,14 @@ fn parse_sms_spam_records(text: &str) -> std::io::Result<Vec<SmsSpamRecord>> {
     let mut records = Vec::new();
     for (index, line) in lines.enumerate() {
         let number = index + 2;
-        let (target, message) = line
-            .split_once('\t')
-            .ok_or_else(|| invalid_data(number, "нужны метка и сообщение"))?;
+        let (target, message) = line.split_once('\t').ok_or_else(|| invalid_data(number, "нужны метка и сообщение"))?;
         let is_spam = match target {
             "0" => false,
             "1" => true,
             _ => return Err(invalid_data(number, "метка должна быть 0 или 1")),
         };
         if message.is_empty() || message.contains('\t') {
-            return Err(invalid_data(
-                number,
-                "сообщение пусто или содержит табуляцию",
-            ));
+            return Err(invalid_data(number, "сообщение пусто или содержит табуляцию"));
         }
         records.push(SmsSpamRecord {
             is_spam,
@@ -229,15 +204,9 @@ fn append_split_group(split: &mut DatasetSplit, mut indices: Vec<usize>, seed: u
     shuffle_indices(&mut indices, seed);
     let training_end = indices.len() * 70 / 100;
     let validation_end = training_end + indices.len() * 15 / 100;
-    split
-        .training_indices
-        .extend_from_slice(&indices[..training_end]);
-    split
-        .validation_indices
-        .extend_from_slice(&indices[training_end..validation_end]);
-    split
-        .test_indices
-        .extend_from_slice(&indices[validation_end..]);
+    split.training_indices.extend_from_slice(&indices[..training_end]);
+    split.validation_indices.extend_from_slice(&indices[training_end..validation_end]);
+    split.test_indices.extend_from_slice(&indices[validation_end..]);
 }
 
 /// Фиксированное разделение 70/15/15. Сохраняй seed рядом с метриками.
@@ -255,13 +224,9 @@ pub fn split_indices(number_of_records: usize, seed: u64) -> Result<DatasetSplit
 }
 
 /// Делит каждый класс отдельно, чтобы редкий класс был в каждой части.
-pub fn split_indices_stratified_by_class(
-    class_identifiers: &[u8],
-    seed: u64,
-) -> Result<DatasetSplit, &'static str> {
+pub fn split_indices_stratified_by_class(class_identifiers: &[u8], seed: u64) -> Result<DatasetSplit, &'static str> {
     let mut split = {
-        let mut groups: std::collections::BTreeMap<u8, Vec<usize>> =
-            std::collections::BTreeMap::new();
+        let mut groups: std::collections::BTreeMap<u8, Vec<usize>> = std::collections::BTreeMap::new();
         for (index, &class_identifier) in class_identifiers.iter().enumerate() {
             groups.entry(class_identifier).or_default().push(index);
         }
@@ -274,11 +239,7 @@ pub fn split_indices_stratified_by_class(
             test_indices: Vec::new(),
         };
         for (&class_identifier, indices) in &groups {
-            append_split_group(
-                &mut split,
-                indices.clone(),
-                seed ^ u64::from(class_identifier),
-            );
+            append_split_group(&mut split, indices.clone(), seed ^ u64::from(class_identifier));
         }
         split
     };
@@ -292,10 +253,7 @@ pub fn split_indices_stratified_by_class(
 mod tests {
     #[test]
     fn parses_typed_records_and_rejects_wrong_schema() {
-        let iris = super::parse_iris_records(
-            "sepal_length,sepal_width,petal_length,petal_width,species\n5.1,3.5,1.4,0.2,setosa\n",
-        )
-        .unwrap();
+        let iris = super::parse_iris_records("sepal_length,sepal_width,petal_length,petal_width,species\n5.1,3.5,1.4,0.2,setosa\n").unwrap();
         assert_eq!(iris[0].features, [5.1, 3.5, 1.4, 0.2]);
         assert_eq!(iris[0].species.class_identifier(), 0);
         assert!(super::parse_iris_records("wrong\n5.1,3.5,1.4,0.2,setosa\n").is_err());
@@ -317,23 +275,11 @@ mod tests {
     fn seeded_stratified_split_has_no_overlap_and_contains_both_classes() {
         let targets: Vec<u8> = (0..20).map(|index| (index % 2) as u8).collect();
         let split1 = super::split_indices_stratified_by_class(&targets, 42).unwrap();
-        assert_eq!(
-            split1,
-            super::split_indices_stratified_by_class(&targets, 42).unwrap()
-        );
-        let mut all = [
-            split1.training_indices.clone(),
-            split1.validation_indices.clone(),
-            split1.test_indices.clone(),
-        ]
-        .concat();
+        assert_eq!(split1, super::split_indices_stratified_by_class(&targets, 42).unwrap());
+        let mut all = [split1.training_indices.clone(), split1.validation_indices.clone(), split1.test_indices.clone()].concat();
         all.sort_unstable();
         assert_eq!(all, (0..20).collect::<Vec<_>>());
-        for indices in [
-            &split1.training_indices,
-            &split1.validation_indices,
-            &split1.test_indices,
-        ] {
+        for indices in [&split1.training_indices, &split1.validation_indices, &split1.test_indices] {
             assert!(indices.iter().any(|&index| targets[index] == 0));
             assert!(indices.iter().any(|&index| targets[index] == 1));
         }

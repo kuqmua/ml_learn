@@ -11,31 +11,13 @@ fn main() {
     println!("Входы={inputs:?}; среднее={mean}; после центрирования={centered:?}");
     // В обеих системах координат начальный прогноз одинаков: weight=0, bias=0.
     let mut losses = Vec::new();
-    for (label, features) in [("исходные", inputs), ("центрированные", centered)]
-    {
+    for (label, features) in [("исходные", inputs), ("центрированные", centered)] {
         let mut weight = 0.0;
         let mut bias = 0.0;
-        let loss = |weight: f64, bias: f64| {
-            features
-                .iter()
-                .zip(targets)
-                .map(|(&x, y)| (weight * x + bias - y).powi(2))
-                .sum::<f64>()
-                / 3.0
-        };
+        let loss = |weight: f64, bias: f64| features.iter().zip(targets).map(|(&x, y)| (weight * x + bias - y).powi(2)).sum::<f64>() / 3.0;
         let before = loss(weight, bias);
-        let gradient_weight = features
-            .iter()
-            .zip(targets)
-            .map(|(&x, y)| 2.0 * (weight * x + bias - y) * x)
-            .sum::<f64>()
-            / 3.0;
-        let gradient_bias = features
-            .iter()
-            .zip(targets)
-            .map(|(&x, y)| 2.0 * (weight * x + bias - y))
-            .sum::<f64>()
-            / 3.0;
+        let gradient_weight = features.iter().zip(targets).map(|(&x, y)| 2.0 * (weight * x + bias - y) * x).sum::<f64>() / 3.0;
+        let gradient_bias = features.iter().zip(targets).map(|(&x, y)| 2.0 * (weight * x + bias - y)).sum::<f64>() / 3.0;
         weight -= 0.005 * gradient_weight;
         bias -= 0.005 * gradient_bias;
         let after = loss(weight, bias);
@@ -48,10 +30,7 @@ fn main() {
     // Это результат выбранного примера и скорости, не гарантия для любого шага.
     let new_input = 40.0;
     assert_eq!(new_input - mean, 20.0);
-    println!(
-        "Новый вход {new_input} преобразуем прежним обучающим средним: {}",
-        new_input - mean
-    );
+    println!("Новый вход {new_input} преобразуем прежним обучающим средним: {}", new_input - mean);
 }
 
 // Чему учит этот урок:

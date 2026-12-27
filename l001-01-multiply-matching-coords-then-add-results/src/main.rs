@@ -19,21 +19,15 @@ fn main() {
         ("нулевой вектор без направления", &[0.0, 0.0], 0.0),
     ];
 
-    for (_description, vec2, expected) in cases {
-        assert_eq!(
-            multiply_matching_coords_then_add_results(&vec1, vec2)
-                .expect("ожидались векторы с одинаковым числом координат"),
-            expected
-        );
+    for (description, vec2, expected) in cases {
+        let actual = multiply_matching_coords_then_add_results(&vec1, vec2).expect("ожидались векторы с одинаковым числом координат");
+        assert_eq!(actual, expected);
+
+        println!("{description} — {vec1:?} · {vec2:?} = {actual}");
     }
 
     let too_short: [f64; 1] = [3.0];
-    let _: &str = multiply_matching_coords_then_add_results(&vec1, &too_short)
-        .expect_err("разная длина должна быть отклонена");
-    let _ = &(vec1);
-
-    // Выполняем вычисления из примера.
-    let _ = &vec1;
+    let _: &str = multiply_matching_coords_then_add_results(&vec1, &too_short).expect_err("разная длина должна быть отклонена");
 }
 
 // Чему учит этот урок:

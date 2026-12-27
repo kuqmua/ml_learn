@@ -6,22 +6,15 @@ use l186_35_calc_softmax_probability_weights_by_exponentiating_shifted_scores_th
 
 fn main() {
     let scores = [1000.0, 1001.0, 1002.0];
-    let probabilities =
-        calc_softmax_probability_weights_by_exponentiating_shifted_scores_then_dividing_by_sum(
-            &scores,
-        );
+    let probabilities = calc_softmax_probability_weights_by_exponentiating_shifted_scores_then_dividing_by_sum(&scores);
 
-    assert!(check_f64_eq_1e_minus_12(
-        probabilities.iter().sum::<f64>(),
-        1.0
-    ));
+    assert!(check_f64_eq_1e_minus_12(probabilities.iter().sum::<f64>(), 1.0));
 
     assert_eq!(
         probabilities,
-        calc_softmax_probability_weights_by_exponentiating_shifted_scores_then_dividing_by_sum(&[
-            0.0, 1.0, 2.0
-        ],)
+        calc_softmax_probability_weights_by_exponentiating_shifted_scores_then_dividing_by_sum(&[0.0, 1.0, 2.0],)
     );
+    println!("Логиты {scores:?} → вероятности {probabilities:.5?}");
 }
 
 // Чему учит этот урок:

@@ -12,9 +12,7 @@ fn main() {
     let output_by_x = output_by_square * square_by_x;
     let step = 0.001;
     let numerical = (2.0 * (x + step).powi(2) - 2.0 * (x - step).powi(2)) / (2.0 * step);
-    println!(
-        "Прямо: {x} -> {square} -> {output}; назад: {output_by_square} * {square_by_x} = {output_by_x}"
-    );
+    println!("Прямо: {x} -> {square} -> {output}; назад: {output_by_square} * {square_by_x} = {output_by_x}");
     println!("Проверка малыми изменениями входа={numerical}");
     assert!(check_f64_eq_1e_minus_9(numerical, output_by_x));
 }

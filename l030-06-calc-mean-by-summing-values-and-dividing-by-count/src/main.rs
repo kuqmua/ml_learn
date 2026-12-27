@@ -17,16 +17,14 @@ fn main() {
         ("одно значение", &[7.0], 7.0),
         ("значения разных знаков", &[-2.0, 2.0], 0.0),
     ];
-    for (_description, values, expected) in cases {
-        assert_eq!(
-            calc_mean_by_summing_values_and_dividing_by_count(values)
-                .expect("для среднего нужен непустой набор значений"),
-            expected
-        );
+    for (description, values, expected) in cases {
+        let actual = calc_mean_by_summing_values_and_dividing_by_count(values).expect("для среднего нужен непустой набор значений");
+        assert_eq!(actual, expected);
+
+        println!("{description} — среднее {values:?} = {actual}");
     }
     let empty: [f64; 0] = [];
-    let _: &str = calc_mean_by_summing_values_and_dividing_by_count(&empty)
-        .expect_err("среднее пустого набора должно быть отклонено");
+    let _: &str = calc_mean_by_summing_values_and_dividing_by_count(&empty).expect_err("среднее пустого набора должно быть отклонено");
 }
 
 // Чему учит этот урок:

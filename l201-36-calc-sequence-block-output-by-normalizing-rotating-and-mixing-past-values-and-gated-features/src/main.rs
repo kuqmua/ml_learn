@@ -14,32 +14,28 @@ use l194_36_normalize_vec_scale_by_dividing_coords_by_root_mean_square_then_appl
 use l195_36_rotate_vec_coord_pair_by_token_position::rotate_vec_coord_pair_by_token_position;
 use l198_36_calc_gated_layer_output_as_silu_gate_times_up_value::calc_gated_layer_output_as_silu_gate_times_up_value;
 
-fn calc_sequence_block_output_by_normalizing_rotating_and_mixing_past_values_and_gated_features<
-    const N: usize,
->(
-    states: &[[f64; 2]; N],
-) -> [[f64; 2]; N] {
+fn calc_sequence_block_output_by_normalizing_rotating_and_mixing_past_values_and_gated_features<const POSITIONS: usize>(
+    states: &[[f64; 2]; POSITIONS],
+) -> [[f64; 2]; POSITIONS] {
     let learned_coord_scales_after_root_mean_square_normalization: [f64; 2] = [1.0, 1.0];
-    let scaled_states: [[f64; 2]; N] = std::array::from_fn(|index| {
+    let scaled_states: [[f64; 2]; POSITIONS] = std::array::from_fn(|index| {
         let input_value = &states[index];
-        let input2_value: [f64; 2] =
-            normalize_vec_scale_by_dividing_coords_by_root_mean_square_then_applying_weights(
-                input_value,
-                &learned_coord_scales_after_root_mean_square_normalization,
-                1e-6,
-            )
-            .unwrap();
+        let input2_value: [f64; 2] = normalize_vec_scale_by_dividing_coords_by_root_mean_square_then_applying_weights(
+            input_value,
+            &learned_coord_scales_after_root_mean_square_normalization,
+            1e-6,
+        )
+        .unwrap();
         [input2_value[0], input2_value[1]]
     });
-    let keys: [[f64; 2]; N] = std::array::from_fn(|position| {
+    let keys: [[f64; 2]; POSITIONS] = std::array::from_fn(|position| {
         let input_value = &scaled_states[position];
-        let key: [f64; 2] =
-            normalize_vec_scale_by_dividing_coords_by_root_mean_square_then_applying_weights(
-                input_value,
-                &learned_coord_scales_after_root_mean_square_normalization,
-                1e-6,
-            )
-            .unwrap();
+        let key: [f64; 2] = normalize_vec_scale_by_dividing_coords_by_root_mean_square_then_applying_weights(
+            input_value,
+            &learned_coord_scales_after_root_mean_square_normalization,
+            1e-6,
+        )
+        .unwrap();
         rotate_vec_coord_pair_by_token_position([key[0], key[1]], position, 0.1)
     });
     std::array::from_fn(|index| {
@@ -50,22 +46,17 @@ fn calc_sequence_block_output_by_normalizing_rotating_and_mixing_past_values_and
             } else {
                 [scaled_states[index][1], -scaled_states[index][0]]
             };
-            let query: [f64; 2] =
-                normalize_vec_scale_by_dividing_coords_by_root_mean_square_then_applying_weights(
-                    &raw_query,
-                    &learned_coord_scales_after_root_mean_square_normalization,
-                    1e-6,
-                )
-                .unwrap();
-            let query: [f64; 2] =
-                rotate_vec_coord_pair_by_token_position([query[0], query[1]], index, 0.1);
+            let query: [f64; 2] = normalize_vec_scale_by_dividing_coords_by_root_mean_square_then_applying_weights(
+                &raw_query,
+                &learned_coord_scales_after_root_mean_square_normalization,
+                1e-6,
+            )
+            .unwrap();
+            let query: [f64; 2] = rotate_vec_coord_pair_by_token_position([query[0], query[1]], index, 0.1);
 
             for (past, weight) in calc_softmax_probability_weights_by_exponentiating_shifted_scores_then_dividing_by_sum(
                 &(0..=index)
-                    .map(|past| {
-                        (query[0] * keys[past][0] + query[1] * keys[past][1])
-                            / 2.0_f64.sqrt()
-                    })
+                    .map(|past| (query[0] * keys[past][0] + query[1] * keys[past][1]) / 2.0_f64.sqrt())
                     .collect::<Vec<_>>(),
             )
             .into_iter()
@@ -75,41 +66,26 @@ fn calc_sequence_block_output_by_normalizing_rotating_and_mixing_past_values_and
                 context[1] += 0.5 * weight * scaled_states[past][1];
             }
         }
-        let input_plus_transformed_value: [f64; 2] =
-            [states[index][0] + context[0], states[index][1] + context[1]];
-        let feed_forward_input: [f64; 2] =
-            normalize_vec_scale_by_dividing_coords_by_root_mean_square_then_applying_weights(
-                &input_plus_transformed_value,
-                &learned_coord_scales_after_root_mean_square_normalization,
-                1e-6,
-            )
-            .unwrap();
+        let input_plus_transformed_value: [f64; 2] = [states[index][0] + context[0], states[index][1] + context[1]];
+        let feed_forward_input: [f64; 2] = normalize_vec_scale_by_dividing_coords_by_root_mean_square_then_applying_weights(
+            &input_plus_transformed_value,
+            &learned_coord_scales_after_root_mean_square_normalization,
+            1e-6,
+        )
+        .unwrap();
         [
-            input_plus_transformed_value[0]
-                + 0.1
-                    * calc_gated_layer_output_as_silu_gate_times_up_value(
-                        feed_forward_input[0],
-                        feed_forward_input[1],
-                    ),
-            input_plus_transformed_value[1]
-                + 0.1
-                    * calc_gated_layer_output_as_silu_gate_times_up_value(
-                        feed_forward_input[1],
-                        feed_forward_input[0],
-                    ),
+            input_plus_transformed_value[0] + 0.1 * calc_gated_layer_output_as_silu_gate_times_up_value(feed_forward_input[0], feed_forward_input[1]),
+            input_plus_transformed_value[1] + 0.1 * calc_gated_layer_output_as_silu_gate_times_up_value(feed_forward_input[1], feed_forward_input[0]),
         ]
     })
 }
 fn main() {
     let states: [[f64; 2]; 3] = [[1.0, 0.0], [0.0, 1.0], [1.0, 1.0]];
 
-    assert_eq!(
-        calc_sequence_block_output_by_normalizing_rotating_and_mixing_past_values_and_gated_features(&[states[0]])[0],
-        calc_sequence_block_output_by_normalizing_rotating_and_mixing_past_values_and_gated_features(&states)[0]
-    );
+    let outputs = calc_sequence_block_output_by_normalizing_rotating_and_mixing_past_values_and_gated_features(&states);
+    println!("Контекстные представления всех позиций {outputs:.4?}");
+    let first = calc_sequence_block_output_by_normalizing_rotating_and_mixing_past_values_and_gated_features(&[states[0]]);
+    let first_two = calc_sequence_block_output_by_normalizing_rotating_and_mixing_past_values_and_gated_features(&[states[0], states[1]]);
+    assert_eq!(first, outputs[..1]);
+    assert_eq!(first_two, outputs[..2]);
 }
-
-// Чему учит этот урок:
-// Учимся объединять нормализацию, позиционные повороты, несколько запросов и управляемые
-// преобразования координат.
-// Проверяем причинность собранного блока: будущие элементы не меняют ответ первой позиции.

@@ -16,8 +16,7 @@ fn main() {
         let history: Vec<f64> = (|| -> Vec<f64> {
             let learning_rate: f64 = learning_rate;
             let mut parameter: f64 = 0.0;
-            let mut history: Vec<f64> =
-                vec![calc_squared_dist_of_parameter_from_three_as_loss(parameter)];
+            let mut history: Vec<f64> = vec![calc_squared_dist_of_parameter_from_three_as_loss(parameter)];
             let steps: usize = 30;
             for _ in 0..steps {
                 let loss_slope: f64 = (|| -> f64 {

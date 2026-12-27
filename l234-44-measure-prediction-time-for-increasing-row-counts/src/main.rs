@@ -8,10 +8,7 @@ fn main() {
         let mut timings = Vec::new();
         for _ in 0..5 {
             let start = std::time::Instant::now();
-            let predictions: Vec<_> = std::hint::black_box(&features)
-                .iter()
-                .map(|&x| 2.0 * x + 1.0)
-                .collect();
+            let predictions: Vec<_> = std::hint::black_box(&features).iter().map(|&x| 2.0 * x + 1.0).collect();
             std::hint::black_box(&predictions);
             timings.push(start.elapsed());
             assert_eq!(predictions.len(), size);
@@ -19,9 +16,7 @@ fn main() {
         timings.sort();
         println!("Строк={size}, медиана пяти замеров={:?}", timings[2]);
     }
-    println!(
-        "Замеры зависят от машины и нагрузки; строгую пропорциональность времени не предполагаем."
-    );
+    println!("Замеры зависят от машины и нагрузки; строгую пропорциональность времени не предполагаем.");
 }
 
 // Чему учит этот урок:

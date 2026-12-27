@@ -17,21 +17,11 @@ fn main() {
     let outer_derivative = 2.0 * inner;
     let derivative = outer_derivative * inner_derivative;
     println!("x={x} -> 2*x+1={inner} -> квадрат={output}");
-    println!(
-        "x={} -> 2*x+1={next_inner} -> квадрат={next_output}",
-        x + step
-    );
+    println!("x={} -> 2*x+1={next_inner} -> квадрат={next_output}", x + step);
     println!("Скорости шагов: {inner_derivative} и {outer_derivative}; общая={derivative}");
     let actual_change = next_output - output;
-    println!(
-        "Изменение={actual_change:.6}; предсказание={:.6}",
-        derivative * step
-    );
-    assert!(compare_2_floats_for_approximate_equality(
-        actual_change,
-        derivative * step,
-        5e-6
-    ));
+    println!("Изменение={actual_change:.6}; предсказание={:.6}", derivative * step);
+    assert!(compare_2_floats_for_approximate_equality(actual_change, derivative * step, 5e-6));
     // Если забыть внутренний множитель 2, оценка будет примерно вдвое меньше.
     assert!((actual_change - outer_derivative * step).abs() > 0.01);
 }

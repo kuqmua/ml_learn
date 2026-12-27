@@ -12,8 +12,11 @@ fn main() {
         ("сменили оба знака", [-3.0, 4.0], 7.0),
         ("нулевой вектор", [0.0, 0.0], 0.0),
     ];
-    for (_description, vec, expected) in cases {
-        assert_eq!(calc_sum_of_absolute_vec_coords(&vec), expected);
+    for (description, vec, expected) in cases {
+        let actual = calc_sum_of_absolute_vec_coords(&vec);
+        assert_eq!(actual, expected);
+
+        println!("{description} — сумма модулей {vec:?} = {actual}");
     }
 }
 

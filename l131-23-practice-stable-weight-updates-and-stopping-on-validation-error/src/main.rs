@@ -6,12 +6,7 @@ fn main() {
     // Два отдельных набора: подбираем вес по training, останавливаем по validation.
     let training = [(1.0_f64, 3.0_f64)];
     let validation = [(1.0_f64, 2.5_f64)];
-    let error = |weight: f64, rows: &[(f64, f64)]| {
-        rows.iter()
-            .map(|(x, y)| (weight * x - y).powi(2))
-            .sum::<f64>()
-            / rows.len() as f64
-    };
+    let error = |weight: f64, rows: &[(f64, f64)]| rows.iter().map(|(x, y)| (weight * x - y).powi(2)).sum::<f64>() / rows.len() as f64;
     for momentum in [0.0, 0.8] {
         let mut weight = 8.0;
         let mut velocity = 0.0;
@@ -19,11 +14,7 @@ fn main() {
         let mut best_loss = error(weight, &validation);
         let mut stale = 0;
         for epoch in 0..200 {
-            let slope = training
-                .iter()
-                .map(|(x, y)| 2.0 * (weight * x - y) * x)
-                .sum::<f64>()
-                / training.len() as f64;
+            let slope = training.iter().map(|(x, y)| 2.0 * (weight * x - y) * x).sum::<f64>() / training.len() as f64;
             let clipped = slope.clamp(-1.0, 1.0);
             velocity = momentum * velocity + clipped;
             weight -= 0.1 * velocity;

@@ -13,20 +13,13 @@ fn main() {
         let right_output = loss(x + step);
         let derivative = estimate_derivative_from_two_nearby_function_values(loss, x, step);
         let expected = 2.0 * (x - 3.0);
-        println!(
-            "x={x}: ошибка={}, слева={left_output}, справа={right_output}",
-            loss(x)
-        );
-        println!(
-            "Производная: ({right_output} - {left_output}) / (2 * {step}) = {derivative}; по формуле {expected}"
-        );
+        println!("x={x}: ошибка={}, слева={left_output}, справа={right_output}", loss(x));
+        println!("Производная: ({right_output} - {left_output}) / (2 * {step}) = {derivative}; по формуле {expected}");
         assert!(check_f64_eq_1e_minus_8(derivative, expected));
     }
     // Та же функция принимает другие вычисления: постоянный ответ и прямую.
-    let constant_derivative =
-        estimate_derivative_from_two_nearby_function_values(|_| 7.0, 2.0, step);
-    let line_derivative =
-        estimate_derivative_from_two_nearby_function_values(|x| 4.0 * x + 1.0, 2.0, step);
+    let constant_derivative = estimate_derivative_from_two_nearby_function_values(|_| 7.0, 2.0, step);
+    let line_derivative = estimate_derivative_from_two_nearby_function_values(|x| 4.0 * x + 1.0, 2.0, step);
     assert!(check_f64_eq_1e_minus_8(constant_derivative, 0.0));
     assert!(check_f64_eq_1e_minus_8(line_derivative, 4.0));
     println!("Постоянная 7: производная {constant_derivative}; прямая 4*x+1: {line_derivative}");
@@ -40,9 +33,7 @@ fn main() {
     for step in [1.0, 0.1, 0.001] {
         let estimate = estimate_derivative_from_two_nearby_function_values(cube, x, step);
         let error = (estimate - expected).abs();
-        println!(
-            "x³ при x=2, шаг={step}: оценка={estimate}, точная производная={expected}, погрешность={error}"
-        );
+        println!("x³ при x=2, шаг={step}: оценка={estimate}, точная производная={expected}, погрешность={error}");
         assert!(check_f64_eq_1e_minus_8(estimate, expected + step * step));
         assert!(error < previous_error);
         previous_error = error;

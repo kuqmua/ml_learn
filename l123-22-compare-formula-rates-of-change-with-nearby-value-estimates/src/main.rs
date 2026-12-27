@@ -11,9 +11,7 @@ fn main() {
     let numerical = estimate_derivative_from_two_nearby_function_values(f, x, step);
     let correct = 2.0 * x;
     let wrong = x;
-    println!(
-        "Численная производная={numerical}; формула 2*x={correct}; ошибочная формула x={wrong}"
-    );
+    println!("Численная производная={numerical}; формула 2*x={correct}; ошибочная формула x={wrong}");
     assert!(check_f64_eq_1e_minus_8(correct, numerical));
     assert!((wrong - numerical).abs() > 1.0);
     println!("Проверка обнаруживает пропущенный множитель 2.");

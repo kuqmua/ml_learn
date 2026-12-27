@@ -4,14 +4,10 @@
 
 fn main() {
     let alert_threshold: f64 = 0.2;
-    for (_description, distribution_change_score, expected) in [
-        ("ниже порога", 0.1, false),
-        ("на пороге", 0.2, false),
-        ("выше порога", 0.35, true),
-    ] {
+    for (_description, distribution_change_score, expected) in [("ниже порога", 0.1, false), ("на пороге", 0.2, false), ("выше порога", 0.35, true)]
+    {
         assert!(distribution_change_score >= 0.0);
-        let distribution_change_exceeds_alert_threshold: bool =
-            distribution_change_score > alert_threshold;
+        let distribution_change_exceeds_alert_threshold: bool = distribution_change_score > alert_threshold;
         assert_eq!(distribution_change_exceeds_alert_threshold, expected);
         println!(
             "Изменение={distribution_change_score}, порог={alert_threshold}: {}",
@@ -22,9 +18,6 @@ fn main() {
             }
         );
     }
-
-    // Выполняем вычисления из примера.
-    let _ = alert_threshold;
 }
 
 // Чему учит этот урок:

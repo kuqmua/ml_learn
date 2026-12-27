@@ -1,8 +1,8 @@
 fn main() -> Result<(), String> {
     use mnist_data::numeric_types::{
         BiasFiniteF32, CorrectPredictionFractionFiniteFrom0To1InclusiveF32, DigitScoreFiniteF32, GradientFiniteF32, NonNegativeFiniteF32,
-        NormalizedPixelBrightnessFiniteFrom0To1InclusiveF64, PixelBrightnessForComputationFiniteFrom0To1InclusiveF32, PixelWeightFiniteF32, ProbabilityFiniteFrom0To1InclusiveF32,
-        ScoreGradientFiniteFromMinus1To1InclusiveF32,
+        NormalizedPixelBrightnessFiniteFrom0To1InclusiveF64, PixelBrightnessForComputationFiniteFrom0To1InclusiveF32, PixelWeightFiniteF32,
+        ProbabilityFiniteFrom0To1InclusiveF32, ScoreGradientFiniteFromMinus1To1InclusiveF32,
     };
     // Урок 244. Учим модель узнавать цифру по 784 яркостям картинки 28×28.
     // Читай шаги сверху вниз: данные → устройство модели → операции над группой
@@ -44,11 +44,7 @@ fn main() -> Result<(), String> {
     // PNG читает общий загрузчик из mnist_data: сортировка, проверка формата и нормализация.
 
     // Сначала готовим три набора: обучение, проверку и итоговый тест.
-    let (
-        train_images_with_actual_digits,
-        validation_images_with_actual_digits,
-        test_images_with_actual_digits,
-    ): (
+    let (train_images_with_actual_digits, validation_images_with_actual_digits, test_images_with_actual_digits): (
         Vec<([NormalizedPixelBrightnessFiniteFrom0To1InclusiveF64; 784], Digit)>,
         Vec<([NormalizedPixelBrightnessFiniteFrom0To1InclusiveF64; 784], Digit)>,
         Vec<([NormalizedPixelBrightnessFiniteFrom0To1InclusiveF64; 784], Digit)>,
@@ -135,10 +131,7 @@ fn main() -> Result<(), String> {
         [NormalizedPixelBrightnessFiniteFrom0To1InclusiveF64; 784],
         Digit,
     )]|
-     -> Result<
-        Vec<([PixelBrightnessForComputationFiniteFrom0To1InclusiveF32; 784], Digit)>,
-        String,
-    > {
+     -> Result<Vec<([PixelBrightnessForComputationFiniteFrom0To1InclusiveF32; 784], Digit)>, String> {
         let mut converted_images: Vec<([PixelBrightnessForComputationFiniteFrom0To1InclusiveF32; 784], Digit)> =
             Vec::with_capacity(images_with_actual_digits.len());
         // Типы переменных: pixels: &[NormalizedPixelBrightnessFiniteFrom0To1InclusiveF64; 784], actual_digit: &Digit.
@@ -148,12 +141,8 @@ fn main() -> Result<(), String> {
                 [PixelBrightnessForComputationFiniteFrom0To1InclusiveF32::ZERO; 784];
             // Типы переменных: pixel_index: usize.
             for pixel_index in 0..pixels.len() {
-                converted_pixels[pixel_index] = PixelBrightnessForComputationFiniteFrom0To1InclusiveF32::try_from(
-                    pixels[pixel_index],
-                )
-                .map_err(|error: String| -> String {
-                    format!("Пиксель {pixel_index}: {error}")
-                })?;
+                converted_pixels[pixel_index] = PixelBrightnessForComputationFiniteFrom0To1InclusiveF32::try_from(pixels[pixel_index])
+                    .map_err(|error: String| -> String { format!("Пиксель {pixel_index}: {error}") })?;
             }
             converted_images.push((converted_pixels, *actual_digit));
         }
@@ -167,10 +156,7 @@ fn main() -> Result<(), String> {
             train_images_with_actual_digits.iter().collect();
         convert_image_pixel_brightness_from_f64_to_f32(&images_with_actual_digits_references)?
     };
-    let validation_images_with_actual_digits: Vec<(
-        [PixelBrightnessForComputationFiniteFrom0To1InclusiveF32; 784],
-        Digit,
-    )> = {
+    let validation_images_with_actual_digits: Vec<([PixelBrightnessForComputationFiniteFrom0To1InclusiveF32; 784], Digit)> = {
         let images_with_actual_digits_references: Vec<&([NormalizedPixelBrightnessFiniteFrom0To1InclusiveF64; 784], Digit)> =
             validation_images_with_actual_digits.iter().collect();
         convert_image_pixel_brightness_from_f64_to_f32(&images_with_actual_digits_references)?
@@ -201,14 +187,12 @@ fn main() -> Result<(), String> {
                 // Оценка каждой цифры = сумма(яркость × её вес пикселя) + её смещение.
                 // Типы переменных: digit_index: usize.
                 for digit_index in 0..pixel_weights_and_biases_by_digit.len() {
-                    let pixel_weights_and_bias: &PixelWeightAndBias =
-                        &pixel_weights_and_biases_by_digit[digit_index];
+                    let pixel_weights_and_bias: &PixelWeightAndBias = &pixel_weights_and_biases_by_digit[digit_index];
                     // Сумма — промежуточное f32; проверяем конечность готовой оценки.
                     let mut score_by_digit: f32 = 0.0;
                     // Типы переменных: pixel_index: usize.
                     for pixel_index in 0..pixel_weights_and_bias.pixel_weights.len() {
-                        score_by_digit += image.pixels[pixel_index].value()
-                            * pixel_weights_and_bias.pixel_weights[pixel_index].value();
+                        score_by_digit += image.pixels[pixel_index].value() * pixel_weights_and_bias.pixel_weights[pixel_index].value();
                     }
                     score_by_digit += pixel_weights_and_bias.bias.value();
                     image.scores_by_digit[digit_index] = DigitScoreFiniteF32::try_from(score_by_digit)?;
@@ -403,12 +387,8 @@ fn main() -> Result<(), String> {
     }
     // Оценка читает текущую модель, не обновляя веса. Передаём целый готовый набор.
     // Модель остаётся параметром: validation проверяет разные веса после каждой эпохи.
-    let measure_prediction_quality = |pixel_weights_and_biases_by_digit: &[PixelWeightAndBias;
-                                           10],
-                                      images_with_actual_digits: &[(
-        [PixelBrightnessForComputationFiniteFrom0To1InclusiveF32; 784],
-        Digit,
-    )]|
+    let measure_prediction_quality = |pixel_weights_and_biases_by_digit: &[PixelWeightAndBias; 10],
+                                      images_with_actual_digits: &[([PixelBrightnessForComputationFiniteFrom0To1InclusiveF32; 784], Digit)]|
      -> Result<PredictionEvaluation, String> {
         if images_with_actual_digits.is_empty() {
             return Err("Нельзя оценить качество на пустом наборе".into());
@@ -423,30 +403,21 @@ fn main() -> Result<(), String> {
             // Наибольшая оценка выбирает цифру; при равенстве предпочитаем меньшую.
             let digit_with_highest_score = |digit_scores_for_image: &[DigitScoreFiniteF32; 10]| -> Digit {
                 let predicted_digit_index: usize = (0..digit_scores_for_image.len())
-                    .max_by(
-                        |&first_digit_index: &usize,
-                         &second_digit_index: &usize|
-                         -> std::cmp::Ordering {
-                            digit_scores_for_image[first_digit_index]
-                                .value()
-                                .total_cmp(&digit_scores_for_image[second_digit_index].value())
-                                .then_with(|| -> std::cmp::Ordering {
-                                    second_digit_index.cmp(&first_digit_index)
-                                })
-                        },
-                    )
+                    .max_by(|&first_digit_index: &usize, &second_digit_index: &usize| -> std::cmp::Ordering {
+                        digit_scores_for_image[first_digit_index]
+                            .value()
+                            .total_cmp(&digit_scores_for_image[second_digit_index].value())
+                            .then_with(|| -> std::cmp::Ordering { second_digit_index.cmp(&first_digit_index) })
+                    })
                     .unwrap();
                 ALL_DIGITS[predicted_digit_index]
             };
-            let mut digits_actual_and_predicted: Vec<DigitActualAndPredicted> =
-                Vec::with_capacity(images_with_actual_digits.len());
+            let mut digits_actual_and_predicted: Vec<DigitActualAndPredicted> = Vec::with_capacity(images_with_actual_digits.len());
             let mut total_loss: f32 = 0.0;
             // Типы переменных: batch_images_with_actual_digits_references: &[&([PixelBrightnessForComputationFiniteFrom0To1InclusiveF32; 784], Digit)].
             for batch_images_with_actual_digits_references in images_with_actual_digits_references.chunks(batch_size) {
-                let images_pixels_with_actual_digits_and_scores_by_digit: Vec<ImagePixelsWithActualDigitAndScoresByDigit> = build_images_pixels_with_actual_digits_and_scores_by_digit(
-                    pixel_weights_and_biases_by_digit,
-                    batch_images_with_actual_digits_references,
-                )?;
+                let images_pixels_with_actual_digits_and_scores_by_digit: Vec<ImagePixelsWithActualDigitAndScoresByDigit> =
+                    build_images_pixels_with_actual_digits_and_scores_by_digit(pixel_weights_and_biases_by_digit, batch_images_with_actual_digits_references)?;
                 // loss одного batch — средняя: умножаем на его фактический размер.
                 // Затем делим общую сумму на число картинок, учитывая неполный последний batch.
                 total_loss += calculate_mean_loss_and_score_gradients_by_digit(&images_pixels_with_actual_digits_and_scores_by_digit)?.mean_loss
@@ -464,9 +435,7 @@ fn main() -> Result<(), String> {
         let digits_actual_and_predicted = NonEmptyDigitActualAndPredictedVec::try_from(digits_actual_and_predicted)?;
         let correct_prediction_count: usize = digits_actual_and_predicted
             .iter()
-            .filter(|prediction: &&DigitActualAndPredicted| -> bool {
-                prediction.actual_digit == prediction.predicted_digit
-            })
+            .filter(|prediction: &&DigitActualAndPredicted| -> bool { prediction.actual_digit == prediction.predicted_digit })
             .count();
         Ok(PredictionEvaluation {
             mean_loss: total_loss / images_with_actual_digits.len() as f32,
@@ -478,10 +447,7 @@ fn main() -> Result<(), String> {
     };
     // Шаг 7. Готовим обучение: порядок картинок, начальные веса и память Adam.
     // Из обучения выходят только выбранные веса и необходимые для отчёта значения.
-    let (best_pixel_weights_and_biases_by_digit, best_epoch_number): (
-        [PixelWeightAndBias; 10],
-        usize,
-    ) = {
+    let (best_pixel_weights_and_biases_by_digit, best_epoch_number): ([PixelWeightAndBias; 10], usize) = {
         // Создаём нулевые параметры модели. Градиенты и память Adam имеют свои типы.
         // Каждый вызов создаёт независимый массив; затем модель получает случайные веса.
         let create_zero_pixel_weights_and_biases = || -> [PixelWeightAndBias; 10] {
@@ -520,17 +486,13 @@ fn main() -> Result<(), String> {
              -> () {
                 // Типы переменных: current_position: usize.
                 for current_position in (1..images_with_actual_digits_references.len()).rev() {
-                    let random_position: usize =
-                        (next_random_number(random_state) % (current_position as u64 + 1)) as usize;
+                    let random_position: usize = (next_random_number(random_state) % (current_position as u64 + 1)) as usize;
                     images_with_actual_digits_references.swap(current_position, random_position);
                 }
             };
         // Перемешиваем ссылки на записи готового train. Порядок RNG совпадает с прежним уроком:
         // сначала одно перемешивание, затем инициализация весов, затем эпохи.
-        let (training_image_order, random_state): (
-            Vec<&([PixelBrightnessForComputationFiniteFrom0To1InclusiveF32; 784], Digit)>,
-            u64,
-        ) = {
+        let (training_image_order, random_state): (Vec<&([PixelBrightnessForComputationFiniteFrom0To1InclusiveF32; 784], Digit)>, u64) = {
             let mut training_image_order: Vec<&([PixelBrightnessForComputationFiniteFrom0To1InclusiveF32; 784], Digit)> =
                 train_images_with_actual_digits.iter().collect();
             let mut random_state: u64 = random_seed;
@@ -539,11 +501,9 @@ fn main() -> Result<(), String> {
         };
         // Проверяем все десять цифр, не используя validation или test.
         if ALL_DIGITS.into_iter().any(|digit: Digit| -> bool {
-            !train_images_with_actual_digits.iter().any(
-                |image: &([PixelBrightnessForComputationFiniteFrom0To1InclusiveF32; 784], Digit)| -> bool {
-                    image.1 == digit
-                },
-            )
+            !train_images_with_actual_digits
+                .iter()
+                .any(|image: &([PixelBrightnessForComputationFiniteFrom0To1InclusiveF32; 784], Digit)| -> bool { image.1 == digit })
         }) {
             return Err("Train должен содержать примеры всех десяти цифр".into());
         }
@@ -555,8 +515,7 @@ fn main() -> Result<(), String> {
         let (pixel_weights_and_biases_by_digit, random_state): ([PixelWeightAndBias; 10], u64) = {
             let mut random_state: u64 = random_state;
             // Создаём десять наборов параметров: веса пикселей и смещение каждой цифры.
-            let mut pixel_weights_and_biases_by_digit: [PixelWeightAndBias; 10] =
-                create_zero_pixel_weights_and_biases();
+            let mut pixel_weights_and_biases_by_digit: [PixelWeightAndBias; 10] = create_zero_pixel_weights_and_biases();
             let initial_weight_bound: f32 = (6.0 / 784.0_f32).sqrt();
             // Порядок случайных чисел сохраняем: для каждого пикселя перебираем цифры.
             // Храним полученные веса уже в параметрах соответствующей цифры.
@@ -564,35 +523,29 @@ fn main() -> Result<(), String> {
             for pixel_index in 0..784 {
                 // Типы переменных: digit_index: usize.
                 for digit_index in 0..pixel_weights_and_biases_by_digit.len() {
-                    let random_fraction: f32 =
-                        (next_random_number(&mut random_state) >> 40) as f32 / 16777216.0;
+                    let random_fraction: f32 = (next_random_number(&mut random_state) >> 40) as f32 / 16777216.0;
                     pixel_weights_and_biases_by_digit[digit_index].pixel_weights[pixel_index] =
-                        PixelWeightFiniteF32::try_from(
-                            (2.0 * random_fraction - 1.0) * initial_weight_bound,
-                        )?;
+                        PixelWeightFiniteF32::try_from((2.0 * random_fraction - 1.0) * initial_weight_bound)?;
                 }
             }
             (pixel_weights_and_biases_by_digit, random_state)
         };
 
-        let adam_moments_by_digit: [PixelWeightAndBiasAdamMoments; 10] =
-            std::array::from_fn(|_: usize| -> PixelWeightAndBiasAdamMoments {
-                let zero_moments: AdamMoments = AdamMoments {
-                    mean_gradient: GradientFiniteF32::ZERO,
-                    mean_squared_gradient: NonNegativeFiniteF32::ZERO,
-                };
-                PixelWeightAndBiasAdamMoments {
-                    pixel_weights: [zero_moments; 784],
-                    bias: zero_moments,
-                }
-            });
+        let adam_moments_by_digit: [PixelWeightAndBiasAdamMoments; 10] = std::array::from_fn(|_: usize| -> PixelWeightAndBiasAdamMoments {
+            let zero_moments: AdamMoments = AdamMoments {
+                mean_gradient: GradientFiniteF32::ZERO,
+                mean_squared_gradient: NonNegativeFiniteF32::ZERO,
+            };
+            PixelWeightAndBiasAdamMoments {
+                pixel_weights: [zero_moments; 784],
+                bias: zero_moments,
+            }
+        });
         // Шаг 8. Проверяем начальную модель на validation — это эпоха 0.
         // Оцениваем ещё не обученную сеть: это точка отсчёта для сравнения.
         let initial_validation_loss: f32 = {
-            let initial_evaluation: PredictionEvaluation = measure_prediction_quality(
-                &pixel_weights_and_biases_by_digit,
-                &validation_images_with_actual_digits,
-            )?;
+            let initial_evaluation: PredictionEvaluation =
+                measure_prediction_quality(&pixel_weights_and_biases_by_digit, &validation_images_with_actual_digits)?;
 
             println!(
                 "epoch=0 validation_loss={:.5} validation_accuracy={:.4}",
@@ -604,22 +557,15 @@ fn main() -> Result<(), String> {
         // Шаг 9. Обучаем модель: повторяем проход по всем группам 15 раз.
         // Всё изменяемое состояние обучения живёт только в этом блоке эпох.
         // За его пределами доступны best_pixel_weights_and_biases_by_digit и best_epoch_number без mut.
-        let (best_pixel_weights_and_biases_by_digit, best_epoch_number): (
-            [PixelWeightAndBias; 10],
-            usize,
-        ) = {
-            let mut pixel_weights_and_biases_by_digit: [PixelWeightAndBias; 10] =
-                pixel_weights_and_biases_by_digit;
-            let mut training_image_order: Vec<&([PixelBrightnessForComputationFiniteFrom0To1InclusiveF32; 784], Digit)> =
-                training_image_order;
+        let (best_pixel_weights_and_biases_by_digit, best_epoch_number): ([PixelWeightAndBias; 10], usize) = {
+            let mut pixel_weights_and_biases_by_digit: [PixelWeightAndBias; 10] = pixel_weights_and_biases_by_digit;
+            let mut training_image_order: Vec<&([PixelBrightnessForComputationFiniteFrom0To1InclusiveF32; 784], Digit)> = training_image_order;
             let mut random_state: u64 = random_state;
-            let mut adam_moments_by_digit: [PixelWeightAndBiasAdamMoments; 10] =
-                adam_moments_by_digit;
+            let mut adam_moments_by_digit: [PixelWeightAndBiasAdamMoments; 10] = adam_moments_by_digit;
             // Сохраняем отдельную копию лучших весов по validation loss.
             // Копия нужна, потому что следующие эпохи продолжат менять текущие pixel_weights_and_biases_by_digit.
             // В начале лучший кандидат — ещё не обученная сеть (эпоха 0).
-            let mut best_pixel_weights_and_biases_by_digit: [PixelWeightAndBias; 10] =
-                pixel_weights_and_biases_by_digit.clone();
+            let mut best_pixel_weights_and_biases_by_digit: [PixelWeightAndBias; 10] = pixel_weights_and_biases_by_digit.clone();
             let mut best_validation_loss: f32 = initial_validation_loss;
             let mut best_epoch_number: usize = 0;
             // parameter_update_count — номер ОБНОВЛЕНИЯ весов, не эпохи. Он увеличивается после каждого batch
@@ -640,10 +586,7 @@ fn main() -> Result<(), String> {
                         // Сначала весь прямой и обратный проход по СТАРЫМ весам.
                         // Наружу из этого блока выходят только ошибка batch и градиенты параметров;
                         // входы, оценки цифр и промежуточные производные остаются внутри.
-                        let (mean_loss, pixel_weight_and_bias_gradients_by_digit): (
-                            f32,
-                            [PixelWeightAndBiasGradients; 10],
-                        ) = {
+                        let (mean_loss, pixel_weight_and_bias_gradients_by_digit): (f32, [PixelWeightAndBiasGradients; 10]) = {
                             // 9.1. Текущая группа содержит ссылки на пиксели и правильные ответы (шаг 3).
                             // 9.2. По текущим весам получаем десять оценок на картинку (шаг 4).
                             let images_pixels_with_actual_digits_and_scores_by_digit: Vec<ImagePixelsWithActualDigitAndScoresByDigit> =
@@ -660,9 +603,7 @@ fn main() -> Result<(), String> {
                             }: MeanLossAndScoreGradientsByDigit =
                                 calculate_mean_loss_and_score_gradients_by_digit(&images_pixels_with_actual_digits_and_scores_by_digit)?;
                             if !mean_loss.is_finite() {
-                                return Err(
-                                    "Ошибка обучения не конечна; уменьши learning-rate".into()
-                                );
+                                return Err("Ошибка обучения не конечна; уменьши learning-rate".into());
                             }
                             // 9.4. Переносим производные оценок на веса и смещения.
                             // Производные параметров нужны только для обновления после этого batch.
@@ -670,7 +611,8 @@ fn main() -> Result<(), String> {
                                 let mut gradients_by_digit: [PixelWeightAndBiasGradients; 10] =
                                     std::array::from_fn(|_: usize| -> PixelWeightAndBiasGradients {
                                         PixelWeightAndBiasGradients {
-                                            pixel_weights: [GradientFiniteF32::ZERO; 784], bias: GradientFiniteF32::ZERO,
+                                            pixel_weights: [GradientFiniteF32::ZERO; 784],
+                                            bias: GradientFiniteF32::ZERO,
                                         }
                                     });
                                 // Типы переменных: digit_index: usize.
@@ -678,7 +620,8 @@ fn main() -> Result<(), String> {
                                     let gradients: &mut PixelWeightAndBiasGradients = &mut gradients_by_digit[digit_index];
                                     // Типы переменных: input_pixels_index: usize.
                                     for input_pixels_index in 0..images_pixels_with_actual_digits_and_scores_by_digit.len() {
-                                        let score_gradient: ScoreGradientFiniteFromMinus1To1InclusiveF32 = scores_gradients_by_digit[input_pixels_index][digit_index];
+                                        let score_gradient: ScoreGradientFiniteFromMinus1To1InclusiveF32 =
+                                            scores_gradients_by_digit[input_pixels_index][digit_index];
                                         // Типы переменных: pixel_index: usize.
                                         for pixel_index in 0..gradients.pixel_weights.len() {
                                             // Яркость неотрицательна; знак вклада задаётся градиентом оценки.
@@ -704,65 +647,43 @@ fn main() -> Result<(), String> {
                             parameter_update_count += 1;
                             // Средние градиентов и их квадратов начинаются с нуля, поэтому первые значения занижены.
                             // Поправки: 1 минус 0.9 в степени числа обновлений и 1 минус 0.999 в той же степени.
-                            let gradient_average_bias_correction: f32 =
-                                1.0 - 0.9f32.powi(parameter_update_count);
-                            let squared_gradient_average_bias_correction: f32 =
-                                1.0 - 0.999f32.powi(parameter_update_count);
+                            let gradient_average_bias_correction: f32 = 1.0 - 0.9f32.powi(parameter_update_count);
+                            let squared_gradient_average_bias_correction: f32 = 1.0 - 0.999f32.powi(parameter_update_count);
 
                             // Общая формула возвращает новое число; вызывающий код проверяет
                             // его как PixelWeightFiniteF32 или BiasFiniteF32. Типы этих параметров не смешиваются.
-                            let calculate_updated_parameter =
-                                |parameter: f32,
-                                 moments: &mut AdamMoments,
-                                 gradient: GradientFiniteF32|
-                                 -> Result<f32, String> {
-                                    moments.mean_gradient = GradientFiniteF32::try_from(
-                                        0.9 * moments.mean_gradient.value()
-                                            + 0.1 * gradient.value(),
-                                    )?;
-                                    moments.mean_squared_gradient = NonNegativeFiniteF32::try_from(
-                                        0.999 * moments.mean_squared_gradient.value()
-                                            + 0.001 * gradient.value() * gradient.value(),
-                                    )?;
-                                    Ok(parameter
-                                        - learning_rate
-                                            * (moments.mean_gradient.value()
-                                                / gradient_average_bias_correction)
-                                            / ((moments.mean_squared_gradient.value()
-                                                / squared_gradient_average_bias_correction)
-                                                .sqrt()
-                                                + 1e-8))
-                                };
+                            let calculate_updated_parameter = |parameter: f32, moments: &mut AdamMoments, gradient: GradientFiniteF32| -> Result<f32, String> {
+                                moments.mean_gradient = GradientFiniteF32::try_from(0.9 * moments.mean_gradient.value() + 0.1 * gradient.value())?;
+                                moments.mean_squared_gradient = NonNegativeFiniteF32::try_from(
+                                    0.999 * moments.mean_squared_gradient.value() + 0.001 * gradient.value() * gradient.value(),
+                                )?;
+                                Ok(parameter
+                                    - learning_rate * (moments.mean_gradient.value() / gradient_average_bias_correction)
+                                        / ((moments.mean_squared_gradient.value() / squared_gradient_average_bias_correction).sqrt() + 1e-8))
+                            };
                             // Типы переменных: digit_index: usize.
                             for digit_index in 0..pixel_weights_and_biases_by_digit.len() {
-                                let pixel_weights_and_bias: &mut PixelWeightAndBias =
-                                    &mut pixel_weights_and_biases_by_digit[digit_index];
-                                let moments: &mut PixelWeightAndBiasAdamMoments =
-                                    &mut adam_moments_by_digit[digit_index];
-                                let gradients: &PixelWeightAndBiasGradients =
-                                    &pixel_weight_and_bias_gradients_by_digit[digit_index];
+                                let pixel_weights_and_bias: &mut PixelWeightAndBias = &mut pixel_weights_and_biases_by_digit[digit_index];
+                                let moments: &mut PixelWeightAndBiasAdamMoments = &mut adam_moments_by_digit[digit_index];
+                                let gradients: &PixelWeightAndBiasGradients = &pixel_weight_and_bias_gradients_by_digit[digit_index];
                                 // Типы переменных: pixel_index: usize.
                                 for pixel_index in 0..pixel_weights_and_bias.pixel_weights.len() {
-                                    pixel_weights_and_bias.pixel_weights[pixel_index] =
-                                        PixelWeightFiniteF32::try_from(calculate_updated_parameter(
-                                            pixel_weights_and_bias.pixel_weights[pixel_index]
-                                                .value(),
-                                            &mut moments.pixel_weights[pixel_index],
-                                            gradients.pixel_weights[pixel_index],
-                                        )?)?;
-                                }
-                                pixel_weights_and_bias.bias =
-                                    BiasFiniteF32::try_from(calculate_updated_parameter(
-                                        pixel_weights_and_bias.bias.value(),
-                                        &mut moments.bias,
-                                        gradients.bias,
+                                    pixel_weights_and_bias.pixel_weights[pixel_index] = PixelWeightFiniteF32::try_from(calculate_updated_parameter(
+                                        pixel_weights_and_bias.pixel_weights[pixel_index].value(),
+                                        &mut moments.pixel_weights[pixel_index],
+                                        gradients.pixel_weights[pixel_index],
                                     )?)?;
+                                }
+                                pixel_weights_and_bias.bias = BiasFiniteF32::try_from(calculate_updated_parameter(
+                                    pixel_weights_and_bias.bias.value(),
+                                    &mut moments.bias,
+                                    gradients.bias,
+                                )?)?;
                             }
                         }
                         // Накопленная train loss относится к моментам обновлений: разные batch оценивались
                         // при разных весах. Умножаем среднюю ошибку группы на число её картинок для усреднения эпохи.
-                        total_training_loss +=
-                            mean_loss * batch_images_with_actual_digits_references.len() as f32;
+                        total_training_loss += mean_loss * batch_images_with_actual_digits_references.len() as f32;
                     }
                     total_training_loss
                 };
@@ -770,10 +691,7 @@ fn main() -> Result<(), String> {
                 // Затем возвращаемся к шагу 9, пока не пройдены все эпохи.
                 // Validation — отложенные картинки: они помогают выбрать эпоху, но не меняют веса.
                 // Падающая train loss при растущей validation loss может указывать на переобучение.
-                let evaluation: PredictionEvaluation = measure_prediction_quality(
-                    &pixel_weights_and_biases_by_digit,
-                    &validation_images_with_actual_digits,
-                )?;
+                let evaluation: PredictionEvaluation = measure_prediction_quality(&pixel_weights_and_biases_by_digit, &validation_images_with_actual_digits)?;
                 if !evaluation.mean_loss.is_finite() {
                     return Err("Validation loss не конечна".into());
                 }
@@ -783,8 +701,7 @@ fn main() -> Result<(), String> {
                 if evaluation.mean_loss < best_validation_loss {
                     best_validation_loss = evaluation.mean_loss;
                     best_epoch_number = epoch;
-                    best_pixel_weights_and_biases_by_digit =
-                        pixel_weights_and_biases_by_digit.clone();
+                    best_pixel_weights_and_biases_by_digit = pixel_weights_and_biases_by_digit.clone();
                 }
                 println!(
                     "epoch={epoch} train_loss={:.5} validation_loss={:.5} validation_accuracy={:.4} elapsed={:.1}s",
@@ -805,10 +722,7 @@ fn main() -> Result<(), String> {
     {
         // Итоговый отчёт на официальном test: используем выбранную по validation копию best_pixel_weights_and_biases_by_digit.
         // По test не выбираем веса, число эпох или скорость обучения.
-        let evaluation: PredictionEvaluation = measure_prediction_quality(
-            &best_pixel_weights_and_biases_by_digit,
-            &test_images_with_actual_digits,
-        )?;
+        let evaluation: PredictionEvaluation = measure_prediction_quality(&best_pixel_weights_and_biases_by_digit, &test_images_with_actual_digits)?;
         println!(
             "selected_epoch={best_epoch_number}; test={} loss={:.5} accuracy={:.4} elapsed={:.1}s",
             test_images_with_actual_digits.len(),
@@ -819,17 +733,15 @@ fn main() -> Result<(), String> {
         println!("Ошибки[истинная цифра][прогноз]: оба измерения соответствуют цифрам 0..9");
         // Типы переменных: actual_digit: Digit.
         for actual_digit in ALL_DIGITS {
-            let counts_for_actual_digit: [usize; 10] =
-                ALL_DIGITS.map(|predicted_digit: Digit| -> usize {
-                    evaluation
-                        .digits_actual_and_predicted
-                        .iter()
-                        .filter(|prediction: &&DigitActualAndPredicted| -> bool {
-                            prediction.actual_digit == actual_digit
-                                && prediction.predicted_digit == predicted_digit
-                        })
-                        .count()
-                });
+            let counts_for_actual_digit: [usize; 10] = ALL_DIGITS.map(|predicted_digit: Digit| -> usize {
+                evaluation
+                    .digits_actual_and_predicted
+                    .iter()
+                    .filter(|prediction: &&DigitActualAndPredicted| -> bool {
+                        prediction.actual_digit == actual_digit && prediction.predicted_digit == predicted_digit
+                    })
+                    .count()
+            });
             println!("{counts_for_actual_digit:?}");
         }
     }

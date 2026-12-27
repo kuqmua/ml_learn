@@ -17,39 +17,19 @@ fn main() {
     ];
     let mut reference_weights: [f64; 2] = [0.0; 2];
     for (description, raw_model_scores) in cases {
-        let mut exponentials: [f64; 2] = [0.0; 2];
-        for scores_index in 0..2 {
-            let mut current_series_term: f64 = 1.0;
-            let mut exponential_approximation: f64 = 1.0;
-            for order in 1..=30 {
-                current_series_term *= raw_model_scores[scores_index] / order as f64;
-                exponential_approximation += current_series_term;
-            }
-            exponentials[scores_index] = exponential_approximation;
-        }
+        // Общий сдвиг сокращается при делении. Все показатели теперь ≤ 0.
+        let maximum = raw_model_scores[0].max(raw_model_scores[1]);
+        let exponentials = raw_model_scores.map(|score| (score - maximum).exp());
         let sum_of_exponentials: f64 = exponentials[0] + exponentials[1];
-        assert!(
-            sum_of_exponentials > 0.0,
-            "сумма экспонент должна быть положительной"
-        );
-        let attention_shares_summing_to_1: [f64; 2] = [
-            exponentials[0] / sum_of_exponentials,
-            exponentials[1] / sum_of_exponentials,
-        ];
+        assert!(sum_of_exponentials > 0.0, "сумма экспонент должна быть положительной");
+        let attention_shares_summing_to_1: [f64; 2] = [exponentials[0] / sum_of_exponentials, exponentials[1] / sum_of_exponentials];
         assert!(check_f64_eq_1e_minus_10(
             attention_shares_summing_to_1[0] + attention_shares_summing_to_1[1],
             1.0
         ));
-        assert!(
-            attention_shares_summing_to_1
-                .iter()
-                .all(|&weight| (0.0..=1.0).contains(&weight))
-        );
+        assert!(attention_shares_summing_to_1.iter().all(|&weight| (0.0..=1.0).contains(&weight)));
         match description {
-            "равные оценки" => assert!(check_f64_eq_1e_minus_10(
-                attention_shares_summing_to_1[0],
-                attention_shares_summing_to_1[1]
-            )),
+            "равные оценки" => assert!(check_f64_eq_1e_minus_10(attention_shares_summing_to_1[0], attention_shares_summing_to_1[1])),
 
             "вторая оценка выше" => {
                 assert!(attention_shares_summing_to_1[1] > attention_shares_summing_to_1[0]);
@@ -61,18 +41,13 @@ fn main() {
             }
 
             "к обеим прибавили 1" => {
-                assert!(check_f64_eq_1e_minus_10(
-                    attention_shares_summing_to_1[0],
-                    reference_weights[0]
-                ));
-                assert!(check_f64_eq_1e_minus_10(
-                    attention_shares_summing_to_1[1],
-                    reference_weights[1]
-                ));
+                assert!(check_f64_eq_1e_minus_10(attention_shares_summing_to_1[0], reference_weights[0]));
+                assert!(check_f64_eq_1e_minus_10(attention_shares_summing_to_1[1], reference_weights[1]));
             }
 
             _ => unreachable!(),
         }
+        println!("оценки {raw_model_scores:?} → веса внимания {attention_shares_summing_to_1:.4?}");
     }
 }
 

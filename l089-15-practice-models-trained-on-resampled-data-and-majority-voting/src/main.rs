@@ -2,14 +2,7 @@
 // Объединяем их ответы голосованием и вычисляем также ответ одной модели для сопоставления.
 
 fn main() {
-    let data: [(f64, bool); 6] = [
-        (0.0, false),
-        (1.0, false),
-        (2.0, true),
-        (3.0, true),
-        (4.0, false),
-        (5.0, true),
-    ];
+    let data: [(f64, bool); 6] = [(0.0, false), (1.0, false), (2.0, true), (3.0, true), (4.0, false), (5.0, true)];
 
     let models: [(f64, bool); 9] = std::array::from_fn(|index| {
         (|| -> (f64, bool) {
@@ -19,9 +12,7 @@ fn main() {
                 let mut generator_state: u64 = seed;
                 (0..data.len())
                     .map(|_| {
-                        generator_state = generator_state
-                            .wrapping_mul(6364136223846793005)
-                            .wrapping_add(1);
+                        generator_state = generator_state.wrapping_mul(6364136223846793005).wrapping_add(1);
                         data[(generator_state as usize) % data.len()]
                     })
                     .collect()
@@ -31,9 +22,7 @@ fn main() {
                 for reverse in [false, true] {
                     let errors: f64 = data
                         .iter()
-                        .filter(|&&(feature_value, target)| {
-                            ((feature_value >= candidate_threshold) ^ reverse) != target
-                        })
+                        .filter(|&&(feature_value, target)| ((feature_value >= candidate_threshold) ^ reverse) != target)
                         .count() as f64;
                     if errors < best.0 {
                         best = (errors, candidate_threshold, reverse);
@@ -63,16 +52,10 @@ fn main() {
         );
     }
 
-    // Выполняем вычисления из примера.
-    let _ = models;
-
     println!("Обученные пороговые модели: {models:?}");
     assert!(models.iter().any(|model| *model != models[0]));
     for x in [0.5, 2.5, 4.5] {
-        let votes: Vec<bool> = models
-            .iter()
-            .map(|&(threshold, reverse)| (x >= threshold) ^ reverse)
-            .collect();
+        let votes: Vec<bool> = models.iter().map(|&(threshold, reverse)| (x >= threshold) ^ reverse).collect();
         let ensemble = votes.iter().filter(|&&v| v).count() * 2 > votes.len();
         println!("x={x}: отдельные голоса={votes:?}, итог={ensemble}");
         if x == 0.5 {

@@ -9,9 +9,7 @@ fn main() {
     let long_path = [1, 0, 1, 2, 3, 4];
     let short_reward = short_path.map(reward).iter().sum::<f64>();
     let long_reward = long_path.map(reward).iter().sum::<f64>();
-    println!(
-        "Короткий путь={short_path:?}, награда={short_reward}; путь с возвратом={long_path:?}, награда={long_reward}"
-    );
+    println!("Короткий путь={short_path:?}, награда={short_reward}; путь с возвратом={long_path:?}, награда={long_reward}");
     assert!(short_reward > long_reward);
 }
 

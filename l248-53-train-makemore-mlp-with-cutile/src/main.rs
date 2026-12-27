@@ -13,16 +13,11 @@ mod kernels {
         sample_random_examples: i32,
     ) {
         let tile_block_indexes = get_tile_block_id();
-        let training_step_index: i32 = tile_to_scalar(
-            training_step
-                .load_tile(shape![1], [0])
-                .reshape(shape![]),
-        );
+        let training_step_index: i32 = tile_to_scalar(training_step.load_tile(shape![1], [0]).reshape(shape![]));
         let mut example_index = training_step_index * batch_size + tile_block_indexes.0;
         if sample_random_examples != 0 {
             // Хеш счётчика: выборка с возвращением без CPU-копий на каждом шаге.
-            let hashed_counter_bits: Tile<u32, { [] }> =
-                bitcast(scalar_to_tile::<i32>(example_index));
+            let hashed_counter_bits: Tile<u32, { [] }> = bitcast(scalar_to_tile::<i32>(example_index));
             let mut hashed_counter: u32 = tile_to_scalar(hashed_counter_bits);
             hashed_counter = hashed_counter ^ (hashed_counter >> 16u32);
             hashed_counter = hashed_counter * 2146121005u32;
@@ -30,25 +25,18 @@ mod kernels {
             // 0x846ca68b: JIT 0.4 не разбирает целый литерал > i32::MAX.
             hashed_counter = hashed_counter * (1110856517u32 * 2u32 + 1u32);
             hashed_counter = hashed_counter ^ (hashed_counter >> 16u32);
-            let example_count_bits: Tile<u32, { [] }> = bitcast(
-                scalar_to_tile::<i32>(all_character_index_pairs.shape()[0]),
-            );
+            let example_count_bits: Tile<u32, { [] }> = bitcast(scalar_to_tile::<i32>(all_character_index_pairs.shape()[0]));
             let example_count: u32 = tile_to_scalar(example_count_bits);
-            let example_index_bits: Tile<i32, { [] }> = bitcast(
-                scalar_to_tile::<u32>(hashed_counter % example_count),
-            );
+            let example_index_bits: Tile<i32, { [] }> = bitcast(scalar_to_tile::<u32>(hashed_counter % example_count));
             example_index = tile_to_scalar(example_index_bits);
         } else {
             example_index = example_index % all_character_index_pairs.shape()[0];
         }
-        let context_and_next_character_indexes =
-            all_character_index_pairs.load_tile(shape![1, 4], [example_index, 0]);
+        let context_and_next_character_indexes = all_character_index_pairs.load_tile(shape![1, 4], [example_index, 0]);
         batch_character_indexes.store(context_and_next_character_indexes);
-        let mut embedding_batch_tiles =
-            context_embeddings_flattened.partition_mut(shape![1, 8]);
+        let mut embedding_batch_tiles = context_embeddings_flattened.partition_mut(shape![1, 8]);
         for context_slot in 0i32..4i32 {
-            let zero_embedding: Tile<f32, { [1, 8] }> =
-                constant(0.0f32, shape![1, 8]);
+            let zero_embedding: Tile<f32, { [1, 8] }> = constant(0.0f32, shape![1, 8]);
             let mut embedding_values: Tile<f32, { [1, 8] }> = zero_embedding;
             if context_slot < 3 {
                 let vocabulary_character_index: i32 = tile_to_scalar(
@@ -56,8 +44,7 @@ mod kernels {
                         .load_tile(shape![1, 1], [example_index, context_slot])
                         .reshape(shape![]),
                 );
-                embedding_values = character_embeddings
-                    .load_tile(shape![1, 8], [vocabulary_character_index, 0]);
+                embedding_values = character_embeddings.load_tile(shape![1, 8], [vocabulary_character_index, 0]);
             }
             embedding_batch_tiles.store(embedding_values, [0, context_slot]);
         }
@@ -65,11 +52,7 @@ mod kernels {
     // Универсальный GEMM; транспонирование выполняется внутри тайла.
     // MATRIX_OPERATION: 1 — прибавить смещения и применить tanh; 2 — умножить градиент на производную tanh; 0 — только матричное произведение.
     #[cutile::entry()]
-    fn multiply_matrices<
-        const TRANSPOSE_LEFT_MATRIX: i32,
-        const TRANSPOSE_RIGHT_MATRIX: i32,
-        const MATRIX_OPERATION: i32,
-    >(
+    fn multiply_matrices<const TRANSPOSE_LEFT_MATRIX: i32, const TRANSPOSE_RIGHT_MATRIX: i32, const MATRIX_OPERATION: i32>(
         output_matrix: &mut Tensor<f32, { [32, 32] }>,
         left_matrix: &Tensor<f32, { [-1, -1] }>,
         right_matrix: &Tensor<f32, { [-1, -1] }>,
@@ -78,53 +61,33 @@ mod kernels {
         shared_dimension_size: i32,
     ) {
         let tile_block_indexes = get_tile_block_id();
-        let zero_matrix: Tile<f32, { [32, 32] }> =
-            constant(0.0f32, shape![32, 32]);
+        let zero_matrix: Tile<f32, { [32, 32] }> = constant(0.0f32, shape![32, 32]);
         let mut matrix_product_sum = zero_matrix;
         for shared_dimension_tile_index in 0i32..(shared_dimension_size / 32) {
             let left_matrix_tile = if TRANSPOSE_LEFT_MATRIX != 0 {
                 left_matrix
-                    .load_tile(
-                        shape![32, 32],
-                        [shared_dimension_tile_index, tile_block_indexes.0],
-                    )
+                    .load_tile(shape![32, 32], [shared_dimension_tile_index, tile_block_indexes.0])
                     .transpose()
             } else {
-                left_matrix.load_tile(
-                    shape![32, 32],
-                    [tile_block_indexes.0, shared_dimension_tile_index],
-                )
+                left_matrix.load_tile(shape![32, 32], [tile_block_indexes.0, shared_dimension_tile_index])
             };
             let right_matrix_tile = if TRANSPOSE_RIGHT_MATRIX != 0 {
                 right_matrix
-                    .load_tile(
-                        shape![32, 32],
-                        [tile_block_indexes.1, shared_dimension_tile_index],
-                    )
+                    .load_tile(shape![32, 32], [tile_block_indexes.1, shared_dimension_tile_index])
                     .transpose()
             } else {
-                right_matrix.load_tile(
-                    shape![32, 32],
-                    [shared_dimension_tile_index, tile_block_indexes.1],
-                )
+                right_matrix.load_tile(shape![32, 32], [shared_dimension_tile_index, tile_block_indexes.1])
             };
-            matrix_product_sum =
-                mma(left_matrix_tile, right_matrix_tile, matrix_product_sum);
+            matrix_product_sum = mma(left_matrix_tile, right_matrix_tile, matrix_product_sum);
         }
         if MATRIX_OPERATION == 1 {
-            let layer_bias_values = layer_biases
-                .load_tile(shape![32], [tile_block_indexes.1])
-                .reshape(shape![1, 32]);
-            matrix_product_sum = tanh(
-                matrix_product_sum + layer_bias_values.broadcast(shape![32, 32]),
-            );
+            let layer_bias_values = layer_biases.load_tile(shape![32], [tile_block_indexes.1]).reshape(shape![1, 32]);
+            matrix_product_sum = tanh(matrix_product_sum + layer_bias_values.broadcast(shape![32, 32]));
         }
         if MATRIX_OPERATION == 2 {
             let first_layer_activation_values = first_layer_activations.load_like(output_matrix);
-            let ones: Tile<f32, { [32, 32] }> =
-                constant(1.0f32, shape![32, 32]);
-            matrix_product_sum = matrix_product_sum
-                * (ones - first_layer_activation_values * first_layer_activation_values);
+            let ones: Tile<f32, { [32, 32] }> = constant(1.0f32, shape![32, 32]);
+            matrix_product_sum = matrix_product_sum * (ones - first_layer_activation_values * first_layer_activation_values);
         }
         output_matrix.store(matrix_product_sum);
     }
@@ -138,74 +101,34 @@ mod kernels {
         batch_size_as_f32: f32,
     ) {
         let tile_block_indexes = get_tile_block_id();
-        let vocabulary_character_indexes =
-            iota::<i32, { [32] }>(shape![32])
-                .reshape(shape![1, 32])
-                .broadcast(shape![32, 32]);
-        let vocabulary_size: Tile<i32, { [32, 32] }> =
-            constant(27i32, shape![32, 32]);
-        let is_vocabulary_character = cmpi(
-            vocabulary_character_indexes,
-            vocabulary_size,
-            predicate::LessThan,
-        );
-        let character_scores = character_scores_without_bias
-            .load_like(next_character_score_gradients)
-            + second_layer_biases
-                .load_tile(shape![32], [0])
-                .reshape(shape![1, 32])
-                .broadcast(shape![32, 32]);
-        let padding_character_score: Tile<f32, { [32, 32] }> =
-            constant(-1.0e30f32, shape![32, 32]);
-        let masked_character_scores = select(
-            is_vocabulary_character,
-            character_scores,
-            padding_character_score,
-        );
-        let maximum_character_score: Tile<f32, { [32] }> =
-            reduce_max(masked_character_scores, 1);
+        let vocabulary_character_indexes = iota::<i32, { [32] }>(shape![32]).reshape(shape![1, 32]).broadcast(shape![32, 32]);
+        let vocabulary_size: Tile<i32, { [32, 32] }> = constant(27i32, shape![32, 32]);
+        let is_vocabulary_character = cmpi(vocabulary_character_indexes, vocabulary_size, predicate::LessThan);
+        let character_scores = character_scores_without_bias.load_like(next_character_score_gradients)
+            + second_layer_biases.load_tile(shape![32], [0]).reshape(shape![1, 32]).broadcast(shape![32, 32]);
+        let padding_character_score: Tile<f32, { [32, 32] }> = constant(-1.0e30f32, shape![32, 32]);
+        let masked_character_scores = select(is_vocabulary_character, character_scores, padding_character_score);
+        let maximum_character_score: Tile<f32, { [32] }> = reduce_max(masked_character_scores, 1);
         let maximum_character_score = maximum_character_score.reshape(shape![32, 1]);
-        let exponentials_from_character_scores_minus_maximum = exp(
-            masked_character_scores
-                - maximum_character_score.broadcast(shape![32, 32]),
-        );
-        let exponentials_from_character_scores_minus_maximum_sum: Tile<
-            f32,
-            { [32] },
-        > = reduce_sum(exponentials_from_character_scores_minus_maximum, 1);
-        let exponentials_from_character_scores_minus_maximum_sum =
-            exponentials_from_character_scores_minus_maximum_sum
-                .reshape(shape![32, 1]);
+        let exponentials_from_character_scores_minus_maximum = exp(masked_character_scores - maximum_character_score.broadcast(shape![32, 32]));
+        let exponentials_from_character_scores_minus_maximum_sum: Tile<f32, { [32] }> = reduce_sum(exponentials_from_character_scores_minus_maximum, 1);
+        let exponentials_from_character_scores_minus_maximum_sum = exponentials_from_character_scores_minus_maximum_sum.reshape(shape![32, 1]);
         let target_character_indexes = batch_character_indexes
             .load_tile(shape![32, 1], [tile_block_indexes.0, 3])
             .broadcast(shape![32, 32]);
-        let is_target_character = cmpi(
-            vocabulary_character_indexes,
-            target_character_indexes,
-            predicate::Equal,
-        );
-        let zeros: Tile<f32, { [32, 32] }> =
-            constant(0.0f32, shape![32, 32]);
-        let ones: Tile<f32, { [32, 32] }> =
-            constant(1.0f32, shape![32, 32]);
+        let is_target_character = cmpi(vocabulary_character_indexes, target_character_indexes, predicate::Equal);
+        let zeros: Tile<f32, { [32, 32] }> = constant(0.0f32, shape![32, 32]);
+        let ones: Tile<f32, { [32, 32] }> = constant(1.0f32, shape![32, 32]);
         let target_character_one_hot = select(is_target_character, ones, zeros);
-        let batch_size_tile: Tile<f32, { [32, 32] }> =
-            batch_size_as_f32.broadcast(shape![32, 32]);
+        let batch_size_tile: Tile<f32, { [32, 32] }> = batch_size_as_f32.broadcast(shape![32, 32]);
         next_character_score_gradients.store(
-            (exponentials_from_character_scores_minus_maximum
-                / exponentials_from_character_scores_minus_maximum_sum
-                    .broadcast(shape![32, 32])
+            (exponentials_from_character_scores_minus_maximum / exponentials_from_character_scores_minus_maximum_sum.broadcast(shape![32, 32])
                 - target_character_one_hot)
                 / batch_size_tile,
         );
-        let target_character_score: Tile<f32, { [32] }> =
-            reduce_sum(masked_character_scores * target_character_one_hot, 1);
+        let target_character_score: Tile<f32, { [32] }> = reduce_sum(masked_character_scores * target_character_one_hot, 1);
         let target_character_score = target_character_score.reshape(shape![32, 1]);
-        negative_log_likelihood_losses.store(
-            maximum_character_score
-                + log(exponentials_from_character_scores_minus_maximum_sum)
-                - target_character_score,
-        );
+        negative_log_likelihood_losses.store(maximum_character_score + log(exponentials_from_character_scores_minus_maximum_sum) - target_character_score);
     }
     #[cutile::entry()]
     fn accumulate_character_embedding_gradients(
@@ -215,62 +138,26 @@ mod kernels {
         batch_size: i32,
     ) {
         let tile_block_indexes = get_tile_block_id();
-        let zero_embedding: Tile<f32, { [8] }> =
-            constant(0.0f32, shape![8]);
+        let zero_embedding: Tile<f32, { [8] }> = constant(0.0f32, shape![8]);
         let mut embedding_gradient_sum = zero_embedding;
         for batch_tile_index in 0i32..(batch_size / 32) {
             for context_slot in 0i32..3i32 {
-                let context_character_indexes = batch_character_indexes.load_tile(
-                    shape![32, 1],
-                    [batch_tile_index, context_slot],
-                );
-                let current_vocabulary_character_index: Tile<i32, { [32, 1] }> =
-                    tile_block_indexes.0.broadcast(shape![32, 1]);
-                let is_current_character = cmpi(
-                    context_character_indexes,
-                    current_vocabulary_character_index,
-                    predicate::Equal,
-                )
-                .broadcast(shape![32, 8]);
-                let context_coordinate_gradients = context_embeddings_flattened_gradients
-                    .load_tile(
-                        shape![32, 8],
-                        [batch_tile_index, context_slot],
-                    );
-                let zeros: Tile<f32, { [32, 8] }> =
-                    constant(0.0f32, shape![32, 8]);
-                embedding_gradient_sum = embedding_gradient_sum
-                    + reduce_sum(
-                        select(
-                            is_current_character,
-                            context_coordinate_gradients,
-                            zeros,
-                        ),
-                        0,
-                    );
+                let context_character_indexes = batch_character_indexes.load_tile(shape![32, 1], [batch_tile_index, context_slot]);
+                let current_vocabulary_character_index: Tile<i32, { [32, 1] }> = tile_block_indexes.0.broadcast(shape![32, 1]);
+                let is_current_character = cmpi(context_character_indexes, current_vocabulary_character_index, predicate::Equal).broadcast(shape![32, 8]);
+                let context_coordinate_gradients = context_embeddings_flattened_gradients.load_tile(shape![32, 8], [batch_tile_index, context_slot]);
+                let zeros: Tile<f32, { [32, 8] }> = constant(0.0f32, shape![32, 8]);
+                embedding_gradient_sum = embedding_gradient_sum + reduce_sum(select(is_current_character, context_coordinate_gradients, zeros), 0);
             }
         }
-        character_embeddings_gradients
-            .store(embedding_gradient_sum.reshape(shape![1, 8]));
+        character_embeddings_gradients.store(embedding_gradient_sum.reshape(shape![1, 8]));
     }
     #[cutile::entry()]
-    fn sum_bias_gradients(
-        bias_gradients: &mut Tensor<f32, { [32] }>,
-        layer_score_gradients: &Tensor<f32, { [-1, -1] }>,
-        batch_size: i32,
-    ) {
-        let zero_bias: Tile<f32, { [32] }> =
-            constant(0.0f32, shape![32]);
+    fn sum_bias_gradients(bias_gradients: &mut Tensor<f32, { [32] }>, layer_score_gradients: &Tensor<f32, { [-1, -1] }>, batch_size: i32) {
+        let zero_bias: Tile<f32, { [32] }> = constant(0.0f32, shape![32]);
         let mut bias_gradient_sum = zero_bias;
         for batch_tile_index in 0i32..(batch_size / 32) {
-            bias_gradient_sum = bias_gradient_sum
-                + reduce_sum(
-                    layer_score_gradients.load_tile(
-                        shape![32, 32],
-                        [batch_tile_index, get_tile_block_id().0],
-                    ),
-                    0,
-                );
+            bias_gradient_sum = bias_gradient_sum + reduce_sum(layer_score_gradients.load_tile(shape![32, 32], [batch_tile_index, get_tile_block_id().0]), 0);
         }
         bias_gradients.store(bias_gradient_sum);
     }
@@ -281,19 +168,14 @@ mod kernels {
         training_step: &Tensor<i32, { [1] }>,
         training_steps: i32,
     ) {
-        let training_step_index: i32 = tile_to_scalar(
-            training_step
-                .load_tile(shape![1], [0])
-                .reshape(shape![]),
-        );
+        let training_step_index: i32 = tile_to_scalar(training_step.load_tile(shape![1], [0]).reshape(shape![]));
         let mut learning_rate_value = 0.3f32;
         if training_step_index >= training_steps * 3 / 4 {
             learning_rate_value = 0.03f32;
         }
         let previous_parameters = parameters.load();
         let parameter_gradient_values = parameter_gradients.load_like(parameters);
-        let learning_rate: Tile<f32, { [32] }> =
-            learning_rate_value.broadcast(parameters.shape());
+        let learning_rate: Tile<f32, { [32] }> = learning_rate_value.broadcast(parameters.shape());
         parameters.store(previous_parameters - parameter_gradient_values * learning_rate);
     }
     #[cutile::entry()]
@@ -303,26 +185,20 @@ mod kernels {
         training_step: &Tensor<i32, { [1] }>,
         training_steps: i32,
     ) {
-        let training_step_index: i32 = tile_to_scalar(
-            training_step
-                .load_tile(shape![1], [0])
-                .reshape(shape![]),
-        );
+        let training_step_index: i32 = tile_to_scalar(training_step.load_tile(shape![1], [0]).reshape(shape![]));
         let mut learning_rate_value = 0.3f32;
         if training_step_index >= training_steps * 3 / 4 {
             learning_rate_value = 0.03f32;
         }
         let previous_parameters = parameters.load();
         let parameter_gradient_values = parameter_gradients.load_like(parameters);
-        let learning_rate: Tile<f32, { [8, 8] }> =
-            learning_rate_value.broadcast(parameters.shape());
+        let learning_rate: Tile<f32, { [8, 8] }> = learning_rate_value.broadcast(parameters.shape());
         parameters.store(previous_parameters - parameter_gradient_values * learning_rate);
     }
     #[cutile::entry()]
     fn advance_training_step(training_step: &mut Tensor<i32, { [1] }>) {
         let previous_training_step = training_step.load();
-        let step_increment: Tile<i32, { [1] }> =
-            constant(1i32, shape![1]);
+        let step_increment: Tile<i32, { [1] }> = constant(1i32, shape![1]);
         training_step.store(previous_training_step + step_increment);
     }
 }
@@ -347,11 +223,9 @@ fn main() -> std::result::Result<(), Box<dyn std::error::Error>> {
     ) -> Result<cutile::tensor::Tensor<T>> {
         use cutile::cuda_async::device_operation::DeviceOp;
         use cutile::tensor::Reshape;
-        Ok(
-            cutile::api::copy_host_vec_to_device(&std::sync::Arc::new(host_values))
-                .sync_on(cuda_stream)?
-                .reshape(tensor_shape)?,
-        )
+        Ok(cutile::api::copy_host_vec_to_device(&std::sync::Arc::new(host_values))
+            .sync_on(cuda_stream)?
+            .reshape(tensor_shape)?)
     }
     // Каждая запись — три индекса предыдущих символов и индекс правильного следующего.
     struct VocabularyCharacterIndexPairs {
@@ -414,67 +288,38 @@ fn main() -> std::result::Result<(), Box<dyn std::error::Error>> {
         second_layer_biases: cutile::tensor::Tensor<f32>,
     }
     impl Model {
-        fn new(
-            random_generator: &mut rand::rngs::StdRng,
-            cuda_stream: &std::sync::Arc<cutile::cuda_core::Stream>,
-        ) -> Result<Self> {
+        fn new(random_generator: &mut rand::rngs::StdRng, cuda_stream: &std::sync::Arc<cutile::cuda_core::Stream>) -> Result<Self> {
             use cutile::cuda_async::device_operation::DeviceOp;
-            let mut initialize_normal_values =
-                |value_count: usize, standard_deviation: f32| -> Vec<f32> {
-                    (0..value_count)
-                        .map(|_| {
-                            let normal_value: f32 = rand_distr::Distribution::sample(
-                                &rand_distr::StandardNormal,
-                                random_generator,
-                            );
-                            normal_value * standard_deviation
-                        })
-                        .collect()
-                };
+            let mut initialize_normal_values = |value_count: usize, standard_deviation: f32| -> Vec<f32> {
+                (0..value_count)
+                    .map(|_| {
+                        let normal_value: f32 = rand_distr::Distribution::sample(&rand_distr::StandardNormal, random_generator);
+                        normal_value * standard_deviation
+                    })
+                    .collect()
+            };
             let character_embeddings = initialize_normal_values(32 * 8, 1.0);
-            let mut first_layer_weights = initialize_normal_values(
-                PADDED_CONTEXT_EMBEDDING_SIZE * FIRST_LAYER_SIZE,
-                (5.0 / 3.0) / (24.0f32).sqrt(),
-            );
+            let mut first_layer_weights = initialize_normal_values(PADDED_CONTEXT_EMBEDDING_SIZE * FIRST_LAYER_SIZE, (5.0 / 3.0) / (24.0f32).sqrt());
             first_layer_weights[24 * FIRST_LAYER_SIZE..].fill(0.0);
             let mut second_layer_weights = initialize_normal_values(FIRST_LAYER_SIZE * 32, 0.01);
             for second_layer_weight_row in second_layer_weights.chunks_mut(32) {
                 second_layer_weight_row[VOCABULARY_SIZE..].fill(0.0);
             }
             Ok(Self {
-                character_embeddings: upload_tensor_to_gpu(
-                    character_embeddings,
-                    &[32, 8],
-                    cuda_stream,
-                )?,
-                first_layer_weights: upload_tensor_to_gpu(
-                    first_layer_weights,
-                    &[PADDED_CONTEXT_EMBEDDING_SIZE, FIRST_LAYER_SIZE],
-                    cuda_stream,
-                )?,
+                character_embeddings: upload_tensor_to_gpu(character_embeddings, &[32, 8], cuda_stream)?,
+                first_layer_weights: upload_tensor_to_gpu(first_layer_weights, &[PADDED_CONTEXT_EMBEDDING_SIZE, FIRST_LAYER_SIZE], cuda_stream)?,
                 first_layer_biases: cutile::api::zeros(&[FIRST_LAYER_SIZE]).sync_on(cuda_stream)?,
-                second_layer_weights: upload_tensor_to_gpu(
-                    second_layer_weights,
-                    &[FIRST_LAYER_SIZE, 32],
-                    cuda_stream,
-                )?,
+                second_layer_weights: upload_tensor_to_gpu(second_layer_weights, &[FIRST_LAYER_SIZE, 32], cuda_stream)?,
                 second_layer_biases: cutile::api::zeros(&[32]).sync_on(cuda_stream)?,
             })
         }
-        fn zeroed_parameter_tensors(
-            cuda_stream: &std::sync::Arc<cutile::cuda_core::Stream>,
-        ) -> Result<Self> {
+        fn zeroed_parameter_tensors(cuda_stream: &std::sync::Arc<cutile::cuda_core::Stream>) -> Result<Self> {
             use cutile::cuda_async::device_operation::DeviceOp;
             Ok(Self {
                 character_embeddings: cutile::api::zeros(&[32, 8]).sync_on(cuda_stream)?,
-                first_layer_weights: cutile::api::zeros(&[
-                    PADDED_CONTEXT_EMBEDDING_SIZE,
-                    FIRST_LAYER_SIZE,
-                ])
-                .sync_on(cuda_stream)?,
+                first_layer_weights: cutile::api::zeros(&[PADDED_CONTEXT_EMBEDDING_SIZE, FIRST_LAYER_SIZE]).sync_on(cuda_stream)?,
                 first_layer_biases: cutile::api::zeros(&[FIRST_LAYER_SIZE]).sync_on(cuda_stream)?,
-                second_layer_weights: cutile::api::zeros(&[FIRST_LAYER_SIZE, 32])
-                    .sync_on(cuda_stream)?,
+                second_layer_weights: cutile::api::zeros(&[FIRST_LAYER_SIZE, 32]).sync_on(cuda_stream)?,
                 second_layer_biases: cutile::api::zeros(&[32]).sync_on(cuda_stream)?,
             })
         }
@@ -498,37 +343,17 @@ fn main() -> std::result::Result<(), Box<dyn std::error::Error>> {
         negative_log_likelihood_losses: cutile::tensor::Tensor<f32>,
     }
     impl ForwardAndBackwardBuffers {
-        fn new(
-            batch_size: usize,
-            cuda_stream: &std::sync::Arc<cutile::cuda_core::Stream>,
-        ) -> Result<Self> {
+        fn new(batch_size: usize, cuda_stream: &std::sync::Arc<cutile::cuda_core::Stream>) -> Result<Self> {
             use cutile::cuda_async::device_operation::DeviceOp;
             Ok(Self {
-                context_embeddings_flattened: cutile::api::zeros(&[
-                    batch_size,
-                    PADDED_CONTEXT_EMBEDDING_SIZE,
-                ])
-                .sync_on(cuda_stream)?,
-                first_layer_activations: cutile::api::zeros(&[batch_size, FIRST_LAYER_SIZE])
-                    .sync_on(cuda_stream)?,
-                next_character_scores_without_bias: cutile::api::zeros(&[batch_size, 32])
-                    .sync_on(cuda_stream)?,
-                next_character_score_gradients: cutile::api::zeros(&[batch_size, 32])
-                    .sync_on(cuda_stream)?,
-                first_layer_pre_activation_gradients: cutile::api::zeros(&[
-                    batch_size,
-                    FIRST_LAYER_SIZE,
-                ])
-                .sync_on(cuda_stream)?,
-                context_embeddings_flattened_gradients: cutile::api::zeros(&[
-                    batch_size,
-                    PADDED_CONTEXT_EMBEDDING_SIZE,
-                ])
-                .sync_on(cuda_stream)?,
-                batch_character_indexes: cutile::api::zeros(&[batch_size, 4])
-                    .sync_on(cuda_stream)?,
-                negative_log_likelihood_losses: cutile::api::zeros(&[batch_size, 1])
-                    .sync_on(cuda_stream)?,
+                context_embeddings_flattened: cutile::api::zeros(&[batch_size, PADDED_CONTEXT_EMBEDDING_SIZE]).sync_on(cuda_stream)?,
+                first_layer_activations: cutile::api::zeros(&[batch_size, FIRST_LAYER_SIZE]).sync_on(cuda_stream)?,
+                next_character_scores_without_bias: cutile::api::zeros(&[batch_size, 32]).sync_on(cuda_stream)?,
+                next_character_score_gradients: cutile::api::zeros(&[batch_size, 32]).sync_on(cuda_stream)?,
+                first_layer_pre_activation_gradients: cutile::api::zeros(&[batch_size, FIRST_LAYER_SIZE]).sync_on(cuda_stream)?,
+                context_embeddings_flattened_gradients: cutile::api::zeros(&[batch_size, PADDED_CONTEXT_EMBEDDING_SIZE]).sync_on(cuda_stream)?,
+                batch_character_indexes: cutile::api::zeros(&[batch_size, 4]).sync_on(cuda_stream)?,
+                negative_log_likelihood_losses: cutile::api::zeros(&[batch_size, 1]).sync_on(cuda_stream)?,
             })
         }
     }
@@ -543,10 +368,7 @@ fn main() -> std::result::Result<(), Box<dyn std::error::Error>> {
         sample_random_examples: bool,
     ) -> std::result::Result<(), cutile::cuda_async::error::DeviceError> {
         cuda_graph_scope.record(kernels::build_context_embedding_batch(
-            cutile::tensor::PartitionMut::partition(
-                &mut buffers.context_embeddings_flattened,
-                [1, 32],
-            ),
+            cutile::tensor::PartitionMut::partition(&mut buffers.context_embeddings_flattened, [1, 32]),
             cutile::tensor::PartitionMut::partition(&mut buffers.batch_character_indexes, [1, 4]),
             all_character_index_pairs,
             &model.character_embeddings,
@@ -556,10 +378,7 @@ fn main() -> std::result::Result<(), Box<dyn std::error::Error>> {
         ))?;
         cuda_graph_scope.record(cutile::tile_kernel::TileKernel::generics(
             kernels::multiply_matrices(
-                cutile::tensor::PartitionMut::partition(
-                    &mut buffers.first_layer_activations,
-                    [32, 32],
-                ),
+                cutile::tensor::PartitionMut::partition(&mut buffers.first_layer_activations, [32, 32]),
                 &buffers.context_embeddings_flattened,
                 &model.first_layer_weights,
                 &model.first_layer_biases,
@@ -570,10 +389,7 @@ fn main() -> std::result::Result<(), Box<dyn std::error::Error>> {
         ))?;
         cuda_graph_scope.record(cutile::tile_kernel::TileKernel::generics(
             kernels::multiply_matrices(
-                cutile::tensor::PartitionMut::partition(
-                    &mut buffers.next_character_scores_without_bias,
-                    [32, 32],
-                ),
+                cutile::tensor::PartitionMut::partition(&mut buffers.next_character_scores_without_bias, [32, 32]),
                 &buffers.first_layer_activations,
                 &model.second_layer_weights,
                 &model.second_layer_biases,
@@ -582,22 +398,14 @@ fn main() -> std::result::Result<(), Box<dyn std::error::Error>> {
             ),
             vec!["0".into(), "0".into(), "0".into()],
         ))?;
-        cuda_graph_scope.record(
-            kernels::compute_score_gradients_and_negative_log_likelihood(
-                cutile::tensor::PartitionMut::partition(
-                    &mut buffers.next_character_score_gradients,
-                    [32, 32],
-                ),
-                cutile::tensor::PartitionMut::partition(
-                    &mut buffers.negative_log_likelihood_losses,
-                    [32, 1],
-                ),
-                &buffers.next_character_scores_without_bias,
-                &buffers.batch_character_indexes,
-                &model.second_layer_biases,
-                batch_size as f32,
-            ),
-        )?;
+        cuda_graph_scope.record(kernels::compute_score_gradients_and_negative_log_likelihood(
+            cutile::tensor::PartitionMut::partition(&mut buffers.next_character_score_gradients, [32, 32]),
+            cutile::tensor::PartitionMut::partition(&mut buffers.negative_log_likelihood_losses, [32, 1]),
+            &buffers.next_character_scores_without_bias,
+            &buffers.batch_character_indexes,
+            &model.second_layer_biases,
+            batch_size as f32,
+        ))?;
         Ok(())
     }
     // Записывает обратный проход: градиенты W2, b2, W1, b1 и координат символов C.
@@ -610,10 +418,7 @@ fn main() -> std::result::Result<(), Box<dyn std::error::Error>> {
     ) -> std::result::Result<(), cutile::cuda_async::error::DeviceError> {
         cuda_graph_scope.record(cutile::tile_kernel::TileKernel::generics(
             kernels::multiply_matrices(
-                cutile::tensor::PartitionMut::partition(
-                    &mut buffers.first_layer_pre_activation_gradients,
-                    [32, 32],
-                ),
+                cutile::tensor::PartitionMut::partition(&mut buffers.first_layer_pre_activation_gradients, [32, 32]),
                 &buffers.next_character_score_gradients,
                 &model.second_layer_weights,
                 &model.first_layer_biases,
@@ -624,10 +429,7 @@ fn main() -> std::result::Result<(), Box<dyn std::error::Error>> {
         ))?;
         cuda_graph_scope.record(cutile::tile_kernel::TileKernel::generics(
             kernels::multiply_matrices(
-                cutile::tensor::PartitionMut::partition(
-                    &mut buffers.context_embeddings_flattened_gradients,
-                    [32, 32],
-                ),
+                cutile::tensor::PartitionMut::partition(&mut buffers.context_embeddings_flattened_gradients, [32, 32]),
                 &buffers.first_layer_pre_activation_gradients,
                 &model.first_layer_weights,
                 &model.first_layer_biases,
@@ -638,10 +440,7 @@ fn main() -> std::result::Result<(), Box<dyn std::error::Error>> {
         ))?;
         cuda_graph_scope.record(cutile::tile_kernel::TileKernel::generics(
             kernels::multiply_matrices(
-                cutile::tensor::PartitionMut::partition(
-                    &mut model_gradients.second_layer_weights,
-                    [32, 32],
-                ),
+                cutile::tensor::PartitionMut::partition(&mut model_gradients.second_layer_weights, [32, 32]),
                 &buffers.first_layer_activations,
                 &buffers.next_character_score_gradients,
                 &model.second_layer_biases,
@@ -652,10 +451,7 @@ fn main() -> std::result::Result<(), Box<dyn std::error::Error>> {
         ))?;
         cuda_graph_scope.record(cutile::tile_kernel::TileKernel::generics(
             kernels::multiply_matrices(
-                cutile::tensor::PartitionMut::partition(
-                    &mut model_gradients.first_layer_weights,
-                    [32, 32],
-                ),
+                cutile::tensor::PartitionMut::partition(&mut model_gradients.first_layer_weights, [32, 32]),
                 &buffers.context_embeddings_flattened,
                 &buffers.first_layer_pre_activation_gradients,
                 &model.first_layer_biases,
@@ -665,10 +461,7 @@ fn main() -> std::result::Result<(), Box<dyn std::error::Error>> {
             vec!["1".into(), "0".into(), "0".into()],
         ))?;
         cuda_graph_scope.record(kernels::accumulate_character_embedding_gradients(
-            cutile::tensor::PartitionMut::partition(
-                &mut model_gradients.character_embeddings,
-                [1, 8],
-            ),
+            cutile::tensor::PartitionMut::partition(&mut model_gradients.character_embeddings, [1, 8]),
             &buffers.context_embeddings_flattened_gradients,
             &buffers.batch_character_indexes,
             batch_size as i32,
@@ -694,18 +487,9 @@ fn main() -> std::result::Result<(), Box<dyn std::error::Error>> {
         training_steps: usize,
     ) -> std::result::Result<(), cutile::cuda_async::error::DeviceError> {
         for (parameter_tensor, gradient_tensor) in [
-            (
-                &mut model.character_embeddings,
-                &model_gradients.character_embeddings,
-            ),
-            (
-                &mut model.first_layer_weights,
-                &model_gradients.first_layer_weights,
-            ),
-            (
-                &mut model.second_layer_weights,
-                &model_gradients.second_layer_weights,
-            ),
+            (&mut model.character_embeddings, &model_gradients.character_embeddings),
+            (&mut model.first_layer_weights, &model_gradients.first_layer_weights),
+            (&mut model.second_layer_weights, &model_gradients.second_layer_weights),
         ] {
             cuda_graph_scope.record(kernels::apply_matrix_gradient_step(
                 cutile::tensor::PartitionMut::partition(parameter_tensor, [8, 8]),
@@ -715,14 +499,8 @@ fn main() -> std::result::Result<(), Box<dyn std::error::Error>> {
             ))?;
         }
         for (parameter_tensor, gradient_tensor) in [
-            (
-                &mut model.first_layer_biases,
-                &model_gradients.first_layer_biases,
-            ),
-            (
-                &mut model.second_layer_biases,
-                &model_gradients.second_layer_biases,
-            ),
+            (&mut model.first_layer_biases, &model_gradients.first_layer_biases),
+            (&mut model.second_layer_biases, &model_gradients.second_layer_biases),
         ] {
             cuda_graph_scope.record(kernels::apply_vector_gradient_step(
                 cutile::tensor::PartitionMut::partition(parameter_tensor, [32]),
@@ -731,9 +509,10 @@ fn main() -> std::result::Result<(), Box<dyn std::error::Error>> {
                 training_steps as i32,
             ))?;
         }
-        cuda_graph_scope.record(kernels::advance_training_step(
-            cutile::tensor::PartitionMut::partition(&mut *training_step, [1]),
-        ))?;
+        cuda_graph_scope.record(kernels::advance_training_step(cutile::tensor::PartitionMut::partition(
+            &mut *training_step,
+            [1],
+        )))?;
         Ok(())
     }
     // Собирает CUDA Graph из десяти полных шагов обучения; replay повторяет эту последовательность.
@@ -746,42 +525,24 @@ fn main() -> std::result::Result<(), Box<dyn std::error::Error>> {
         training_configuration: &TrainingConfiguration,
         cuda_stream: &std::sync::Arc<cutile::cuda_core::Stream>,
     ) -> Result<cutile::cuda_async::cuda_graph::CudaGraph<()>> {
-        let TrainingConfiguration {
-            batch_size,
-            training_steps,
-        } = *training_configuration;
-        Ok(cutile::cuda_async::cuda_graph::CudaGraph::scope(
-            cuda_stream,
-            |cuda_graph_scope| {
-                // Несколько последовательных шагов в одном replay уменьшают затраты CPU.
-                for _ in 0..10 {
-                    record_forward_pass(
-                        cuda_graph_scope,
-                        model,
-                        buffers,
-                        training_character_index_pairs,
-                        training_step,
-                        batch_size,
-                        true,
-                    )?;
-                    record_backward_pass(
-                        cuda_graph_scope,
-                        model,
-                        buffers,
-                        model_gradients,
-                        batch_size,
-                    )?;
-                    record_parameter_updates(
-                        cuda_graph_scope,
-                        model,
-                        model_gradients,
-                        training_step,
-                        training_steps,
-                    )?;
-                }
-                Ok(())
-            },
-        )?)
+        let TrainingConfiguration { batch_size, training_steps } = *training_configuration;
+        Ok(cutile::cuda_async::cuda_graph::CudaGraph::scope(cuda_stream, |cuda_graph_scope| {
+            // Несколько последовательных шагов в одном replay уменьшают затраты CPU.
+            for _ in 0..10 {
+                record_forward_pass(
+                    cuda_graph_scope,
+                    model,
+                    buffers,
+                    training_character_index_pairs,
+                    training_step,
+                    batch_size,
+                    true,
+                )?;
+                record_backward_pass(cuda_graph_scope, model, buffers, model_gradients, batch_size)?;
+                record_parameter_updates(cuda_graph_scope, model, model_gradients, training_step, training_steps)?;
+            }
+            Ok(())
+        })?)
     }
     // Оценивает средний NLL всего набора; последний неполный батч учитывается по фактической длине.
     fn evaluate_mean_negative_log_likelihood(
@@ -793,46 +554,38 @@ fn main() -> std::result::Result<(), Box<dyn std::error::Error>> {
         use cutile::tile_kernel::ToHostVecOp;
         let batch_size = 1024;
         let device_character_index_pairs = upload_tensor_to_gpu(
-            character_index_pairs
-                .flattened_character_index_pairs
-                .clone(),
+            character_index_pairs.flattened_character_index_pairs.clone(),
             &[character_index_pairs.example_count(), 4],
             cuda_stream,
         )?;
         let mut buffers = ForwardAndBackwardBuffers::new(batch_size, cuda_stream)?;
         let mut evaluation_batch_index = cutile::api::zeros::<i32>(&[1]).sync_on(cuda_stream)?;
-        let evaluation_graph =
-            cutile::cuda_async::cuda_graph::CudaGraph::scope(cuda_stream, |cuda_graph_scope| {
-                record_forward_pass(
-                    cuda_graph_scope,
-                    model,
-                    &mut buffers,
-                    &device_character_index_pairs,
-                    &evaluation_batch_index,
-                    batch_size,
-                    false,
-                )?;
-                cuda_graph_scope.record(kernels::advance_training_step(
-                    cutile::tensor::PartitionMut::partition(&mut evaluation_batch_index, [1]),
-                ))?;
-                Ok(())
-            })?;
+        let evaluation_graph = cutile::cuda_async::cuda_graph::CudaGraph::scope(cuda_stream, |cuda_graph_scope| {
+            record_forward_pass(
+                cuda_graph_scope,
+                model,
+                &mut buffers,
+                &device_character_index_pairs,
+                &evaluation_batch_index,
+                batch_size,
+                false,
+            )?;
+            cuda_graph_scope.record(kernels::advance_training_step(cutile::tensor::PartitionMut::partition(
+                &mut evaluation_batch_index,
+                [1],
+            )))?;
+            Ok(())
+        })?;
         let mut total_negative_log_likelihood_loss = 0.0f64;
         for batch_start in (0..character_index_pairs.example_count()).step_by(batch_size) {
             evaluation_graph.launch().sync_on(cuda_stream)?;
-            let batch_negative_log_likelihood_losses = buffers
-                .negative_log_likelihood_losses
-                .dup()
-                .to_host_vec()
-                .sync_on(cuda_stream)?;
-            total_negative_log_likelihood_loss += batch_negative_log_likelihood_losses
-                [..batch_size.min(character_index_pairs.example_count() - batch_start)]
+            let batch_negative_log_likelihood_losses = buffers.negative_log_likelihood_losses.dup().to_host_vec().sync_on(cuda_stream)?;
+            total_negative_log_likelihood_loss += batch_negative_log_likelihood_losses[..batch_size.min(character_index_pairs.example_count() - batch_start)]
                 .iter()
                 .map(|&negative_log_likelihood_loss| f64::from(negative_log_likelihood_loss))
                 .sum::<f64>();
         }
-        let mean_negative_log_likelihood_loss =
-            total_negative_log_likelihood_loss / character_index_pairs.example_count() as f64;
+        let mean_negative_log_likelihood_loss = total_negative_log_likelihood_loss / character_index_pairs.example_count() as f64;
         if !mean_negative_log_likelihood_loss.is_finite() {
             return Err("нечисловой loss при оценке".into());
         }
@@ -840,38 +593,14 @@ fn main() -> std::result::Result<(), Box<dyn std::error::Error>> {
     }
     // Для последовательной генерации 20 имён копируем веса один раз: маленький
     // одиночный forward на CPU дешевле запуска GPU на каждый символ.
-    fn generate_names(
-        model: &Model,
-        random_generator: &mut rand::rngs::StdRng,
-        cuda_stream: &std::sync::Arc<cutile::cuda_core::Stream>,
-    ) -> Result<()> {
+    fn generate_names(model: &Model, random_generator: &mut rand::rngs::StdRng, cuda_stream: &std::sync::Arc<cutile::cuda_core::Stream>) -> Result<()> {
         use cutile::cuda_async::device_operation::DeviceOp;
         use cutile::tile_kernel::ToHostVecOp;
-        let character_embeddings = model
-            .character_embeddings
-            .dup()
-            .to_host_vec()
-            .sync_on(cuda_stream)?;
-        let first_layer_weights = model
-            .first_layer_weights
-            .dup()
-            .to_host_vec()
-            .sync_on(cuda_stream)?;
-        let first_layer_biases = model
-            .first_layer_biases
-            .dup()
-            .to_host_vec()
-            .sync_on(cuda_stream)?;
-        let second_layer_weights = model
-            .second_layer_weights
-            .dup()
-            .to_host_vec()
-            .sync_on(cuda_stream)?;
-        let second_layer_biases = model
-            .second_layer_biases
-            .dup()
-            .to_host_vec()
-            .sync_on(cuda_stream)?;
+        let character_embeddings = model.character_embeddings.dup().to_host_vec().sync_on(cuda_stream)?;
+        let first_layer_weights = model.first_layer_weights.dup().to_host_vec().sync_on(cuda_stream)?;
+        let first_layer_biases = model.first_layer_biases.dup().to_host_vec().sync_on(cuda_stream)?;
+        let second_layer_weights = model.second_layer_weights.dup().to_host_vec().sync_on(cuda_stream)?;
+        let second_layer_biases = model.second_layer_biases.dup().to_host_vec().sync_on(cuda_stream)?;
         for _ in 0..20 {
             let mut previous_vocabulary_character_indexes = [0usize; 3];
             let mut generated_name = String::new();
@@ -879,15 +608,10 @@ fn main() -> std::result::Result<(), Box<dyn std::error::Error>> {
                 let mut first_layer_activations = first_layer_biases.clone();
                 for context_slot in 0..3 {
                     for embedding_coordinate_index in 0..8 {
-                        let embedding_coordinate = character_embeddings
-                            [previous_vocabulary_character_indexes[context_slot] * 8
-                                + embedding_coordinate_index];
+                        let embedding_coordinate = character_embeddings[previous_vocabulary_character_indexes[context_slot] * 8 + embedding_coordinate_index];
                         for first_layer_index in 0..FIRST_LAYER_SIZE {
                             first_layer_activations[first_layer_index] += embedding_coordinate
-                                * first_layer_weights[(context_slot * 8
-                                    + embedding_coordinate_index)
-                                    * FIRST_LAYER_SIZE
-                                    + first_layer_index];
+                                * first_layer_weights[(context_slot * 8 + embedding_coordinate_index) * FIRST_LAYER_SIZE + first_layer_index];
                         }
                     }
                 }
@@ -897,34 +621,19 @@ fn main() -> std::result::Result<(), Box<dyn std::error::Error>> {
                 let mut next_character_scores = second_layer_biases[..VOCABULARY_SIZE].to_vec();
                 for first_layer_index in 0..FIRST_LAYER_SIZE {
                     for vocabulary_character_index in 0..VOCABULARY_SIZE {
-                        next_character_scores[vocabulary_character_index] += first_layer_activations
-                            [first_layer_index]
-                            * second_layer_weights
-                                [first_layer_index * 32 + vocabulary_character_index];
+                        next_character_scores[vocabulary_character_index] +=
+                            first_layer_activations[first_layer_index] * second_layer_weights[first_layer_index * 32 + vocabulary_character_index];
                     }
                 }
-                let maximum_character_score = next_character_scores
-                    .iter()
-                    .copied()
-                    .fold(f32::NEG_INFINITY, f32::max);
+                let maximum_character_score = next_character_scores.iter().copied().fold(f32::NEG_INFINITY, f32::max);
                 let mut exponentials_from_character_scores_minus_maximum = next_character_scores;
-                for exponential_from_character_score_minus_maximum in
-                    &mut exponentials_from_character_scores_minus_maximum
-                {
-                    *exponential_from_character_score_minus_maximum =
-                        (*exponential_from_character_score_minus_maximum - maximum_character_score)
-                            .exp();
+                for exponential_from_character_score_minus_maximum in &mut exponentials_from_character_scores_minus_maximum {
+                    *exponential_from_character_score_minus_maximum = (*exponential_from_character_score_minus_maximum - maximum_character_score).exp();
                 }
-                let mut remaining_sample_mass = rand::RngExt::random::<f32>(random_generator)
-                    * exponentials_from_character_scores_minus_maximum
-                        .iter()
-                        .sum::<f32>();
+                let mut remaining_sample_mass =
+                    rand::RngExt::random::<f32>(random_generator) * exponentials_from_character_scores_minus_maximum.iter().sum::<f32>();
                 let mut sampled_vocabulary_character_index = VOCABULARY_SIZE - 1;
-                for (vocabulary_character_index, unnormalized_character_probability) in
-                    exponentials_from_character_scores_minus_maximum
-                        .iter()
-                        .enumerate()
-                {
+                for (vocabulary_character_index, unnormalized_character_probability) in exponentials_from_character_scores_minus_maximum.iter().enumerate() {
                     remaining_sample_mass -= unnormalized_character_probability;
                     if remaining_sample_mass <= 0.0 {
                         sampled_vocabulary_character_index = vocabulary_character_index;
@@ -985,8 +694,7 @@ fn main() -> std::result::Result<(), Box<dyn std::error::Error>> {
         build_training_validation_test_datasets(&mut random_generator, !benchmark_repeats);
     let unique_evaluation_pairs = if benchmark_repeats {
         let mut split_generator = <rand::rngs::StdRng as rand::SeedableRng>::seed_from_u64(42);
-        let [unique_training_pairs, unique_validation_pairs, unique_test_pairs] =
-            build_training_validation_test_datasets(&mut split_generator, true);
+        let [unique_training_pairs, unique_validation_pairs, unique_test_pairs] = build_training_validation_test_datasets(&mut split_generator, true);
         if unique_train {
             training_character_index_pairs = unique_training_pairs;
         }
@@ -994,7 +702,14 @@ fn main() -> std::result::Result<(), Box<dyn std::error::Error>> {
     } else {
         None
     };
-    println!("Дедупликация: {}; model_seed={model_seed:?}", if benchmark_repeats { "режим бенчмарка" } else { "train/dev/test" });
+    println!(
+        "Дедупликация: {}; model_seed={model_seed:?}",
+        if benchmark_repeats {
+            "режим бенчмарка"
+        } else {
+            "train/dev/test"
+        }
+    );
     if let Some(seed) = model_seed {
         random_generator = <rand::rngs::StdRng as rand::SeedableRng>::seed_from_u64(seed);
     }
@@ -1050,7 +765,6 @@ fn main() -> std::result::Result<(), Box<dyn std::error::Error>> {
         ("train", &training_character_index_pairs),
         ("dev", &validation_character_index_pairs),
         ("test", &test_character_index_pairs),
-
     ] {
         println!(
             "{dataset_name}_loss={:.6}",

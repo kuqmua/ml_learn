@@ -5,11 +5,7 @@
 /// Это абсолютный допуск: он не зависит от величины сравниваемых чисел.
 /// Передавайте положительный конечный допуск. На самой границе возвращается `false`.
 /// `NaN` и бесконечности не считаются приблизительно равными.
-pub fn compare_2_floats_for_approximate_equality(
-    first: f64,
-    second: f64,
-    absolute_tolerance: f64,
-) -> bool {
+pub fn compare_2_floats_for_approximate_equality(first: f64, second: f64, absolute_tolerance: f64) -> bool {
     (first - second).abs() < absolute_tolerance
 }
 
@@ -54,16 +50,8 @@ mod tests {
 
     #[test]
     fn tolerates_rounding_error_in_either_direction() {
-        assert!(compare_2_floats_for_approximate_equality(
-            0.1 + 0.2,
-            0.3,
-            1e-10
-        ));
-        assert!(compare_2_floats_for_approximate_equality(
-            0.3,
-            0.1 + 0.2,
-            1e-10
-        ));
+        assert!(compare_2_floats_for_approximate_equality(0.1 + 0.2, 0.3, 1e-10));
+        assert!(compare_2_floats_for_approximate_equality(0.3, 0.1 + 0.2, 1e-10));
         assert!(compare_2_floats_for_approximate_equality(-2.0, -2.0, 1e-12));
     }
 
@@ -73,31 +61,19 @@ mod tests {
         assert!(compare_2_floats_for_approximate_equality(1.0, 1.125, 0.25));
         assert!(!compare_2_floats_for_approximate_equality(1.0, 1.25, 0.25));
         assert!(!compare_2_floats_for_approximate_equality(1.0, 1.5, 0.25));
-        assert!(!compare_2_floats_for_approximate_equality(
-            1_000_000.0,
-            1_000_000.5,
-            0.25
-        ));
+        assert!(!compare_2_floats_for_approximate_equality(1_000_000.0, 1_000_000.5, 0.25));
         assert!(compare_2_floats_for_approximate_equality(0.0, -0.125, 0.25));
     }
 
     #[test]
     fn rejects_nonfinite_values_and_nonpos_tolerances() {
         for value in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
-            assert!(!compare_2_floats_for_approximate_equality(
-                value, value, 1e-10
-            ));
-            assert!(!compare_2_floats_for_approximate_equality(
-                value, 0.0, 1e-10
-            ));
-            assert!(!compare_2_floats_for_approximate_equality(
-                0.0, value, 1e-10
-            ));
+            assert!(!compare_2_floats_for_approximate_equality(value, value, 1e-10));
+            assert!(!compare_2_floats_for_approximate_equality(value, 0.0, 1e-10));
+            assert!(!compare_2_floats_for_approximate_equality(0.0, value, 1e-10));
         }
         for tolerance in [0.0, -1.0, f64::NAN] {
-            assert!(!compare_2_floats_for_approximate_equality(
-                1.0, 1.0, tolerance
-            ));
+            assert!(!compare_2_floats_for_approximate_equality(1.0, 1.0, tolerance));
         }
     }
 }

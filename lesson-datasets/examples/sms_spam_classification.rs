@@ -2,21 +2,12 @@ use l061_11_count_binary_classification_outcomes_from_targets_and_predictions::c
 use l063_11_calc_prediction_accuracy_as_correct_predictions_divided_by_all_predictions::calc_prediction_accuracy_as_correct_predictions_divided_by_all_predictions;
 use l065_11_calc_pos_detection_recall_as_true_poss_divided_by_actual_poss::calc_pos_detection_recall_as_true_poss_divided_by_actual_poss;
 
-fn report_majority_baseline(
-    records: &[lesson_datasets::SmsSpamRecord],
-    indices: &[usize],
-    majority_is_spam: bool,
-) -> Result<(), Box<dyn std::error::Error>> {
-    let truth: Vec<bool> = indices
-        .iter()
-        .map(|&index| records[index].is_spam)
-        .collect();
+fn report_majority_baseline(records: &[lesson_datasets::SmsSpamRecord], indices: &[usize], majority_is_spam: bool) -> Result<(), Box<dyn std::error::Error>> {
+    let truth: Vec<bool> = indices.iter().map(|&index| records[index].is_spam).collect();
     let predictions = vec![majority_is_spam; indices.len()];
-    let counts =
-        count_binary_classification_outcomes_from_targets_and_predictions(&truth, &predictions)?;
+    let counts = count_binary_classification_outcomes_from_targets_and_predictions(&truth, &predictions)?;
     let _ = (
-        &(calc_prediction_accuracy_as_correct_predictions_divided_by_all_predictions(counts)
-            .unwrap()),
+        &(calc_prediction_accuracy_as_correct_predictions_divided_by_all_predictions(counts).unwrap()),
         &(calc_pos_detection_recall_as_true_poss_divided_by_actual_poss(counts).unwrap()),
         &(counts.false_negs_as_missed_pos_cases),
     );
@@ -25,16 +16,9 @@ fn report_majority_baseline(
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let records = lesson_datasets::load_sms_spam_records()?;
-    let targets: Vec<u8> = records
-        .iter()
-        .map(|record| u8::from(record.is_spam))
-        .collect();
+    let targets: Vec<u8> = records.iter().map(|record| u8::from(record.is_spam)).collect();
     let split = lesson_datasets::split_indices_stratified_by_class(&targets, 42)?;
-    let training_spam_count = split
-        .training_indices
-        .iter()
-        .filter(|&&index| records[index].is_spam)
-        .count();
+    let training_spam_count = split.training_indices.iter().filter(|&&index| records[index].is_spam).count();
     let majority_is_spam = training_spam_count * 2 > split.training_indices.len();
     let _ = (
         &(records.len()),

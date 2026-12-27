@@ -17,14 +17,7 @@ fn main() {
         }
         unreachable!("вероятности этого примера покрывают [0, 1)")
     };
-    for (draw, expected) in [
-        (0.0, 0),
-        (0.49, 0),
-        (0.5, 1),
-        (0.65, 1),
-        (0.8, 2),
-        (0.99, 2),
-    ] {
+    for (draw, expected) in [(0.0, 0), (0.49, 0), (0.5, 1), (0.65, 1), (0.8, 2), (0.99, 2)] {
         let index = choose(draw);
         assert_eq!(index, expected);
         println!("Число {draw}: выбрано слово {}", words[index]);
@@ -45,15 +38,8 @@ fn main() {
     assert_eq!(counts.iter().sum::<usize>(), 10_000);
     for words_index in 0..words.len() {
         let frequency = counts[words_index] as f64 / 10_000.0;
-        println!(
-            "{}: ожидаемая доля={}, частота={frequency}",
-            words[words_index], probabilities[words_index]
-        );
-        assert!(compare_2_floats_for_approximate_equality(
-            frequency,
-            probabilities[words_index],
-            0.02
-        ));
+        println!("{}: ожидаемая доля={}, частота={frequency}", words[words_index], probabilities[words_index]);
+        assert!(compare_2_floats_for_approximate_equality(frequency, probabilities[words_index], 0.02));
     }
     // Это проверка фиксированного учебного запуска, а не гарантия для любой случайной выборки.
 }

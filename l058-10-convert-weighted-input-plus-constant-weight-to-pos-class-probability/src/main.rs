@@ -9,13 +9,8 @@ fn main() {
         let score = weight * input + bias;
         let pos_probability = 1.0 / (1.0 + (-score).exp());
         let neg_probability = 1.0 - pos_probability;
-        println!(
-            "Вход={input} -> оценка={score} -> P(1)={pos_probability:.4}, P(0)={neg_probability:.4}"
-        );
-        assert!(check_f64_eq_1e_minus_12(
-            pos_probability + neg_probability,
-            1.0
-        ));
+        println!("Вход={input} -> оценка={score} -> P(1)={pos_probability:.4}, P(0)={neg_probability:.4}");
+        assert!(check_f64_eq_1e_minus_12(pos_probability + neg_probability, 1.0));
         if score == 0.0 {
             assert_eq!(pos_probability, 0.5);
         }

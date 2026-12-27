@@ -5,5 +5,5 @@ edition = "2024"
 
 [dependencies]
 lesson-float-comparison.workspace = true
-l186_35_calc_softmax_probability_weights_by_exponentiating_shifted_scores_then_dividing_by_sum.workspace = true
+l173_31_practice_query_key_matching_and_weighted_sums_of_values.workspace = true
 l187_35_calc_past_context_by_summing_current_and_past_values_weighted_by_query_key_matches.workspace = true

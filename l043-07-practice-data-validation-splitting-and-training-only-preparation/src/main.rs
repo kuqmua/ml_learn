@@ -3,8 +3,7 @@
 // Вычитаем обучающее среднее из тестовых признаков, сохраняя независимость итоговой проверки.
 
 fn main() {
-    const SAMPLE_COMMA_SEPARATED_VALUES: &str =
-        "feature,target\n1,0\n2,0\n3,1\n4,1\n5,0\n6,1\n7,0\n8,1\n9,1\n10,0\n";
+    const SAMPLE_COMMA_SEPARATED_VALUES: &str = "feature,target\n1,0\n2,0\n3,1\n4,1\n5,0\n6,1\n7,0\n8,1\n9,1\n10,0\n";
 
     let records: Vec<(f64, u8)> = (|| -> Vec<(f64, u8)> {
         SAMPLE_COMMA_SEPARATED_VALUES
@@ -12,17 +11,11 @@ fn main() {
             .skip(1)
             .map(|line| {
                 let (feature_value, target_value): (&str, &str) = line.split_once(',').unwrap();
-                (
-                    feature_value.parse().unwrap(),
-                    target_value.parse().unwrap(),
-                )
+                (feature_value.parse().unwrap(), target_value.parse().unwrap())
             })
             .collect()
     })();
-    assert!(
-        records.len() >= 9,
-        "для разделения нужны строки train, validation и test"
-    );
+    assert!(records.len() >= 9, "для разделения нужны строки train, validation и test");
     let training_records: &[(f64, u8)] = &records[..6];
     let validation_records: &[(f64, u8)] = &records[6..8];
     let test_records: &[(f64, u8)] = &records[8..];
@@ -39,14 +32,8 @@ fn main() {
         &(training_records),
         &(validation_records),
         &(test_records),
-        &(test_records
-            .iter()
-            .map(|record| record.0 - training_mean)
-            .collect::<Vec<_>>()),
+        &(test_records.iter().map(|record| record.0 - training_mean).collect::<Vec<_>>()),
     );
-
-    // Выполняем вычисления из примера.
-    let _ = (&records, training_mean);
 
     let centered: Vec<f64> = test_records.iter().map(|r| r.0 - training_mean).collect();
     println!(

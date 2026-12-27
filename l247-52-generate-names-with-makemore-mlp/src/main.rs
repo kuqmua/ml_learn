@@ -36,7 +36,12 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     // {"vocabulary_len": 27, "training_example_count": 169100, "validation_example_count": 20950, "test_example_count": 21278}
     // Размеры и индексы ниже соответствуют реальным данным и константам урока.
     // Имена в примерах, веса, вероятности, loss и градиенты иллюстративные, если явно не указан замер.
-    let (vocabulary, training_previous_vocabulary_character_indexes_and_next_character_index_pairs, validation_previous_vocabulary_character_indexes_and_next_character_index_pairs, test_previous_vocabulary_character_indexes_and_next_character_index_pairs): (
+    let (
+        vocabulary,
+        training_previous_vocabulary_character_indexes_and_next_character_index_pairs,
+        validation_previous_vocabulary_character_indexes_and_next_character_index_pairs,
+        test_previous_vocabulary_character_indexes_and_next_character_index_pairs,
+    ): (
         Vocabulary,
         NonEmptyVec<PreviousVocabularyCharacterIndexesAndNextCharacterIndex>,
         NonEmptyVec<PreviousVocabularyCharacterIndexesAndNextCharacterIndex>,
@@ -155,11 +160,13 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 NonEmptyVec::try_from(character_index_pairs)
             };
         // {"training_example_count": 169100}
-        let training_previous_vocabulary_character_indexes_and_next_character_index_pairs: NonEmptyVec<PreviousVocabularyCharacterIndexesAndNextCharacterIndex> =
-            build_previous_vocabulary_character_indexes_and_next_character_indexes(NonEmptySlice::from(&training_names))?;
+        let training_previous_vocabulary_character_indexes_and_next_character_index_pairs: NonEmptyVec<
+            PreviousVocabularyCharacterIndexesAndNextCharacterIndex,
+        > = build_previous_vocabulary_character_indexes_and_next_character_indexes(NonEmptySlice::from(&training_names))?;
         // {"validation_example_count": 20950}
-        let validation_previous_vocabulary_character_indexes_and_next_character_index_pairs: NonEmptyVec<PreviousVocabularyCharacterIndexesAndNextCharacterIndex> =
-            build_previous_vocabulary_character_indexes_and_next_character_indexes(NonEmptySlice::from(&validation_names))?;
+        let validation_previous_vocabulary_character_indexes_and_next_character_index_pairs: NonEmptyVec<
+            PreviousVocabularyCharacterIndexesAndNextCharacterIndex,
+        > = build_previous_vocabulary_character_indexes_and_next_character_indexes(NonEmptySlice::from(&validation_names))?;
         // {"test_example_count": 21278}
         let test_previous_vocabulary_character_indexes_and_next_character_index_pairs: NonEmptyVec<PreviousVocabularyCharacterIndexesAndNextCharacterIndex> =
             build_previous_vocabulary_character_indexes_and_next_character_indexes(NonEmptySlice::from(&test_names))?;
@@ -437,7 +444,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 // {"average_negative_log_likelihood_loss": 0.356675}
                 let average_negative_log_likelihood_loss: f32 = {
                     // {"training_previous_vocabulary_character_indexes_and_next_character_index_pairs_len": 169100, "training_batch_start_index": 0, "BATCH_SIZE": 32, "training_batch_end_index": 32}
-                    let training_batch_end_index: usize = (training_batch_start_index + BATCH_SIZE).min(training_previous_vocabulary_character_indexes_and_next_character_index_pairs.len());
+                    let training_batch_end_index: usize =
+                        (training_batch_start_index + BATCH_SIZE).min(training_previous_vocabulary_character_indexes_and_next_character_index_pairs.len());
                     // Иллюстрация состава батча на имени "emma", не первые строки реального train.
                     // {
                     //   "training_previous_vocabulary_character_indexes_and_next_character_index_batch": [
@@ -452,9 +460,16 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                     let training_previous_vocabulary_character_indexes_and_next_character_index_batch: NonEmptySlice<
                         '_,
                         PreviousVocabularyCharacterIndexesAndNextCharacterIndex,
-                    > = NonEmptySlice::try_from(&training_previous_vocabulary_character_indexes_and_next_character_index_pairs[training_batch_start_index..training_batch_end_index])?;
+                    > = NonEmptySlice::try_from(
+                        &training_previous_vocabulary_character_indexes_and_next_character_index_pairs[training_batch_start_index..training_batch_end_index],
+                    )?;
                     // {"training_batch_end_index": 32, "training_previous_vocabulary_character_indexes_and_next_character_index_pairs_len": 169100, "before": {"training_batch_start_index": 0}, "after": {"training_batch_start_index": 32}}
-                    training_batch_start_index = if training_batch_end_index == training_previous_vocabulary_character_indexes_and_next_character_index_pairs.len() { 0 } else { training_batch_end_index };
+                    training_batch_start_index =
+                        if training_batch_end_index == training_previous_vocabulary_character_indexes_and_next_character_index_pairs.len() {
+                            0
+                        } else {
+                            training_batch_end_index
+                        };
                     // {"zero_as_finite_f32": 0.0}
                     let zero_as_finite_f32: FiniteF32 = FiniteF32::zero();
                     // {"training_batch_len": 32}
@@ -516,11 +531,13 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                                 //   "next_character_score_gradients_as_f32_from_minus1_to1_prefix": [{"Other": 0.003125}, {"Target": -0.009375}],
                                 //   "remaining_25_gradients_each": {"Other": 0.00025}
                                 // }
-                                let next_character_score_gradients_as_f32_from_minus1_to1: NonEmptyVec<NextCharacterScoreGradientAsF32FromMinus1To1> = SoftmaxCrossEntropy::backward_next_character_score_gradients_as_f32_from_minus1_to1(
-                                    &next_character_probabilities_and_negative_log_likelihood,
-                                    training_previous_vocabulary_character_indexes_and_next_character_index_batch_element.next_vocabulary_character_usize_index,
-                                    training_batch_len,
-                                )?;
+                                let next_character_score_gradients_as_f32_from_minus1_to1: NonEmptyVec<NextCharacterScoreGradientAsF32FromMinus1To1> =
+                                    SoftmaxCrossEntropy::backward_next_character_score_gradients_as_f32_from_minus1_to1(
+                                        &next_character_probabilities_and_negative_log_likelihood,
+                                        training_previous_vocabulary_character_indexes_and_next_character_index_batch_element
+                                            .next_vocabulary_character_usize_index,
+                                        training_batch_len,
+                                    )?;
                                 // {
                                 //   "character_index": 1,
                                 //   "score_gradient": -0.009375,
@@ -529,7 +546,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                                 //   "parameters_changed": false
                                 // }
                                 model.accumulate_parameter_gradients_from_training_example(
-                                    training_previous_vocabulary_character_indexes_and_next_character_index_batch_element.previous_vocabulary_character_usize_indexes,
+                                    training_previous_vocabulary_character_indexes_and_next_character_index_batch_element
+                                        .previous_vocabulary_character_usize_indexes,
                                     &previous_characters_embeddings_flattened_and_first_and_second_layer_outputs,
                                     &next_character_score_gradients_as_f32_from_minus1_to1,
                                 )?;
@@ -558,9 +576,18 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     // benchmarks/frozen_embeddings/applied_configuration/verification.json.
     // Исторический результат FP32: {"order": ["train", "dev", "test"], "_losses": [2.18501663, 2.21287227, 2.20417547], "parameters_updated": false}
     let _losses: [CrossEntropyLossAsNonNegativeF32; 3] = [
-        calculate_average_negative_log_likelihood_loss(&model, NonEmptySlice::from(&training_previous_vocabulary_character_indexes_and_next_character_index_pairs))?,
-        calculate_average_negative_log_likelihood_loss(&model, NonEmptySlice::from(&validation_previous_vocabulary_character_indexes_and_next_character_index_pairs))?,
-        calculate_average_negative_log_likelihood_loss(&model, NonEmptySlice::from(&test_previous_vocabulary_character_indexes_and_next_character_index_pairs))?,
+        calculate_average_negative_log_likelihood_loss(
+            &model,
+            NonEmptySlice::from(&training_previous_vocabulary_character_indexes_and_next_character_index_pairs),
+        )?,
+        calculate_average_negative_log_likelihood_loss(
+            &model,
+            NonEmptySlice::from(&validation_previous_vocabulary_character_indexes_and_next_character_index_pairs),
+        )?,
+        calculate_average_negative_log_likelihood_loss(
+            &model,
+            NonEmptySlice::from(&test_previous_vocabulary_character_indexes_and_next_character_index_pairs),
+        )?,
     ];
     // {"iterations": 20, "names_per_iteration": 1}
     for _ in 0..GENERATED_NAMES_COUNT {
@@ -724,8 +751,7 @@ impl Model {
         let first_layer_outputs: [FiniteF32; FIRST_LAYER_SIZE] = {
             // Копируем first_layer_biases_parameters в first_layer_outputs как начальные значения сумм.
             // {"first_layer_biases_parameters_prefix": [0.1, -0.2], "first_layer_outputs_prefix": [0.1, -0.2]}
-            let mut first_layer_outputs: [f32; FIRST_LAYER_SIZE] =
-                self.first_layer_biases_parameters.map(|value: FiniteF32| -> f32 { value.0 });
+            let mut first_layer_outputs: [f32; FIRST_LAYER_SIZE] = self.first_layer_biases_parameters.map(|value: FiniteF32| -> f32 { value.0 });
             // На входе 24 числа: по 8 элементов эмбеддинга для каждого из трёх предыдущих символов.
             // На выходе нужны 64 числа: каждый элемент first_layer_outputs накапливает все 24 входа со своими весами.
             // first_layer_weights_parameters имеет форму [24, 64]:
@@ -777,8 +803,7 @@ impl Model {
             // Поэтому до циклов second_layer_outputs[j] = second_layer_biases_parameters[j].
             // Параметры модели при этом не изменяются — ниже изменяем только выходные суммы.
             // {"second_layer_biases_parameters_prefix": [0.05, -0.1], "second_layer_outputs_prefix": [0.05, -0.1]}
-            let mut second_layer_outputs: NonEmptyVec<f32> = self.second_layer_biases_parameters
-                .map(|value: &FiniteF32| -> f32 { value.0 });
+            let mut second_layer_outputs: NonEmptyVec<f32> = self.second_layer_biases_parameters.map(|value: &FiniteF32| -> f32 { value.0 });
             // Внешний цикл перебирает все 64 выхода первого слоя, уже прошедшие SiLU.
             // enumerate даёт индекс i (0..63) и значение first_layer_outputs[i].
             // Одно это значение должно добавить свой вклад в КАЖДУЮ из 27 выходных сумм.
@@ -789,8 +814,7 @@ impl Model {
                 // выход 0 со строкой 0, выход 1 со строкой 1, ..., выход 26 со строкой 26.
                 // second_layer_output — ссылка на одну сумму; second_layer_weights — ссылка на 64 веса.
                 // Внутренний цикл делает 27 итераций для текущего first_layer_index.
-                for (second_layer_output, second_layer_weights) in second_layer_outputs.0.iter_mut().zip(self.second_layer_weights_parameters.iter())
-                {
+                for (second_layer_output, second_layer_weights) in second_layer_outputs.0.iter_mut().zip(self.second_layer_weights_parameters.iter()) {
                     // Из строки весов выбираем вес с индексом i, соответствующий текущему входу.
                     // Одна итерация: second_layer_outputs[j] += first_layer_outputs[i] * weights[j][i].
                     // Например, к начальному смещению 0.05 добавляем 0.197375 * 0.4 = 0.07895.
@@ -858,14 +882,14 @@ impl Model {
             location: &'static str,
         ) -> Result<(), &'static str> {
             // Произведение и накопление градиента выполняются в FP32.
-            *gradient = FiniteF32::try_from(gradient.0 + input_or_weight.0 * output_gradient)
-                .map_err(|_: &'static str| -> &'static str { location })?;
+            *gradient = FiniteF32::try_from(gradient.0 + input_or_weight.0 * output_gradient).map_err(|_: &'static str| -> &'static str { location })?;
             Ok(())
         }
         {
             // Производная score по его смещению равна 1: переносим градиент без множителя.
             // {"vocabulary_character_index": 5, "score_gradient": -0.025, "before": {"bias_gradient": 0.01}, "after": {"bias_gradient": -0.015}}
-            for (second_layer_bias_gradient, &next_character_score_gradient_as_f32_from_minus1_to1) in self.second_layer_biases_gradients
+            for (second_layer_bias_gradient, &next_character_score_gradient_as_f32_from_minus1_to1) in self
+                .second_layer_biases_gradients
                 .0
                 .iter_mut()
                 .zip(next_character_score_gradients_as_f32_from_minus1_to1.iter())
@@ -915,10 +939,9 @@ impl Model {
             // Смещение первого слоя получает производную по сумме до SiLU.
             // {"pre_activation_gradient": -0.084, "before": {"bias_gradient": 0.01}, "after": {"bias_gradient": -0.074}}
             for first_layer_index in 0..FIRST_LAYER_SIZE {
-                self.first_layer_biases_gradients[first_layer_index] = FiniteF32::try_from(
-                    self.first_layer_biases_gradients[first_layer_index].0 + first_layer_pre_activation_gradients[first_layer_index].0,
-                )
-                .map_err(|_: &'static str| -> &'static str { "переполнение градиента first_layer_biases_parameters" })?;
+                self.first_layer_biases_gradients[first_layer_index] =
+                    FiniteF32::try_from(self.first_layer_biases_gradients[first_layer_index].0 + first_layer_pre_activation_gradients[first_layer_index].0)
+                        .map_err(|_: &'static str| -> &'static str { "переполнение градиента first_layer_biases_parameters" })?;
             }
         }
         {
@@ -995,10 +1018,7 @@ impl Model {
             self.first_layer_weights_parameters.as_flattened_mut(),
             self.first_layer_weights_gradients.as_flattened(),
         )?;
-        update_parameters(
-            &mut self.first_layer_biases_parameters,
-            &self.first_layer_biases_gradients,
-        )?;
+        update_parameters(&mut self.first_layer_biases_parameters, &self.first_layer_biases_gradients)?;
         update_parameters(
             self.second_layer_weights_parameters.0.as_flattened_mut(),
             self.second_layer_weights_gradients.as_flattened(),
@@ -1151,20 +1171,26 @@ impl SoftmaxCrossEntropy {
                 .iter()
                 .enumerate()
                 .map(
-                    |(next_character_probability_from_second_layer_outputs_index, next_character_probability_from_second_layer_outputs): (usize, &CharacterProbabilityAsF32From0To1)| -> Result<NextCharacterScoreGradientAsF32FromMinus1To1, &'static str> {
-                        Ok(if next_character_probability_from_second_layer_outputs_index == target_vocabulary_character_index_as_usize.0 {
-                            // Для целевого символа: (p - 1) / 32; отрицательный градиент повышает его оценку при SGD.
-                            // {"next_character_probability_from_second_layer_outputs_index": 1, "next_character_probability_from_second_layer_outputs": 0.244728, "target_vocabulary_character_index_as_usize": 1, "gradient": -0.023602}
-                            NextCharacterScoreGradientAsF32FromMinus1To1::Target(
-                                TargetScoreGradientAsF32FromMinus1To0::try_from((next_character_probability_from_second_layer_outputs.0 - 1.0) / training_batch_len)?,
-                            )
-                        } else {
-                            // Для остальных символов: p / 32; положительный градиент понижает их оценки при SGD.
-                            // {"next_character_probability_from_second_layer_outputs_index": 0, "next_character_probability_from_second_layer_outputs": 0.090031, "target_vocabulary_character_index_as_usize": 1, "gradient": 0.002813}
-                            NextCharacterScoreGradientAsF32FromMinus1To1::Other(
-                                CharacterProbabilityAsF32From0To1::try_from(next_character_probability_from_second_layer_outputs.0 / training_batch_len)?,
-                            )
-                        })
+                    |(next_character_probability_from_second_layer_outputs_index, next_character_probability_from_second_layer_outputs): (
+                        usize,
+                        &CharacterProbabilityAsF32From0To1,
+                    )|
+                     -> Result<NextCharacterScoreGradientAsF32FromMinus1To1, &'static str> {
+                        Ok(
+                            if next_character_probability_from_second_layer_outputs_index == target_vocabulary_character_index_as_usize.0 {
+                                // Для целевого символа: (p - 1) / 32; отрицательный градиент повышает его оценку при SGD.
+                                // {"next_character_probability_from_second_layer_outputs_index": 1, "next_character_probability_from_second_layer_outputs": 0.244728, "target_vocabulary_character_index_as_usize": 1, "gradient": -0.023602}
+                                NextCharacterScoreGradientAsF32FromMinus1To1::Target(TargetScoreGradientAsF32FromMinus1To0::try_from(
+                                    (next_character_probability_from_second_layer_outputs.0 - 1.0) / training_batch_len,
+                                )?)
+                            } else {
+                                // Для остальных символов: p / 32; положительный градиент понижает их оценки при SGD.
+                                // {"next_character_probability_from_second_layer_outputs_index": 0, "next_character_probability_from_second_layer_outputs": 0.090031, "target_vocabulary_character_index_as_usize": 1, "gradient": 0.002813}
+                                NextCharacterScoreGradientAsF32FromMinus1To1::Other(CharacterProbabilityAsF32From0To1::try_from(
+                                    next_character_probability_from_second_layer_outputs.0 / training_batch_len,
+                                )?)
+                            },
+                        )
                     },
                 )
                 .collect::<Result<Vec<NextCharacterScoreGradientAsF32FromMinus1To1>, &'static str>>()?,

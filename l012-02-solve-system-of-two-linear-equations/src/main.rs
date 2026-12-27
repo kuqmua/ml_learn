@@ -57,12 +57,7 @@ fn main() {
         ("бесконечно много решений", [0.0, 0.0, 0.0, 0.0], [0.0, 0.0]),
         ("решений нет", [0.0, 0.0, 0.0, 0.0], [1.0, 0.0]),
     ];
-    for (
-        description,
-        [row1_coef1, row1_coef2, row2_coef1, row2_coef2],
-        [right_hand_side1, right_hand_side2],
-    ) in cases
-    {
+    for (description, [row1_coef1, row1_coef2, row2_coef1, row2_coef2], [right_hand_side1, right_hand_side2]) in cases {
         // Умножаем ВСЁ первое уравнение на коэффициент при y из второго.
         // В первом примере: 2*x + y = 5 превращается в -2*x - y = -5.
         let row1_multiplier: f64 = row2_coef2;
@@ -118,23 +113,21 @@ fn main() {
             let y: f64 = right_after_eliminating_x / y_coef_after_subtraction;
 
             // Подставляем ответы в оба исходных уравнения.
+            println!("{description}, x = {x}, y = {y}");
             assert_eq!(row1_coef1 * x + row1_coef2 * y, right_hand_side1);
             assert_eq!(row2_coef1 * x + row2_coef2 * y, right_hand_side2);
         } else {
             // После вычитания слева ноль. Справа тоже должен быть ноль,
             // иначе уравнения противоречат друг другу.
             let impossible_zero_row: bool =
-                (row1_coef1 == 0.0 && row1_coef2 == 0.0 && right_hand_side1 != 0.0)
-                    || (row2_coef1 == 0.0 && row2_coef2 == 0.0 && right_hand_side2 != 0.0);
-            let actual: &str = if right_after_eliminating_y == 0.0
-                && right_after_eliminating_x == 0.0
-                && !impossible_zero_row
-            {
+                (row1_coef1 == 0.0 && row1_coef2 == 0.0 && right_hand_side1 != 0.0) || (row2_coef1 == 0.0 && row2_coef2 == 0.0 && right_hand_side2 != 0.0);
+            let actual: &str = if right_after_eliminating_y == 0.0 && right_after_eliminating_x == 0.0 && !impossible_zero_row {
                 "бесконечно много решений"
             } else {
                 "решений нет"
             };
             assert_eq!(actual, description);
+            println!("{actual}");
         }
     }
 }

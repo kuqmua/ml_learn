@@ -16,10 +16,7 @@ fn main() {
             return Err("неизвестная версия");
         }
         let parse = |line: Option<&str>| -> Result<f64, &'static str> {
-            let value = line
-                .ok_or("нет параметра")?
-                .parse::<f64>()
-                .map_err(|_| "не число")?;
+            let value = line.ok_or("нет параметра")?.parse::<f64>().map_err(|_| "не число")?;
             if value.is_finite() {
                 Ok(value)
             } else {
@@ -36,21 +33,13 @@ fn main() {
         if lines.next().is_some() {
             return Err("лишнее поле");
         }
-        Ok(Model {
-            weight,
-            bias,
-            metadata,
-        })
+        Ok(Model { weight, bias, metadata })
     }
     let old = load("model_v1\n2.0\n1.0\n").unwrap();
     let new = load("model_v2\n2.0\n1.0\nучебная модель\n").unwrap();
     println!("Старый файл -> {old:?}; новый -> {new:?}");
     assert_eq!(old.weight * 3.0 + old.bias, new.weight * 3.0 + new.bias);
-    for invalid in [
-        "model_v3\n2.0\n1.0\n",
-        "model_v2\n2.0\n1.0\n",
-        "model_v1\ninf\n1.0\n",
-    ] {
+    for invalid in ["model_v3\n2.0\n1.0\n", "model_v2\n2.0\n1.0\n", "model_v1\ninf\n1.0\n"] {
         println!("Неверный файл: {:?}", load(invalid));
         assert!(load(invalid).is_err());
     }

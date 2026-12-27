@@ -10,30 +10,11 @@
 use l179_33_extract_nonoverlapping_square_patches_from_square_image::extract_nonoverlapping_square_patches_from_square_image;
 
 fn main() {
-    let image: [[f64; 4]; 4] = [
-        [1.0, 2.0, 3.0, 4.0],
-        [5.0, 6.0, 7.0, 8.0],
-        [9.0, 10.0, 11.0, 12.0],
-        [13.0, 14.0, 15.0, 16.0],
-    ];
-    assert_eq!(
-        std::convert::TryInto::<[[f64; 4]; 4]>::try_into(
-            extract_nonoverlapping_square_patches_from_square_image(&image, 2)
-                .unwrap()
-                .into_iter()
-                .map(|patch| {
-                    patch
-                        .try_into()
-                        .expect("ожидалось четыре пикселя в патче 2×2")
-                })
-                .collect::<Vec<[f64; 4]>>(),
-        )
-        .expect("ожидалось четыре патча 2×2 из изображения 4×4")[0],
-        [1.0, 2.0, 5.0, 6.0]
-    );
-
-    // Выполняем вычисления из примера.
-    let _ = &image;
+    let image: [[f64; 4]; 4] = [[1.0, 2.0, 3.0, 4.0], [5.0, 6.0, 7.0, 8.0], [9.0, 10.0, 11.0, 12.0], [13.0, 14.0, 15.0, 16.0]];
+    let patches = extract_nonoverlapping_square_patches_from_square_image(&image, 2).unwrap();
+    println!("Изображение 4×4 → четыре участка 2×2 в порядке чтения {patches:?}");
+    assert_eq!(patches.len(), 4);
+    assert_eq!(patches[0], [1.0, 2.0, 5.0, 6.0]);
 }
 
 // Чему учит этот урок:

@@ -13,8 +13,7 @@ pub fn encode_categories_as_average_previous_targets_with_prior_weight<const N: 
     if strength <= 0.0 || !strength.is_finite() {
         return Err("strength должен быть положительным конечным числом");
     }
-    let mut stats: std::collections::BTreeMap<&str, (f64, usize)> =
-        std::collections::BTreeMap::<&str, (f64, usize)>::new();
+    let mut stats: std::collections::BTreeMap<&str, (f64, usize)> = std::collections::BTreeMap::<&str, (f64, usize)>::new();
     let mut category_target_mean_values: Vec<f64> = Vec::with_capacity(categories.len());
     for (&category, &target) in categories.iter().zip(targets) {
         if !target.is_finite() {
@@ -35,25 +34,12 @@ pub fn encode_categories_as_average_previous_targets_with_prior_weight<const N: 
 mod tests {
     #[test]
     fn current_target_cannot_enter_own_encoding() {
-        let encoding1: [f64; 2] =
-            super::encode_categories_as_average_previous_targets_with_prior_weight(
-                &["a", "a"],
-                &[0.0, 1.0],
-                0.5,
-                1.0,
-            )
-            .unwrap();
+        let encoding1: [f64; 2] = super::encode_categories_as_average_previous_targets_with_prior_weight(&["a", "a"], &[0.0, 1.0], 0.5, 1.0).unwrap();
         assert_eq!(encoding1[0], 0.5);
         assert_eq!(encoding1[1], 0.25);
         assert_eq!(
             encoding1[1],
-            super::encode_categories_as_average_previous_targets_with_prior_weight(
-                &["a", "a"],
-                &[0.0, 0.0],
-                0.5,
-                1.0,
-            )
-            .unwrap()[1]
+            super::encode_categories_as_average_previous_targets_with_prior_weight(&["a", "a"], &[0.0, 0.0], 0.5, 1.0,).unwrap()[1]
         );
     }
 }

@@ -26,10 +26,7 @@ fn main() {
             })
             .sum::<f64>()
             / rows.len() as f64;
-        println!(
-            "Группа {group}, n={}: точность={accuracy}, ошибка вероятностей={probability_error}",
-            rows.len()
-        );
+        println!("Группа {group}, n={}: точность={accuracy}, ошибка вероятностей={probability_error}", rows.len());
         accuracies.push(accuracy);
     }
     assert_eq!(accuracies, vec![1.0, 0.5]);
@@ -37,10 +34,7 @@ fn main() {
     // Калибровка: сравниваем среднюю заявленную вероятность с частотой события.
     // Ошибка вероятностей выше не заменяет это сравнение.
     for (lower, upper) in [(0.0, 0.5), (0.5, 1.01)] {
-        let rows: Vec<_> = cases
-            .iter()
-            .filter(|row| row.2 >= lower && row.2 < upper)
-            .collect();
+        let rows: Vec<_> = cases.iter().filter(|row| row.2 >= lower && row.2 < upper).collect();
         assert!(!rows.is_empty());
         let mean_probability = rows.iter().map(|row| row.2).sum::<f64>() / rows.len() as f64;
         let event_frequency = rows.iter().filter(|row| row.1).count() as f64 / rows.len() as f64;
@@ -53,17 +47,11 @@ fn main() {
     }
     // Наглядный контрпример: класс угадан у всех, но вероятность 0.6 не равна частоте 1.
     let confident_cases = [(true, 0.6_f64); 4];
-    assert!(
-        confident_cases
-            .iter()
-            .all(|&(truth, p)| (p >= 0.5) == truth)
-    );
+    assert!(confident_cases.iter().all(|&(truth, p)| (p >= 0.5) == truth));
     let mean_probability = confident_cases.iter().map(|row| row.1).sum::<f64>() / 4.0;
     let frequency = 1.0;
     assert!(frequency - mean_probability > 0.3);
-    println!(
-        "Контрпример: точность=1, заявлено {mean_probability}, наблюдаемая частота={frequency}"
-    );
+    println!("Контрпример: точность=1, заявлено {mean_probability}, наблюдаемая частота={frequency}");
 
     // Сдвиг входного признака: сравниваем доли в одинаковых интервалах.
     let reference = [0.1_f64, 0.2, 0.3, 0.4, 0.6, 0.7, 0.8, 0.9];
@@ -76,24 +64,13 @@ fn main() {
         ]
     };
     let reference_shares = histogram(&reference);
-    for (label, current, expected) in [
-        ("без сдвига", &reference, 0.0),
-        ("со сдвигом", &shifted, 0.5),
-    ] {
+    for (label, current, expected) in [("без сдвига", &reference, 0.0), ("со сдвигом", &shifted, 0.5)] {
         let current_shares = histogram(current);
-        let drift = (0..2)
-            .map(|i| (reference_shares[i] - current_shares[i]).abs())
-            .sum::<f64>()
-            / 2.0;
+        let drift = (0..2).map(|i| (reference_shares[i] - current_shares[i]).abs()).sum::<f64>() / 2.0;
         assert_eq!(drift, expected);
-        println!(
-            "{label}, n={}: доли={current_shares:?}, сдвиг={drift}",
-            current.len()
-        );
+        println!("{label}, n={}: доли={current_shares:?}, сдвиг={drift}", current.len());
     }
-    println!(
-        "Малые группы показывают расчёт; по четырём наблюдениям нельзя уверенно судить о калибровке в целом."
-    );
+    println!("Малые группы показывают расчёт; по четырём наблюдениям нельзя уверенно судить о калибровке в целом.");
 }
 
 // Чему учит этот урок:

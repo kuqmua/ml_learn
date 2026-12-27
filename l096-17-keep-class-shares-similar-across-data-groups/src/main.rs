@@ -16,16 +16,15 @@ fn main() {
     let bad2: [i32; 4] = neg;
     let fold1: [i32; 4] = [pos[0], pos[1], neg[0], neg[1]];
     let fold2: [i32; 4] = [pos[2], pos[3], neg[2], neg[3]];
-    for (_description, fold1, fold2, expected_pos) in [
-        ("разбиение подряд", bad1, bad2, [4, 0]),
-        ("стратификация", fold1, fold2, [2, 2]),
-    ] {
+    for (_description, fold1, fold2, expected_pos) in [("разбиение подряд", bad1, bad2, [4, 0]), ("стратификация", fold1, fold2, [2, 2])]
+    {
         let counts: [usize; 2] = [
             fold1.iter().filter(|&&value| value % 2 == 1).count(),
             fold2.iter().filter(|&&value| value % 2 == 1).count(),
         ];
         assert_eq!(counts, expected_pos);
     }
+    println!("Выборки после стратификации {fold1:?} и {fold2:?}");
 }
 
 // Чему учит этот урок:

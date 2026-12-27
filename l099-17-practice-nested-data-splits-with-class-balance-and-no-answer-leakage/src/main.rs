@@ -22,10 +22,7 @@ fn main() {
             .iter()
             .filter(|&&(x, y)| {
                 let query = x - mean;
-                let mut neighbors: Vec<_> = training
-                    .iter()
-                    .map(|&(value, target)| ((value - mean - query).abs(), target))
-                    .collect();
+                let mut neighbors: Vec<_> = training.iter().map(|&(value, target)| ((value - mean - query).abs(), target)).collect();
                 neighbors.sort_by(|a, b| a.0.total_cmp(&b.0));
                 (neighbors[..k].iter().filter(|v| v.1).count() * 2 > k) == y
             })
@@ -49,12 +46,7 @@ fn main() {
     let mut checked = vec![0; data.len()];
     let mut outer_scores = Vec::new();
     for (fold, outer_indices) in groups(&data, 3).iter().enumerate() {
-        let outer_training: Vec<_> = data
-            .iter()
-            .enumerate()
-            .filter(|(i, _)| !outer_indices.contains(i))
-            .map(|(_, v)| *v)
-            .collect();
+        let outer_training: Vec<_> = data.iter().enumerate().filter(|(i, _)| !outer_indices.contains(i)).map(|(_, v)| *v).collect();
         let outer_validation: Vec<_> = outer_indices
             .iter()
             .map(|&i| {
@@ -85,17 +77,11 @@ fn main() {
         }
         let score = accuracy(&outer_training, &outer_validation, best.0);
         outer_scores.push(score);
-        println!(
-            "Группа {fold}: выбрали k={}, проверили на неиспользованных при выборе данных: {score}",
-            best.0
-        );
+        println!("Группа {fold}: выбрали k={}, проверили на неиспользованных при выборе данных: {score}", best.0);
     }
     assert!(checked.iter().all(|&n| n == 1));
     assert!(outer_scores.iter().all(|&score| score == 1.0));
-    println!(
-        "Средняя внешняя точность={}",
-        outer_scores.iter().sum::<f64>() / outer_scores.len() as f64
-    );
+    println!("Средняя внешняя точность={}", outer_scores.iter().sum::<f64>() / outer_scores.len() as f64);
 }
 
 // Чему учит этот урок:

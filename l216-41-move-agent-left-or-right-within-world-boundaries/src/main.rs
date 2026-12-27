@@ -9,7 +9,7 @@
 
 fn main() {
     let last_state: i32 = 4;
-    for (_description, state, action, expected) in [
+    for (description, state, action, expected) in [
         ("шаг вправо", 2, 1, 3),
         ("шаг влево", 2, -1, 1),
         ("левая граница", 0, -1, 0),
@@ -19,6 +19,8 @@ fn main() {
         assert!(action == -1 || action == 1);
 
         assert_eq!((state + action).clamp(0, last_state), expected);
+
+        println!("{description} — {state} + ({action}) → {expected}");
     }
 }
 

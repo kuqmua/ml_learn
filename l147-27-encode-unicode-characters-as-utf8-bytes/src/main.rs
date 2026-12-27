@@ -13,6 +13,7 @@ fn main() {
     let characters: Vec<char> = text.chars().collect();
     assert!(bytes.len() > characters.len());
     let _ = (&(characters.len()), &(bytes.len()));
+    println!("Текст {text:?}, символы {characters:?}, байты UTF-8 {bytes:?}");
 }
 
 // Чему учит этот урок:

@@ -8,8 +8,7 @@ fn main() {
     let mut padded = [[0.0; 5]; 5];
     for first_dimension_index in 0..3 {
         for second_dimension_index in 0..3 {
-            padded[first_dimension_index + 1][second_dimension_index + 1] =
-                image[first_dimension_index][second_dimension_index];
+            padded[first_dimension_index + 1][second_dimension_index + 1] = image[first_dimension_index][second_dimension_index];
         }
     }
     let mut responses = [[0.0_f64; 4]; 4];
@@ -17,8 +16,7 @@ fn main() {
         for second_dimension_index in 0..4 {
             for window_first_dimension_index in 0..2 {
                 for window_second_dimension_index in 0..2 {
-                    responses[first_dimension_index][second_dimension_index] += padded
-                        [first_dimension_index + window_first_dimension_index]
+                    responses[first_dimension_index][second_dimension_index] += padded[first_dimension_index + window_first_dimension_index]
                         [second_dimension_index + window_second_dimension_index]
                         * filter[window_first_dimension_index][window_second_dimension_index];
                 }
@@ -30,18 +28,13 @@ fn main() {
         for second_dimension_index in 0..2 {
             for window_first_dimension_index in 0..2 {
                 for window_second_dimension_index in 0..2 {
-                    pooled[first_dimension_index][second_dimension_index] =
-                        pooled[first_dimension_index][second_dimension_index].max(
-                            responses[2 * first_dimension_index + window_first_dimension_index]
-                                [2 * second_dimension_index + window_second_dimension_index],
-                        );
+                    pooled[first_dimension_index][second_dimension_index] = pooled[first_dimension_index][second_dimension_index]
+                        .max(responses[2 * first_dimension_index + window_first_dimension_index][2 * second_dimension_index + window_second_dimension_index]);
                 }
             }
         }
     }
-    println!(
-        "Изображение 3x3={image:?}\nС рамкой 5x5={padded:?}\nОтклики 4x4={responses:?}\nМаксимумы 2x2={pooled:?}"
-    );
+    println!("Изображение 3x3={image:?}\nС рамкой 5x5={padded:?}\nОтклики 4x4={responses:?}\nМаксимумы 2x2={pooled:?}");
     assert_eq!(responses[1][1], -4.0);
     assert_eq!(pooled, [[-1.0, 3.0], [7.0, 9.0]]);
 }

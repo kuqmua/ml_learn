@@ -12,31 +12,18 @@ fn main() {
     let noise: f64 = -1.0;
     let clean: f64 = 2.0;
     for original_signal_variance_share in [1.0, 0.75, 0.25, 0.0] {
-        let _: f64 =
-            calc_noisy_signal_by_mixing_signal_and_noise_using_square_roots_of_variance_shares(
-                clean,
-                noise,
-                original_signal_variance_share,
-            )
-            .unwrap();
+        let noisy: f64 =
+            calc_noisy_signal_by_mixing_signal_and_noise_using_square_roots_of_variance_shares(clean, noise, original_signal_variance_share).unwrap();
+        println!("Доля дисперсии сигнала {original_signal_variance_share} → смесь {noisy:.4}");
     }
     assert_eq!(
-        calc_noisy_signal_by_mixing_signal_and_noise_using_square_roots_of_variance_shares(
-            clean, noise, 1.0
-        )
-        .unwrap(),
+        calc_noisy_signal_by_mixing_signal_and_noise_using_square_roots_of_variance_shares(clean, noise, 1.0).unwrap(),
         clean
     );
     assert_eq!(
-        calc_noisy_signal_by_mixing_signal_and_noise_using_square_roots_of_variance_shares(
-            clean, noise, 0.0
-        )
-        .unwrap(),
+        calc_noisy_signal_by_mixing_signal_and_noise_using_square_roots_of_variance_shares(clean, noise, 0.0).unwrap(),
         noise
     );
-
-    // Выполняем вычисления из примера.
-    let _ = (clean, noise);
 }
 
 // Чему учит этот урок:

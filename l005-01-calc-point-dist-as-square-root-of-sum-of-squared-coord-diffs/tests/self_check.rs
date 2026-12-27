@@ -17,8 +17,5 @@ fn predict_dist_and_check_symmetry() {
         calc_point_dist_as_square_root_of_sum_of_squared_coord_diffs(&point1, &point2),
         calc_point_dist_as_square_root_of_sum_of_squared_coord_diffs(&point2, &point1)
     );
-    assert_eq!(
-        calc_point_dist_as_square_root_of_sum_of_squared_coord_diffs(&point1, &point1),
-        Ok(0.0)
-    );
+    assert_eq!(calc_point_dist_as_square_root_of_sum_of_squared_coord_diffs(&point1, &point1), Ok(0.0));
 }

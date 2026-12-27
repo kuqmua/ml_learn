@@ -17,14 +17,14 @@ fn main() {
     ];
     let mut fingerprints: [u64; 3] = [0; 3];
     for (cases_index, (_description, data)) in cases.into_iter().enumerate() {
-        let mut hasher: std::collections::hash_map::DefaultHasher =
-            std::collections::hash_map::DefaultHasher::new();
+        let mut hasher: std::collections::hash_map::DefaultHasher = std::collections::hash_map::DefaultHasher::new();
         std::hash::Hash::hash(data, &mut hasher);
         fingerprints[cases_index] = std::hash::Hasher::finish(&hasher);
         let _ = &(fingerprints[cases_index]);
     }
     assert_eq!(fingerprints[0], fingerprints[1]);
     assert_ne!(fingerprints[0], fingerprints[2]);
+    println!("Отпечатки наборов данных {fingerprints:?}");
 }
 
 // Чему учит этот урок:

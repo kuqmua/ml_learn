@@ -30,26 +30,17 @@ fn main() {
         bin_counts
     }
     /// Индекс стабильности популяции (PSI): суммируем (current−reference)·ln(current/reference) по долям трёх интервалов, ограничивая доли снизу.
-    fn calc_distribution_shift_score_as_sum_of_bin_share_diffs_times_log_share_ratios(
-        reference: &[f64],
-        current: &[f64],
-    ) -> f64 {
-        let reference_group_shares: [f64; 3] =
-            calc_shares_of_feature_values_in_three_bins(reference);
+    fn calc_distribution_shift_score_as_sum_of_bin_share_diffs_times_log_share_ratios(reference: &[f64], current: &[f64]) -> f64 {
+        let reference_group_shares: [f64; 3] = calc_shares_of_feature_values_in_three_bins(reference);
         let current_group_shares: [f64; 3] = calc_shares_of_feature_values_in_three_bins(current);
         let mut distribution_shift_score: f64 = 0.0;
         for bin_index in 0..reference_group_shares.len() {
-            let reference_group_share: f64 =
-                choose_larger_number(reference_group_shares[bin_index], 1e-6);
-            let current_group_share: f64 =
-                choose_larger_number(current_group_shares[bin_index], 1e-6);
+            let reference_group_share: f64 = choose_larger_number(reference_group_shares[bin_index], 1e-6);
+            let current_group_share: f64 = choose_larger_number(current_group_shares[bin_index], 1e-6);
             distribution_shift_score += (current_group_share - reference_group_share)
                 * (|| -> f64 {
                     let value: f64 = current_group_share / reference_group_share;
-                    assert!(
-                        value > 0.0,
-                        "логарифм определён только для положительных чисел"
-                    );
+                    assert!(value > 0.0, "логарифм определён только для положительных чисел");
                     if value == f64::INFINITY {
                         return f64::INFINITY;
                     }
@@ -64,9 +55,7 @@ fn main() {
                         power_of_two -= 1;
                     }
                     /// Ряд для ln(x): 2·(t + t³/3 + t⁵/5 + …), где t = (x−1)/(x+1).
-                    fn approximate_natural_log_as_twice_sum_of_odd_ratio_powers_over_odd_numbers(
-                        value: f64,
-                    ) -> f64 {
+                    fn approximate_natural_log_as_twice_sum_of_odd_ratio_powers_over_odd_numbers(value: f64) -> f64 {
                         let ratio: f64 = (value - 1.0) / (value + 1.0);
                         let ratio_squared: f64 = ratio * ratio;
                         let mut term: f64 = ratio;
@@ -78,12 +67,8 @@ fn main() {
                         2.0 * logarithm_series_sum
                     }
 
-                    approximate_natural_log_as_twice_sum_of_odd_ratio_powers_over_odd_numbers(
-                        scaled,
-                    ) + power_of_two as f64
-                        * approximate_natural_log_as_twice_sum_of_odd_ratio_powers_over_odd_numbers(
-                            2.0,
-                        )
+                    approximate_natural_log_as_twice_sum_of_odd_ratio_powers_over_odd_numbers(scaled)
+                        + power_of_two as f64 * approximate_natural_log_as_twice_sum_of_odd_ratio_powers_over_odd_numbers(2.0)
                 })();
         }
         distribution_shift_score
@@ -95,25 +80,12 @@ fn main() {
     let _ = (
         &(reference.len()),
         &(shifted.len()),
-        &(calc_distribution_shift_score_as_sum_of_bin_share_diffs_times_log_share_ratios(
-            &reference, &stable,
-        )),
-        &(calc_distribution_shift_score_as_sum_of_bin_share_diffs_times_log_share_ratios(
-            &reference, &shifted,
-        )),
+        &(calc_distribution_shift_score_as_sum_of_bin_share_diffs_times_log_share_ratios(&reference, &stable)),
+        &(calc_distribution_shift_score_as_sum_of_bin_share_diffs_times_log_share_ratios(&reference, &shifted)),
     );
 
-    // Выполняем вычисления из примера.
-    let _ = (&reference, &stable, &shifted);
-
-    let stable_score =
-        calc_distribution_shift_score_as_sum_of_bin_share_diffs_times_log_share_ratios(
-            &reference, &stable,
-        );
-    let shifted_score =
-        calc_distribution_shift_score_as_sum_of_bin_share_diffs_times_log_share_ratios(
-            &reference, &shifted,
-        );
+    let stable_score = calc_distribution_shift_score_as_sum_of_bin_share_diffs_times_log_share_ratios(&reference, &stable);
+    let shifted_score = calc_distribution_shift_score_as_sum_of_bin_share_diffs_times_log_share_ratios(&reference, &shifted);
     assert!(check_f64_eq_1e_minus_12(stable_score, 0.0));
     assert!(shifted_score > 0.2);
     let targets = [true, false, true, false];
@@ -122,11 +94,7 @@ fn main() {
     let predictions = std::hint::black_box(features).map(|x| x >= 0.0);
     std::hint::black_box(&predictions);
     let duration = start.elapsed();
-    let correct = targets
-        .iter()
-        .zip(predictions)
-        .filter(|(a, b)| **a == *b)
-        .count();
+    let correct = targets.iter().zip(predictions).filter(|(a, b)| **a == *b).count();
     println!(
         "Наблюдений эталона={}, новых={}; сдвиг без изменений={stable_score}, после изменения={shifted_score}",
         reference.len(),

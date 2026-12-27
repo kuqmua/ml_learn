@@ -9,30 +9,14 @@ fn report_error(
     slope: f64,
     intercept: f64,
 ) -> Result<(), Box<dyn std::error::Error>> {
-    let targets: Vec<f64> = indices
-        .iter()
-        .map(|&index| records[index].quality)
-        .collect();
+    let targets: Vec<f64> = indices.iter().map(|&index| records[index].quality).collect();
     let baseline = vec![baseline_quality; indices.len()];
-    let predictions: Vec<f64> = indices
-        .iter()
-        .map(|&index| slope * records[index].features[10] + intercept)
-        .collect();
+    let predictions: Vec<f64> = indices.iter().map(|&index| slope * records[index].features[10] + intercept).collect();
     let _ = (
-        &(calc_mean_absolute_error_by_summing_absolute_errors_and_dividing_by_count(
-            &targets, &baseline,
-        )?),
-        &(calc_mean_squared_error_by_summing_squared_errors_and_dividing_by_count(
-            &targets, &baseline,
-        )?),
-        &(calc_mean_absolute_error_by_summing_absolute_errors_and_dividing_by_count(
-            &targets,
-            &predictions,
-        )?),
-        &(calc_mean_squared_error_by_summing_squared_errors_and_dividing_by_count(
-            &targets,
-            &predictions,
-        )?),
+        &(calc_mean_absolute_error_by_summing_absolute_errors_and_dividing_by_count(&targets, &baseline)?),
+        &(calc_mean_squared_error_by_summing_squared_errors_and_dividing_by_count(&targets, &baseline)?),
+        &(calc_mean_absolute_error_by_summing_absolute_errors_and_dividing_by_count(&targets, &predictions)?),
+        &(calc_mean_squared_error_by_summing_squared_errors_and_dividing_by_count(&targets, &predictions)?),
     );
     Ok(())
 }
@@ -40,16 +24,8 @@ fn report_error(
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let records = lesson_datasets::load_wine_quality_red_records()?;
     let split = lesson_datasets::split_indices(records.len(), 42)?;
-    let training_targets: Vec<f64> = split
-        .training_indices
-        .iter()
-        .map(|&index| records[index].quality)
-        .collect();
-    let training_alcohol: Vec<f64> = split
-        .training_indices
-        .iter()
-        .map(|&index| records[index].features[10])
-        .collect();
+    let training_targets: Vec<f64> = split.training_indices.iter().map(|&index| records[index].quality).collect();
+    let training_alcohol: Vec<f64> = split.training_indices.iter().map(|&index| records[index].features[10]).collect();
     let target_mean = calc_mean_by_summing_values_and_dividing_by_count(&training_targets)?;
     let alcohol_mean = calc_mean_by_summing_values_and_dividing_by_count(&training_alcohol)?;
     let covariance: f64 = training_alcohol
@@ -57,10 +33,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         .zip(&training_targets)
         .map(|(&alcohol, &quality)| (alcohol - alcohol_mean) * (quality - target_mean))
         .sum();
-    let variance: f64 = training_alcohol
-        .iter()
-        .map(|&alcohol| (alcohol - alcohol_mean).powi(2))
-        .sum();
+    let variance: f64 = training_alcohol.iter().map(|&alcohol| (alcohol - alcohol_mean).powi(2)).sum();
     let slope = covariance / variance;
     let intercept = target_mean - slope * alcohol_mean;
     let _ = (
@@ -69,13 +42,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         &(split.validation_indices.len()),
         &(split.test_indices.len()),
     );
-    report_error(
-        &records,
-        &split.validation_indices,
-        target_mean,
-        slope,
-        intercept,
-    )?;
+    report_error(&records, &split.validation_indices, target_mean, slope, intercept)?;
     report_error(&records, &split.test_indices, target_mean, slope, intercept)?;
     Ok(())
 }

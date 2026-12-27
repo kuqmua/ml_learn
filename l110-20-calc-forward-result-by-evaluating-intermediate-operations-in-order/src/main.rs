@@ -11,9 +11,7 @@ fn main() {
     let changed_x = 3.0;
     let changed_square = changed_x * changed_x;
     let changed_output = changed_square + changed_square;
-    println!(
-        "Изменили вход на {changed_x}: нужно пересчитать и квадрат={changed_square}, и выход={changed_output}"
-    );
+    println!("Изменили вход на {changed_x}: нужно пересчитать и квадрат={changed_square}, и выход={changed_output}");
     assert_eq!(changed_output, 18.0);
 }
 

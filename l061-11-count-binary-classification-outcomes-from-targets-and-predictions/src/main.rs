@@ -16,10 +16,9 @@ fn main() {
     let truth: [bool; 4] = [true, false, true, false];
     let predicted: [bool; 4] = [true, true, false, false];
     let counts: BinaryClassificationCounts =
-        count_binary_classification_outcomes_from_targets_and_predictions(&truth, &predicted)
-            .expect("число ответов и прогнозов должно совпадать");
+        count_binary_classification_outcomes_from_targets_and_predictions(&truth, &predicted).expect("число ответов и прогнозов должно совпадать");
     for truth_index in 0..truth.len() {
-        let _: &str = match (truth[truth_index], predicted[truth_index]) {
+        let outcome: &str = match (truth[truth_index], predicted[truth_index]) {
             (true, true) => "TP: верно найден положительный класс",
 
             (false, true) => "FP: ложная тревога",
@@ -28,7 +27,7 @@ fn main() {
 
             (false, false) => "TN: верно найден отрицательный класс",
         };
-        let _ = (&(truth[truth_index]), &(predicted[truth_index]));
+        println!("Метка {}, прогноз {} → {outcome}", truth[truth_index], predicted[truth_index]);
     }
     assert_eq!(
         (
@@ -39,9 +38,6 @@ fn main() {
         ),
         (1, 1, 1, 1)
     );
-
-    // Выполняем вычисления из примера.
-    let _ = counts;
 }
 
 // Чему учит этот урок:

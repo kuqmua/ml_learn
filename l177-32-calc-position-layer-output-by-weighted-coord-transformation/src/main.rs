@@ -3,17 +3,8 @@
 
 fn main() {
     let text_unit: [f64; 2] = [1.0, 2.0];
-    let linear: [f64; 2] = [
-        0.5 * text_unit[0] - 0.2 * text_unit[1],
-        0.3 * text_unit[0] + 0.4 * text_unit[1],
-    ];
-    let relu_outputs: [f64; 2] = [
-        if linear[0] > 0.0 { linear[0] } else { 0.0 },
-        if linear[1] > 0.0 { linear[1] } else { 0.0 },
-    ];
-
-    // Выполняем вычисления из примера.
-    let _ = relu_outputs;
+    let linear: [f64; 2] = [0.5 * text_unit[0] - 0.2 * text_unit[1], 0.3 * text_unit[0] + 0.4 * text_unit[1]];
+    let relu_outputs: [f64; 2] = [if linear[0] > 0.0 { linear[0] } else { 0.0 }, if linear[1] > 0.0 { linear[1] } else { 0.0 }];
 
     println!("Вход={text_unit:?}; линейное преобразование={linear:?}; после ReLU={relu_outputs:?}");
     let negative_input = [-1.0_f64, -2.0];
