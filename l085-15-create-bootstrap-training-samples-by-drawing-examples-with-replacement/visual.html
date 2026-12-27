@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Выборка с возвращением · ML на Rust</title>
+<link rel="stylesheet" href="../docs/visuals/style.css"><script defer src="../docs/visuals/ui.js"></script>
+<body><main>
+<header><a href="../docs/visuals/index.html#part8">← Все уроки</a><span>Урок по порядку · 85 из 264</span></header>
+<progress max="264" value="85"></progress>
+<small>Урок 085 / Деревья и ансамбли</small>
+<h1>Выборка с возвращением</h1>
+<div class="example">
+<div class="tools" hidden>
+<button class="back">← Назад</button><button class="step">Дальше →</button>
+<button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
+</div>
+<div class="walk"><div class="stages"><section class="stage"><small>Вход</small><h2>Объекты</h2><div class="matrix"><div class="row"><span class="cell">A</span><span class="cell">B</span><span class="cell">C</span><span class="cell">D</span></div></div></section><section class="stage"><small>Преобразование</small><h2>Индексы с нуля</h2><div class="matrix"><div class="row"><span class="cell" style="background:rgba(34,138,130,0.045)">0</span><span class="cell" style="background:rgba(34,138,130,0.198)">2</span><span class="cell" style="background:rgba(34,138,130,0.198)">2</span><span class="cell" style="background:rgba(34,138,130,0.275)">3</span></div></div></section><section class="stage"><small>Результат</small><h2>Новая выборка</h2><div class="matrix"><div class="row"><span class="cell">A</span><span class="focus">C</span><span class="focus">C</span><span class="cell">D</span></div></div></section></div>
+<ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>Четыре объекта имеют индексы от 0 до 3.</p></li><li data-stage="0"><small>2 · Расчёт</small><p>По индексу 0 берём A. По индексу 2 берём C.</p><div class="matrix"><div class="row"><span class="cell" style="background:rgba(34,138,130,0.045)">0</span><span class="cell" style="background:rgba(34,138,130,0.275)">2</span></div><div class="row"><span class="cell">A</span><span class="focus">C</span></div></div></li><li data-stage="0"><small>3 · Расчёт</small><p>Выбор с возвращением позволяет снова взять C. Завершаем индексом 3.</p></li><li data-stage="1"><small>4 · Проверь себя</small><p>Какой объект ни разу не попал в копию?</p></li><li data-stage="2"><small>5 · Объяснение</small><p>B с индексом 1. Размер копии всё равно четыре, потому что C повторяется.</p></li></ol></div>
+<aside>Объект C повторился, B отсутствует.</aside>
+</div>
+
+
+<footer><code>python3 scripts/lesson.py 85</code><a href="src/main.rs">Пример на Rust</a></footer>
+<nav><a href="../l084-14-practice-threshold-tree-with-class-separation-and-depth-limit/visual.html">← Назад · 084</a><a href="../l086-15-train-several-models-on-different-resampled-data/visual.html">Далее → · 086</a></nav></main></body></html>

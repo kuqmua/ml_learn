@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Математическое ожидание · ML на Rust</title>
+<link rel="stylesheet" href="../docs/visuals/style.css"><script defer src="../docs/visuals/ui.js"></script>
+<body><main>
+<header><a href="../docs/visuals/index.html#part3">← Все уроки</a><span>Урок по порядку · 28 из 264</span></header>
+<progress max="264" value="28"></progress>
+<small>Урок 028 / Вероятность и статистика</small>
+<h1>Математическое ожидание</h1>
+<div class="example">
+<div class="tools" hidden>
+<button class="back">← Назад</button><button class="step">Дальше →</button>
+<button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
+</div>
+<div class="walk"><div class="stages"><section class="stage"><small>Вход</small><h2>Грани кубика</h2><div class="matrix"><div class="row"><span class="cell" style="background:rgba(34,138,130,0.083)">1</span><span class="cell" style="background:rgba(34,138,130,0.122)">2</span><span class="cell" style="background:rgba(34,138,130,0.160)">3</span></div><div class="row"><span class="cell" style="background:rgba(34,138,130,0.198)">4</span><span class="cell" style="background:rgba(34,138,130,0.237)">5</span><span class="cell" style="background:rgba(34,138,130,0.275)">6</span></div></div></section><section class="stage"><small>Преобразование</small><h2>Равные веса</h2><div class="matrix"><div class="row"><span class="cell">сумма 21</span><span class="cell">÷</span><span class="cell" style="background:rgba(34,138,130,0.275)">6</span></div></div></section><section class="stage"><small>Результат</small><h2>Среднее</h2><div class="matrix"><div class="row"><span class="focus">3.5</span></div></div></section></div>
+<ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>Каждая грань честного кубика выпадает с шансом 1/6.</p></li><li data-stage="0"><small>2 · Расчёт</small><p>Сумма значений граней равна 1 + 2 + 3 + 4 + 5 + 6 = 21.</p><div class="matrix"><div class="row"><span class="cell">1 + 6</span><span class="cell">2 + 5</span><span class="cell">3 + 4</span></div><div class="row"><span class="cell" style="background:rgba(34,138,130,0.275)">7</span><span class="cell" style="background:rgba(34,138,130,0.275)">7</span><span class="cell" style="background:rgba(34,138,130,0.275)">7</span></div></div></li><li data-stage="0"><small>3 · Расчёт</small><p>У всех слагаемых общий множитель 1/6.</p></li><li data-stage="1"><small>4 · Проверь себя</small><p>Может ли среднее оказаться между гранями?</p></li><li data-stage="2"><small>5 · Объяснение</small><p>Да. 21 ÷ 6 = 3.5 описывает среднее многих бросков, хотя один бросок столько не даст.</p></li></ol></div>
+<aside>Среднее многих бросков может не совпадать ни с одной гранью.</aside>
+</div>
+
+
+<footer><code>python3 scripts/lesson.py 28</code><a href="src/main.rs">Пример на Rust</a></footer>
+<nav><a href="../l027-05-update-event-probability-using-observation-rates/visual.html">← Назад · 027</a><a href="../l029-05-practice-event-probability-updates-and-weighted-outcome-sums/visual.html">Далее → · 029</a></nav></main></body></html>

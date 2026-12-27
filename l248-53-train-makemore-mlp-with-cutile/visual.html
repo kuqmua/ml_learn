@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Батч на GPU · ML на Rust</title>
+<link rel="stylesheet" href="../docs/visuals/style.css"><script defer src="../docs/visuals/ui.js"></script>
+<body><main>
+<header><a href="../docs/visuals/index.html#part15">← Все уроки</a><span>Урок по порядку · 174 из 264</span></header>
+<progress max="264" value="174"></progress>
+<small>Урок 248 / Языковая модель и обучение на именах</small>
+<h1>Батч на GPU</h1>
+<div class="example">
+<div class="tools" hidden>
+<button class="back">← Назад</button><button class="step">Дальше →</button>
+<button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
+</div>
+<div class="walk"><div class="stages"><section class="stage"><small>Вход</small><h2>128 примеров</h2><div class="matrix"><div class="row"><span class="cell">128 × 24</span></div></div></section><section class="stage"><small>Преобразование</small><h2>Выравнивание</h2><div class="matrix"><div class="row"><span class="cell">128 × 32</span><span class="cell">→</span><span class="cell">128 × 64</span></div></div></section><section class="stage"><small>Результат</small><h2>Выход</h2><div class="matrix"><div class="row"><span class="cell">32 столбца</span><span class="cell">27 классов</span></div></div></section></div>
+<ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>На GPU обрабатываем сразу 128 историй. Каждая содержит 24 признака.</p></li><li data-stage="0"><small>2 · Расчёт</small><p>Для удобства вычислений дополняем каждую строку восемью нулями до ширины 32.</p><div class="matrix"><div class="row"><span class="cell">признаки</span><span class="cell">добавлено</span></div><div class="row"><span class="cell" style="background:rgba(34,138,130,0.275)">24</span><span class="focus">8</span></div></div></li><li data-stage="0"><small>3 · Расчёт</small><p>Умножаем матрицу 128 × 32 на веса 32 × 64. Получаем 128 строк по 64 признака.</p></li><li data-stage="0"><small>4 · Расчёт</small><p>Выход тоже выровнен до 32 столбцов, но допустимы только 27 вариантов.</p></li><li data-stage="1"><small>5 · Проверь себя</small><p>Что делать с последними пятью оценками?</p></li><li data-stage="2"><small>6 · Объяснение</small><p>Исключить их из выбора и нормировки по буквам. Иначе часть вероятности уйдёт несуществующим классам.</p></li></ol></div>
+<aside>Дополнительные столбцы нужны для вычислений. Они не добавляют букв в словарь.</aside>
+</div>
+
+<div class="history"><p><strong>Знакомые идеи</strong> · <a href="../l247-52-generate-names-with-makemore-mlp/visual.html">247 · Makemore на CPU</a></p><details><summary>Как связаны шаги</summary><pre>157
+  └─→ 247  Makemore на CPU
+247
+  └─→ 248  Батч на GPU</pre></details><details class="review"><summary>Повторить предыдущие уроки (2)</summary><p>Раскрой нужный шаг. В каждом примере свои входные данные.</p><details class="source" name="review"><summary>157 · Биграмма</summary><div class="example">
+<div class="tools" hidden>
+<button class="back">← Назад</button><button class="step">Дальше →</button>
+<button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
+</div>
+<div class="walk"><div class="stages"><section class="stage"><small>Вход</small><h2>Текущий токен</h2><div class="matrix"><div class="row"><span class="cell">я</span></div></div></section><section class="stage"><small>Преобразование</small><h2>Частые соседи</h2><div class="matrix"><div class="row"><span class="cell">я</span><span class="cell">→</span><span class="cell">учу</span></div><div class="row"><span class="cell">учу</span><span class="cell">→</span><span class="cell">rust</span></div></div></section><section class="stage"><small>Результат</small><h2>Продолжение</h2><div class="matrix"><div class="row"><span class="cell">я</span><span class="cell">учу</span><span class="cell">rust</span></div></div></section></div>
+<ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>Биграмма использует один текущий токен для выбора следующего.</p></li><li data-stage="0"><small>2 · Расчёт</small><p>Ищем в таблице строку «я». Самый частый сосед — «учу».</p><div class="matrix"><div class="row"><span class="cell">я</span><span class="cell">→</span><span class="focus">учу</span></div></div></li><li data-stage="0"><small>3 · Расчёт</small><p>Добавляем «учу» и теперь ищем уже его строку.</p></li><li data-stage="1"><small>4 · Проверь себя</small><p>Какое слово модель использует для выбора rust?</p></li><li data-stage="2"><small>5 · Объяснение</small><p>Только «учу». В тексте осталось «я», но биграмма его на этом шаге не читает.</p></li></ol></div>
+<aside>Прогноз зависит только от последнего слова.</aside>
+</div><a href="../l157-29-predict-next-text-piece-from-adjacent-pair-counts/visual.html">Перейти к уроку 157 →</a></details><details class="source" name="review"><summary>247 · Makemore на CPU</summary><p>157 → 247</p><div class="example">
+<div class="tools" hidden>
+<button class="back">← Назад</button><button class="step">Дальше →</button>
+<button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
+</div>
+<div class="walk"><div class="stages"><section class="stage"><small>Вход</small><h2>Три предыдущие буквы</h2><div class="matrix"><div class="row"><span class="cell">ID₁</span><span class="cell">ID₂</span><span class="cell">ID₃</span></div></div></section><section class="stage"><small>Преобразование</small><h2>По 8 признаков</h2><div class="matrix"><div class="row"><span class="cell">3 × 8</span><span class="cell">→</span><span class="cell" style="background:rgba(34,138,130,0.131)">24</span></div><div class="row"><span class="cell" style="background:rgba(34,138,130,0.131)">24</span><span class="cell">→</span><span class="cell" style="background:rgba(34,138,130,0.275)">64</span></div></div></section><section class="stage"><small>Результат</small><h2>Следующая буква</h2><div class="matrix"><div class="row"><span class="cell">27 логитов</span></div></div></section></div>
+<ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>Имеем три предыдущие буквы имени. Предсказываем одну следующую.</p></li><li data-stage="0"><small>2 · Расчёт</small><p>По каждому ID читаем строку из восьми чисел таблицы эмбеддингов.</p><div class="matrix"><div class="row"><span class="cell">ID₁</span><span class="cell">ID₂</span><span class="cell">ID₃</span></div><div class="row"><span class="cell" style="background:rgba(34,138,130,0.275)">8</span><span class="cell" style="background:rgba(34,138,130,0.275)">8</span><span class="cell" style="background:rgba(34,138,130,0.275)">8</span></div></div></li><li data-stage="0"><small>3 · Расчёт</small><p>Ставим три строки подряд, сохраняя порядок букв. Получаем 3 × 8 = 24 признака.</p></li><li data-stage="0"><small>4 · Расчёт</small><p>Скрытый слой превращает 24 числа в 64. Выходной слой выдаёт 27 оценок.</p></li><li data-stage="1"><small>5 · Проверь себя</small><p>Почему выходов 27, хотя на входе только три буквы?</p></li><li data-stage="2"><small>6 · Объяснение</small><p>Три задаёт длину истории. 27 задаёт число вариантов продолжения, включая служебный символ.</p></li></ol></div>
+<aside>В этой конфигурации таблица эмбеддингов фиксирована. Обучаются веса MLP.</aside>
+</div><a href="../l247-52-generate-names-with-makemore-mlp/visual.html">Перейти к уроку 247 →</a></details></details></div>
+<footer><code>python3 scripts/lesson.py 248</code><a href="src/main.rs">Пример на Rust</a><a href="README.md">Разбор</a></footer>
+<nav><a href="../l249-54-makemore-batch-normalization/visual.html">← Назад · 249</a><a href="../l162-30-find-documents-containing-query-words/visual.html">Далее → · 162</a></nav></main></body></html>

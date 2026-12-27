@@ -1,5 +1,7 @@
 # Прогресс прохождения курса
 
+[Порядок прохождения](COURSE.md) · [Все визуальные примеры](docs/visuals/index.html) · [Финальный проект](l264-60-trace-deepseek-v41-flash/README.md)
+
 Отмечай урок после выполнения задания и проверки критерия в [самопроверке](SELF_CHECK.md): замени `[ ]` на `[x]`. Чтобы снять отметку, верни `[ ]`. Изменения сохраняются в этом файле; тесты не ставят галочки автоматически.
 
 ## 01. Векторы и геометрия
@@ -432,3 +434,16 @@
 ## 59. Обучение с подкреплением: PPO-Clip
 
 - [ ] [254 · PPO-Clip на чистом Rust](l254-59-train-agent-with-ppo-clip/README.md)
+
+## 60. DeepSeek-V4.1-Flash-1214
+
+- [ ] [255 · Prefill и decode](l255-60-prefill-and-decode-window/README.md)
+- [ ] [256 · Частичный RoPE и общий KV](l256-60-partial-rope-and-shared-kv/README.md)
+- [ ] [257 · Сжатие и выбор глобальной памяти](l257-60-compress-and-select-memory/README.md)
+- [ ] [258 · CSA2 и источники кэша](l258-60-share-cache-across-layers/README.md)
+- [ ] [259 · Остаточные потоки mHC](l259-60-mix-residual-streams/README.md)
+- [ ] [260 · Условная память Engram](l260-60-recall-ngram-memory/README.md)
+- [ ] [261 · Выбор экспертов в DeepSeek](l261-60-route-token-to-experts/README.md)
+- [ ] [262 · Как изображение попадает в текстовую модель](l262-60-merge-image-patches/README.md)
+- [ ] [263 · Проверка черновика и DSpark](l263-60-verify-draft-tokens/README.md)
+- [ ] [264 · Путь токена через 40 слоёв](l264-60-trace-deepseek-v41-flash/README.md)

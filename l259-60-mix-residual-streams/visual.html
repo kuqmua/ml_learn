@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Остаточные потоки mHC · ML на Rust</title>
+<link rel="stylesheet" href="../docs/visuals/style.css"><script defer src="../docs/visuals/ui.js"></script>
+<body><main>
+<header><a href="../docs/visuals/index.html#part22">← Все уроки</a><span>Урок по порядку · 259 из 264</span></header>
+<progress max="264" value="259"></progress>
+<small>Урок 259 / DeepSeek-V4.1-Flash-1214</small>
+<h1>Остаточные потоки mHC</h1>
+<div class="example">
+<div class="tools" hidden>
+<button class="back">← Назад</button><button class="step">Дальше →</button>
+<button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
+</div>
+<div class="walk"><div class="stages"><section class="stage"><small>Вход</small><h2>Два потока</h2><div class="matrix"><div class="row"><span class="cell" style="background:rgba(34,138,130,0.122)">2</span><span class="cell" style="background:rgba(34,138,130,0.275)">6</span></div></div></section><section class="stage"><small>Преобразование</small><h2>Матрица смешивания</h2><div class="matrix"><div class="row"><span class="cell" style="background:rgba(34,138,130,0.275)">0.75</span><span class="cell" style="background:rgba(34,138,130,0.122)">0.25</span></div><div class="row"><span class="cell" style="background:rgba(34,138,130,0.122)">0.25</span><span class="cell" style="background:rgba(34,138,130,0.275)">0.75</span></div></div></section><section class="stage"><small>Результат</small><h2>Добавляем поправку</h2><div class="matrix"><div class="row"><span class="cell">3 + 2</span><span class="cell">5 + 1</span></div><div class="row"><span class="focus">5</span><span class="focus">6</span></div></div></section></div>
+<ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>У одной позиции теперь два потока со значениями 2 и 6. Сначала смешаем их, потом добавим результат подслоя.</p></li><li data-stage="0"><small>2 · Расчёт</small><p>Первая строка матрицы берёт 75% первого и 25% второго. 0.75 × 2 + 0.25 × 6 = 3.</p><div class="matrix"><div class="row"><span class="cell">0.75 × 2</span><span class="cell">0.25 × 6</span></div><div class="row"><span class="cell" style="background:rgba(34,138,130,0.275)">1.5</span><span class="cell" style="background:rgba(34,138,130,0.275)">1.5</span></div></div></li><li data-stage="0"><small>3 · Расчёт</small><p>Вторая меняет доли местами. 0.25 × 2 + 0.75 × 6 = 5.</p></li><li data-stage="0"><small>4 · Расчёт</small><p>Подслой вернул 2. Коэффициенты записи 1 и 0.5 превращают это число в прибавки 2 и 1.</p></li><li data-stage="1"><small>5 · Проверь себя</small><p>Какие значения уйдут дальше?</p></li><li data-stage="2"><small>6 · Объяснение</small><p>[3 + 2, 5 + 1] = [5, 6]. Один и тот же результат подслоя по-разному изменил потоки.</p></li></ol></div>
+<aside>Сначала перераспределили старые значения, затем добавили один выход подслоя с разными коэффициентами.</aside>
+</div>
+
+<div class="history"><p><strong>Знакомые идеи</strong> · <a href="../l175-32-calc-output-by-adding-original-input-to-transformed-output/visual.html">175 · Остаточная связь</a></p><details class="review"><summary>Повторить предыдущие уроки (1)</summary><p>Раскрой нужный шаг. В каждом примере свои входные данные.</p><details class="source" name="review"><summary>175 · Остаточная связь</summary><div class="example">
+<div class="tools" hidden>
+<button class="back">← Назад</button><button class="step">Дальше →</button>
+<button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
+</div>
+<div class="walk"><div class="stages"><section class="stage"><small>Вход</small><h2>Вход</h2><div class="matrix"><div class="row"><span class="cell" style="background:rgba(34,138,130,0.160)">1</span><span class="cell" style="background:rgba(34,138,130,0.275)">2</span></div></div></section><section class="stage"><small>Преобразование</small><h2>Поправка</h2><div class="matrix"><div class="row"><span class="cell">+0.2</span><span class="cell">−0.5</span></div></div></section><section class="stage"><small>Результат</small><h2>Сумма</h2><div class="matrix"><div class="row"><span class="cell" style="background:rgba(34,138,130,0.229)">1.2</span><span class="cell" style="background:rgba(34,138,130,0.275)">1.5</span></div></div></section></div>
+<ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>Слой предлагает поправку к исходному вектору. Сохраним прямой путь от входа к выходу.</p></li><li data-stage="0"><small>2 · Расчёт</small><p>Первый признак получает +0.2, поэтому 1 превращается в 1.2.</p><div class="matrix"><div class="row"><span class="cell" style="background:rgba(34,138,130,0.237)">1</span><span class="cell">+</span><span class="cell" style="background:rgba(34,138,130,0.083)">0.2</span><span class="cell">=</span><span class="focus">1.2</span></div></div></li><li data-stage="0"><small>3 · Расчёт</small><p>Второй получает −0.5, поэтому уменьшается.</p></li><li data-stage="1"><small>4 · Проверь себя</small><p>Что останется, если слой предложит нулевую поправку?</p></li><li data-stage="2"><small>5 · Объяснение</small><p>Сейчас ответ [1.2, 1.5]. При нулевой поправке прошёл бы весь исходный вектор [1, 2].</p></li></ol></div>
+<aside>Нулевая поправка сохранила бы исходный вектор.</aside>
+</div><a href="../l175-32-calc-output-by-adding-original-input-to-transformed-output/visual.html">Перейти к уроку 175 →</a></details></details></div>
+<footer><code>python3 scripts/lesson.py 259</code><a href="src/main.rs">Пример на Rust</a><a href="src/lib.rs">Формула на Rust</a><a href="README.md">Разбор</a></footer>
+<nav><a href="../l258-60-share-cache-across-layers/visual.html">← Назад · 258</a><a href="../l260-60-recall-ngram-memory/visual.html">Далее → · 260</a></nav></main></body></html>

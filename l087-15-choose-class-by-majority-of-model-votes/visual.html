@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Голосование · ML на Rust</title>
+<link rel="stylesheet" href="../docs/visuals/style.css"><script defer src="../docs/visuals/ui.js"></script>
+<body><main>
+<header><a href="../docs/visuals/index.html#part8">← Все уроки</a><span>Урок по порядку · 87 из 264</span></header>
+<progress max="264" value="87"></progress>
+<small>Урок 087 / Деревья и ансамбли</small>
+<h1>Голосование</h1>
+<div class="example">
+<div class="tools" hidden>
+<button class="back">← Назад</button><button class="step">Дальше →</button>
+<button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
+</div>
+<div class="walk"><div class="stages"><section class="stage"><small>Вход</small><h2>Ответы трёх моделей</h2><div class="matrix"><div class="row"><span class="cell">+</span><span class="cell">+</span><span class="cell">−</span></div></div></section><section class="stage"><small>Преобразование</small><h2>Подсчёт</h2><div class="matrix"><div class="row"><span class="cell">плюс</span><span class="cell" style="background:rgba(34,138,130,0.275)">2</span></div><div class="row"><span class="cell">минус</span><span class="cell" style="background:rgba(34,138,130,0.160)">1</span></div></div></section><section class="stage"><small>Результат</small><h2>Большинство</h2><div class="matrix"><div class="row"><span class="focus">плюс</span></div></div></section></div>
+<ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>Три модели независимо выдали по одному голосу.</p></li><li data-stage="0"><small>2 · Расчёт</small><p>Две выбрали плюс. У каждой вес один.</p><div class="matrix"><div class="row"><span class="cell">+</span><span class="cell">+</span></div><div class="row"><span class="cell">голосов</span><span class="focus">2</span></div></div></li><li data-stage="0"><small>3 · Расчёт</small><p>Третья выбрала минус. Получается счёт 2 против 1.</p></li><li data-stage="1"><small>4 · Проверь себя</small><p>Какой класс набрал больше половины голосов?</p></li><li data-stage="2"><small>5 · Объяснение</small><p>Плюс. Одного несогласного голоса недостаточно для смены решения.</p></li></ol></div>
+<aside>Каждая модель получает один голос.</aside>
+</div>
+
+
+<footer><code>python3 scripts/lesson.py 87</code><a href="src/main.rs">Пример на Rust</a></footer>
+<nav><a href="../l086-15-train-several-models-on-different-resampled-data/visual.html">← Назад · 086</a><a href="../l088-15-measure-average-prediction-offset-and-prediction-spread/visual.html">Далее → · 088</a></nav></main></body></html>

@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Калибровка · ML на Rust</title>
+<link rel="stylesheet" href="../docs/visuals/style.css"><script defer src="../docs/visuals/ui.js"></script>
+<body><main>
+<header><a href="../docs/visuals/index.html#part18">← Все уроки</a><span>Урок по порядку · 196 из 264</span></header>
+<progress max="264" value="196"></progress>
+<small>Урок 222 / Оценка, сохранение и запуск модели</small>
+<h1>Калибровка</h1>
+<div class="example">
+<div class="tools" hidden>
+<button class="back">← Назад</button><button class="step">Дальше →</button>
+<button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
+</div>
+<div class="walk"><div class="stages"><section class="stage"><small>Вход</small><h2>Пять исходов</h2><div class="matrix"><div class="row"><span class="cell" style="background:rgba(34,138,130,0.275)">1</span><span class="cell" style="background:rgba(34,138,130,0.275)">1</span><span class="cell" style="background:rgba(34,138,130,0.275)">1</span><span class="cell" style="background:rgba(34,138,130,0.045)">0</span><span class="cell" style="background:rgba(34,138,130,0.275)">1</span></div></div></section><section class="stage"><small>Преобразование</small><h2>Доля единиц</h2><div class="matrix"><div class="row"><span class="cell">4 ÷ 5</span><span class="cell" style="background:rgba(34,138,130,0.275)">0.8</span></div></div></section><section class="stage"><small>Результат</small><h2>Сравнение с прогнозом</h2><div class="matrix"><div class="row"><span class="cell">если p = 0.8</span><span class="cell">разрыв 0</span></div></div></section></div>
+<ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>Берём пять случаев, которым модель дала одинаковую вероятность 0.8.</p></li><li data-stage="0"><small>2 · Расчёт</small><p>Считаем фактические единицы. Их четыре из пяти.</p><div class="matrix"><div class="row"><span class="focus">1</span><span class="focus">1</span><span class="focus">1</span><span class="cell" style="background:rgba(34,138,130,0.045)">0</span><span class="focus">1</span></div></div></li><li data-stage="0"><small>3 · Расчёт</small><p>Переводим количество в долю 4 ÷ 5 = 0.8.</p></li><li data-stage="1"><small>4 · Проверь себя</small><p>Велик ли разрыв с обещанной вероятностью?</p></li><li data-stage="2"><small>5 · Объяснение</small><p>Разрыв 0.8 − 0.8 = 0 в этой группе. Пяти наблюдений мало для вывода обо всех прогнозах.</p></li></ol></div>
+<aside>Пять примеров дают очень неточную оценку калибровки.</aside>
+</div>
+
+
+<footer><code>python3 scripts/lesson.py 222</code><a href="src/main.rs">Пример на Rust</a></footer>
+<nav><a href="../l221-42-compare-feature-means-to-detect-changed-data/visual.html">← Назад · 221</a><a href="../l223-42-compare-prediction-errors-across-data-subgroups/visual.html">Далее → · 223</a></nav></main></body></html>

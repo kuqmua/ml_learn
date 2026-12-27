@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Сигнал по порогу · ML на Rust</title>
+<link rel="stylesheet" href="../docs/visuals/style.css"><script defer src="../docs/visuals/ui.js"></script>
+<body><main>
+<header><a href="../docs/visuals/index.html#part18">← Все уроки</a><span>Урок по порядку · 213 из 264</span></header>
+<progress max="264" value="213"></progress>
+<small>Урок 239 / Оценка, сохранение и запуск модели</small>
+<h1>Сигнал по порогу</h1>
+<div class="example">
+<div class="tools" hidden>
+<button class="back">← Назад</button><button class="step">Дальше →</button>
+<button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
+</div>
+<div class="walk"><div class="stages"><section class="stage"><small>Вход</small><h2>Сдвиг</h2><div class="matrix"><div class="row"><span class="cell" style="background:rgba(34,138,130,0.122)">0.1</span><span class="cell" style="background:rgba(34,138,130,0.275)">0.3</span></div></div></section><section class="stage"><small>Преобразование</small><h2>Порог 0.2</h2><div class="matrix"><div class="row"><span class="cell">ниже</span><span class="cell">выше</span></div></div></section><section class="stage"><small>Результат</small><h2>Решение</h2><div class="matrix"><div class="row"><span class="cell">тихо</span><span class="focus">сигнал</span></div></div></section></div>
+<ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>Сравним величину сдвига с заранее выбранной границей 0.2.</p></li><li data-stage="0"><small>2 · Расчёт</small><p>У первого окна 0.1 − 0.2 = −0.1. Превышения нет.</p><div class="matrix"><div class="row"><span class="cell" style="background:rgba(34,138,130,0.160)">0.1</span><span class="cell">−</span><span class="cell" style="background:rgba(34,138,130,0.275)">0.2</span><span class="cell">=</span><span class="focus">−0.1</span></div></div></li><li data-stage="0"><small>3 · Расчёт</small><p>У второго окна 0.3 − 0.2 = 0.1.</p></li><li data-stage="1"><small>4 · Проверь себя</small><p>Для какого окна выдаём предупреждение?</p></li><li data-stage="2"><small>5 · Объяснение</small><p>Для второго. Показываем наблюдаемый сдвиг 0.3 и порог 0.2, чтобы было понятно основание.</p></li></ol></div>
+<aside>Укажи вместе с предупреждением измерение и границу.</aside>
+</div>
+
+<div class="history"><p><strong>Знакомые идеи</strong> · <a href="../l221-42-compare-feature-means-to-detect-changed-data/visual.html">221 · Сдвиг среднего</a></p><details><summary>Как связаны шаги</summary><pre>030
+  └─→ 221  Сдвиг среднего
+221
+  └─→ 239  Сигнал по порогу</pre></details><details class="review"><summary>Повторить предыдущие уроки (2)</summary><p>Раскрой нужный шаг. В каждом примере свои входные данные.</p><details class="source" name="review"><summary>030 · Среднее</summary><div class="example">
+<div class="tools" hidden>
+<button class="back">← Назад</button><button class="step">Дальше →</button>
+<button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
+</div>
+<div class="walk"><div class="stages"><section class="stage"><small>Вход</small><h2>Измерения</h2><div class="matrix"><div class="row"><span class="cell" style="background:rgba(34,138,130,0.122)">2</span><span class="cell" style="background:rgba(34,138,130,0.198)">4</span><span class="cell" style="background:rgba(34,138,130,0.275)">6</span></div></div></section><section class="stage"><small>Преобразование</small><h2>Сумма и количество</h2><div class="matrix"><div class="row"><span class="cell" style="background:rgba(34,138,130,0.275)">12</span><span class="cell">÷</span><span class="cell" style="background:rgba(34,138,130,0.103)">3</span></div></div></section><section class="stage"><small>Результат</small><h2>Равная доля</h2><div class="matrix"><div class="row"><span class="cell" style="background:rgba(34,138,130,0.275)">4</span><span class="cell" style="background:rgba(34,138,130,0.275)">4</span><span class="cell" style="background:rgba(34,138,130,0.275)">4</span></div></div></section></div>
+<ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>Представь три стопки с 2, 4 и 6 жетонами.</p></li><li data-stage="0"><small>2 · Расчёт</small><p>Собираем 2 + 4 + 6 = 12 жетонов.</p><div class="matrix"><div class="row"><span class="cell" style="background:rgba(34,138,130,0.083)">2</span><span class="cell">+</span><span class="cell" style="background:rgba(34,138,130,0.122)">4</span><span class="cell">+</span><span class="cell" style="background:rgba(34,138,130,0.160)">6</span></div><div class="row"><span class="cell">сумма</span><span class="cell" style="background:rgba(34,138,130,0.275)">12</span></div></div></li><li data-stage="0"><small>3 · Расчёт</small><p>Делим поровну между тремя стопками.</p></li><li data-stage="1"><small>4 · Проверь себя</small><p>Как сохранить общую сумму?</p></li><li data-stage="2"><small>5 · Объяснение</small><p>Кладём по 4. Проверка даёт 4 × 3 = 12.</p></li></ol></div>
+<aside>Общая сумма сохранилась.</aside>
+</div><a href="../l030-06-calc-mean-by-summing-values-and-dividing-by-count/visual.html">Перейти к уроку 030 →</a></details><details class="source" name="review"><summary>221 · Сдвиг среднего</summary><p>030 → 221</p><div class="example">
+<div class="tools" hidden>
+<button class="back">← Назад</button><button class="step">Дальше →</button>
+<button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
+</div>
+<div class="walk"><div class="stages"><section class="stage"><small>Вход</small><h2>Эталон и новые данные</h2><div class="matrix"><div class="row"><span class="cell" style="background:rgba(34,138,130,0.103)">1</span><span class="cell" style="background:rgba(34,138,130,0.160)">2</span><span class="cell" style="background:rgba(34,138,130,0.218)">3</span></div><div class="row"><span class="cell" style="background:rgba(34,138,130,0.160)">2</span><span class="cell" style="background:rgba(34,138,130,0.218)">3</span><span class="cell" style="background:rgba(34,138,130,0.275)">4</span></div></div></section><section class="stage"><small>Преобразование</small><h2>Средние</h2><div class="matrix"><div class="row"><span class="cell" style="background:rgba(34,138,130,0.198)">2</span><span class="cell" style="background:rgba(34,138,130,0.275)">3</span></div></div></section><section class="stage"><small>Результат</small><h2>Разность</h2><div class="matrix"><div class="row"><span class="cell">3 − 2</span><span class="cell">=</span><span class="focus">1</span></div></div></section></div>
+<ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>Сравним один признак до и после запуска модели.</p></li><li data-stage="0"><small>2 · Расчёт</small><p>В эталоне (1 + 2 + 3) ÷ 3 = 2.</p><div class="matrix"><div class="row"><span class="cell">1 + 2 + 3</span><span class="cell" style="background:rgba(34,138,130,0.275)">6</span></div><div class="row"><span class="cell">6 ÷ 3</span><span class="focus">2</span></div></div></li><li data-stage="0"><small>3 · Расчёт</small><p>В новом потоке (2 + 3 + 4) ÷ 3 = 3.</p></li><li data-stage="1"><small>4 · Проверь себя</small><p>В какую сторону сместился центр?</p></li><li data-stage="2"><small>5 · Объяснение</small><p>Новое среднее выше на 3 − 2 = 1. Сам по себе сдвиг ещё не измеряет качество ответов.</p></li></ol></div>
+<aside>Равенство средних само по себе не доказывает совпадение распределений.</aside>
+</div><a href="../l221-42-compare-feature-means-to-detect-changed-data/visual.html">Перейти к уроку 221 →</a></details></details></div>
+<footer><code>python3 scripts/lesson.py 239</code><a href="src/main.rs">Пример на Rust</a></footer>
+<nav><a href="../l238-45-measure-time-from-prediction-request-to-response/visual.html">← Назад · 238</a><a href="../l240-45-practice-monitoring-data-changes-errors-response-time-and-alerts/visual.html">Далее → · 240</a></nav></main></body></html>

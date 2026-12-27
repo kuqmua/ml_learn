@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Два уравнения · ML на Rust</title>
+<link rel="stylesheet" href="../docs/visuals/style.css"><script defer src="../docs/visuals/ui.js"></script>
+<body><main>
+<header><a href="../docs/visuals/index.html#part1">← Все уроки</a><span>Урок по порядку · 12 из 264</span></header>
+<progress max="264" value="12"></progress>
+<small>Урок 012 / Векторы и матрицы</small>
+<h1>Два уравнения</h1>
+<div class="example">
+<div class="tools" hidden>
+<button class="back">← Назад</button><button class="step">Дальше →</button>
+<button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
+</div>
+<div class="walk"><div class="stages"><section class="stage"><small>Вход</small><h2>Система</h2><div class="matrix"><div class="row"><span class="cell">x + y = 3</span></div><div class="row"><span class="cell">x − y = 1</span></div></div></section><section class="stage"><small>Преобразование</small><h2>Сумма убирает y</h2><div class="matrix"><div class="row"><span class="cell">2x = 4</span></div></div></section><section class="stage"><small>Результат</small><h2>Подстановка</h2><div class="matrix"><div class="row"><span class="cell">x</span><span class="cell" style="background:rgba(34,138,130,0.275)">2</span></div><div class="row"><span class="cell">y</span><span class="cell" style="background:rgba(34,138,130,0.160)">1</span></div></div></section></div>
+<ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>Обе строки описывают одну пару чисел. У y разные знаки.</p></li><li data-stage="0"><small>2 · Расчёт</small><p>Сложим левые части. Получим x + x + y − y = 2x.</p><div class="matrix"><div class="row"><span class="cell">x + y</span><span class="cell" style="background:rgba(34,138,130,0.218)">3</span></div><div class="row"><span class="cell">x − y</span><span class="cell" style="background:rgba(34,138,130,0.103)">1</span></div><div class="row"><span class="focus">2x</span><span class="focus">4</span></div></div></li><li data-stage="0"><small>3 · Расчёт</small><p>Сложим правые части. Получим 3 + 1 = 4. Делим обе части на 2.</p></li><li data-stage="1"><small>4 · Проверь себя</small><p>Если x = 2, что надо прибавить до 3?</p></li><li data-stage="2"><small>5 · Объяснение</small><p>y = 1. Проверяем сразу обе связи. 2 + 1 = 3 и 2 − 1 = 1.</p></li></ol></div>
+<aside>Проверь найденную пару в обеих строках. Одной строки недостаточно.</aside>
+</div>
+
+
+<footer><code>python3 scripts/lesson.py 12</code><a href="src/main.rs">Пример на Rust</a></footer>
+<nav><a href="../l011-02-multiply-matrices-by-adding-multiplied-row-and-column-values/visual.html">← Назад · 011</a><a href="../l013-02-practice-matrix-shapes-row-column-swaps-and-equation-solving/visual.html">Далее → · 013</a></nav></main></body></html>

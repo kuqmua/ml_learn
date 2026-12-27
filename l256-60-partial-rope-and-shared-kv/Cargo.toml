@@ -1,0 +1,4 @@
+[package]
+name = "l256-60-partial-rope-and-shared-kv"
+version = "0.1.0"
+edition = "2024"

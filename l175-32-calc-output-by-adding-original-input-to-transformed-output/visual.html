@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Остаточная связь · ML на Rust</title>
+<link rel="stylesheet" href="../docs/visuals/style.css"><script defer src="../docs/visuals/ui.js"></script>
+<body><main>
+<header><a href="../docs/visuals/index.html#part19">← Все уроки</a><span>Урок по порядку · 225 из 264</span></header>
+<progress max="264" value="225"></progress>
+<small>Урок 175 / Внимание, Transformer и зрение</small>
+<h1>Остаточная связь</h1>
+<div class="example">
+<div class="tools" hidden>
+<button class="back">← Назад</button><button class="step">Дальше →</button>
+<button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
+</div>
+<div class="walk"><div class="stages"><section class="stage"><small>Вход</small><h2>Вход</h2><div class="matrix"><div class="row"><span class="cell" style="background:rgba(34,138,130,0.160)">1</span><span class="cell" style="background:rgba(34,138,130,0.275)">2</span></div></div></section><section class="stage"><small>Преобразование</small><h2>Поправка</h2><div class="matrix"><div class="row"><span class="cell">+0.2</span><span class="cell">−0.5</span></div></div></section><section class="stage"><small>Результат</small><h2>Сумма</h2><div class="matrix"><div class="row"><span class="cell" style="background:rgba(34,138,130,0.229)">1.2</span><span class="cell" style="background:rgba(34,138,130,0.275)">1.5</span></div></div></section></div>
+<ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>Слой предлагает поправку к исходному вектору. Сохраним прямой путь от входа к выходу.</p></li><li data-stage="0"><small>2 · Расчёт</small><p>Первый признак получает +0.2, поэтому 1 превращается в 1.2.</p><div class="matrix"><div class="row"><span class="cell" style="background:rgba(34,138,130,0.237)">1</span><span class="cell">+</span><span class="cell" style="background:rgba(34,138,130,0.083)">0.2</span><span class="cell">=</span><span class="focus">1.2</span></div></div></li><li data-stage="0"><small>3 · Расчёт</small><p>Второй получает −0.5, поэтому уменьшается.</p></li><li data-stage="1"><small>4 · Проверь себя</small><p>Что останется, если слой предложит нулевую поправку?</p></li><li data-stage="2"><small>5 · Объяснение</small><p>Сейчас ответ [1.2, 1.5]. При нулевой поправке прошёл бы весь исходный вектор [1, 2].</p></li></ol></div>
+<aside>Нулевая поправка сохранила бы исходный вектор.</aside>
+</div>
+
+
+<footer><code>python3 scripts/lesson.py 175</code><a href="src/main.rs">Пример на Rust</a><a href="../docs/attention.md">Разбор внимания</a></footer>
+<nav><a href="../l174-32-build-each-position-context-from-other-positions-in-sequence/visual.html">← Назад · 174</a><a href="../l176-32-normalize-coords-by-subtracting-mean-and-dividing-by-root-mean-square/visual.html">Далее → · 176</a></nav></main></body></html>

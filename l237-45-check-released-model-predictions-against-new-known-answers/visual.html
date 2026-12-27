@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Новые метки после запуска · ML на Rust</title>
+<link rel="stylesheet" href="../docs/visuals/style.css"><script defer src="../docs/visuals/ui.js"></script>
+<body><main>
+<header><a href="../docs/visuals/index.html#part18">← Все уроки</a><span>Урок по порядку · 211 из 264</span></header>
+<progress max="264" value="211"></progress>
+<small>Урок 237 / Оценка, сохранение и запуск модели</small>
+<h1>Новые метки после запуска</h1>
+<div class="example">
+<div class="tools" hidden>
+<button class="back">← Назад</button><button class="step">Дальше →</button>
+<button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
+</div>
+<div class="walk"><div class="stages"><section class="stage"><small>Вход</small><h2>Прогнозы</h2><div class="matrix"><div class="row"><span class="cell" style="background:rgba(34,138,130,0.275)">1</span><span class="cell" style="background:rgba(34,138,130,0.275)">1</span><span class="cell" style="background:rgba(34,138,130,0.275)">1</span></div></div></section><section class="stage"><small>Преобразование</small><h2>Ответы</h2><div class="matrix"><div class="row"><span class="cell" style="background:rgba(34,138,130,0.275)">1</span><span class="cell" style="background:rgba(34,138,130,0.045)">0</span><span class="cell" style="background:rgba(34,138,130,0.275)">1</span></div></div></section><section class="stage"><small>Результат</small><h2>Сравнение</h2><div class="matrix"><div class="row"><span class="cell">✓</span><span class="cell">×</span><span class="cell">✓</span></div><div class="row"><span class="cell">верных</span><span class="cell">2 из 3</span></div></div></section></div>
+<ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>При запуске известны три прогноза. Правильные метки приходят позже.</p></li><li data-stage="0"><small>2 · Расчёт</small><p>Соединяем каждый прогноз с ответом на тот же запрос.</p><div class="matrix"><div class="row"><span class="cell">прогноз</span><span class="cell" style="background:rgba(34,138,130,0.275)">1</span><span class="cell" style="background:rgba(34,138,130,0.275)">1</span><span class="cell" style="background:rgba(34,138,130,0.275)">1</span></div><div class="row"><span class="cell">метка</span><span class="cell" style="background:rgba(34,138,130,0.275)">1</span><span class="focus">0</span><span class="cell" style="background:rgba(34,138,130,0.275)">1</span></div></div></li><li data-stage="0"><small>3 · Расчёт</small><p>В первой и третьей паре 1 совпадает с 1. Во второй реальная метка 0.</p></li><li data-stage="1"><small>4 · Проверь себя</small><p>Какую долю верных ответов теперь можно посчитать?</p></li><li data-stage="2"><small>5 · Объяснение</small><p>Два из трёх, около 66.7%. До появления меток одни прогнозы этого не показывали.</p></li></ol></div>
+<aside>До получения меток это качество измерить нельзя.</aside>
+</div>
+
+
+<footer><code>python3 scripts/lesson.py 237</code><a href="src/main.rs">Пример на Rust</a></footer>
+<nav><a href="../l236-45-detect-feature-distribution-changes-by-comparing-interval-counts/visual.html">← Назад · 236</a><a href="../l238-45-measure-time-from-prediction-request-to-response/visual.html">Далее → · 238</a></nav></main></body></html>

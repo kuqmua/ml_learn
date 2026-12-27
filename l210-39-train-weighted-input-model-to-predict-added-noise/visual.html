@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Прогноз шума · ML на Rust</title>
+<link rel="stylesheet" href="../docs/visuals/style.css"><script defer src="../docs/visuals/ui.js"></script>
+<body><main>
+<header><a href="../docs/visuals/index.html#part17">← Все уроки</a><span>Урок по порядку · 186 из 264</span></header>
+<progress max="264" value="186"></progress>
+<small>Урок 210 / Диффузия и обучение с подкреплением</small>
+<h1>Прогноз шума</h1>
+<div class="example">
+<div class="tools" hidden>
+<button class="back">← Назад</button><button class="step">Дальше →</button>
+<button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
+</div>
+<div class="walk"><div class="stages"><section class="stage"><small>Вход</small><h2>Зашумлённое число</h2><div class="matrix"><div class="row"><span class="cell">−0.7</span></div></div></section><section class="stage"><small>Преобразование</small><h2>Обученный коэффициент</h2><div class="matrix"><div class="row"><span class="cell">−0.7</span><span class="cell">×</span><span class="cell" style="background:rgba(34,138,130,0.275)">0.6</span></div></div></section><section class="stage"><small>Результат</small><h2>Оценка шума</h2><div class="matrix"><div class="row"><span class="focus">−0.42</span></div></div></section></div>
+<ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>Из зашумлённого наблюдения хотим оценить добавленный шум.</p></li><li data-stage="0"><small>2 · Расчёт</small><p>В учебной модели один обученный коэффициент 0.6.</p><div class="matrix"><div class="row"><span class="cell">вход</span><span class="cell">коэффициент</span></div><div class="row"><span class="cell">−0.7</span><span class="cell" style="background:rgba(34,138,130,0.275)">0.6</span></div></div></li><li data-stage="0"><small>3 · Расчёт</small><p>Умножаем модуль 0.7 на 0.6 и возвращаем знак входа.</p></li><li data-stage="1"><small>4 · Проверь себя</small><p>Полученное число уже является чистым сигналом?</p></li><li data-stage="2"><small>5 · Объяснение</small><p>Нет. −0.42 — прогноз шума. Его ещё надо учесть при восстановлении сигнала.</p></li></ol></div>
+<aside>Чистый сигнал не передаётся модели вместе со входом.</aside>
+</div>
+
+<div class="history"><p><strong>Код из уроков</strong> · <a href="../l209-39-calc-noisy-signal-by-mixing-signal-and-noise-using-square-roots-of-variance-shares/visual.html">209 · Подмешивание шума</a></p><details class="review"><summary>Повторить предыдущие уроки (1)</summary><p>Раскрой нужный шаг. В каждом примере свои входные данные.</p><details class="source" name="review"><summary>209 · Подмешивание шума</summary><div class="example">
+<div class="tools" hidden>
+<button class="back">← Назад</button><button class="step">Дальше →</button>
+<button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
+</div>
+<div class="walk"><div class="stages"><section class="stage"><small>Вход</small><h2>Сигнал и шум</h2><div class="matrix"><div class="row"><span class="cell" style="background:rgba(34,138,130,0.275)">2</span><span class="cell">−1</span></div></div></section><section class="stage"><small>Преобразование</small><h2>Доля сигнала</h2><div class="matrix"><div class="row"><span class="cell" style="background:rgba(34,138,130,0.275)">1</span><span class="cell" style="background:rgba(34,138,130,0.218)">0.75</span><span class="cell" style="background:rgba(34,138,130,0.103)">0.25</span><span class="cell" style="background:rgba(34,138,130,0.045)">0</span></div></div></section><section class="stage"><small>Результат</small><h2>Смесь</h2><div class="matrix"><div class="row"><span class="cell" style="background:rgba(34,138,130,0.275)">2</span><span class="cell" style="background:rgba(34,138,130,0.187)">1.232</span><span class="cell" style="background:rgba(34,138,130,0.060)">0.134</span><span class="cell">−1</span></div></div></section></div>
+<ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>Смешиваем чистый сигнал 2 с фиксированным шумом −1. Управляем долей дисперсии сигнала α.</p></li><li data-stage="0"><small>2 · Расчёт</small><p>Амплитуды умножаем на √α и √(1 − α). При α = 1 остаётся только 2.</p><div class="matrix"><div class="row"><span class="cell">α</span><span class="cell">√α</span><span class="cell">√(1 − α)</span></div><div class="row"><span class="cell" style="background:rgba(34,138,130,0.275)">1</span><span class="cell" style="background:rgba(34,138,130,0.275)">1</span><span class="cell" style="background:rgba(34,138,130,0.045)">0</span></div></div></li><li data-stage="0"><small>3 · Расчёт</small><p>При 0.75 получаем 2 × 0.866 − 0.5 ≈ 1.232.</p></li><li data-stage="0"><small>4 · Расчёт</small><p>При 0.25 получаем 2 × 0.5 − 0.866 ≈ 0.134.</p></li><li data-stage="1"><small>5 · Проверь себя</small><p>Что останется при α = 0?</p></li><li data-stage="2"><small>6 · Объяснение</small><p>Коэффициент сигнала станет нулём, коэффициент шума единицей. Получим исходный шум −1.</p></li></ol></div>
+<aside>Амплитуды масштабируются корнями из долей дисперсии.</aside>
+</div><a href="../l209-39-calc-noisy-signal-by-mixing-signal-and-noise-using-square-roots-of-variance-shares/visual.html">Перейти к уроку 209 →</a></details></details></div>
+<footer><code>python3 scripts/lesson.py 210</code><a href="src/main.rs">Пример на Rust</a></footer>
+<nav><a href="../l209-39-calc-noisy-signal-by-mixing-signal-and-noise-using-square-roots-of-variance-shares/visual.html">← Назад · 209</a><a href="../l211-39-recover-clean-signal-by-subtracting-scaled-noise-then-dividing-by-signal-scale/visual.html">Далее → · 211</a></nav></main></body></html>

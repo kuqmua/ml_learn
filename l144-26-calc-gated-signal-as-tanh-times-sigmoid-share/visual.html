@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Управляемый сигнал · ML на Rust</title>
+<link rel="stylesheet" href="../docs/visuals/style.css"><script defer src="../docs/visuals/ui.js"></script>
+<body><main>
+<header><a href="../docs/visuals/index.html#part13">← Все уроки</a><span>Урок по порядку · 149 из 264</span></header>
+<progress max="264" value="149"></progress>
+<small>Урок 144 / Память последовательности и сигналы</small>
+<h1>Управляемый сигнал</h1>
+<div class="example">
+<div class="tools" hidden>
+<button class="back">← Назад</button><button class="step">Дальше →</button>
+<button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
+</div>
+<div class="walk"><div class="stages"><section class="stage"><small>Вход</small><h2>Два входа</h2><div class="matrix"><div class="row"><span class="cell" style="background:rgba(34,138,130,0.275)">1.5</span><span class="cell">−5</span></div></div></section><section class="stage"><small>Преобразование</small><h2>Две ветви</h2><div class="matrix"><div class="row"><span class="cell">tanh</span><span class="cell" style="background:rgba(34,138,130,0.275)">0.905</span></div><div class="row"><span class="cell">σ</span><span class="cell" style="background:rgba(34,138,130,0.047)">0.0067</span></div></div></section><section class="stage"><small>Результат</small><h2>Произведение</h2><div class="matrix"><div class="row"><span class="focus">≈0.00606</span></div></div></section></div>
+<ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>Одна ветвь формирует сигнал, другая решает, какую его часть пропустить.</p></li><li data-stage="0"><small>2 · Расчёт</small><p>tanh(1.5) ≈ 0.905 ограничивает величину сигнала.</p><div class="matrix"><div class="row"><span class="cell" style="background:rgba(34,138,130,0.275)">1.5</span><span class="cell">→</span><span class="cell">tanh</span><span class="cell">→</span><span class="focus">0.905</span></div></div></li><li data-stage="0"><small>3 · Расчёт</small><p>Сигмоида от −5 даёт долю около 0.0067.</p></li><li data-stage="1"><small>4 · Проверь себя</small><p>Сколько останется после умножения?</p></li><li data-stage="2"><small>5 · Объяснение</small><p>Примерно 0.00606. Даже сильный сигнал ослаблен почти закрытым вентилем.</p></li></ol></div>
+<aside>Почти закрытый вентиль подавляет сильный сигнал.</aside>
+</div>
+
+
+<footer><code>python3 scripts/lesson.py 144</code><a href="src/main.rs">Пример на Rust</a></footer>
+<nav><a href="../l143-26-expand-filter-history-by-increasing-gaps-between-used-past-values/visual.html">← Назад · 143</a><a href="../l145-26-calc-input-plus-transform-and-separate-transform-output/visual.html">Далее → · 145</a></nav></main></body></html>

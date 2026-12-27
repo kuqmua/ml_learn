@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ReLU · ML на Rust</title>
+<link rel="stylesheet" href="../docs/visuals/style.css"><script defer src="../docs/visuals/ui.js"></script>
+<body><main>
+<header><a href="../docs/visuals/index.html#part10">← Все уроки</a><span>Урок по порядку · 116 из 264</span></header>
+<progress max="264" value="116"></progress>
+<small>Урок 116 / Граф вычислений и нейросети</small>
+<h1>ReLU</h1>
+<div class="example">
+<div class="tools" hidden>
+<button class="back">← Назад</button><button class="step">Дальше →</button>
+<button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
+</div>
+<div class="walk"><div class="stages"><section class="stage"><small>Вход</small><h2>До активации</h2><div class="matrix"><div class="row"><span class="cell" style="background:rgba(214,97,51,0.275)">-2</span><span class="cell" style="background:rgba(34,138,130,0.045)">0</span><span class="cell" style="background:rgba(34,138,130,0.275)">2</span></div></div></section><section class="stage"><small>Преобразование</small><h2>Сравнение с нулём</h2><div class="matrix"><div class="row"><span class="cell">ниже</span><span class="cell">равно</span><span class="cell">выше</span></div></div></section><section class="stage"><small>Результат</small><h2>После активации</h2><div class="matrix"><div class="row"><span class="cell" style="background:rgba(34,138,130,0.045)">0</span><span class="cell" style="background:rgba(34,138,130,0.045)">0</span><span class="focus">2</span></div></div></section></div>
+<ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>ReLU выбирает большее из входа и нуля для каждой координаты.</p></li><li data-stage="0"><small>2 · Расчёт</small><p>Для −2 больше ноль. При равенстве остаётся ноль.</p><div class="matrix"><div class="row"><span class="cell">−2</span><span class="cell" style="background:rgba(34,138,130,0.045)">0</span><span class="cell" style="background:rgba(34,138,130,0.275)">2</span></div><div class="row"><span class="focus">0</span><span class="focus">0</span><span class="cell">?</span></div></div></li><li data-stage="0"><small>3 · Расчёт</small><p>Для 2 больше само число 2.</p></li><li data-stage="1"><small>4 · Проверь себя</small><p>Какие значения сохранились без изменения?</p></li><li data-stage="2"><small>5 · Объяснение</small><p>0 и 2. Отрицательная координата стала нулевой, длина вектора сохранилась.</p></li></ol></div>
+<aside>Положительная часть сохраняет значение.</aside>
+</div>
+
+
+<footer><code>python3 scripts/lesson.py 116</code><a href="src/main.rs">Пример на Rust</a></footer>
+<nav><a href="../l115-21-identify-adjustable-input-and-constant-weights-in-network/visual.html">← Назад · 115</a><a href="../l117-21-break-neuron-symmetry-by-choosing-different-starting-weights/visual.html">Далее → · 117</a></nav></main></body></html>

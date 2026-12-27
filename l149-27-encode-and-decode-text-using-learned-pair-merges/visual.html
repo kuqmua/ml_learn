@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Обратимый BPE · ML на Rust</title>
+<link rel="stylesheet" href="../docs/visuals/style.css"><script defer src="../docs/visuals/ui.js"></script>
+<body><main>
+<header><a href="../docs/visuals/index.html#part14">← Все уроки</a><span>Урок по порядку · 157 из 264</span></header>
+<progress max="264" value="157"></progress>
+<small>Урок 149 / Токены, словари и эмбеддинги</small>
+<h1>Обратимый BPE</h1>
+<div class="example">
+<div class="tools" hidden>
+<button class="back">← Назад</button><button class="step">Дальше →</button>
+<button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
+</div>
+<div class="walk"><div class="stages"><section class="stage"><small>Вход</small><h2>Строка</h2><div class="matrix"><div class="row"><span class="cell">кот</span><span class="cell">🐈</span><span class="cell">спит</span></div></div></section><section class="stage"><small>Преобразование</small><h2>ID токенов</h2><div class="matrix"><div class="row"><span class="cell" style="background:rgba(34,138,130,0.275)">267</span><span class="cell" style="background:rgba(34,138,130,0.073)">32</span></div><div class="row"><span class="focus">240</span><span class="focus">159</span><span class="focus">144</span><span class="focus">136</span></div><div class="row"><span class="cell" style="background:rgba(34,138,130,0.274)">266</span></div></div></section><section class="stage"><small>Результат</small><h2>После объединения байтов</h2><div class="matrix"><div class="row"><span class="cell">кот 🐈 спит</span></div></div></section></div>
+<ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>Проверим, что из номеров можно точно собрать «кот 🐈 спит».</p></li><li data-stage="0"><small>2 · Расчёт</small><p>Запись 267 разворачивается в байты слова «кот», 32 означает пробел.</p><div class="matrix"><div class="row"><span class="cell" style="background:rgba(34,138,130,0.275)">267</span><span class="cell" style="background:rgba(34,138,130,0.073)">32</span></div><div class="row"><span class="cell">кот</span><span class="cell">пробел</span></div></div></li><li data-stage="0"><small>3 · Расчёт</small><p>Эмодзи сохранился четырьмя отдельными байтами. Запись 266 добавляет пробел и «спит».</p></li><li data-stage="1"><small>4 · Проверь себя</small><p>Когда переводить байты в текст?</p></li><li data-stage="2"><small>5 · Объяснение</small><p>После объединения. Иначе части эмодзи могут оказаться незавершёнными последовательностями UTF-8.</p></li></ol></div>
+<aside>Четыре выделенных байта декодируются как один символ.</aside>
+</div>
+
+<div class="history"><p><strong>Код из уроков</strong> · <a href="../l148-27-train-text-tokenizer-by-repeatedly-merging-most-frequent-adjacent-pair/visual.html">148 · Обучение BPE</a></p><details class="review"><summary>Повторить предыдущие уроки (1)</summary><p>Раскрой нужный шаг. В каждом примере свои входные данные.</p><details class="source" name="review"><summary>148 · Обучение BPE</summary><div class="example">
+<div class="tools" hidden>
+<button class="back">← Назад</button><button class="step">Дальше →</button>
+<button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
+</div>
+<div class="walk"><div class="stages"><section class="stage"><small>Вход</small><h2>Соседние байты</h2><div class="matrix"><div class="row"><span class="cell">a</span><span class="cell">b</span><span class="cell">a</span><span class="cell">b</span></div></div></section><section class="stage"><small>Преобразование</small><h2>Частая пара</h2><div class="matrix"><div class="row"><span class="focus">ab</span><span class="focus">ab</span></div></div></section><section class="stage"><small>Результат</small><h2>Новая запись словаря</h2><div class="matrix"><div class="row"><span class="cell" style="background:rgba(34,138,130,0.275)">256</span><span class="cell">→</span><span class="cell">ab</span></div><div class="row"><span class="cell">строка</span><span class="cell" style="background:rgba(34,138,130,0.275)">256</span><span class="cell" style="background:rgba(34,138,130,0.275)">256</span></div></div></section></div>
+<ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>BPE начинает с отдельных байтов. Хотим заменить повторяющиеся кусочки одним номером.</p></li><li data-stage="0"><small>2 · Расчёт</small><p>В abab три соседние пары. ab встречается дважды, ba один раз.</p><div class="matrix"><div class="row"><span class="focus">ab</span><span class="cell">ba</span><span class="focus">ab</span></div></div></li><li data-stage="0"><small>3 · Расчёт</small><p>Номера 0…255 уже заняты байтами. Для ab создаём запись 256.</p></li><li data-stage="1"><small>4 · Проверь себя</small><p>Сколько номеров останется после двух замен?</p></li><li data-stage="2"><small>5 · Объяснение</small><p>Два вместо четырёх. Оба равны 256. Раскрывая каждый в ab, вернём abab.</p></li></ol></div>
+<aside>Один шаг объединяет непересекающиеся вхождения выбранной пары.</aside>
+</div><a href="../l148-27-train-text-tokenizer-by-repeatedly-merging-most-frequent-adjacent-pair/visual.html">Перейти к уроку 148 →</a></details></details></div>
+<footer><code>python3 scripts/lesson.py 149</code><a href="src/main.rs">Пример на Rust</a></footer>
+<nav><a href="../l148-27-train-text-tokenizer-by-repeatedly-merging-most-frequent-adjacent-pair/visual.html">← Назад · 148</a><a href="../l150-27-serialize-chat-message-by-adding-start-role-and-end-markers/visual.html">Далее → · 150</a></nav></main></body></html>

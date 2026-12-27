@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Независимые события · ML на Rust</title>
+<link rel="stylesheet" href="../docs/visuals/style.css"><script defer src="../docs/visuals/ui.js"></script>
+<body><main>
+<header><a href="../docs/visuals/index.html#part3">← Все уроки</a><span>Урок по порядку · 26 из 264</span></header>
+<progress max="264" value="26"></progress>
+<small>Урок 026 / Вероятность и статистика</small>
+<h1>Независимые события</h1>
+<div class="example">
+<div class="tools" hidden>
+<button class="back">← Назад</button><button class="step">Дальше →</button>
+<button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
+</div>
+<div class="walk"><div class="stages"><section class="stage"><small>Вход</small><h2>Две монеты</h2><div class="matrix"><div class="row"><span class="cell">ОО</span><span class="cell">ОР</span></div><div class="row"><span class="cell">РО</span><span class="focus">РР</span></div></div></section><section class="stage"><small>Преобразование</small><h2>Произведение вероятностей</h2><div class="matrix"><div class="row"><span class="cell" style="background:rgba(34,138,130,0.275)">0.5</span><span class="cell">×</span><span class="cell" style="background:rgba(34,138,130,0.275)">0.5</span></div></div></section><section class="stage"><small>Результат</small><h2>Доля двух решек</h2><div class="matrix"><div class="row"><span class="cell">1 из 4</span><span class="cell">=</span><span class="focus">0.25</span></div></div></section></div>
+<ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>Бросаем две честные монеты независимо друг от друга.</p></li><li data-stage="0"><small>2 · Расчёт</small><p>Первая даёт орла или решку. Для каждого варианта у второй есть ещё два исхода.</p><div class="matrix"><div class="row"><span class="cell">О</span><span class="cell">Р</span></div><div class="row"><span class="cell">О → ОО</span><span class="cell">О → ОР</span></div><div class="row"><span class="cell">Р → РО</span><span class="cell">Р → РР</span></div></div></li><li data-stage="0"><small>3 · Расчёт</small><p>Всего 2 × 2 = 4 равновероятные пары.</p></li><li data-stage="1"><small>4 · Проверь себя</small><p>Сколько пар содержат две решки?</p></li><li data-stage="2"><small>5 · Объяснение</small><p>Только РР. Её вероятность 1 ÷ 4 = 0.25.</p></li></ol></div>
+<aside>Совместная вероятность совпала с произведением отдельных.</aside>
+</div>
+
+
+<footer><code>python3 scripts/lesson.py 26</code><a href="src/main.rs">Пример на Rust</a></footer>
+<nav><a href="../l025-05-calc-conditional-probability-by-dividing-joint-by-known-event-probability/visual.html">← Назад · 025</a><a href="../l027-05-update-event-probability-using-observation-rates/visual.html">Далее → · 027</a></nav></main></body></html>

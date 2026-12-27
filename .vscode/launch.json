@@ -1,0 +1,19 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "ML Learn — схема текущего урока",
+      "type": "editor-browser",
+      "request": "launch",
+      "url": "http://127.0.0.1:8765/docs/visuals/index.html?lesson=${relativeFile}",
+      "preLaunchTask": "ML Learn — локальный сервер"
+    },
+    {
+      "name": "ML Learn — все уроки",
+      "type": "editor-browser",
+      "request": "launch",
+      "url": "http://127.0.0.1:8765/docs/visuals/index.html",
+      "preLaunchTask": "ML Learn — локальный сервер"
+    }
+  ]
+}

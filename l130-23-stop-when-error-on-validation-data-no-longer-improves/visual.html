@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ранняя остановка · ML на Rust</title>
+<link rel="stylesheet" href="../docs/visuals/style.css"><script defer src="../docs/visuals/ui.js"></script>
+<body><main>
+<header><a href="../docs/visuals/index.html#part11">← Все уроки</a><span>Урок по порядку · 130 из 264</span></header>
+<progress max="264" value="130"></progress>
+<small>Урок 130 / Обучение и численная точность</small>
+<h1>Ранняя остановка</h1>
+<div class="example">
+<div class="tools" hidden>
+<button class="back">← Назад</button><button class="step">Дальше →</button>
+<button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
+</div>
+<div class="walk"><div class="stages"><section class="stage"><small>Вход</small><h2>Ошибка validation</h2><div class="matrix"><div class="row"><span class="cell" style="background:rgba(34,138,130,0.275)">0.9</span><span class="cell" style="background:rgba(34,138,130,0.173)">0.5</span><span class="cell" style="background:rgba(34,138,130,0.198)">0.6</span><span class="cell" style="background:rgba(34,138,130,0.224)">0.7</span></div></div></section><section class="stage"><small>Преобразование</small><h2>Шаги без улучшения</h2><div class="matrix"><div class="row"><span class="cell" style="background:rgba(34,138,130,0.045)">0</span><span class="cell" style="background:rgba(34,138,130,0.045)">0</span><span class="cell" style="background:rgba(34,138,130,0.160)">1</span><span class="focus">2</span></div></div></section><section class="stage"><small>Результат</small><h2>Решение</h2><div class="matrix"><div class="row"><span class="cell">стоп</span><span class="cell" style="background:rgba(34,138,130,0.275)">4</span></div><div class="row"><span class="cell">лучший шаг</span><span class="cell" style="background:rgba(34,138,130,0.160)">2</span></div></div></section></div>
+<ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>Следим за ошибкой на отложенных данных. Допускаем два шага без улучшения.</p></li><li data-stage="0"><small>2 · Расчёт</small><p>На втором шаге 0.5 лучше 0.9. Сохраняем веса и сбрасываем счётчик.</p><div class="matrix"><div class="row"><span class="cell">шаг</span><span class="cell" style="background:rgba(34,138,130,0.160)">1</span><span class="cell" style="background:rgba(34,138,130,0.275)">2</span></div><div class="row"><span class="cell">ошибка</span><span class="cell" style="background:rgba(34,138,130,0.149)">0.9</span><span class="focus">0.5</span></div></div></li><li data-stage="0"><small>3 · Расчёт</small><p>На третьем 0.6 хуже. На четвёртом 0.7 тоже хуже. Счётчик достиг двух.</p></li><li data-stage="1"><small>4 · Проверь себя</small><p>Какие веса использовать после остановки?</p></li><li data-stage="2"><small>5 · Объяснение</small><p>Возвращаем сохранённые веса шага 2, где проверочная ошибка была минимальной.</p></li></ol></div>
+<aside>Момент остановки и лучшая версия весов могут различаться.</aside>
+</div>
+
+
+<footer><code>python3 scripts/lesson.py 130</code><a href="src/main.rs">Пример на Rust</a></footer>
+<nav><a href="../l129-23-prevent-large-updates-by-clamping-error-slopes-to-symmetric-interval/visual.html">← Назад · 129</a><a href="../l131-23-practice-stable-weight-updates-and-stopping-on-validation-error/visual.html">Далее → · 131</a></nav></main></body></html>

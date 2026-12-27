@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Два нейрона · ML на Rust</title>
+<link rel="stylesheet" href="../docs/visuals/style.css"><script defer src="../docs/visuals/ui.js"></script>
+<body><main>
+<header><a href="../docs/visuals/index.html#part10">← Все уроки</a><span>Урок по порядку · 114 из 264</span></header>
+<progress max="264" value="114"></progress>
+<small>Урок 114 / Граф вычислений и нейросети</small>
+<h1>Два нейрона</h1>
+<div class="example">
+<div class="tools" hidden>
+<button class="back">← Назад</button><button class="step">Дальше →</button>
+<button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
+</div>
+<div class="walk"><div class="stages"><section class="stage"><small>Вход</small><h2>Вход</h2><div class="matrix"><div class="row"><span class="cell" style="background:rgba(34,138,130,0.160)">1</span><span class="cell" style="background:rgba(34,138,130,0.275)">2</span></div></div></section><section class="stage"><small>Преобразование</small><h2>Веса и смещения</h2><div class="matrix"><div class="row"><span class="cell" style="background:rgba(34,138,130,0.189)">0.5</span><span class="cell" style="background:rgba(34,138,130,0.103)">0.2</span><span class="cell">+0.1</span></div><div class="row"><span class="cell" style="background:rgba(214,97,51,0.131)">-0.3</span><span class="cell" style="background:rgba(34,138,130,0.275)">0.8</span><span class="cell">−0.2</span></div></div></section><section class="stage"><small>Результат</small><h2>Выходы</h2><div class="matrix"><div class="row"><span class="cell" style="background:rgba(34,138,130,0.254)">1</span></div><div class="row"><span class="cell" style="background:rgba(34,138,130,0.275)">1.1</span></div></div></section></div>
+<ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>Оба нейрона видят [1, 2]. У каждого своя строка весов и одно смещение.</p></li><li data-stage="0"><small>2 · Расчёт</small><p>Первый считает 1 × 0.5 + 2 × 0.2 = 0.9. Прибавляет 0.1.</p><div class="matrix"><div class="row"><span class="cell">1 × 0.5</span><span class="cell">2 × 0.2</span><span class="cell">+0.1</span></div><div class="row"><span class="cell" style="background:rgba(34,138,130,0.275)">0.5</span><span class="cell" style="background:rgba(34,138,130,0.229)">0.4</span><span class="cell" style="background:rgba(34,138,130,0.091)">0.1</span></div></div></li><li data-stage="0"><small>3 · Расчёт</small><p>Второй считает 1 × (−0.3) + 2 × 0.8 = 1.3.</p></li><li data-stage="1"><small>4 · Проверь себя</small><p>Чему равен второй выход со смещением −0.2?</p></li><li data-stage="2"><small>5 · Объяснение</small><p>1.3 − 0.2 = 1.1. Вместе нейроны выдают [1, 1.1].</p></li></ol></div>
+<aside>Каждая строка задаёт свой нейрон.</aside>
+</div>
+
+
+<footer><code>python3 scripts/lesson.py 114</code><a href="src/main.rs">Пример на Rust</a></footer>
+<nav><a href="../l113-20-practice-forward-values-and-backward-rates-of-change/visual.html">← Назад · 113</a><a href="../l115-21-identify-adjustable-input-and-constant-weights-in-network/visual.html">Далее → · 115</a></nav></main></body></html>

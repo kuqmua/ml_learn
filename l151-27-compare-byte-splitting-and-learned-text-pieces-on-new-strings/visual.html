@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Длина после BPE · ML на Rust</title>
+<link rel="stylesheet" href="../docs/visuals/style.css"><script defer src="../docs/visuals/ui.js"></script>
+<body><main>
+<header><a href="../docs/visuals/index.html#part14">← Все уроки</a><span>Урок по порядку · 159 из 264</span></header>
+<progress max="264" value="159"></progress>
+<small>Урок 151 / Токены, словари и эмбеддинги</small>
+<h1>Длина после BPE</h1>
+<div class="example">
+<div class="tools" hidden>
+<button class="back">← Назад</button><button class="step">Дальше →</button>
+<button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
+</div>
+<div class="walk"><div class="stages"><section class="stage"><small>Вход</small><h2>Строки</h2><div class="matrix"><div class="row"><span class="cell">кот спит</span></div><div class="row"><span class="cell">кот играет</span></div><div class="row"><span class="cell">🐈 спит</span></div></div></section><section class="stage"><small>Преобразование</small><h2>Число байтов</h2><div class="bars"><div><b>15</b><i style="height:78.947%"></i></div><div><b>19</b><i style="height:100.000%"></i></div><div><b>11</b><i style="height:57.895%"></i></div></div></section><section class="stage"><small>Результат</small><h2>Число токенов</h2><div class="bars"><div><b>1</b><i style="height:9.091%"></i></div><div><b>11</b><i style="height:100.000%"></i></div><div><b>5</b><i style="height:45.455%"></i></div></div></section></div>
+<ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>Сравним длину строк до и после замен BPE.</p></li><li data-stage="0"><small>2 · Расчёт</small><p>«кот спит» содержит 7 букв по два байта и пробел, всего 15. Словарь уже знает всю строку.</p><div class="matrix"><div class="row"><span class="cell">к</span><span class="cell">о</span><span class="cell">т</span><span class="cell">␣</span></div><div class="row"><span class="cell" style="background:rgba(34,138,130,0.275)">2</span><span class="cell" style="background:rgba(34,138,130,0.275)">2</span><span class="cell" style="background:rgba(34,138,130,0.275)">2</span><span class="cell" style="background:rgba(34,138,130,0.160)">1</span></div><div class="row"><span class="cell">с</span><span class="cell">п</span><span class="cell">и</span><span class="cell">т</span></div><div class="row"><span class="cell" style="background:rgba(34,138,130,0.275)">2</span><span class="cell" style="background:rgba(34,138,130,0.275)">2</span><span class="cell" style="background:rgba(34,138,130,0.275)">2</span><span class="cell" style="background:rgba(34,138,130,0.275)">2</span></div></div></li><li data-stage="0"><small>3 · Расчёт</small><p>В «кот играет» сочетания знакомы хуже. Из 19 байтов получается 11 токенов.</p></li><li data-stage="1"><small>4 · Проверь себя</small><p>Обязательно ли короткая строка имеет меньше токенов?</p></li><li data-stage="2"><small>5 · Объяснение</small><p>Нет. У «🐈 спит» 11 байтов и 5 токенов, а у более длинной знакомой строки всего один.</p></li></ol></div>
+<aside>Частые фрагменты сжимаются сильнее. Для проверки восстанови каждую строку.</aside>
+</div>
+
+<div class="history"><p><strong>Код из уроков</strong> · <a href="../l148-27-train-text-tokenizer-by-repeatedly-merging-most-frequent-adjacent-pair/visual.html">148 · Обучение BPE</a></p><details class="review"><summary>Повторить предыдущие уроки (1)</summary><p>Раскрой нужный шаг. В каждом примере свои входные данные.</p><details class="source" name="review"><summary>148 · Обучение BPE</summary><div class="example">
+<div class="tools" hidden>
+<button class="back">← Назад</button><button class="step">Дальше →</button>
+<button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
+</div>
+<div class="walk"><div class="stages"><section class="stage"><small>Вход</small><h2>Соседние байты</h2><div class="matrix"><div class="row"><span class="cell">a</span><span class="cell">b</span><span class="cell">a</span><span class="cell">b</span></div></div></section><section class="stage"><small>Преобразование</small><h2>Частая пара</h2><div class="matrix"><div class="row"><span class="focus">ab</span><span class="focus">ab</span></div></div></section><section class="stage"><small>Результат</small><h2>Новая запись словаря</h2><div class="matrix"><div class="row"><span class="cell" style="background:rgba(34,138,130,0.275)">256</span><span class="cell">→</span><span class="cell">ab</span></div><div class="row"><span class="cell">строка</span><span class="cell" style="background:rgba(34,138,130,0.275)">256</span><span class="cell" style="background:rgba(34,138,130,0.275)">256</span></div></div></section></div>
+<ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>BPE начинает с отдельных байтов. Хотим заменить повторяющиеся кусочки одним номером.</p></li><li data-stage="0"><small>2 · Расчёт</small><p>В abab три соседние пары. ab встречается дважды, ba один раз.</p><div class="matrix"><div class="row"><span class="focus">ab</span><span class="cell">ba</span><span class="focus">ab</span></div></div></li><li data-stage="0"><small>3 · Расчёт</small><p>Номера 0…255 уже заняты байтами. Для ab создаём запись 256.</p></li><li data-stage="1"><small>4 · Проверь себя</small><p>Сколько номеров останется после двух замен?</p></li><li data-stage="2"><small>5 · Объяснение</small><p>Два вместо четырёх. Оба равны 256. Раскрывая каждый в ab, вернём abab.</p></li></ol></div>
+<aside>Один шаг объединяет непересекающиеся вхождения выбранной пары.</aside>
+</div><a href="../l148-27-train-text-tokenizer-by-repeatedly-merging-most-frequent-adjacent-pair/visual.html">Перейти к уроку 148 →</a></details></details></div>
+<footer><code>python3 scripts/lesson.py 151</code><a href="src/main.rs">Пример на Rust</a></footer>
+<nav><a href="../l150-27-serialize-chat-message-by-adding-start-role-and-end-markers/visual.html">← Назад · 150</a><a href="../l152-28-encode-text-pieces-by-assigning-vocabulary-identifiers/visual.html">Далее → · 152</a></nav></main></body></html>

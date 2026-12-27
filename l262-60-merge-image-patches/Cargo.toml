@@ -1,0 +1,4 @@
+[package]
+name = "l262-60-merge-image-patches"
+version = "0.1.0"
+edition = "2024"

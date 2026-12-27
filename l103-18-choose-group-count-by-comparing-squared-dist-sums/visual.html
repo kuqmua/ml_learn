@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Число кластеров · ML на Rust</title>
+<link rel="stylesheet" href="../docs/visuals/style.css"><script defer src="../docs/visuals/ui.js"></script>
+<body><main>
+<header><a href="../docs/visuals/index.html#part9">← Все уроки</a><span>Урок по порядку · 103 из 264</span></header>
+<progress max="264" value="103"></progress>
+<small>Урок 103 / Валидация, кластеры и PCA</small>
+<h1>Число кластеров</h1>
+<div class="example">
+<div class="tools" hidden>
+<button class="back">← Назад</button><button class="step">Дальше →</button>
+<button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
+</div>
+<div class="walk"><div class="stages"><section class="stage"><small>Вход</small><h2>Точки</h2><div class="matrix"><div class="row"><span class="cell" style="background:rgba(34,138,130,0.045)">0</span><span class="cell" style="background:rgba(34,138,130,0.068)">1</span><span class="cell" style="background:rgba(34,138,130,0.252)">9</span><span class="cell" style="background:rgba(34,138,130,0.275)">10</span></div></div></section><section class="stage"><small>Преобразование</small><h2>Центры</h2><div class="matrix"><div class="row"><span class="cell">k=1</span><span class="cell" style="background:rgba(34,138,130,0.166)">5</span></div><div class="row"><span class="cell">k=2</span><span class="cell" style="background:rgba(34,138,130,0.057)">0.5</span><span class="cell" style="background:rgba(34,138,130,0.275)">9.5</span></div></div></section><section class="stage"><small>Результат</small><h2>Сумма квадратов</h2><div class="bars"><div><b>82</b><i style="height:100.000%"></i></div><div><b>1</b><i style="height:1.220%"></i></div></div></section></div>
+<ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>Сравним один центр с двумя на одних и тех же четырёх точках.</p></li><li data-stage="0"><small>2 · Расчёт</small><p>У центра 5 сумма квадратов равна 25 + 16 + 16 + 25 = 82.</p><div class="matrix"><div class="row"><span class="cell" style="background:rgba(34,138,130,0.045)">0</span><span class="cell" style="background:rgba(34,138,130,0.054)">1</span><span class="cell" style="background:rgba(34,138,130,0.128)">9</span><span class="cell" style="background:rgba(34,138,130,0.137)">10</span></div><div class="row"><span class="cell" style="background:rgba(34,138,130,0.275)">25</span><span class="cell" style="background:rgba(34,138,130,0.192)">16</span><span class="cell" style="background:rgba(34,138,130,0.192)">16</span><span class="cell" style="background:rgba(34,138,130,0.275)">25</span></div></div></li><li data-stage="0"><small>3 · Расчёт</small><p>У центров 0.5 и 9.5 каждая точка удалена от своего центра на 0.5.</p></li><li data-stage="1"><small>4 · Проверь себя</small><p>Какую сумму получим для двух групп?</p></li><li data-stage="2"><small>5 · Объяснение</small><p>4 × 0.5² = 1. Дополнительные центры снижают ошибку, поэтому одной этой меры мало для выбора их числа.</p></li></ol></div>
+<aside>Большое падение указывает на полезное разделение. Дальнейшее дробление тоже может уменьшать сумму.</aside>
+</div>
+
+
+<footer><code>python3 scripts/lesson.py 103</code><a href="src/main.rs">Пример на Rust</a></footer>
+<nav><a href="../l102-18-calc-within-group-spread-as-sum-of-squared-dists-to-centers/visual.html">← Назад · 102</a><a href="../l104-18-practice-assigning-points-to-nearest-centers-and-updating-centers/visual.html">Далее → · 104</a></nav></main></body></html>

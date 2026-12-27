@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Отклик фильтра · ML на Rust</title>
+<link rel="stylesheet" href="../docs/visuals/style.css"><script defer src="../docs/visuals/ui.js"></script>
+<body><main>
+<header><a href="../docs/visuals/index.html#part12">← Все уроки</a><span>Урок по порядку · 133 из 264</span></header>
+<progress max="264" value="133"></progress>
+<small>Урок 132 / Свёртки и распознавание цифр</small>
+<h1>Отклик фильтра</h1>
+<div class="example">
+<div class="tools" hidden>
+<button class="back">← Назад</button><button class="step">Дальше →</button>
+<button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
+</div>
+<div class="walk"><div class="stages"><section class="stage"><small>Вход</small><h2>Участок</h2><div class="matrix"><div class="row"><span class="focus">1</span><span class="cell" style="background:rgba(34,138,130,0.160)">2</span></div><div class="row"><span class="cell" style="background:rgba(34,138,130,0.218)">3</span><span class="focus">4</span></div></div></section><section class="stage"><small>Преобразование</small><h2>Коэффициенты</h2><div class="matrix"><div class="row"><span class="cell" style="background:rgba(34,138,130,0.275)">1</span><span class="cell" style="background:rgba(34,138,130,0.045)">0</span></div><div class="row"><span class="cell" style="background:rgba(34,138,130,0.045)">0</span><span class="cell" style="background:rgba(214,97,51,0.275)">-1</span></div></div></section><section class="stage"><small>Результат</small><h2>Сумма</h2><div class="matrix"><div class="row"><span class="cell">1 − 4</span><span class="cell">=</span><span class="focus">−3</span></div></div></section></div>
+<ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>Накладываем квадрат весов на четыре пикселя. Каждый вес действует на пиксель под ним.</p></li><li data-stage="0"><small>2 · Расчёт</small><p>Верхняя строка даёт 1 × 1 + 2 × 0 = 1.</p><div class="matrix"><div class="row"><span class="cell">1 × 1</span><span class="cell">2 × 0</span></div><div class="row"><span class="focus">1</span><span class="cell" style="background:rgba(34,138,130,0.045)">0</span></div></div></li><li data-stage="0"><small>3 · Расчёт</small><p>Нижняя даёт 3 × 0 + 4 × (−1) = −4.</p></li><li data-stage="1"><small>4 · Проверь себя</small><p>Почему отклик отрицательный?</p></li><li data-stage="2"><small>5 · Объяснение</small><p>1 − 4 = −3. Нижний правый пиксель ярче верхнего левого, остальные имеют нулевые веса.</p></li></ol></div>
+<aside>Одинаковая яркость по диагонали даст ноль.</aside>
+</div>
+
+
+<footer><code>python3 scripts/lesson.py 132</code><a href="src/main.rs">Пример на Rust</a></footer>
+<nav><a href="../l250-55-calc-float32-arithmetic-using-integer-bits/visual.html">← Назад · 250</a><a href="../l133-24-move-pixel-filter-by-fixed-step-across-image/visual.html">Далее → · 133</a></nav></main></body></html>

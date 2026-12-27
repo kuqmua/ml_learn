@@ -1,0 +1,24 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "ML Learn — локальный сервер",
+      "type": "process",
+      "command": "python3",
+      "windows": { "command": "python" },
+      "args": ["scripts/serve_visuals.py"],
+      "options": { "cwd": "${workspaceFolder}" },
+      "isBackground": true,
+      "problemMatcher": {
+        "owner": "ml-learn",
+        "pattern": { "regexp": "^(ERROR): (.*)$", "kind": "file", "file": 1, "message": 2 },
+        "background": {
+          "activeOnStart": true,
+          "beginsPattern": "^ML Learn starting",
+          "endsPattern": "^ML Learn ready"
+        }
+      },
+      "presentation": { "reveal": "silent", "panel": "dedicated" }
+    }
+  ]
+}

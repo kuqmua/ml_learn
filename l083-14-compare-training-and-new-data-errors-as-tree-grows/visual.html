@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Глубина и переобучение · ML на Rust</title>
+<link rel="stylesheet" href="../docs/visuals/style.css"><script defer src="../docs/visuals/ui.js"></script>
+<body><main>
+<header><a href="../docs/visuals/index.html#part8">← Все уроки</a><span>Урок по порядку · 83 из 264</span></header>
+<progress max="264" value="83"></progress>
+<small>Урок 083 / Деревья и ансамбли</small>
+<h1>Глубина и переобучение</h1>
+<div class="example">
+<div class="tools" hidden>
+<button class="back">← Назад</button><button class="step">Дальше →</button>
+<button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
+</div>
+<div class="walk"><div class="stages"><section class="stage"><small>Вход</small><h2>Глубина</h2><div class="matrix"><div class="row"><span class="cell" style="background:rgba(34,138,130,0.045)">0</span><span class="cell" style="background:rgba(34,138,130,0.275)">1</span></div></div></section><section class="stage"><small>Преобразование</small><h2>Ошибка на обучении</h2><div class="bars"><div><b>0.5</b><i style="height:100.000%"></i></div><div><b>0.167</b><i style="height:33.400%"></i></div></div></section><section class="stage"><small>Результат</small><h2>На проверке</h2><div class="bars"><div><b>0.333</b><i style="height:100.000%"></i></div><div><b>0</b><i style="height:0.000%"></i></div></div></section></div>
+<ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>На глубине 0 дерево даёт один ответ всем объектам.</p></li><li data-stage="0"><small>2 · Расчёт</small><p>Разрешаем одно разбиение. Ошибка обучения падает с 0.5 до 0.167.</p><div class="bars"><div><b>0.5</b><i style="height:100.000%"></i></div><div><b>0.167</b><i style="height:33.400%"></i></div></div></li><li data-stage="0"><small>3 · Расчёт</small><p>Смотрим отдельно на отложенные данные. Там было 0.333.</p></li><li data-stage="1"><small>4 · Проверь себя</small><p>Помог ли первый разрез на новых данных?</p></li><li data-stage="2"><small>5 · Объяснение</small><p>Да. Ошибка проверки стала нулевой на этой выборке. Дальнейший рост глубины надо проверять заново.</p></li></ol></div>
+<aside>При дальнейшем росте глубины ориентируйся на проверочную ошибку.</aside>
+</div>
+
+<div class="history"><p><strong>Знакомые идеи</strong> · <a href="../l082-14-choose-threshold-that-best-separates-classes/visual.html">082 · Порог дерева</a></p><details class="review"><summary>Повторить предыдущие уроки (1)</summary><p>Раскрой нужный шаг. В каждом примере свои входные данные.</p><details class="source" name="review"><summary>082 · Порог дерева</summary><div class="example">
+<div class="tools" hidden>
+<button class="back">← Назад</button><button class="step">Дальше →</button>
+<button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
+</div>
+<div class="walk"><div class="stages"><section class="stage"><small>Вход</small><h2>Признаки и классы</h2><div class="matrix"><div class="row"><span class="cell" style="background:rgba(34,138,130,0.103)">1</span><span class="cell" style="background:rgba(34,138,130,0.160)">2</span><span class="cell" style="background:rgba(34,138,130,0.218)">3</span><span class="cell" style="background:rgba(34,138,130,0.275)">4</span></div><div class="row"><span class="cell">−</span><span class="cell">−</span><span class="cell">+</span><span class="cell">+</span></div></div></section><section class="stage"><small>Преобразование</small><h2>Разрез 2.5</h2><div class="matrix"><div class="row"><span class="cell" style="background:rgba(34,138,130,0.103)">1</span><span class="cell" style="background:rgba(34,138,130,0.160)">2</span></div><div class="row"><span class="cell" style="background:rgba(34,138,130,0.218)">3</span><span class="cell" style="background:rgba(34,138,130,0.275)">4</span></div></div></section><section class="stage"><small>Результат</small><h2>Два листа</h2><div class="matrix"><div class="row"><span class="cell">−</span><span class="cell">−</span></div><div class="row"><span class="cell">+</span><span class="cell">+</span></div></div></section></div>
+<ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>Ищем границу между двумя минусами и двумя плюсами.</p></li><li data-stage="0"><small>2 · Расчёт</small><p>Последний минус имеет признак 2. Первый плюс имеет 3.</p><div class="matrix"><div class="row"><span class="cell" style="background:rgba(34,138,130,0.103)">1</span><span class="focus">2</span><span class="focus">3</span><span class="cell" style="background:rgba(34,138,130,0.275)">4</span></div><div class="row"><span class="cell">−</span><span class="cell">−</span><span class="cell">+</span><span class="cell">+</span></div></div></li><li data-stage="0"><small>3 · Расчёт</small><p>Ставим порог посередине, (2 + 3) ÷ 2 = 2.5.</p></li><li data-stage="1"><small>4 · Проверь себя</small><p>Какие классы останутся по сторонам?</p></li><li data-stage="2"><small>5 · Объяснение</small><p>Слева два минуса, справа два плюса. Каждый лист теперь однороден.</p></li></ol></div>
+<aside>После разреза в каждом листе один класс.</aside>
+</div><a href="../l082-14-choose-threshold-that-best-separates-classes/visual.html">Перейти к уроку 082 →</a></details></details></div>
+<footer><code>python3 scripts/lesson.py 83</code><a href="src/main.rs">Пример на Rust</a></footer>
+<nav><a href="../l082-14-choose-threshold-that-best-separates-classes/visual.html">← Назад · 082</a><a href="../l084-14-practice-threshold-tree-with-class-separation-and-depth-limit/visual.html">Далее → · 084</a></nav></main></body></html>

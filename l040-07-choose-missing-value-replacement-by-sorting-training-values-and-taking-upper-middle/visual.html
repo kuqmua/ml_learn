@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Заполнение пропусков · ML на Rust</title>
+<link rel="stylesheet" href="../docs/visuals/style.css"><script defer src="../docs/visuals/ui.js"></script>
+<body><main>
+<header><a href="../docs/visuals/index.html#part4">← Все уроки</a><span>Урок по порядку · 40 из 264</span></header>
+<progress max="264" value="40"></progress>
+<small>Урок 040 / Данные и воспроизводимость</small>
+<h1>Заполнение пропусков</h1>
+<div class="example">
+<div class="tools" hidden>
+<button class="back">← Назад</button><button class="step">Дальше →</button>
+<button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
+</div>
+<div class="walk"><div class="stages"><section class="stage"><small>Вход</small><h2>Обучение</h2><div class="matrix"><div class="row"><span class="cell" style="background:rgba(34,138,130,0.091)">1</span><span class="cell">∅</span><span class="cell" style="background:rgba(34,138,130,0.183)">3</span><span class="cell" style="background:rgba(34,138,130,0.275)">5</span></div></div></section><section class="stage"><small>Преобразование</small><h2>Известные значения</h2><div class="matrix"><div class="row"><span class="cell" style="background:rgba(34,138,130,0.091)">1</span><span class="focus">3</span><span class="cell" style="background:rgba(34,138,130,0.275)">5</span></div></div></section><section class="stage"><small>Результат</small><h2>Проверочная строка</h2><div class="matrix"><div class="row"><span class="cell">∅</span><span class="cell" style="background:rgba(34,138,130,0.275)">100</span></div><div class="row"><span class="focus">3</span><span class="cell" style="background:rgba(34,138,130,0.275)">100</span></div></div></section></div>
+<ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>Знак ∅ означает неизвестное значение. Правило замены выводим только из обучения.</p></li><li data-stage="0"><small>2 · Расчёт</small><p>Известны три числа с суммой 9. Среднее равно 9 ÷ 3 = 3.</p><div class="matrix"><div class="row"><span class="cell">1 + 3 + 5</span><span class="cell">=</span><span class="cell" style="background:rgba(34,138,130,0.275)">9</span></div><div class="row"><span class="cell">9 ÷ 3</span><span class="cell">=</span><span class="focus">3</span></div></div></li><li data-stage="0"><small>3 · Расчёт</small><p>Сохраняем 3 и переходим к проверочной строке [∅, 100].</p></li><li data-stage="1"><small>4 · Проверь себя</small><p>Нужно ли пересчитывать среднее с учётом 100?</p></li><li data-stage="2"><small>5 · Объяснение</small><p>Нет. Меняем только пропуск. Новая строка [3, 100].</p></li></ol></div>
+<aside>Число 100 не участвовало в выборе замены.</aside>
+</div>
+
+
+<footer><code>python3 scripts/lesson.py 40</code><a href="src/main.rs">Пример на Rust</a></footer>
+<nav><a href="../l039-07-split-data-for-training-model-selection-and-final-check/visual.html">← Назад · 039</a><a href="../l041-07-encode-categories-by-assigning-numeric-identifiers-to-training-categories/visual.html">Далее → · 041</a></nav></main></body></html>

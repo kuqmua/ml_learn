@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Стратификация · ML на Rust</title>
+<link rel="stylesheet" href="../docs/visuals/style.css"><script defer src="../docs/visuals/ui.js"></script>
+<body><main>
+<header><a href="../docs/visuals/index.html#part9">← Все уроки</a><span>Урок по порядку · 96 из 264</span></header>
+<progress max="264" value="96"></progress>
+<small>Урок 096 / Валидация, кластеры и PCA</small>
+<h1>Стратификация</h1>
+<div class="example">
+<div class="tools" hidden>
+<button class="back">← Назад</button><button class="step">Дальше →</button>
+<button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
+</div>
+<div class="walk"><div class="stages"><section class="stage"><small>Вход</small><h2>По классам</h2><div class="matrix"><div class="row"><span class="cell" style="background:rgba(34,138,130,0.078)">1</span><span class="cell" style="background:rgba(34,138,130,0.144)">3</span><span class="cell" style="background:rgba(34,138,130,0.209)">5</span><span class="cell" style="background:rgba(34,138,130,0.275)">7</span></div><div class="row"><span class="cell" style="background:rgba(34,138,130,0.045)">0</span><span class="cell" style="background:rgba(34,138,130,0.111)">2</span><span class="cell" style="background:rgba(34,138,130,0.176)">4</span><span class="cell" style="background:rgba(34,138,130,0.242)">6</span></div></div></section><section class="stage"><small>Преобразование</small><h2>По два каждого класса</h2><div class="matrix"><div class="row"><span class="cell" style="background:rgba(34,138,130,0.078)">1</span><span class="cell" style="background:rgba(34,138,130,0.144)">3</span><span class="cell" style="background:rgba(34,138,130,0.045)">0</span><span class="cell" style="background:rgba(34,138,130,0.111)">2</span></div><div class="row"><span class="cell" style="background:rgba(34,138,130,0.209)">5</span><span class="cell" style="background:rgba(34,138,130,0.275)">7</span><span class="cell" style="background:rgba(34,138,130,0.176)">4</span><span class="cell" style="background:rgba(34,138,130,0.242)">6</span></div></div></section><section class="stage"><small>Результат</small><h2>Доля плюсов</h2><div class="matrix"><div class="row"><span class="cell">50%</span><span class="cell">50%</span></div></div></section></div>
+<ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>В каждой из двух частей хотим сохранить равную долю классов.</p></li><li data-stage="0"><small>2 · Расчёт</small><p>Сначала раскладываем индексы по двум классам, по четыре в каждом.</p><div class="matrix"><div class="row"><span class="cell">класс 1</span><span class="cell" style="background:rgba(34,138,130,0.078)">1</span><span class="cell" style="background:rgba(34,138,130,0.144)">3</span><span class="cell" style="background:rgba(34,138,130,0.209)">5</span><span class="cell" style="background:rgba(34,138,130,0.275)">7</span></div><div class="row"><span class="cell">класс 2</span><span class="cell" style="background:rgba(34,138,130,0.045)">0</span><span class="cell" style="background:rgba(34,138,130,0.111)">2</span><span class="cell" style="background:rgba(34,138,130,0.176)">4</span><span class="cell" style="background:rgba(34,138,130,0.242)">6</span></div></div></li><li data-stage="0"><small>3 · Расчёт</small><p>От каждого класса отдаём первые два в одну часть и последние два в другую.</p></li><li data-stage="1"><small>4 · Проверь себя</small><p>Сколько плюсов в каждой четвёрке?</p></li><li data-stage="2"><small>5 · Объяснение</small><p>Два из четырёх, то есть 50%. Обе части повторяют исходную пропорцию.</p></li></ol></div>
+<aside>Пропорция классов сохранилась в обеих частях.</aside>
+</div>
+
+
+<footer><code>python3 scripts/lesson.py 96</code><a href="src/main.rs">Пример на Rust</a></footer>
+<nav><a href="../l095-17-take-turns-holding-out-each-data-group-for-validation/visual.html">← Назад · 095</a><a href="../l097-17-choose-settings-on-inner-data-groups-and-check-on-outer-groups/visual.html">Далее → · 097</a></nav></main></body></html>

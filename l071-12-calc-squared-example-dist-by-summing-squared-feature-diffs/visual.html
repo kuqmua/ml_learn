@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Поиск ближайшей точки · ML на Rust</title>
+<link rel="stylesheet" href="../docs/visuals/style.css"><script defer src="../docs/visuals/ui.js"></script>
+<body><main>
+<header><a href="../docs/visuals/index.html#part7">← Все уроки</a><span>Урок по порядку · 71 из 264</span></header>
+<progress max="264" value="71"></progress>
+<small>Урок 071 / Соседи и наивный Байес</small>
+<h1>Поиск ближайшей точки</h1>
+<div class="example">
+<div class="tools" hidden>
+<button class="back">← Назад</button><button class="step">Дальше →</button>
+<button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
+</div>
+<div class="walk"><div class="stages"><section class="stage"><small>Вход</small><h2>Запрос [1 2]</h2><div class="matrix"><div class="row"><span class="cell" style="background:rgba(34,138,130,0.122)">2</span><span class="cell" style="background:rgba(34,138,130,0.122)">2</span></div><div class="row"><span class="cell" style="background:rgba(34,138,130,0.198)">4</span><span class="cell" style="background:rgba(34,138,130,0.275)">6</span></div></div></section><section class="stage"><small>Преобразование</small><h2>Разности</h2><div class="matrix"><div class="row"><span class="cell" style="background:rgba(34,138,130,0.103)">1</span><span class="cell" style="background:rgba(34,138,130,0.045)">0</span></div><div class="row"><span class="cell" style="background:rgba(34,138,130,0.218)">3</span><span class="cell" style="background:rgba(34,138,130,0.275)">4</span></div></div></section><section class="stage"><small>Результат</small><h2>Квадраты расстояний</h2><div class="bars"><div><b>1</b><i style="height:4.000%"></i></div><div><b>25</b><i style="height:100.000%"></i></div></div></section></div>
+<ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>Из обеих точек вычитаем запрос [1, 2].</p></li><li data-stage="0"><small>2 · Расчёт</small><p>Первая разность [1, 0] даёт 1² + 0² = 1.</p><div class="matrix"><div class="row"><span class="cell">2 − 1</span><span class="cell">2 − 2</span></div><div class="row"><span class="focus">1</span><span class="cell" style="background:rgba(34,138,130,0.045)">0</span></div></div></li><li data-stage="0"><small>3 · Расчёт</small><p>Вторая [3, 4] даёт 9 + 16 = 25.</p></li><li data-stage="1"><small>4 · Проверь себя</small><p>Кто ближе к запросу?</p></li><li data-stage="2"><small>5 · Объяснение</small><p>[2, 2]. Меньший квадрат расстояния означает и меньшее расстояние.</p></li></ol></div>
+<aside>Корень не изменит порядок соседей.</aside>
+</div>
+
+<div class="history"><p><strong>Код из уроков</strong> · <a href="../l004-01-calc-squared-point-dist-by-summing-squared-coord-diffs/visual.html">004 · Квадрат расстояния</a></p><details class="review"><summary>Повторить предыдущие уроки (1)</summary><p>Раскрой нужный шаг. В каждом примере свои входные данные.</p><details class="source" name="review"><summary>004 · Квадрат расстояния</summary><div class="example">
+<div class="tools" hidden>
+<button class="back">← Назад</button><button class="step">Дальше →</button>
+<button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
+</div>
+<div class="walk"><div class="stages"><section class="stage"><small>Вход</small><h2>Две точки</h2><div class="matrix"><div class="row"><span class="cell" style="background:rgba(34,138,130,0.083)">1</span><span class="cell" style="background:rgba(34,138,130,0.122)">2</span></div><div class="row"><span class="cell" style="background:rgba(34,138,130,0.198)">4</span><span class="cell" style="background:rgba(34,138,130,0.275)">6</span></div></div></section><section class="stage"><small>Преобразование</small><h2>Разности и квадраты</h2><div class="matrix"><div class="row"><span class="cell" style="background:rgba(34,138,130,0.088)">3</span><span class="cell" style="background:rgba(34,138,130,0.103)">4</span></div><div class="row"><span class="cell" style="background:rgba(34,138,130,0.174)">9</span><span class="cell" style="background:rgba(34,138,130,0.275)">16</span></div></div></section><section class="stage"><small>Результат</small><h2>Сумма квадратов</h2><div class="matrix"><div class="row"><span class="focus">25</span></div></div></section></div>
+<ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>Верхняя строка задаёт начало пути, нижняя — конец.</p></li><li data-stage="0"><small>2 · Расчёт</small><p>Считаем смещение отдельно по осям.</p><div class="matrix"><div class="row"><span class="cell">4 − 1</span><span class="cell">6 − 2</span></div><div class="row"><span class="focus">3</span><span class="focus">4</span></div></div></li><li data-stage="0"><small>3 · Расчёт</small><p>Возводим в квадрат, чтобы противоположные направления не погасили друг друга.</p><div class="matrix"><div class="row"><span class="cell">3²</span><span class="cell">4²</span></div><div class="row"><span class="cell" style="background:rgba(34,138,130,0.174)">9</span><span class="cell" style="background:rgba(34,138,130,0.275)">16</span></div></div></li><li data-stage="1"><small>4 · Проверь себя</small><p>Сколько дадут 3² и 4² вместе?</p></li><li data-stage="2"><small>5 · Объяснение</small><p>9 + 16 = 25. Это квадрат длины. Сама длина равна 5.</p></li></ol></div>
+<aside>Смена порядка точек меняет знаки разностей. Квадраты сохраняются.</aside>
+</div><a href="../l004-01-calc-squared-point-dist-by-summing-squared-coord-diffs/visual.html">Перейти к уроку 004 →</a></details></details></div>
+<footer><code>python3 scripts/lesson.py 71</code><a href="src/main.rs">Пример на Rust</a></footer>
+<nav><a href="../l070-11-practice-checking-predictions-when-one-class-is-rare/visual.html">← Назад · 070</a><a href="../l072-12-put-features-on-comparable-scales-before-measuring-dist/visual.html">Далее → · 072</a></nav></main></body></html>

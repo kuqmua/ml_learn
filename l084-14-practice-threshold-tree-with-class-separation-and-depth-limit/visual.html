@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Решение по дереву · ML на Rust</title>
+<link rel="stylesheet" href="../docs/visuals/style.css"><script defer src="../docs/visuals/ui.js"></script>
+<body><main>
+<header><a href="../docs/visuals/index.html#part8">← Все уроки</a><span>Урок по порядку · 84 из 264</span></header>
+<progress max="264" value="84"></progress>
+<small>Урок 084 / Деревья и ансамбли</small>
+<h1>Решение по дереву</h1>
+<div class="example">
+<div class="tools" hidden>
+<button class="back">← Назад</button><button class="step">Дальше →</button>
+<button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
+</div>
+<div class="walk"><div class="stages"><section class="stage"><small>Вход</small><h2>Новый признак</h2><div class="matrix"><div class="row"><span class="cell" style="background:rgba(34,138,130,0.275)">3.5</span></div></div></section><section class="stage"><small>Преобразование</small><h2>Корень</h2><div class="matrix"><div class="row"><span class="cell">3.5 &lt; 2.5</span><span class="cell">нет</span></div></div></section><section class="stage"><small>Результат</small><h2>Правый лист</h2><div class="matrix"><div class="row"><span class="focus">плюс</span></div></div></section></div>
+<ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>У новой точки есть только признак 3.5. Используем уже выбранный порог.</p></li><li data-stage="0"><small>2 · Расчёт</small><p>В корне спрашиваем, меньше ли 3.5, чем 2.5.</p><div class="matrix"><div class="row"><span class="cell" style="background:rgba(34,138,130,0.275)">3.5</span><span class="cell">&lt;</span><span class="cell" style="background:rgba(34,138,130,0.209)">2.5</span><span class="cell">?</span></div></div></li><li data-stage="0"><small>3 · Расчёт</small><p>Условие ложно, поэтому идём вправо.</p></li><li data-stage="1"><small>4 · Проверь себя</small><p>Нужно ли заново считать большинство на всех данных?</p></li><li data-stage="2"><small>5 · Объяснение</small><p>Нет. Читаем готовую метку правого листа — плюс.</p></li></ol></div>
+<aside>Проследи путь для 1.5 и сравни лист.</aside>
+</div>
+
+<div class="history"><p><strong>Знакомые идеи</strong> · <a href="../l082-14-choose-threshold-that-best-separates-classes/visual.html">082 · Порог дерева</a></p><details class="review"><summary>Повторить предыдущие уроки (1)</summary><p>Раскрой нужный шаг. В каждом примере свои входные данные.</p><details class="source" name="review"><summary>082 · Порог дерева</summary><div class="example">
+<div class="tools" hidden>
+<button class="back">← Назад</button><button class="step">Дальше →</button>
+<button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
+</div>
+<div class="walk"><div class="stages"><section class="stage"><small>Вход</small><h2>Признаки и классы</h2><div class="matrix"><div class="row"><span class="cell" style="background:rgba(34,138,130,0.103)">1</span><span class="cell" style="background:rgba(34,138,130,0.160)">2</span><span class="cell" style="background:rgba(34,138,130,0.218)">3</span><span class="cell" style="background:rgba(34,138,130,0.275)">4</span></div><div class="row"><span class="cell">−</span><span class="cell">−</span><span class="cell">+</span><span class="cell">+</span></div></div></section><section class="stage"><small>Преобразование</small><h2>Разрез 2.5</h2><div class="matrix"><div class="row"><span class="cell" style="background:rgba(34,138,130,0.103)">1</span><span class="cell" style="background:rgba(34,138,130,0.160)">2</span></div><div class="row"><span class="cell" style="background:rgba(34,138,130,0.218)">3</span><span class="cell" style="background:rgba(34,138,130,0.275)">4</span></div></div></section><section class="stage"><small>Результат</small><h2>Два листа</h2><div class="matrix"><div class="row"><span class="cell">−</span><span class="cell">−</span></div><div class="row"><span class="cell">+</span><span class="cell">+</span></div></div></section></div>
+<ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>Ищем границу между двумя минусами и двумя плюсами.</p></li><li data-stage="0"><small>2 · Расчёт</small><p>Последний минус имеет признак 2. Первый плюс имеет 3.</p><div class="matrix"><div class="row"><span class="cell" style="background:rgba(34,138,130,0.103)">1</span><span class="focus">2</span><span class="focus">3</span><span class="cell" style="background:rgba(34,138,130,0.275)">4</span></div><div class="row"><span class="cell">−</span><span class="cell">−</span><span class="cell">+</span><span class="cell">+</span></div></div></li><li data-stage="0"><small>3 · Расчёт</small><p>Ставим порог посередине, (2 + 3) ÷ 2 = 2.5.</p></li><li data-stage="1"><small>4 · Проверь себя</small><p>Какие классы останутся по сторонам?</p></li><li data-stage="2"><small>5 · Объяснение</small><p>Слева два минуса, справа два плюса. Каждый лист теперь однороден.</p></li></ol></div>
+<aside>После разреза в каждом листе один класс.</aside>
+</div><a href="../l082-14-choose-threshold-that-best-separates-classes/visual.html">Перейти к уроку 082 →</a></details></details></div>
+<footer><code>python3 scripts/lesson.py 84</code><a href="src/main.rs">Пример на Rust</a></footer>
+<nav><a href="../l083-14-compare-training-and-new-data-errors-as-tree-grows/visual.html">← Назад · 083</a><a href="../l085-15-create-bootstrap-training-samples-by-drawing-examples-with-replacement/visual.html">Далее → · 085</a></nav></main></body></html>

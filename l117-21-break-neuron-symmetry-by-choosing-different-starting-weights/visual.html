@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Симметрия нейронов · ML на Rust</title>
+<link rel="stylesheet" href="../docs/visuals/style.css"><script defer src="../docs/visuals/ui.js"></script>
+<body><main>
+<header><a href="../docs/visuals/index.html#part10">← Все уроки</a><span>Урок по порядку · 117 из 264</span></header>
+<progress max="264" value="117"></progress>
+<small>Урок 117 / Граф вычислений и нейросети</small>
+<h1>Симметрия нейронов</h1>
+<div class="example">
+<div class="tools" hidden>
+<button class="back">← Назад</button><button class="step">Дальше →</button>
+<button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
+</div>
+<div class="walk"><div class="stages"><section class="stage"><small>Вход</small><h2>Вход</h2><div class="matrix"><div class="row"><span class="cell" style="background:rgba(34,138,130,0.160)">1</span><span class="cell" style="background:rgba(34,138,130,0.275)">2</span></div></div></section><section class="stage"><small>Преобразование</small><h2>Два набора одинаковых весов</h2><div class="matrix"><div class="row"><span class="cell" style="background:rgba(34,138,130,0.198)">0.2</span><span class="cell" style="background:rgba(214,97,51,0.275)">-0.3</span></div><div class="row"><span class="cell" style="background:rgba(34,138,130,0.198)">0.2</span><span class="cell" style="background:rgba(214,97,51,0.275)">-0.3</span></div></div></section><section class="stage"><small>Результат</small><h2>Одинаковые отклики</h2><div class="matrix"><div class="row"><span class="cell">−0.4</span><span class="cell">−0.4</span></div></div></section></div>
+<ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>У двух нейронов одинаковые веса и один вход.</p></li><li data-stage="0"><small>2 · Расчёт</small><p>Первый получает 0.2 × 1 − 0.3 × 2 = −0.4.</p><div class="matrix"><div class="row"><span class="cell">0.2 × 1</span><span class="cell">−0.3 × 2</span></div><div class="row"><span class="cell" style="background:rgba(34,138,130,0.275)">0.2</span><span class="cell">−0.6</span></div></div></li><li data-stage="0"><small>3 · Расчёт</small><p>Второй повторяет оба умножения с теми же числами.</p></li><li data-stage="1"><small>4 · Проверь себя</small><p>Получили ли мы два разных признака?</p></li><li data-stage="2"><small>5 · Объяснение</small><p>Нет, оба выхода равны −0.4. Разная инициализация помогает нейронам начать с разных откликов.</p></li></ol></div>
+<aside>При симметричных связях совпадут и обновления. Разные старты помогают разделить роли.</aside>
+</div>
+
+
+<footer><code>python3 scripts/lesson.py 117</code><a href="src/main.rs">Пример на Rust</a></footer>
+<nav><a href="../l116-21-calc-rectified-activation-by-replacing-neg-outputs-with-zero/visual.html">← Назад · 116</a><a href="../l118-21-update-network-using-average-error-slopes-from-small-example-group/visual.html">Далее → · 118</a></nav></main></body></html>

@@ -2536,6 +2536,59 @@ name = "l254-59-train-agent-with-ppo-clip"
 version = "0.1.0"
 
 [[package]]
+name = "l255-60-prefill-and-decode-window"
+version = "0.1.0"
+
+[[package]]
+name = "l256-60-partial-rope-and-shared-kv"
+version = "0.1.0"
+
+[[package]]
+name = "l257-60-compress-and-select-memory"
+version = "0.1.0"
+
+[[package]]
+name = "l258-60-share-cache-across-layers"
+version = "0.1.0"
+
+[[package]]
+name = "l259-60-mix-residual-streams"
+version = "0.1.0"
+
+[[package]]
+name = "l260-60-recall-ngram-memory"
+version = "0.1.0"
+
+[[package]]
+name = "l261-60-route-token-to-experts"
+version = "0.1.0"
+
+[[package]]
+name = "l262-60-merge-image-patches"
+version = "0.1.0"
+
+[[package]]
+name = "l263-60-verify-draft-tokens"
+version = "0.1.0"
+
+[[package]]
+name = "l264-60-trace-deepseek-v41-flash"
+version = "0.1.0"
+dependencies = [
+ "l255-60-prefill-and-decode-window",
+ "l256-60-partial-rope-and-shared-kv",
+ "l257-60-compress-and-select-memory",
+ "l258-60-share-cache-across-layers",
+ "l259-60-mix-residual-streams",
+ "l260-60-recall-ngram-memory",
+ "l261-60-route-token-to-experts",
+ "l262-60-merge-image-patches",
+ "l263-60-verify-draft-tokens",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "lazy_static"
 version = "1.5.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"

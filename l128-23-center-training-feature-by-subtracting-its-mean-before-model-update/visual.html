@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Центрирование перед обучением · ML на Rust</title>
+<link rel="stylesheet" href="../docs/visuals/style.css"><script defer src="../docs/visuals/ui.js"></script>
+<body><main>
+<header><a href="../docs/visuals/index.html#part11">← Все уроки</a><span>Урок по порядку · 128 из 264</span></header>
+<progress max="264" value="128"></progress>
+<small>Урок 128 / Обучение и численная точность</small>
+<h1>Центрирование перед обучением</h1>
+<div class="example">
+<div class="tools" hidden>
+<button class="back">← Назад</button><button class="step">Дальше →</button>
+<button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
+</div>
+<div class="walk"><div class="stages"><section class="stage"><small>Вход</small><h2>Признак</h2><div class="matrix"><div class="row"><span class="cell" style="background:rgba(34,138,130,0.122)">10</span><span class="cell" style="background:rgba(34,138,130,0.198)">20</span><span class="cell" style="background:rgba(34,138,130,0.275)">30</span></div></div></section><section class="stage"><small>Преобразование</small><h2>Среднее</h2><div class="matrix"><div class="row"><span class="cell">60 ÷ 3</span><span class="cell" style="background:rgba(34,138,130,0.275)">20</span></div></div></section><section class="stage"><small>Результат</small><h2>После вычитания</h2><div class="matrix"><div class="row"><span class="cell" style="background:rgba(214,97,51,0.275)">-10</span><span class="cell" style="background:rgba(34,138,130,0.045)">0</span><span class="cell" style="background:rgba(34,138,130,0.275)">10</span></div></div></section></div>
+<ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>У признака большой общий сдвиг. Уберём его перед обучением.</p></li><li data-stage="0"><small>2 · Расчёт</small><p>Сумма значений 60. Делим на три наблюдения и получаем 20.</p><div class="matrix"><div class="row"><span class="cell">10 + 20 + 30</span><span class="cell" style="background:rgba(34,138,130,0.275)">60</span></div><div class="row"><span class="cell">60 ÷ 3</span><span class="focus">20</span></div></div></li><li data-stage="0"><small>3 · Расчёт</small><p>Вычитаем 20 из каждой величины.</p></li><li data-stage="1"><small>4 · Проверь себя</small><p>Что станет с расстоянием между крайними точками?</p></li><li data-stage="2"><small>5 · Объяснение</small><p>30 − 10 = 20 и 10 − (−10) = 20. Начало отсчёта изменилось, разница сохранилась.</p></li></ol></div>
+<aside>Теперь среднее значение признака соответствует нулевому входу.</aside>
+</div>
+
+<div class="history"><p><strong>Код из уроков</strong> · <a href="../l030-06-calc-mean-by-summing-values-and-dividing-by-count/visual.html">030 · Среднее</a></p><details class="review"><summary>Повторить предыдущие уроки (1)</summary><p>Раскрой нужный шаг. В каждом примере свои входные данные.</p><details class="source" name="review"><summary>030 · Среднее</summary><div class="example">
+<div class="tools" hidden>
+<button class="back">← Назад</button><button class="step">Дальше →</button>
+<button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
+</div>
+<div class="walk"><div class="stages"><section class="stage"><small>Вход</small><h2>Измерения</h2><div class="matrix"><div class="row"><span class="cell" style="background:rgba(34,138,130,0.122)">2</span><span class="cell" style="background:rgba(34,138,130,0.198)">4</span><span class="cell" style="background:rgba(34,138,130,0.275)">6</span></div></div></section><section class="stage"><small>Преобразование</small><h2>Сумма и количество</h2><div class="matrix"><div class="row"><span class="cell" style="background:rgba(34,138,130,0.275)">12</span><span class="cell">÷</span><span class="cell" style="background:rgba(34,138,130,0.103)">3</span></div></div></section><section class="stage"><small>Результат</small><h2>Равная доля</h2><div class="matrix"><div class="row"><span class="cell" style="background:rgba(34,138,130,0.275)">4</span><span class="cell" style="background:rgba(34,138,130,0.275)">4</span><span class="cell" style="background:rgba(34,138,130,0.275)">4</span></div></div></section></div>
+<ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>Представь три стопки с 2, 4 и 6 жетонами.</p></li><li data-stage="0"><small>2 · Расчёт</small><p>Собираем 2 + 4 + 6 = 12 жетонов.</p><div class="matrix"><div class="row"><span class="cell" style="background:rgba(34,138,130,0.083)">2</span><span class="cell">+</span><span class="cell" style="background:rgba(34,138,130,0.122)">4</span><span class="cell">+</span><span class="cell" style="background:rgba(34,138,130,0.160)">6</span></div><div class="row"><span class="cell">сумма</span><span class="cell" style="background:rgba(34,138,130,0.275)">12</span></div></div></li><li data-stage="0"><small>3 · Расчёт</small><p>Делим поровну между тремя стопками.</p></li><li data-stage="1"><small>4 · Проверь себя</small><p>Как сохранить общую сумму?</p></li><li data-stage="2"><small>5 · Объяснение</small><p>Кладём по 4. Проверка даёт 4 × 3 = 12.</p></li></ol></div>
+<aside>Общая сумма сохранилась.</aside>
+</div><a href="../l030-06-calc-mean-by-summing-values-and-dividing-by-count/visual.html">Перейти к уроку 030 →</a></details></details></div>
+<footer><code>python3 scripts/lesson.py 128</code><a href="src/main.rs">Пример на Rust</a></footer>
+<nav><a href="../l127-23-calc-adaptive-update-from-running-means-of-slopes-and-squared-slopes/visual.html">← Назад · 127</a><a href="../l129-23-prevent-large-updates-by-clamping-error-slopes-to-symmetric-interval/visual.html">Далее → · 129</a></nav></main></body></html>

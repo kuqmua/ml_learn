@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Выбор по вероятностям · ML на Rust</title>
+<link rel="stylesheet" href="../docs/visuals/style.css"><script defer src="../docs/visuals/ui.js"></script>
+<body><main>
+<header><a href="../docs/visuals/index.html#part15">← Все уроки</a><span>Урок по порядку · 170 из 264</span></header>
+<progress max="264" value="170"></progress>
+<small>Урок 160 / Языковая модель и обучение на именах</small>
+<h1>Выбор по вероятностям</h1>
+<div class="example">
+<div class="tools" hidden>
+<button class="back">← Назад</button><button class="step">Дальше →</button>
+<button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
+</div>
+<div class="walk"><div class="stages"><section class="stage"><small>Вход</small><h2>Слова</h2><div class="matrix"><div class="row"><span class="cell">кот</span><span class="cell">пёс</span><span class="cell">мир</span></div></div></section><section class="stage"><small>Преобразование</small><h2>Доли</h2><div class="bars"><div><b>0.5</b><i style="height:100.000%"></i></div><div><b>0.3</b><i style="height:60.000%"></i></div><div><b>0.2</b><i style="height:40.000%"></i></div></div></section><section class="stage"><small>Результат</small><h2>При числе 0.65</h2><div class="matrix"><div class="row"><span class="cell">0…0.5</span><span class="focus">0.5…0.8</span><span class="cell">0.8…1</span></div><div class="row"><span class="cell">кот</span><span class="focus">пёс</span><span class="cell">мир</span></div></div></section></div>
+<ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>Представь отрезок длины 1. Каждому слову отводим участок длиной с его вероятность.</p></li><li data-stage="0"><small>2 · Расчёт</small><p>«кот» занимает от 0 до 0.5. «пёс» заканчивается на 0.5 + 0.3 = 0.8.</p><div class="matrix"><div class="row"><span class="cell" style="background:rgba(34,138,130,0.045)">0</span><span class="cell">кот</span><span class="cell" style="background:rgba(34,138,130,0.189)">0.5</span><span class="cell">пёс</span><span class="cell" style="background:rgba(34,138,130,0.275)">0.8</span></div></div></li><li data-stage="0"><small>3 · Расчёт</small><p>Оставшиеся 0.2 получает «мир». Выбираем число 0.65.</p></li><li data-stage="1"><small>4 · Проверь себя</small><p>Между какими границами оно лежит?</p></li><li data-stage="2"><small>5 · Объяснение</small><p>0.5 ≤ 0.65 &lt; 0.8. Получаем «пёс», хотя самый широкий участок у «кот».</p></li></ol></div>
+<aside>Интервал включает левую границу и исключает правую.</aside>
+</div>
+
+
+<footer><code>python3 scripts/lesson.py 160</code><a href="src/main.rs">Пример на Rust</a></footer>
+<nav><a href="../l159-29-calc-perplexity-as-e-to-average-neg-log-probability/visual.html">← Назад · 159</a><a href="../l161-29-practice-pair-count-language-model-error-and-text-generation/visual.html">Далее → · 161</a></nav></main></body></html>

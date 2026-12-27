@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Позиционный поворот RoPE · ML на Rust</title>
+<link rel="stylesheet" href="../docs/visuals/style.css"><script defer src="../docs/visuals/ui.js"></script>
+<body><main>
+<header><a href="../docs/visuals/index.html#part21">← Все уроки</a><span>Урок по порядку · 246 из 264</span></header>
+<progress max="264" value="246"></progress>
+<small>Урок 195 / Современные блоки и адаптация</small>
+<h1>Позиционный поворот RoPE</h1>
+<div class="example">
+<div class="tools" hidden>
+<button class="back">← Назад</button><button class="step">Дальше →</button>
+<button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
+</div>
+<div class="walk"><div class="stages"><section class="stage"><small>Вход</small><h2>Запрос и ключ</h2><div class="matrix"><div class="row"><span class="cell" style="background:rgba(34,138,130,0.275)">1</span><span class="cell" style="background:rgba(34,138,130,0.045)">0</span></div><div class="row"><span class="cell" style="background:rgba(34,138,130,0.275)">1</span><span class="cell" style="background:rgba(34,138,130,0.045)">0</span></div></div></section><section class="stage"><small>Преобразование</small><h2>Оба повернуты на 90°</h2><div class="matrix"><div class="row"><span class="cell" style="background:rgba(34,138,130,0.045)">0</span><span class="cell" style="background:rgba(34,138,130,0.275)">1</span></div><div class="row"><span class="cell" style="background:rgba(34,138,130,0.045)">0</span><span class="cell" style="background:rgba(34,138,130,0.275)">1</span></div></div></section><section class="stage"><small>Результат</small><h2>Скалярное произведение</h2><div class="matrix"><div class="row"><span class="cell">до</span><span class="cell" style="background:rgba(34,138,130,0.275)">1</span></div><div class="row"><span class="cell">после</span><span class="cell" style="background:rgba(34,138,130,0.275)">1</span></div></div></section></div>
+<ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>Позиция задаёт угол поворота пары координат. Сначала запрос и ключ смотрят вправо.</p></li><li data-stage="0"><small>2 · Расчёт</small><p>Их произведение равно 1 × 1 + 0 × 0 = 1.</p><div class="matrix"><div class="row"><span class="cell">1 × 1</span><span class="cell">0 × 0</span></div><div class="row"><span class="cell" style="background:rgba(34,138,130,0.275)">1</span><span class="cell" style="background:rgba(34,138,130,0.045)">0</span></div></div></li><li data-stage="0"><small>3 · Расчёт</small><p>Поворот на 90° заменяет [x, y] на [−y, x]. Обе стрелки теперь смотрят вверх.</p></li><li data-stage="1"><small>4 · Проверь себя</small><p>А если повернуть только запрос?</p></li><li data-stage="2"><small>5 · Объяснение</small><p>При общем повороте сходство остаётся 1. Если ключ останется [1, 0], произведение с [0, 1] равно 0. Важна разность углов.</p></li></ol></div>
+<aside>Совместный поворот сохраняет совпадение. Измени угол только для ключа.</aside>
+</div>
+
+
+<footer><code>python3 scripts/lesson.py 195</code><a href="src/main.rs">Пример на Rust</a><a href="src/lib.rs">Формула на Rust</a><a href="../docs/attention.md">Разбор внимания</a></footer>
+<nav><a href="../l194-36-normalize-vec-scale-by-dividing-coords-by-root-mean-square-then-applying-weights/visual.html">← Назад · 194</a><a href="../l196-36-reduce-context-computation-by-sharing-keys-and-values-across-query-groups/visual.html">Далее → · 196</a></nav></main></body></html>

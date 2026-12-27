@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Разбиение по группам · ML на Rust</title>
+<link rel="stylesheet" href="../docs/visuals/style.css"><script defer src="../docs/visuals/ui.js"></script>
+<body><main>
+<header><a href="../docs/visuals/index.html#part9">← Все уроки</a><span>Урок по порядку · 95 из 264</span></header>
+<progress max="264" value="95"></progress>
+<small>Урок 095 / Валидация, кластеры и PCA</small>
+<h1>Разбиение по группам</h1>
+<div class="example">
+<div class="tools" hidden>
+<button class="back">← Назад</button><button class="step">Дальше →</button>
+<button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
+</div>
+<div class="walk"><div class="stages"><section class="stage"><small>Вход</small><h2>Группы по строкам</h2><div class="matrix"><div class="row"><span class="cell">A</span><span class="cell">B</span><span class="cell">C</span><span class="cell">A</span><span class="cell">B</span><span class="cell">C</span></div></div></section><section class="stage"><small>Преобразование</small><h2>Выносим A</h2><div class="matrix"><div class="row"><span class="focus">0</span><span class="cell" style="background:rgba(34,138,130,0.091)">1</span><span class="cell" style="background:rgba(34,138,130,0.137)">2</span><span class="focus">3</span><span class="cell" style="background:rgba(34,138,130,0.229)">4</span><span class="cell" style="background:rgba(34,138,130,0.275)">5</span></div></div></section><section class="stage"><small>Результат</small><h2>Индексы</h2><div class="matrix"><div class="row"><span class="cell">train</span><span class="cell" style="background:rgba(34,138,130,0.091)">1</span><span class="cell" style="background:rgba(34,138,130,0.137)">2</span><span class="cell" style="background:rgba(34,138,130,0.229)">4</span><span class="cell" style="background:rgba(34,138,130,0.275)">5</span></div><div class="row"><span class="cell">проверка</span><span class="cell" style="background:rgba(34,138,130,0.045)">0</span><span class="cell" style="background:rgba(34,138,130,0.183)">3</span></div></div></section></div>
+<ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>Буква объединяет связанные записи. Проверим модель на совершенно новой группе A.</p></li><li data-stage="0"><small>2 · Расчёт</small><p>Находим все A в позициях 0 и 3.</p><div class="matrix"><div class="row"><span class="focus">A</span><span class="cell">B</span><span class="cell">C</span><span class="focus">A</span><span class="cell">B</span><span class="cell">C</span></div><div class="row"><span class="cell" style="background:rgba(34,138,130,0.045)">0</span><span class="cell" style="background:rgba(34,138,130,0.091)">1</span><span class="cell" style="background:rgba(34,138,130,0.137)">2</span><span class="cell" style="background:rgba(34,138,130,0.183)">3</span><span class="cell" style="background:rgba(34,138,130,0.229)">4</span><span class="cell" style="background:rgba(34,138,130,0.275)">5</span></div></div></li><li data-stage="0"><small>3 · Расчёт</small><p>Обе отправляем на проверку. В обучении остаются только B и C.</p></li><li data-stage="1"><small>4 · Проверь себя</small><p>Сколько строк доступно обучению?</p></li><li data-stage="2"><small>5 · Объяснение</small><p>Четыре с индексами 1, 2, 4, 5. Ни одна запись A туда не попала.</p></li></ol></div>
+<aside>Все строки одной группы переходят вместе.</aside>
+</div>
+
+
+<footer><code>python3 scripts/lesson.py 95</code><a href="src/main.rs">Пример на Rust</a></footer>
+<nav><a href="../l094-16-combine-earlier-category-averages-with-shared-level-threshold-trees/visual.html">← Назад · 094</a><a href="../l096-17-keep-class-shares-similar-across-data-groups/visual.html">Далее → · 096</a></nav></main></body></html>

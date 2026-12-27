@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Подготовка внутри разбиения · ML на Rust</title>
+<link rel="stylesheet" href="../docs/visuals/style.css"><script defer src="../docs/visuals/ui.js"></script>
+<body><main>
+<header><a href="../docs/visuals/index.html#part9">← Все уроки</a><span>Урок по порядку · 98 из 264</span></header>
+<progress max="264" value="98"></progress>
+<small>Урок 098 / Валидация, кластеры и PCA</small>
+<h1>Подготовка внутри разбиения</h1>
+<div class="example">
+<div class="tools" hidden>
+<button class="back">← Назад</button><button class="step">Дальше →</button>
+<button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
+</div>
+<div class="walk"><div class="stages"><section class="stage"><small>Вход</small><h2>Train и проверка</h2><div class="matrix"><div class="row"><span class="cell" style="background:rgba(34,138,130,0.047)">1</span><span class="cell" style="background:rgba(34,138,130,0.052)">3</span></div><div class="row"><span class="cell" style="background:rgba(34,138,130,0.275)">100</span></div></div></section><section class="stage"><small>Преобразование</small><h2>Среднее по train</h2><div class="matrix"><div class="row"><span class="cell" style="background:rgba(34,138,130,0.275)">2</span></div></div></section><section class="stage"><small>Результат</small><h2>Вычитаем из обеих частей</h2><div class="matrix"><div class="row"><span class="cell" style="background:rgba(214,97,51,0.047)">-1</span><span class="cell" style="background:rgba(34,138,130,0.047)">1</span></div><div class="row"><span class="cell" style="background:rgba(34,138,130,0.275)">98</span></div></div></section></div>
+<ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>Центрируем данные отдельно внутри разбиения. Число 100 пока закрыто.</p></li><li data-stage="0"><small>2 · Расчёт</small><p>Среднее двух обучающих точек (1 + 3) ÷ 2 = 2.</p><div class="matrix"><div class="row"><span class="cell" style="background:rgba(34,138,130,0.103)">1</span><span class="cell">+</span><span class="cell" style="background:rgba(34,138,130,0.218)">3</span><span class="cell">=</span><span class="cell" style="background:rgba(34,138,130,0.275)">4</span></div><div class="row"><span class="cell" style="background:rgba(34,138,130,0.275)">4</span><span class="cell">÷</span><span class="cell" style="background:rgba(34,138,130,0.160)">2</span><span class="cell">=</span><span class="focus">2</span></div></div></li><li data-stage="0"><small>3 · Расчёт</small><p>Вычитаем 2 из обеих. Получаем −1 и 1.</p></li><li data-stage="1"><small>4 · Проверь себя</small><p>Как преобразовать отложенное число 100?</p></li><li data-stage="2"><small>5 · Объяснение</small><p>Вычитаем тот же центр. 100 − 2 = 98. Большое отличие сохранилось.</p></li></ol></div>
+<aside>На каждом новом разбиении среднее нужно оценить заново.</aside>
+</div>
+
+
+<footer><code>python3 scripts/lesson.py 98</code><a href="src/main.rs">Пример на Rust</a></footer>
+<nav><a href="../l097-17-choose-settings-on-inner-data-groups-and-check-on-outer-groups/visual.html">← Назад · 097</a><a href="../l099-17-practice-nested-data-splits-with-class-balance-and-no-answer-leakage/visual.html">Далее → · 099</a></nav></main></body></html>

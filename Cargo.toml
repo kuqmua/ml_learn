@@ -258,11 +258,32 @@ members = [
     "l252-57-tokenize-with-sentencepiece-unigram",
     "l253-58-build-gpt-from-scratch",
     "l254-59-train-agent-with-ppo-clip",
+    "l255-60-prefill-and-decode-window",
+    "l256-60-partial-rope-and-shared-kv",
+    "l257-60-compress-and-select-memory",
+    "l258-60-share-cache-across-layers",
+    "l259-60-mix-residual-streams",
+    "l260-60-recall-ngram-memory",
+    "l261-60-route-token-to-experts",
+    "l262-60-merge-image-patches",
+    "l263-60-verify-draft-tokens",
+    "l264-60-trace-deepseek-v41-flash",
 ]
 resolver = "3"
 
 # Версии, пути и настройки зависимостей объявляются только здесь.
 [workspace.dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+l255_60_prefill_and_decode_window = { package = "l255-60-prefill-and-decode-window", path = "l255-60-prefill-and-decode-window" }
+l256_60_partial_rope_and_shared_kv = { package = "l256-60-partial-rope-and-shared-kv", path = "l256-60-partial-rope-and-shared-kv" }
+l257_60_compress_and_select_memory = { package = "l257-60-compress-and-select-memory", path = "l257-60-compress-and-select-memory" }
+l258_60_share_cache_across_layers = { package = "l258-60-share-cache-across-layers", path = "l258-60-share-cache-across-layers" }
+l259_60_mix_residual_streams = { package = "l259-60-mix-residual-streams", path = "l259-60-mix-residual-streams" }
+l260_60_recall_ngram_memory = { package = "l260-60-recall-ngram-memory", path = "l260-60-recall-ngram-memory" }
+l261_60_route_token_to_experts = { package = "l261-60-route-token-to-experts", path = "l261-60-route-token-to-experts" }
+l262_60_merge_image_patches = { package = "l262-60-merge-image-patches", path = "l262-60-merge-image-patches" }
+l263_60_verify_draft_tokens = { package = "l263-60-verify-draft-tokens", path = "l263-60-verify-draft-tokens" }
 cutile = "0.4.0"
 derive-where = "1.6"
 derive_more = { version = "2.1.1", default-features = false, features = ["deref", "into_iterator"] }
