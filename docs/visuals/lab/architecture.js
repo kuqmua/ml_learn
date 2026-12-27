@@ -176,6 +176,7 @@ const architecture = (() => {
       ${!(s === 4 && o) && (s <= 5 || [7, 8, 9, 10, 11, 16, 18].includes(s)) ? switcher : ''}
       ${s >= 5 && s <= 15 && ![13, 14].includes(s) ? layerBar() : ''}
       ${body}
+      ${!(s === 4 && o) ? plates.layout(modelPlots.stage(s, l, p, o)) : ''}
       ${transitions[s] && !(s === 4 && o) ? `<div class="consequence"><b>${titles[s + 1]} ↓</b><p>${transitions[s]}</p></div>` : ''}
       <div class="ds-refs"><b>Сверить с реализацией</b> ${refs}</div>
       </article>`
@@ -366,6 +367,7 @@ const architecture = (() => {
           .map((x) => x.index)
           .join(' · ')}`,
       )}
+      ${modelPlots.byNgram(l, p, o)}
       ${more(
         'Восстановить первый адрес точно',
         `<p>Для каждого слоя используются постоянные нечётные множители. Их воспроизводит compute_hash_multipliers с начальным состоянием 10007 × номер слоя. Берём ID от текущего к прошлому, перемножаем каждую пару и объединяем произведения побитовым исключающим ИЛИ (XOR).</p>${nums
@@ -734,7 +736,7 @@ const architecture = (() => {
 
     function draftPanel() {
       if (s === 19) {
-        const seed = [53244, 16, 3, 33, 3, 16]
+        const seed = modelPlots.draftSeed
         return page(
           'Откуда DSpark берёт пять черновых токенов?',
           'Предсказание нескольких токенов (multi-token prediction, MTP) — дополнительный путь. Он использует признаки основной модели и её выбранный ID. Блоки 40–42 не участвуют в получении обычных логитов.',

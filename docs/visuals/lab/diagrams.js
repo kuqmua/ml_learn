@@ -6,57 +6,51 @@ const startWith = {
   1: 'Вектор (vector) здесь просто массив. Выбери первый столбец. Что даст одно количество, умноженное на свою цену?',
   2: 'Сначала посчитай горизонтальные рёбра сетки. Затем отдельно посчитай вертикальные.',
   3: 'Сравни путь по улицам с прямым отрезком. Для квадрата со стороной 3 площадь равна 3 × 3.',
-  11: 'Выбери пустую ячейку справа. Подсветка покажет, какие цены и количества нужны именно для неё.',
+  10: 'Выбери «?» в правом столбце y. В каждой строке A свои множители для одних и тех же чисел 5 и 6.',
+  167: 'Выбери «?» в столбце y. Матрица A здесь задаёт веса проекции, x — признаки позиции, y — её запрос Q.',
+  11: 'Выбери «?» в матрице C. Номер строки укажет на строку A, номер столбца — на столбец B. Индексы от нуля.',
   173: 'Здесь одна строка служит запросом Q, ключом K и значением V. Выбери «спит» и закрой всё справа. Сколько строк участвует в расчёте?',
 }
 const badge = (t) => `<div class="cap">${esc(t)}</div>`
 const formula = (t) => `<div class="equation">${esc(t)}</div>`
 const item = (v, active = false) => `<span class="tile ${active ? 'live' : ''}">${esc(v)}</span>`
-const stripItems = (arr, j = -1) => `<div class="rack">${arr.map((v, k) => item(v, k === j)).join('')}</div>`
+
+const stripItems = (arr, j = -1) =>
+  courseMath.numeric([arr])
+    ? courseMath.array([arr], { mark: (_, k) => (k === j ? 'mx-left' : '') })
+    : `<div class="rack">${arr.map((v, k) => item(v, k === j)).join('')}</div>`
 const tableOf = (rows, test = () => false) =>
-  `<div class="cells matrix" style="--width:${max(...rows.map((r) => r.length))}">${rows.map((r, j) => `<div>${r.map((v, k) => item(v, test(j, k))).join('')}</div>`).join('')}</div>`
+  courseMath.numeric(rows)
+    ? courseMath.array(rows, { mark: (r, c) => (test(r, c) ? 'mx-left' : '') })
+    : `<div class="cells matrix" style="--width:${max(...rows.map((r) => r.length))}">${rows.map((r, j) => `<div>${r.map((v, k) => item(v, test(j, k))).join('')}</div>`).join('')}</div>`
 function sequence(i, s) {
   const {
     example: [, input, mid, out],
     walk: [intro, ops],
   } = course[i]
-  const history = [intro, ...ops.split('~')].slice(0, s + 1)
   const split = (t) => [t.slice(0, t.indexOf(':')), t.slice(t.indexOf(':') + 1)]
   const chunk = (label, data) => `<div class="chunk">${badge(label)}${grid(data)}</div>`
-  if (s === 1 && firstFrames[i]) history[1] += '@' + firstFrames[i]
-  const path = history
-    .map((a, j) => [j, a.split('@')[1]])
-    .filter(([, v]) => v)
-    .slice(-2)
-  if (s === end(i)) return [input, mid, out].map((t) => chunk(...split(t))).join('<div class="down">↓</div>')
-  const [label, data] = split(input)
-  let view = chunk(label, data)
-  for (let [j, v] of path) if (v !== data) view += `<div class="down">↓</div>${chunk(j ? 'Шаг ' + j : 'Дано', v)}`
-  if (s === end(i) - 1 && !path.some(([, v]) => v === split(mid)[1]))
-    view += `<div class="down">↓</div>` + chunk(...split(mid))
-  return view
+  const raw = s ? ops.split('~')[s - 1] : intro
+  const data = raw?.split('@')[1] || (s === 1 ? firstFrames[i] : null)
+  if (s === end(i)) return chunk(...split(out))
+  if (!s) return chunk(...split(input)) + (data && data !== split(input)[1] ? chunk('Обозначения', data) : '')
+  // Some traces need a lookup table or a second input as well as the current step.
+  if (data && ((i === 251 && s === 1) || (i === 271 && s === 2) || (i === 902 && s === 2)))
+    return chunk(...split(mid)) + chunk('Расчёт', data)
+  if (data && i === 258) return chunk(['', 'Full · слой 20', 'Reindex · слой 24', 'Reuse · слой 25'][s], data)
+  if (data) return chunk('Расчёт', data)
+  return chunk(...split(mid))
 }
+
 function basket(s) {
-  return `<div class="basket"><div></div>${['Яблоки', 'Груши'].map((v, j) => `<a href="#1/guide/${j + 1}/0" class="${s === j + 1 ? 'live' : ''}">${v}</a>`).join('')}
- ${['Количество', 'Цена, монеты', 'Стоимость']
-   .map(
-     (v, r) =>
-       `<b>${v}</b>${[0, 1]
-         .map((j) =>
-           item(
-             [
-               [1, 2],
-               [2, 4],
-               [s ? '2' : '?', s >= 2 ? '8' : '?'],
-             ][r][j],
-             s === j + 1,
-           ),
-         )
-         .join('')}`,
-   )
-   .join('')}</div>
- ${formula(['[1, 2] · [2, 4] = ?', '1 × 2 = 2', '2 × 4 = 8', '2 + 8 = ?', '2 + 8 = 10 монет'][s])}
- ${s === 4 ? `<div class="ribbon"><span style="width:20%">2</span><span style="width:80%">8</span></div>` : ''}`
+  return (
+    courseMath.pairs(s === 0 ? -1 : min(2, s - 1), {
+      route: (j) => href(1, 'guide', j + 1),
+      visible: min(2, s),
+      total: s === 4,
+    }) +
+    (s === 4 ? `<div class="ribbon"><span style="width:20%">2</span><span style="width:80%">8</span></div>` : '')
+  )
 }
 function distanceView(i, s) {
   const v = i === 2 ? -4 : 4,
@@ -90,82 +84,135 @@ function distanceView(i, s) {
  <g fill="#283377" font-size="16" font-weight="600"><circle cx="104.5" cy="${y}" r="6"/><circle cx="217" cy="${z}" r="6"/>
  <text x="37" y="${y + 5}">${val(a)}</text><text x="232" y="${z + 5}">${val(b)}</text><text x="157" y="${y + (diag ? 23 : -12)}">3</text><text x="226" y="116">${v}</text></g></svg>${formula(msg)}`
 }
+
 function matrixView(i, s) {
-  const matrix = [
-      [1, 2],
-      [3, 4],
-    ],
-    seq = [
-      [1, 2, 3],
-      [4, 5, 6],
-    ]
-  let r = 0,
-    c = 0
-  if (i === 8 || i === 9)
+  const A = [
+    [1, 2, 3],
+    [4, 5, 6],
+  ]
+  const transpose = (M) => M[0].map((_, c) => M.map((row) => row[c]))
+  if (i === 8) {
+    const index = s === 1 ? 3 : 5
     return (
-      badge('Строки × столбцы · 2 × 3') +
-      tableOf(seq, (r, c) => (i === 8 ? r === 1 && c === 2 : r === 0)) +
-      `<div class="down">↓</div>` +
-      (i === 8
-        ? badge('Индексы в памяти') + stripItems([0, 1, 2, 3, 4, 5], s === 1 ? 3 : s ? 5 : -1)
-        : badge('После обмена · 3 × 2') +
-          tableOf(
-            [
-              [1, 4],
-              [2, 5],
-              [3, 6],
-            ].map((row) => row.map((v, j) => (s > j ? v : '?'))),
-            (r, c) => c === 0,
-          ))
+      badge(s === 0 ? '2 строки × 3 столбца' : 'Строка 1 · столбец ' + (index - 3)) +
+      courseMath.array(A, { mark: (r, c) => (3 * r + c === index ? 'mx-out' : r === 1 ? 'mx-left' : '') }) +
+      (s
+        ? `<div class="mx-memory">${['Индекс', 'Число']
+            .map(
+              (l, j) =>
+                `<b>${l}</b>` +
+                A.flat()
+                  .map((x, k) => `<span class="${k === index ? 'mx-out' : ''}">${j ? x : k}</span>`)
+                  .join(''),
+            )
+            .join('')}</div>` + formula(['', '1 × 3 = 3', '3 + 2 = 5', 'A[1, 2] = память[5] = 6'][s])
+        : '')
     )
-  if (i === 13)
-    return `<div class="rack">${tableOf(matrix)} → ${tableOf(
-      [
-        [1, 3],
-        [2, 4],
-      ],
-      (r, c) => r !== c,
-    )}</div>${formula(s === end(i) ? '[3, 7] → [4, 6]' : '× [1, 1]')}`
-  const left = matrix,
-    right =
-      i === 10
-        ? [[5], [6]]
-        : [
-            [5, 6],
-            [7, 8],
-          ]
-  const n = right[0].length,
-    j = min(n * 2 - 1, max(0, s - 1))
-  r = floor(j / n)
-  c = j % n
-  const col = right.map((row) => row[c])
-  return (
-    badge('Строка ' + r + '  ×  столбец ' + c) +
-    `<div class="rack matrices">${tableOf(left, (a) => a === r)} × ${tableOf(right, (_, b) => b === c)} = <div class="cells">${left
-      .map(
-        (row, a) =>
-          `<div>${right[0]
-            .map((_, b) => {
-              const index = a * n + b + 1
-              return `<a class="tile ${index === j + 1 ? 'live' : ''}" aria-label="Ячейка ${a}, ${b}" href="${href(i, 'guide', index)}">${
-                s >= index
-                  ? dot(
-                      row,
-                      right.map((v) => v[b]),
-                    )
-                  : '?'
-              }</a>`
-            })
-            .join('')}</div>`,
+  }
+  if (i === 9 || i === 13) {
+    const X =
+        i === 9
+          ? A
+          : [
+              [1, 2],
+              [3, 4],
+            ],
+      T = transpose(X)
+    const row = s === 2 ? 1 : 0
+    const reveal = i === 13 ? s >= 2 : s > 2
+    const caption =
+      i === 9
+        ? reveal
+          ? 'Форма изменилась, чисел по-прежнему 6'
+          : `Строка ${row} → столбец ${row}`
+        : s === 1
+          ? 'Суммы до перестановки'
+          : s === end(i)
+            ? 'Суммы после перестановки'
+            : 'Перестановка осей'
+    const show = (Y, name, f) =>
+      `<span class="mx-part"><span class="mx-name">${name}</span>${courseMath.array(Y, { mark: f })}<span class="mx-shape">${Y.length} × ${Y[0].length}</span></span>`
+    const pair = `<div class="mx-line">${show(X, 'A', (r) => (r === row ? 'mx-left' : ''))} → ${show(
+      T.map((a) => a.map((v, c) => (reveal || i === 13 || s > c ? v : '?'))),
+      'Aᵀ',
+      (_, c) => (row === c ? 'mx-left' : ''),
+    )}</div>`
+    if (i === 13 && (s === 1 || s === end(i)))
+      return (
+        badge(caption) +
+        courseMath.product(s === 1 ? X : T, [[1], [1]], 0, { trace: false }) +
+        formula((s === 1 ? X : T).map((row) => row.join(' + ') + ' = ' + sum(row)).join('   ·   '))
       )
-      .join(
-        '',
-      )}</div></div>${formula(left[r].map((v, h) => v + ' × ' + col[h]).join(' + ') + ' = ' + (s ? dot(left[r], col) : '?'))}`
+    return badge(caption) + pair
+  }
+  const n = i === 11 ? 2 : 1,
+    index = min(2 * n - 1, max(0, s - 1))
+  const config = { link: (r, c) => href(i, 'guide', 1 + r * n + c), visible: s, short: s > 0 && s < end(i) }
+  return i === 167
+    ? courseMath.product(
+        [
+          [1, 0],
+          [0, 0.5],
+        ],
+        [[1], [2]],
+        index,
+        config,
+      )
+    : courseMath.sample(i, index, config)
+}
+function combine(i, s) {
+  const residual = i === 175
+  const x = residual ? [1, 2] : [1, 0],
+    y = residual ? [0.2, -0.5] : [0, 2]
+  const scaled = (v, f) => v.map((t) => t * f)
+  const a = scaled(x, residual ? 1 : 0.25),
+    b = scaled(y, residual ? 1 : 0.75)
+  const part = (title, vector, mark) =>
+    `<span class="mx-part"><span class="mx-name">${title}</span>${courseMath.array([vector], { mark: (_, c) => (!residual || s === c + 1 || s === end(i) ? mark : '') })}</span>`
+  const line = (...pieces) =>
+    `<div class="mx-line mx-combine">${pieces.map((t) => (t === '+' || t === '=' || t === '×' ? '<span class="mx-op">' + t + '</span>' : t)).join(' ')}</div>`
+  if (!residual && s > 0 && s <= 2) {
+    const f = s === 1 ? 0.25 : 0.75
+    return (
+      line(
+        f,
+        '×',
+        part('V' + (s === 1 ? '₀' : '₁'), s === 1 ? x : y, 'mx-left'),
+        '=',
+        part('Вклад', s === 1 ? a : b, 'mx-out'),
+      ) + formula((s === 1 ? x : y).map((v) => `${f} × ${v} = ${f * v}`).join('   ·   '))
+    )
+  }
+  if (!residual && !s) return line(part('V₀ · доля 0.25', x, 'mx-left'), part('V₁ · доля 0.75', y, 'mx-right'))
+  const t = a.map((v, j) => v + b[j])
+  const eq = line(
+    part(residual ? 'Вход' : 'Вклад 0', a, 'mx-left'),
+    '+',
+    part(residual ? 'Поправка' : 'Вклад 1', b, 'mx-right'),
+    '=',
+    part(
+      'Сумма',
+      t.map((v, j) => (s === end(i) || (residual && s > j) ? v : '?')),
+      'mx-out',
+    ),
+  )
+  return (
+    eq +
+    (s && s !== end(i)
+      ? formula(
+          a
+            .map((v, j) => `${v} ${b[j] < 0 ? '−' : '+'} ${abs(b[j])} = ${t[j]}`)
+            .filter((_, j) => !residual || s === j + 1)
+            .join('   ·   '),
+        )
+      : '')
   )
 }
+
 const views = { 1: basket }
 for (const i of [2, 3, 4, 5]) views[i] = (s) => distanceView(i, s)
-for (const i of [8, 9, 10, 11, 13]) views[i] = (s) => matrixView(i, s)
+for (const i of [8, 9, 10, 11, 13, 167]) views[i] = (s) => matrixView(i, s)
+for (const i of [169, 175]) views[i] = (s) => combine(i, s)
 const hasDiagram = (i) => !!views[i],
   diagram = (i, s, k) => views[i]?.(s, k)
 
@@ -246,10 +293,10 @@ function towers(label, arr, j = -1) {
 }
 for (let i of [
   30, 31, 33, 36, 50, 51, 52, 55, 56, 57, 58, 59, 63, 64, 65, 68, 70, 80, 81, 85, 87, 88, 102, 105, 106, 108, 116,
-  128, 129, 130, 135, 136, 138, 169, 171, 172, 174, 175, 186, 190, 192, 200, 203, 249, 265, 300, 301, 324,
+  128, 129, 130, 135, 136, 138, 171, 172, 174, 186, 190, 192, 200, 203, 249, 265, 300, 301, 324,
 ]) {
   views[i] = (s) => {
-    let [, input, mid, output] = course[i].example
+    let [, input, , output] = course[i].example
     const chart = (t) => {
       const [label, data] = [t.slice(0, t.indexOf(':')), t.slice(t.indexOf(':') + 1)]
       const values = data
@@ -265,8 +312,7 @@ for (let i of [
         return towers(label, values)
       return badge(label) + grid(data)
     }
-    if (s === end(i))
-      return chart(input) + `<div class="down">↓</div>` + chart(mid) + `<div class="down">↓</div>` + chart(output)
+    if (s === end(i)) return chart(output)
     return s ? sequence(i, s) : chart(input)
   }
 }

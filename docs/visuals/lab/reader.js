@@ -35,26 +35,30 @@ function explanationStep(i, s, k) {
 }
 
 function explainDifference(labels, a, b, first, debug) {
-  if (first < 0) return ''
+  if (first < 0) return '<p>Все промежуточные значения и итог совпали.</p>'
   const lines = []
-  function trace(x, y, path = []) {
-    if (lines.length >= 4 || val(x) === val(y)) return
+  function trace(x, y, path = '') {
+    if (val(x) === val(y)) return
     if (Array.isArray(x) && Array.isArray(y) && x.length === y.length) {
-      x.forEach((v, j) => trace(v, y[j], [...path, j]))
+      x.forEach((v, j) => trace(v, y[j], path + '[' + j + ']'))
       return
     }
-    const change =
-      typeof x === 'number' && typeof y === 'number' && Number.isFinite(x - y)
-        ? ` · сдвиг ${y > x ? '+' : ''}${val(y - x)}`
-        : ''
-    lines.push(
-      `<li>${path.length ? 'Индекс ' + path.map((n) => '[' + n + ']').join('') : 'Значение'} ${cell(x)} → ${cell(y)}${change}</li>`,
-    )
+    const change = typeof x === 'number' && typeof y === 'number' && Number.isFinite(y - x) ? y - x : null
+    lines.push([path || 'Целиком', val(x), val(y), change])
   }
   trace(a[first], b[first])
   const same = labels.findIndex((_, j) => j > first && val(a[j]) === val(b[j]))
-  return `${lines.length && (lines.length > 1 || typeof a[first] === 'number' || Array.isArray(a[first])) ? `<b>${debug ? 'Сверка с исходными данными' : 'Изменения в строке «' + esc(labels[first]) + '»'}</b><ul class="shifts">${lines.join('')}</ul>` : ''}
-  ${!debug && same >= 0 && same !== labels.length - 1 ? `<p>В строке «${esc(labels[same])}» оба расчёта дают ${cell(a[same])}. По этой строке уже нельзя отличить один вход от другого.</p>` : ''}`
+  const numeric = lines.some((l) => l[3] !== null)
+  const columns = ['Индекс', 'Было', 'Стало', ...(numeric ? ['Сдвиг Δ'] : [])]
+  const rows = lines.map(([pos, x, y, d]) => [pos, x, y, ...(numeric ? [d ?? '—'] : [])])
+  const title = (debug ? 'Проверка шага ' : 'Первое отличие · шаг ') + (first + 1) + ' · ' + labels[first]
+  const graphic = plates.table(columns, rows, { scale: [3] })
+  return (
+    plates.layout(plates.panel(title, graphic)) +
+    (!debug && same >= 0
+      ? `<p>На шаге ${same + 1} «${esc(labels[same])}» результаты снова совпали. По этой строке уже нельзя отличить один вход от другого.</p>`
+      : '')
+  )
 }
 
 function reference(i) {
@@ -68,16 +72,16 @@ function reference(i) {
 }
 const captions = {
   architecture: 'Вся модель',
-  figure: 'Схема',
-  guide: 'Разбор',
+  figure: 'Интерактивная схема',
+  guide: 'Разбор по шагам',
   example: 'Другой пример',
   compare: 'Эксперимент',
-  story: 'Общий опыт',
+  story: 'Связь с другими темами',
   debug: 'Практика',
   reference: 'Справка',
 }
 function contents(i) {
-  return ['architecture', 'figure', 'guide', 'example', 'compare', 'story', 'debug', 'reference'].filter(
+  return ['architecture', 'guide', 'example', 'figure', 'compare', 'story', 'debug', 'reference'].filter(
     (m) => course[i].scenarios.includes(m) || m === 'reference',
   )
 }
@@ -88,7 +92,8 @@ function chapterBody({ i, m, k, s }) {
       return figures.html(i, k)
     case 'guide':
       return (
-        `<div class="opening"><h2>${esc(mission(i).question)}</h2><p>Учебные данные · знак ≈ означает округление</p></div>` +
+        `<div class="opening"><h2>${esc(mission(i).question)}</h2></div>` +
+        atlas.render(i) +
         Array.from({ length: end(i) + 1 }, (_, j) => explanationStep(i, j, j === 2 ? k : 0)).join('')
       )
     case 'architecture':
@@ -118,7 +123,8 @@ function paint(state, keepControl = false) {
   for (const part of chapter.querySelectorAll('.task,.ds-stage,.ds-home')) {
     courseTerms.decorate(part, i, null, m === 'guide' ? seen : undefined)
   }
-  if (m === 'story')
+  if (m === 'story') {
+    const visuals = routePlots.render(i, k)
     for (const step of chapter.querySelectorAll('[data-step]')) {
       const j = +step.dataset.step
       const a = document.createElement('a')
@@ -126,7 +132,9 @@ function paint(state, keepControl = false) {
       a.href = href(i, m, j, k)
       a.textContent = `Шаг ${j}`
       step.prepend(a)
+      if (visuals[j]) step.insertAdjacentHTML('beforeend', plates.layout(visuals[j]))
     }
+  }
   if (keepControl) {
     const live = target.querySelector('.scrub')
     const form = target.querySelector('form')
@@ -159,6 +167,8 @@ function syncExperiment({ i, m, k }) {
 }
 function locate({ m, s, k }) {
   const root = sectionOf(m)
+  if (m === 'debug' && dependence.selection(+app.dataset.lesson).length)
+    return root.querySelector('[data-correlations]') || root
   if (!s) return root
   const step = m === 'architecture' && s === 4 && k >= 160 ? 'weights' : s
   return root.querySelector(`[data-step="${step}"]:not(form,input)`) || root
@@ -166,15 +176,7 @@ function locate({ m, s, k }) {
 function track() {
   const bar = app.querySelector('.readbar')
   if (!bar) return
-  const position = bar.getBoundingClientRect().bottom + innerHeight * 0.22
-  let current = app.querySelector('[data-chapter]')
-  for (const item of app.querySelectorAll('[data-chapter]')) {
-    if (item.getBoundingClientRect().top <= position) current = item
-  }
-  for (const a of bar.querySelectorAll('a')) {
-    if (a.dataset.nav === current.dataset.chapter) a.setAttribute('aria-current', 'location')
-    else a.removeAttribute('aria-current')
-  }
+  followReading(bar, [...app.querySelectorAll('[data-chapter]')], (item) => item.dataset.chapter)
 }
 function render(jump = true, from = null) {
   const state = readRoute()
@@ -193,14 +195,14 @@ function render(jump = true, from = null) {
       p = order.indexOf(i),
       prev = order[p - 1],
       next = order[p + 1]
-    app.className = 'lesson reader' + (i === 264 ? ' ds-lesson ds-open' : '')
+    app.className = 'lesson reader book' + (i === 264 ? ' ds-lesson ds-open' : '')
     app.dataset.lesson = i
     app.innerHTML = `<div class="crumb"><a href="#">Курс</a><span> / </span>${esc(groups.find((g) => g[1].includes(i))[0])}</div>
     <h1><span>${num(i)}</span> ${courseTerms.heading(i, d.title)}</h1>
-    <nav class="readbar" aria-label="Перейти к разделу">${chapters.map((v) => `<a data-nav="${v}">${captions[v]}</a>`).join('')}</nav>
+    <div class="book-side"><nav class="readbar book-nav" aria-label="Перейти к разделу">${chapters.map((v) => `<a data-nav="${v}">${captions[v]}</a>`).join('')}</nav></div>
     ${chapters.map((v) => `<section class="chapter ${v}" data-chapter="${v}"></section>`).join('')}
     <div class="onward"><a href="${href(i)}">↑ К началу урока</a>
-    ${next && (next < 900 || i > 900) ? `<p>${esc(mission(next).question)}</p>${link(next, entryMode(next), 0, undefined, 'Дальше · ' + name(next) + ' →')}` : '<a href="#">Вернуться к оглавлению →</a>'}</div>
+    ${next && (next < 900 || i > 900) ? `${link(next, entryMode(next), 0, undefined, 'Дальше · ' + name(next) + ' →')}` : '<a href="#">Вернуться к оглавлению →</a>'}</div>
     <footer>${prev ? link(prev, entryMode(prev), 0, undefined, '← ' + name(prev)) : ''}<a href="#">Все уроки</a></footer>`
     for (const v of chapters) paint(v === m ? state : readRoute(href(i, v, 0, v === 'compare' ? 1 : undefined)))
   } else {
@@ -210,6 +212,11 @@ function render(jump = true, from = null) {
         ? root.querySelector(`[data-step="${s}"]`)?.dataset.state !== String(k) || root.dataset.at !== String(s)
         : root.dataset.variant !== String(k)
     if (changed) paint(state)
+  }
+  if (m === 'debug') {
+    const chart = sectionOf(m).querySelector('[data-correlations]')
+    const pair = dependence.selection(i)
+    if (chart && pair.length && chart.dataset.pair !== pair.join(',')) chart.outerHTML = dependence.render(i)
   }
   syncExperiment(state)
   if (!jump) return
@@ -241,6 +248,7 @@ app.addEventListener('click', (e) => {
   if (!a || e.defaultPrevented || e.button !== 0 || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return
   navigation = null
   const selector = [
+    '.story .mx-cell',
     '[data-variant]',
     '[data-layer]',
     '[data-case]',

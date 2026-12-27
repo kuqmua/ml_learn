@@ -267,7 +267,7 @@ function matrices(k) {
     ),
   }
 }
-story([1, 10, 11, 13, 124, 316], 'Какие выходы зависят от одной ячейки?', Array(16), 3, (s, k, pick) => {
+story([1, 10, 11, 13, 124, 316], 'Какие выходы зависят от одной ячейки?', Array(16), 3, (s, k, pick, i) => {
   let mode = floor(k / 4),
     r = floor((k % 4) / 2),
     c = k % 2,
@@ -276,7 +276,11 @@ story([1, 10, 11, 13, 124, 316], 'Какие выходы зависят от о
   let mat = (m, test) => grid(m.map((a, j) => a.map((v, l) => (test(j, l) ? '!' : '') + v).join(',')).join(';'))
   return (
     controls(variants, (j, v) => pick(4 * j + (k % 4), v)) +
-    `<p>Две матрицы 2×2 из 011. Индексы от нуля. Выбери выход, затем совмести строку слева и столбец справа.</p><div class="mat">${mat(A, (j) => j === r)} × ${mat(B, (j, l) => l === c)} → <div>${[0, 1].map((j) => `<div>${[0, 1].map((l) => pick(4 * mode + j * 2 + l, s === 3 ? C[j][l] : `C${j}${l}`, s)).join('')}</div>`).join('')}</div></div>` +
+    '<p>Индексы от нуля. Выбери число в C и проследи его до строки A и столбца B. Под каждой матрицей указано число строк и столбцов.</p>' +
+    courseMath.product(A, B, r * 2 + c, {
+      link: (j, l) => href(i, 'story', 0, 4 * mode + j * 2 + l),
+      trace: false,
+    }) +
     quiz(
       ['Только C₀₀', 'Вся строка 0', 'Весь столбец 0'],
       1,
@@ -1036,12 +1040,13 @@ function definitions(i) {
 function connections(i) {
   const d = inventory.course[i],
     targets = order.filter((n) => course[n].links.includes(i))
-  let detail = (n) => `<p>${link(n, 'guide', end(n))} · ${esc(course[n].example[3].split(':')[0])}</p>`
+  const list = (heading, items, make) =>
+    items.length
+      ? `<section><h3>${heading}</h3><div class="related-links">${items.map(make).join('')}</div></section>`
+      : ''
   return (
-    (d.links.length ? `<section><h3>Вспомнить расчёты</h3>${d.links.map(detail).join('')}</section>` : '') +
-    (targets.length
-      ? `<section><h3>Где пригодится этот результат</h3>${targets.map((n) => `<p>${link(n)} · ${esc(course[n].walk[2])}</p>`).join('')}</section>`
-      : '')
+    list('Предыдущие уроки', d.links, (n) => link(n, 'guide', end(n))) +
+    list('Где пригодится этот результат', targets, (n) => link(n))
   )
 }
 const normCases = ['[1, 3]', '[3, 5]', '[2, 2]', '[0, 0]']
@@ -1055,10 +1060,10 @@ story([176, 194, 322], 'Что исчезнет при вычитании сре
     c = a.map((v) => v - mean(a)),
     v = rms(c),
     u = rms(a)
-  let row = (l, r, t) => `<div class="row"><span>${l}</span>${cell(r)}${cell(t)}</div>`
+  let row = (l, r, t) => `<div class="row norm-row"><span>${l}</span>${cell(r)}${cell(t)}</div>`
   return (
     controls(normCases, pick) +
-    `<p>В каждой строке по два признака. Меняем только первую позицию. Вторая остаётся [9,7]. Обучаемые множители для обеих координат заменены единицами, сдвиги нулями. Предскажи, что сохранится при сдвиге обеих координат на 2.</p>${grid(a.join(',') + ';9,7')}<div class="row head"><span>Первая позиция</span><span>LayerNorm</span><span>RMSNorm</span></div>` +
+    `<p>В каждой строке по два признака. Меняем только первую позицию. Вторая остаётся [9,7]. Обучаемые множители для обеих координат заменены единицами, сдвиги нулями. Предскажи, что сохранится при сдвиге обеих координат на 2.</p>${grid(a.join(',') + ';9,7')}<div class="row head norm-row"><span>Первая позиция</span><span>LayerNorm</span><span>RMSNorm</span></div>` +
     [
       row('Что вычитаем', mean(a), 0) + row('После вычитания', c, a),
       row('Квадраты', c.map(sq), a.map(sq)) + row('Сумма пополам', mean(c.map(sq)), mean(a.map(sq))),

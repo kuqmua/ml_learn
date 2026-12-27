@@ -359,57 +359,150 @@ const figures = (() => {
       return g.end(`По осям ${fmt(3 + abs(x - p[1]))}   ·   прямо ${fmt(Math.hypot(3, x - p[1]))}`)
     },
   )
+
+  // All operands share a baseline. Each trace uses the same inputs as the slider.
+  function bracket(cx, cy, data, role = () => 0, width = 44) {
+    const n = data[0].length,
+      h = data.length * 36,
+      a = cx - (width * n) / 2,
+      b = cx + (width * n) / 2,
+      t = cy - h / 2
+    let body = path(`M${a + 2} ${t}h-6v${h}h6 M${b - 2} ${t}h6v${h}h-6`, I, 1.5)
+    data.forEach((row, j) =>
+      row.forEach((v, k) => {
+        const x = a + k * width,
+          y = t + j * 36,
+          type = role(j, k)
+        if (type) body += rect(x, y + 2, width, 32, ['', '#dfebff', '#ccf2e7', '#ffe5c4'][type], 2)
+        body += txt(x + width / 2, y + 18, v, [I, '#1e50ae', '#006458', '#8c3904'][type], 'middle', width - 5, 18)
+      }),
+    )
+    return body
+  }
   def(
     [8, 9],
     'Где окажется выбранная ячейка?',
-    'Чтобы найти начало строки, пропускаем все предыдущие строки целиком. При обмене осей ширина строки меняется с трёх до двух. При выходе за границу адреса нет.',
+    (x, r, i) =>
+      i === 9
+        ? 'Число переезжает из строки 1 в столбец 1. Его прежний номер столбца становится номером строки. Сравни адреса под матрицами.'
+        : x >= 3
+          ? 'У строки всего три столбца с индексами 0, 1 и 2. Запрос отклонён до чтения массива.'
+          : 'Сначала пропускаем целую строку из трёх чисел. Номер столбца показывает, сколько позиций остаётся пройти от четвёрки.',
     (x, r, i) => {
-      const v = x + 4
-      return rows(
-        [
-          ['Строка 0', 1, 2, 3],
-          ['Строка 1', 4, 5, 6],
-          ...(i === 9 ? all(3, (j) => ['Новая ' + j, j + 1, j + 4]) : [['Память', 1, 2, 3, 4, 5, 6]]),
-        ],
-        (j, k, t) => (t === v ? (j < 2 ? 1 : 2) : 0),
+      const a = [
+        [1, 2, 3],
+        [4, 5, 6],
+      ]
+      const source = bracket(i === 9 ? 98 : 200, 85, a, (j, k) => (j === 1 && k === x ? 1 : 0), 49)
+      if (i === 9)
+        return svg(
+          227,
+          source +
+            txt(98, 17, 'A  ·  2 × 3') +
+            txt(310, 17, 'Aᵀ  ·  3 × 2') +
+            arrow(185, 85, 224, 85, D, 2) +
+            bracket(
+              310,
+              85,
+              [
+                [1, 4],
+                [2, 5],
+                [3, 6],
+              ],
+              (j, k) => (j === x && k === 1 ? 2 : 0),
+              49,
+            ) +
+            txt(98, 164, `A[1, ${x}] = ${r[0]}`, B) +
+            txt(310, 164, `Aᵀ[${x}, 1] = ${r[0]}`, T) +
+            txt(200, 204, `Индекс в памяти   ${x} × 2 + 1 = ${r[2]}`, I, 'middle', 370),
+        )
+      return svg(
+        248,
+        source +
+          txt(200, 19, `Строка 1   ·   столбец ${x}`, I, 'middle', 320) +
+          txt(
+            200,
+            146,
+            x >= 3 ? 'Вне границ строки' : `Индекс   1 × 3 + ${x} = ${r[1]}`,
+            x >= 3 ? O : I,
+            'middle',
+            345,
+          ) +
+          bracket(200, 191, [a.flat()], (_, k) => (k === r[1] ? 2 : 0), 54) +
+          all(6, (k) => txt(65 + 54 * k, 226, k, D)).join(''),
       )
     },
   )
   def(
-    [10, 114, 167],
-    'Откуда берётся каждая координата?',
+    [10, 11, 114, 167],
+    'Как изменение x дойдёт до выхода?',
     (x, r, i) =>
-      (i === 167
-        ? 'Две строки весов создают две координаты запроса. '
-        : i === 114
-          ? 'У каждого нейрона свой набор весов. '
-          : 'Один и тот же столбец проходит через обе строки. ') +
-      'Сверху два исходных числа. Под каждым — его произведения с весами. Сложи внутри строки и сравни с последним столбцом.',
-    (x, r, i) =>
-      rows(
-        [
-          ['Вход', ...(i === 10 ? [x, 6] : [1, x]), 'Сумма'],
-          ...r.slice(0, 2).map((parts, j) => [(i === 114 ? 'Нейрон ' : 'Строка ') + j, ...parts, r[2][j]]),
-        ],
-        (j, k) => (j === 0 ? 0 : k === 2 ? 2 : k === (i === 10 ? 0 : 1) ? 1 : 0),
-      ),
+      i === 11
+        ? 'Меняем только A[0, 0]. В левом столбце B у x множитель 5, в правом — 6. Вторая строка результата не зависит от x, потому что её множители слева всегда 3 и 4.'
+        : i === 167
+          ? 'Первая строка обнуляет вклад второго признака. Вторая делит этот признак пополам. Меняй x и следи за второй координатой запроса.'
+          : i === 114
+            ? 'Первый нейрон умножает второй признак на 2, а второй нейрон берёт его без изменения. На сколько вырастет каждый ответ, если прибавить к x единицу?'
+            : 'Сравни две строки. В первой x входит с множителем 1, во второй — с множителем 3. Синим отмечены слагаемые с x.',
+    (x, r, i) => {
+      const matrix = i === 11
+      const left = matrix
+        ? [
+            [x, 2],
+            [3, 4],
+          ]
+        : i === 167
+          ? [
+              [1, 0],
+              [0, 0.5],
+            ]
+          : i === 114
+            ? [
+                [1, 2],
+                [-1, 1],
+              ]
+            : [
+                [1, 2],
+                [3, 4],
+              ]
+      const right = matrix
+        ? [
+            [5, 6],
+            [7, 8],
+          ]
+        : i === 10
+          ? [[x], [6]]
+          : [[1], [x]]
+      const result = matrix ? r.slice(2) : r[2].map((n) => [n])
+      const row = (v, j) => {
+        const y = 162 + 42 * j
+        return (
+          txt(53, y, matrix ? `C[0, ${j}]` : `y[${j}]`, I) +
+          txt(106, y, '=', D) +
+          txt(147, y, v[0], matrix || i === 10 ? B : I, 'middle', 57, 18) +
+          txt(194, y, '+', D) +
+          txt(239, y, v[1], !matrix && i !== 10 ? B : I, 'middle', 56, 18) +
+          txt(285, y, '=', D) +
+          txt(335, y, r[2][j], O, 'middle', 70, 18)
+        )
+      }
+      return svg(
+        232,
+        txt(60, 18, 'A') +
+          txt(196, 18, matrix ? 'B' : 'Вход') +
+          txt(337, 18, matrix ? 'C' : i === 167 ? 'Запрос y' : 'Выход y') +
+          bracket(60, 78, left, (j, k) => (matrix && j === 0 && k === 0 ? 1 : 0), 47) +
+          txt(129, 78, '×', D) +
+          bracket(196, 78, right, (j) => (!matrix && j === (i === 10 ? 0 : 1) ? 1 : 0), 46) +
+          txt(264, 78, '=', D) +
+          bracket(337, 78, result, (j) => (!matrix || !j ? 3 : 0), 50) +
+          line(20, 133, 380, 133, L, 1) +
+          row(r[0], 0) +
+          row(r[1], 1),
+      )
+    },
   )
-  def(
-    11,
-    'Какие ячейки зависят от x?',
-    'Выделена первая строка A. Для каждой ячейки её выхода берём отдельный столбец B. Оба произведения с x меняются, а вторая строка ответа использует только 3 и 4.',
-    (x, r) =>
-      rows(
-        [
-          ['Столбец B', '[5, 7]', '[6, 8]'],
-          ['Вклад x', r[0][0], r[1][0]],
-          ['Вклад 2', r[0][1], r[1][1]],
-          ['Выход 0', ...r[2]],
-          ['Выход 1', ...r[3]],
-        ],
-        (j) => (j === 1 ? 1 : j === 3 ? 2 : 0),
-      ),
-  )
+
   def(
     124,
     'Какой путь ведёт от a к сумме?',
@@ -3245,7 +3338,7 @@ const figures = (() => {
     ]
     return `<div class="viz" data-unit="${i}" data-mode="${k}">
  <div class="viz-copy"><small>Наглядный опыт · учебные данные</small><h2>${esc(title)}</h2>
- <p>${esc(given)}</p>
+ <p>${courseMath.inputs(i, given)}</p>
  <div class="viz-list">${inputs.map((v, j) => `<a data-variant="${j}" ${x === v ? 'aria-current="true"' : ''} href="#${i}/figure/0/${j}">x = ${esc(v)}</a>`).join('')}</div>
  ${input ? `<label class="viz-slide">x <input type="range" min="${input[0]}" max="${input[1]}" step="${input[2]}" value="${x}" aria-label="Менять x от ${input[0]} до ${input[1]}"><strong>${esc(x)}</strong></label>` : ''}
  <p class="viz-why">${esc(caption)}</p></div>
@@ -3253,6 +3346,7 @@ const figures = (() => {
  <div role="img" aria-label="${esc(desc)}">${chart}</div>
  <figcaption aria-live="polite">${esc(labels[focus])} <b>${esc(fmt(r[focus]))}</b></figcaption>
  </figure>
+ ${traces.probe(i, x)}
  <div class="viz-legend">${legend.join(' · ')}</div>
  <div class="viz-foot"><a class="viz-calc" href="${base}#${i}/compare/0/${k}">По шагам при x = ${esc(x)} →</a>
  ${i === 264 ? `<a href="${base}#264/architecture/4/${x}">Открыть слой ${x} в архитектуре →</a>` : ''}
@@ -3263,7 +3357,7 @@ const figures = (() => {
     const next = document.createElement('div')
     next.innerHTML = html(i, k, base)
     container.querySelector('.viz').dataset.mode = k
-    for (const sel of ['.viz-list', '.viz-why', '.viz-drawing', '.viz-legend', '.viz-foot']) {
+    for (const sel of ['.viz-list', '.viz-why', '.viz-drawing', '.viz-legend', '.viz-foot', '.viz-probe']) {
       container.querySelector(sel).replaceWith(next.querySelector(sel))
     }
     if (slider) {
@@ -3271,7 +3365,7 @@ const figures = (() => {
       slider.nextElementSibling.textContent = slider.value
     }
   }
-  function attach(target, id, base) {
+  function attach(root, id, base) {
     const read = () => {
       const [route, mode, s, value] = location.hash.slice(1).split('/')
       if (+route === id && mode === 'figure' && s === '0') {
@@ -3280,10 +3374,7 @@ const figures = (() => {
       }
       return 0
     }
-    const root = document.createElement('section')
-    root.className = 'viz-legacy'
     root.innerHTML = html(id, read(), base)
-    target.after(root)
     window.addEventListener('hashchange', () => {
       const focused = root.querySelector('a:focus')?.dataset.variant
       adjust(root, id, read(), base)

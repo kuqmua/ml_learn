@@ -12,7 +12,7 @@ function val(v) {
   if (v !== 0 && abs(v) < 0.00001) return '≈' + v.toExponential(3)
   return (abs(v - rounded) > 1e-12 ? '≈' : '') + String(rounded)
 }
-const cell = (v) => `<span class="value">${esc(val(v))}</span>`
+const cell = (v) => courseMath.value(v, val) || `<span class="value">${esc(val(v))}</span>`
 const entryMode = (i) => (+i === 264 ? 'architecture' : 'guide')
 const href = (i, m = entryMode(i), s = 0, k = m === 'architecture' ? 25 : 0) => `#${i}/${m}/${s}/${k}`
 const name = (i) => `${num(i)} · ${esc(course[i].title)}`
@@ -139,6 +139,13 @@ function grid(str) {
       .replace(/^#/, '')
       .split(';')
       .map((r) => r.split(','))
+  if (!bars && rows.length === 1 && rows[0].length === 1 && courseMath.numeric(rows))
+    return courseMath.scalar(rows[0][0])
+  if (!bars && courseMath.numeric(rows))
+    return courseMath.array(
+      rows.map((row) => row.map((v) => v.replace(/^!/, ''))),
+      { mark: (r, c) => (rows[r][c].startsWith('!') ? 'mx-left' : '') },
+    )
   let top = max(...rows.flat().map((n) => Number(n.replace(/^!/, '')) || 0), 0.000001)
   return `<div class="scroll"><table>${rows.map((r) => `<tr>${r.map((n) => `<td class="${n.startsWith('!') ? 'marked' : ''}">${esc(n.replace(/^!/, ''))}${bars ? `<meter aria-label="Относительная величина" value="${Number(n.replace(/^!/, '')) || 0}" max="${top}"></meter>` : ''}</td>`).join('')}</tr>`).join('')}</table></div>`
 }
@@ -157,15 +164,17 @@ function guide(i, s, k) {
   const speech = s ? `<p>${esc(caption)}</p>` : `<p>${esc(idea)}</p>`
   const extra = workings[i + '-' + s]
   const board = (diagram(i, s, k) || sequence(i, s)) + (extra ? formula(extra) : '')
+  const chart = hasDiagram(i) && i !== 106 ? '' : progression.render(i, s, end(i))
   return `<div class="workspace">
- <div class="board"><div class="sheet">${board}</div></div>
  <article class="explain ${finished ? 'result' : ''}">
- <small class="eyebrow">${finished ? 'Результат' : s ? 'Действие ' + s : 'Как подойти к задаче'}</small>
  ${speech}
+ ${!s ? `<div class="take"><b>С чего начать</b><p>${esc(startWith[i] || caption)}</p></div>` : ''}
+ </article>
+ <div class="board${chart ? ' with-chart' : ''}"><div class="sheet">${board}</div>${chart}</div>
+ ${finished ? `<div class="take"><b>Запомни</b><p>${esc(note)}</p>${traps[i] ? `<p>${esc(traps[i])}</p>` : ''}</div>` : lastOp ? `<div class="take"><b>Твой прогноз</b><p>${esc(q)}</p></div>` : ''}
+ </div>
+ ${!s ? `<p class="origin">Учебные данные${board.includes('≈') ? ' · знак ≈ означает округление' : ''}</p>` : ''}
  ${!s && recall ? `<p class="recall">${esc(recall[1])} ${link(recall[0], 'guide', recall[2] || end(recall[0]), 0, 'К расчёту ' + num(recall[0]) + ' ↗')}</p>` : ''}
- ${finished ? `<div class="take"><b>Запомни</b><p>${esc(note)}</p></div>` : lastOp ? `<div class="take"><b>Твой прогноз</b><p>${esc(q)}</p></div>` : s ? '' : `<div class="take"><b>С чего начать</b><p>${esc(startWith[i] || caption)}</p></div>`}
- ${finished && traps[i] ? `<p>${esc(traps[i])}</p>` : ''}
- </article></div>
  ${i === 55 && s === 2 ? lineWalk(k) : ''}
 `
 }
@@ -175,7 +184,10 @@ function changeCell(actual, prior) {
     const changed = val(actual) !== val(prior)
     return `<span class="value ${changed ? 'corrected' : ''}">${esc(val(actual))}</span>`
   }
-  return `<div class="array">${actual.length ? actual.map((v, j) => changeCell(v, prior?.[j])).join('') : '[ ]'}</div>`
+  return (
+    courseMath.value(actual, val, prior, true) ||
+    `<div class="array">${actual.length ? actual.map((v, j) => changeCell(v, prior?.[j])).join('') : '[ ]'}</div>`
+  )
 }
 function dataPath(i, x, r, j) {
   const v = val(x),
@@ -286,7 +298,7 @@ function experiment(i, m, k) {
   }
   const title = `<h2>${debug ? 'Какой результат получится на новом входе?' : what[i] || 'Как изменится расчёт при новом входе?'}</h2>`
   const { form, slider } = custom(i, x, labels.length)
-  const head = `<div class="paper"><b>${esc(given)}</b>
+  const head = `<div class="paper"><b>${courseMath.inputs(i, given)}</b>
  ${debug ? `<div>Новые данные ${cell('x = ' + x)}</div>` : `<div class="variants">Было ${cell('x = ' + inputs[0])} → ${inputs.map((v, j) => `<a class="pill ${k === j ? 'on' : ''}" href="${href(i, m, selected, j)}">x = ${esc(v)}</a>`).join(' ')}${free(i, k) ? `<b>Своё x = ${x}</b>` : ''}</div>${form}`}</div>${debug ? '' : slider}`
   const lastChanged = val(a.at(-1)) !== val(b.at(-1))
   const review = debug
@@ -309,10 +321,12 @@ function experiment(i, m, k) {
             ? 'Изменилось'
             : 'Без изменений'
       const work = dataPath(i, x, b, j)
+      const values = (v, prior, input) =>
+        `<div class="trace-value" data-input="x = ${esc(input)}">${changeCell(v, prior)}</div>`
       return `<div class="trace-step" data-step="${j + 1}">
       <div class="traceline"><a class="ordinal" href="${href(i, m, j + 1, k)}" aria-label="Шаг ${j + 1}">${j + 1}</a>
       <div>${esc(l)}${mode ? `<small>${mode}</small>` : ''}</div>
-      ${debug ? '' : changeCell(a[j], a[j])}${changeCell(b[j], debug ? b[j] : a[j])}</div>${work}</div>`
+      ${debug ? '' : values(a[j], a[j], inputs[0])}${values(b[j], debug ? b[j] : a[j], x)}</div>${work}</div>`
     })
     .join('')
   let panel = `<div class="trace ${debug ? 'solve' : ''}"><div class="traceline head"><span></span><span>Действие</span>${debug ? '' : `<span>x = ${esc(inputs[0])}</span>`}<span>x = ${esc(x)}</span></div>${table}</div>`
@@ -350,7 +364,7 @@ function experiment(i, m, k) {
     `<div class="challenge"><h3>${esc(question)}</h3>
    ${quiz(answers, correct, hint, why, review)}</div>
    <div class="worked"><h3>${debug ? 'Решение по шагам' : 'Два расчёта рядом'}</h3>
-   ${panel}<div class="result"><p>${esc(review)}</p>
+   ${panel}${debug ? traces.trial(i, x) + dependence.render(i) : traces.charts(i, x) + traces.lesson(i, x)}<div class="result">
    ${explainDifference(labels, a, b, debug ? missing : first, debug)}
    ${finalView(i, x, b)}</div></div>`
   )

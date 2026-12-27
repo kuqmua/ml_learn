@@ -275,7 +275,9 @@ assert.equal(run('tokenize("🐈 спит").tokens.length'), 5)
 console.log('Introductions, section problems, regression, attention, thresholds and token counts OK')
 
 // Release 1214 fixtures, computed separately from the browser implementation.
-for (let file of ['deepseek', 'architecture']) run(fs.readFileSync(__dirname + '/' + file + '.js', 'utf8'))
+ctx.URL = URL
+for (let file of ['deepseek', 'architecture', 'sources', 'figures', 'atlas', 'plates', 'examples', 'routes'])
+  run(fs.readFileSync(__dirname + '/' + file + '.js', 'utf8'))
 const { ds, architecture } = run('({ds,architecture})')
 const equalValues = (a, b) => assert.equal(fmt(a), fmt(b))
 equalValues(
@@ -400,8 +402,6 @@ assert.notDeepEqual(run('deep(prefixRuns[0]).logits[4]'), run('deep(prefixRuns[2
 console.log('369 additional exercises, spot checks and DeepSeek prefix comparison OK')
 
 // The input trace is tested above. Check how it reaches the actual drawing too.
-ctx.URL = URL
-for (const name of ['sources', 'figures']) run(fs.readFileSync(__dirname + '/' + name + '.js', 'utf8'))
 const { figures, figureSources } = run('({figures,figureSources})')
 const courseIds = Object.keys(inventory.course).map(Number)
 assert.equal(figureSources.size, courseIds.length)
@@ -481,3 +481,261 @@ if (process.argv.includes('--figures-full')) {
   }
   console.log(`Full slider drawing grid ${total} OK`)
 }
+
+// Hand-computed products from lessons 010, 011, 167. Check the highlighted
+// factors as well as the final result, including a non-square product.
+const math = run('courseMath')
+const plainText = (html) => html.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ')
+for (const [j, expected] of [
+  '1 × 5 + 2 × 7 = 19',
+  '1 × 6 + 2 × 8 = 22',
+  '3 × 5 + 4 × 7 = 43',
+  '3 × 6 + 4 × 8 = 50',
+].entries())
+  assert.ok(plainText(math.sample(11, j)).includes(expected))
+assert.ok(plainText(math.sample(10, 1)).includes('3 × 5 + 4 × 6 = 39'))
+assert.ok(
+  plainText(
+    math.product(
+      [
+        [1, 0],
+        [0, 0.5],
+      ],
+      [[1], [2]],
+      1,
+    ),
+  ).includes('0 × 1 + 0.5 × 2 = 1'),
+)
+assert.ok(
+  plainText(
+    math.product(
+      [[1, 2, 3]],
+      [
+        [0, 3],
+        [2, 1],
+        [0, 2],
+      ],
+      1,
+    ),
+  ).includes('1 × 3 + 2 × 1 + 3 × 2 = 11'),
+)
+assert.ok(!plainText(math.sample(11, 0, { visible: 0 })).includes('19'))
+assert.match(math.value([1, 4], String, [1, 3], true), /mx-new">4/)
+assert.equal(math.value([[1], [2, 3]], String), '')
+console.log('Matrix and vector notation OK')
+
+// Graph fixtures: use numbers calculated by hand or by the corresponding
+// standalone Rust programs. equalValues compares to five decimal places.
+const charts = run('atlas')
+const chartStats = { specific: 0, curve: 0, comparison: 0 }
+for (const id of courseIds) {
+  const html = charts.render(id)
+  const { defaults } = charts.spec(id)
+  const style = charts.studies.has(id) ? 'specific' : defaults.length ? 'curve' : 'comparison'
+  chartStats[style]++
+  assert.ok(html.includes(`data-atlas="${id}"`))
+  assert.doesNotMatch(html, /undefined|(?:x|y|points|width|height|d|style)="[^"]*(?:NaN|Infinity)/, id)
+  assert.match(html, /class="at-map|<svg/, id)
+  if (defaults.length) {
+    assert.ok(html.includes('data-at='))
+    assert.equal(
+      charts.render(
+        id,
+        defaults.map(() => 1e10),
+      ),
+      html,
+      'out-of-range selection ' + id,
+    )
+  } else {
+    assert.equal((html.match(/class="at-shape"/g) || []).length, 2)
+    assert.match(html, /class="at-table"/)
+    const drawings = [...html.matchAll(/<svg[\s\S]*?<\/svg>/g)]
+    assert.notEqual(drawings[0][0], drawings[1][0], id)
+    assert.match(html, /class="at-changed"/, id)
+  }
+}
+const measured = (id, state) =>
+  charts
+    .render(id, state)
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/\s+/g, ' ')
+for (const [y, cov, r] of [
+  [[2, 4, 6], 2, 1],
+  [[-2, -4, -6], -2, -1],
+  [[20, 40, 60], 20, 1],
+  [[4, 4, 4], 0, null],
+]) {
+  const result = charts.covariance([1, 2, 3], y)
+  equalValues([result.dx, result.cov, result.r], [[-1, 0, 1], cov, r])
+}
+assert.equal(charts.covariance([-3, -2, -1, 0, 1, 2, 3], [9, 4, 1, 0, 1, 4, 9]).r, 0)
+equalValues(
+  charts.multiply(
+    [
+      [1, 2],
+      [3, 4],
+    ],
+    [
+      [5, 6],
+      [7, 8],
+    ],
+  ),
+  [
+    [19, 22],
+    [43, 50],
+  ],
+)
+assert.match(measured(3, [0]), /L₁ = 3 \+ 4 = 7 L₂ = √\(9 \+ 16\) = 5/)
+assert.match(measured(12, [0]), /\(2, 1\) · одна точка/)
+assert.match(measured(12, [2]), /Общих точек нет/)
+assert.match(measured(14, [3, 0, 0]), /7 \/ 1 → 7/)
+assert.match(measured(18, [3, 0, 2]), /0 \/ 2 → 0/)
+assert.match(measured(22, [1]), /−0.65 0.65/)
+assert.match(measured(123, [3, 3, 1]), /0.0012 \/ 0.0002 → 6/)
+assert.match(measured(11, [19, 1]), /C\[2, 3\].* = 4 /)
+assert.match(measured(11, [19, 2]), /C\[2, 3\].* = 3 /)
+assert.match(measured(17, [1, 0.1]), /0\.4 −0\.6 3\.04/)
+assert.match(measured(55, [1]), /ŷ = 0\.56 × x \+ 0\.2 /)
+assert.match(measured(107, [45, 0]), /5 из 10 .*50 %/)
+assert.match(measured(157, [1, 0]), /3 \+ 0\) \/ 4 = 0.75/)
+assert.match(measured(202, [2, 0]), /ΔW\[0, 0\] = −2 × \(1\) \+ 0 × \(−1\) = −2/)
+assert.match(measured(264, [25]), /Глобальные KV 20 Индексы 24 /)
+assert.match(measured(277, [2, 0]), /Числитель \/ сумма → 4.5/)
+assert.match(measured(339, [3]), /2 × 2 \+ 3 × 2 = 10/)
+const patch = charts.convolutionData(0, 1, 0)
+equalValues(patch.patch(0, 0), [
+  [1, 2],
+  [3, 4],
+])
+equalValues(
+  [patch.out[0][0], patch.n, charts.convolutionData(0, 1, 1).n, charts.convolutionData(3, 2, 0).n],
+  [-3, 7, 9, 4],
+)
+assert.equal(charts.convolutionData(3, 2, 0).out[0][0], 4)
+equalValues(charts.stable([-Infinity, -Infinity]), [0, 0])
+equalValues(charts.stable([1001, 1001, -Infinity]), [0.5, 0.5, 0])
+const causal = charts.attentionData(0, 1, 1)
+equalValues(causal.weights[1].slice(0, 3), [0.3302384506733431, 0.6697615493266569, 0])
+equalValues(causal.out[2], [0.75174492, 0.75174492])
+for (const mask of [0, 1, 2])
+  for (const t of [0.5, 1, 2]) {
+    const base = charts.attentionData(mask, t, 1),
+      edited = charts.attentionData(mask, t, 3)
+    equalValues(edited.weights, base.weights)
+    base.weights.forEach((row, i) => {
+      assert.ok(Math.abs(row.reduce((x, v) => x + v, 0) - 1) < 1e-12)
+      row.forEach((v, j) => assert.equal(v === 0, mask !== 1 && (i < j || (mask === 2 && i - j >= 3))))
+      equalValues(edited.out[i], [base.out[i][0], base.out[i][1] * 3])
+    })
+  }
+// Reference token IDs from l148's BytePairEncoding, including an unseen cat.
+const pairModel = charts.trainPairs(['кот спит', 'кот ест', 'пёс спит'], 24)
+assert.equal(pairModel.rules.length, 22)
+equalValues(pairModel.encode('кот 🐈 спит'), [267, 32, 240, 159, 144, 136, 266])
+equalValues(pairModel.encode('кот играет'), [274, 184, 208, 179, 209, 128, 208, 176, 208, 181, 256])
+const repeated = charts.trainPairs(['мама мыла', 'мама дома', 'мама мыла'], 16)
+equalValues(repeated.rules[0].slice(0, 2), [208, 176])
+equalValues(repeated.encode('мама мыла'), [266])
+// l119 prints four decimal places, using its own approximation of exp.
+const trainedXor = charts.xorNetwork(20000)
+for (const [x, y, reference] of [
+  [0, 0, 0.0117],
+  [0, 1, 0.9865],
+  [1, 0, 0.989],
+  [1, 1, 0.0105],
+]) {
+  assert.ok(Math.abs(trainedXor.forward(x, y)[2] - reference) < 0.00005)
+}
+assert.match(measured(166, [0]), /≈0.82/)
+assert.match(measured(166, [1]), /≈0.58/)
+assert.match(measured(166, [2]), /Нет совпадений/)
+console.log('Inline graphs and numeric fixtures OK', chartStats)
+
+// Additional plates use independent examples, experiment inputs and course
+// stories. Verify the three sources separately, including non-default choices.
+const { plates, traces, workedExamples, dependence, routePlots, modelPlots, stories } = run(
+  '({plates,traces,workedExamples,dependence,routePlots,modelPlots,stories})',
+)
+const visibleGeometry = (body, tag) => {
+  assert.doesNotMatch(
+    body,
+    /(?:x|y|cx|cy|x1|y1|x2|y2|r|width|height|points|d|textLength)="[^"]*(?:NaN|undefined|Infinity)|(?:width|height|r|textLength)="-/,
+    tag,
+  )
+  assert.match(body, /<(svg|table)\b/, tag)
+}
+let numeric = 0,
+  localRuns = 0,
+  routeCases = 0
+assert.equal(workedExamples.examples.size, courseIds.length)
+for (const i of courseIds) {
+  const { inputs, labels } = labs[i]
+  visibleGeometry(workedExamples.draw(i), 'Worked example ' + i)
+  const data = dependence.describe(i)
+  visibleGeometry(dependence.render(i), 'Associations ' + i)
+  if (data.matrix) {
+    numeric++
+    const { matrix } = data
+    matrix.forEach((row, j) => {
+      assert.ok(close(row[j], 1))
+      row.forEach((n, t) => {
+        assert.ok(Number.isFinite(n) && Math.abs(n) <= 1 + 1e-10)
+        assert.ok(close(n, matrix[t][j]))
+      })
+    })
+  } else {
+    assert.equal(data.sets.length, labels.length)
+    for (const row of data.sets) assert.equal(row.length, inputs.length)
+  }
+  for (const x of inputs) {
+    assert.ok(traces.neighbors(i, x).includes(x))
+    const block = traces.charts(i, x) + traces.trial(i, x) + traces.lesson(i, x) + traces.probe(i, x)
+    visibleGeometry(block, 'Trace ' + i + ' ' + x)
+    localRuns++
+  }
+  if (!stories[i]) continue
+  const story = stories[i]
+  for (const k of story.options.length > 100 ? [0, 14, 199, 338, 504, 599] : Array.from(story.options.keys())) {
+    const panels = routePlots.render(i, k)
+    for (let s = 1; s <= story.steps; s++) visibleGeometry(panels[s] || '', `Story ${i} stage ${s} case ${k}`)
+    routeCases++
+  }
+}
+equalValues(workedExamples.examples.get(1).values, [6, -6, 0])
+equalValues(workedExamples.examples.get(55).values, [0, -8])
+equalValues(workedExamples.examples.get(260).values, [1, -0.5])
+equalValues(traces.neighbors(55, 2), [1.8, 1.9, 2, 2.1, 2.2])
+equalValues(dependence.describe(55).matrix[0].slice(0, 2), [1, 1])
+assert.ok(close(dependence.describe(55).matrix[0][5], -1))
+assert.match(dependence.render(55, [0, 5]), /x и Y5 · r −1/)
+equalValues([-4, 0, 4].map(plates.signedGate), [0.11920292, 0.5, 0.88079708])
+assert.match(charts.render(260, [151, 4, 0]), /≈−0.8808/)
+assert.match(charts.render(260, [121, 0, 0]), /M\[7, 9\] = 2/)
+assert.match(charts.render(260, [121, 0, 1]), /Добавка<\/small><b>0<\/b>/)
+// Fourteen future positions in a length-16 row. With the incorrect mask
+// their share is 14 / (2e + 14). With no mask it is 14/16.
+assert.match(routePlots.render(173, 4)[2], /≈0.7203/)
+assert.match(routePlots.render(173, 3)[2], /0.875/)
+assert.doesNotMatch(routePlots.render(173, 2)[2], /0.875|0.7203/)
+assert.match(routePlots.render(149, 0)[4], /Байты в двоичной записи/)
+for (const p of [0, 1, 2, 3]) {
+  for (const l of [0, 1, 14, 25, 39]) {
+    for (let s = 1; s <= 21; s++)
+      for (let o = 0; o < 11; o++) {
+        const k = l + p * 40 + o * 160
+        if (run(`architecture.parse(${s},${k}).k`) !== k || (s === 4 && o)) continue
+        visibleGeometry(modelPlots.stage(s, l, p, o), 'DeepSeek ' + [s, l, p, o])
+        if (s === 5) visibleGeometry(modelPlots.byNgram(l, p, o), 'Engram ' + [l, p, o])
+      }
+  }
+}
+assert.equal(modelPlots.activeFragment(0, 0).p, 8)
+assert.equal(modelPlots.activeFragment(2, 8).w, 212)
+assert.match(modelPlots.byNgram(14, 0, 0), /13564020/)
+console.log(
+  'Worked examples, experiment traces, story scenarios and Pearson matrices OK',
+  workedExamples.examples.size,
+  localRuns,
+  routeCases,
+  numeric,
+)

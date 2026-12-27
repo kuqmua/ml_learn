@@ -2,35 +2,12 @@
 .reader {
   --spacing: clamp(20px, 3vw, 40px);
   --page: #fff;
-  --guide-line: #c9d1f6;
-  max-width: 1100px;
 }
 .reader :is(.chapter, [data-step], .trainer) {
   scroll-margin-top: 82px;
 }
 .reader :is(.chapter, [data-step]):focus:not(:focus-visible) {
   outline: none;
-}
-.readbar {
-  position: sticky;
-  top: 0;
-  z-index: 12;
-  gap: clamp(10px, 2.4vw, 36px);
-  margin: 16px 0 0;
-  border-bottom: 1px solid var(--line);
-  background: #f7f8fdfc;
-  box-shadow: 0 6px 12px -12px #33416e59;
-}
-.readbar a {
-  text-decoration: none;
-  font-weight: 650;
-  color: var(--dim);
-  padding: 15px 0 11px;
-  border-bottom: 3px solid transparent;
-}
-.readbar a:is(:hover, [aria-current]) {
-  color: var(--blue);
-  border-bottom-color: currentColor;
 }
 .reader .chapter {
   background: var(--page);
@@ -39,15 +16,10 @@
   border-bottom: 1px solid var(--line);
   border-radius: 0;
   box-shadow: none;
-  padding: var(--spacing);
+  padding: var(--spacing) 0;
 }
 .reader .guide {
-  padding-bottom: 0;
-}
-.reader .opening h2 {
-  max-width: 38ch;
-  font-size: clamp(23px, 2.6vw, 32px);
-  line-height: 1.24;
+  padding: 0;
 }
 .opening p,
 .samples,
@@ -64,28 +36,8 @@
   max-width: 78ch;
 }
 .reader .reading-step {
-  position: relative;
-  margin-left: 7px;
-  border-left: 2px solid var(--guide-line);
-  padding: 18px 0 31px clamp(22px, 3.2vw, 45px);
-}
-.reader .reading-step:first-of-type {
-  margin-top: 24px;
-  padding-top: 0;
-}
-.reader .reading-step:last-child {
-  border-left-color: transparent;
-  padding-bottom: var(--spacing);
-}
-.reader .reading-step:not(:last-child)::after {
-  content: '';
-  display: block;
-  height: 1px;
-  background: var(--line);
-  position: absolute;
-  bottom: 0;
-  left: clamp(22px, 3.2vw, 45px);
-  right: 0;
+  padding: 22px 0 24px;
+  border-top: 1px solid var(--line);
 }
 .step-tag,
 .chapter-mark {
@@ -100,54 +52,99 @@
   text-decoration: none;
   margin-bottom: 13px;
 }
-.reading-step .step-tag::before {
-  content: '';
-  position: absolute;
-  margin-top: 4px;
-  left: -7px;
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  box-shadow: 0 0 0 5px white;
-  background: var(--blue);
-}
 .reading-step:last-child .step-tag,
 .second-case :is(small, .case-work) {
   color: #076658;
 }
-.reading-step:last-child .step-tag::before {
-  background: #087868;
-}
 .step-tag:hover {
   text-decoration: underline;
 }
-.explain > small {
-  display: none;
-}
 .reader .workspace {
-  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.34fr);
-  gap: 4%;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 15px;
 }
-.reader .workspace .explain {
-  grid-row: 1;
-  grid-column: 1;
+.reader .workspace .explain > p {
+  margin: 0 0 8px;
+  max-width: 75ch;
 }
-.reader .workspace .explain > p:first-of-type {
-  margin-top: 0;
+.reader .workspace .explain > p:last-child {
+  margin-bottom: 0;
 }
 .reader .workspace .board {
-  grid-row: 1;
-  grid-column: 2;
-  min-height: 145px;
-  padding: 22px 15px;
+  min-height: 0;
+  background: #f6f8fc;
+  padding: 18px 12px;
+  border: 0;
+  border-radius: 8px;
+}
+.reader .sheet {
+  width: 100%;
+  max-width: 640px;
+}
+.reader .sheet :is(.ribbon, .cells, .wordrow, .scores) {
+  max-width: 470px;
+  margin-inline: auto;
+}
+.reader .sheet .equation {
+  background: none;
+  border: 0;
+  color: var(--ink);
+  margin: 10px auto 0;
+  padding: 2px;
+  font-size: 18px;
+  font-weight: 600;
+}
+.reader .sheet :is(.tile, td) {
+  border: 0;
+  border-radius: 0;
+  background: none;
+  padding: 6px 9px;
+  font-size: 17px;
+}
+.reader .sheet :is(.live, td.marked) {
+  color: #1e50ae;
+  background: #dfebff;
+  box-shadow: none;
+  font-weight: 700;
+}
+.reader .sheet .cap {
+  font-size: 15px;
+  margin-bottom: 8px;
+  text-transform: none;
+  letter-spacing: 0;
+  font-weight: 550;
+}
+.reader .sheet .chunk + .chunk {
+  margin-top: 16px;
 }
 .reader .take {
-  background: transparent;
+  background: none;
   padding: 0;
-  margin-top: 20px;
+  margin-top: 6px;
+}
+.reader .take b {
+  display: block;
+  font-size: 15px;
+}
+.reader .take p {
+  margin: 2px 0 0;
+}
+.reader .workspace > .take {
+  border-left: 3px solid #8490c8;
+  border-radius: 0;
+  padding-left: 16px;
+  margin-top: 1px;
+}
+.reader .workspace > .take p + p {
+  margin-top: 7px;
 }
 .reader .reading-step:last-child .take b {
   color: #076658;
+}
+.reader .reading-step:last-child .take {
+  border-color: #15967f;
 }
 .reader .term-key {
   border: 0;
@@ -155,7 +152,7 @@
   margin: 13px 0 0;
 }
 .reader .example {
-  background: #e8f7f3;
+  background: white;
 }
 .second-case {
   max-width: 840px;
@@ -280,26 +277,24 @@
   font-size: 17px;
 }
 .onward {
-  background: #e9edff;
-  padding: var(--spacing);
-  border-radius: 0 0 16px 16px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 22px 0 0;
 }
-.onward p {
-  max-width: 45ch;
-  font-size: 23px;
-  font-weight: 650;
-  line-height: 1.35;
-  margin: 18px 0 10px;
+.reader .links-next {
+  grid-template-columns: auto;
 }
 .reader .architecture {
   padding: 0;
 }
 .reader .ds-stage {
-  padding: var(--spacing);
+  padding: var(--spacing) 0;
   border-top: 1px solid var(--line);
 }
 .reader .ds-home {
-  padding: var(--spacing);
+  padding: var(--spacing) 0;
 }
 .reader .ds-more {
   border: 0;
@@ -320,7 +315,7 @@
 }
 .reader .appendix {
   margin: 0;
-  padding: var(--spacing);
+  padding: var(--spacing) 0;
   background: #e9edff;
 }
 .reader .ds-body > .ds-index {
@@ -334,48 +329,24 @@
   overflow-wrap: anywhere;
   min-width: 0;
 }
-@media (max-width: 900px) {
-  .reader .workspace {
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    gap: 14px;
-  }
-  .reader .workspace .board {
-    order: 2;
-    min-height: 0;
-  }
-  .reader .glossary,
-  .reader .links-next {
+@media (max-width: 700px) {
+  .reader .glossary {
     grid-template-columns: 1fr;
   }
-  .readbar {
-    gap: 6px 14px;
-    padding: 6px 0;
+  .reader .workspace .board {
+    padding: 14px 5px;
   }
-  .readbar a {
-    font-size: 14px;
-    padding: 4px 0;
-    border-bottom-width: 2px;
+  .reader .sheet :is(.tile, td) {
+    font-size: 15px;
+    padding: 6px 4px;
   }
-  .reader :is(.chapter, [data-step], .trainer) {
-    scroll-margin-top: 104px;
+  .reader .sheet .equation {
+    font-size: 16px;
   }
 }
 @media (max-width: 590px) {
   .reader {
-    --spacing: 17px;
-  }
-  .reader .chapter {
-    margin-inline: -6px;
-  }
-  .reader .reading-step {
-    margin-left: 2px;
-    padding: 15px 0 24px 17px;
-  }
-  .reader .reading-step .board {
-    margin-left: -17px;
-    padding: 16px 8px;
+    --spacing: 24px;
   }
   .reader .challenge button {
     width: 100%;
@@ -384,18 +355,9 @@
     margin-left: 0;
     font-size: 14px;
   }
-  .readbar {
-    gap: 2px 12px;
-    justify-content: center;
-  }
   .reader .task,
   .reader .second-case {
     font-size: 16px;
-  }
-}
-@media (max-height: 510px) {
-  .readbar {
-    position: static;
   }
 }
 @media print {
@@ -424,14 +386,120 @@
   margin: 5px 0 0;
   max-width: 80ch;
 }
-@media (max-width: 590px) {
-  .reader.ds-lesson .readbar {
-    gap: 3px 11px;
+@media (max-width: 640px) {
+  .reader .solve .traceline {
+    grid-template-columns: 18px minmax(0, 1fr);
   }
-  .reader.ds-lesson .readbar a {
+  .reader .solve .traceline > :last-child {
+    grid-column: 2;
+  }
+  .reader .trace .mx-inline {
+    font-size: 14px;
+    --mx-size: 1.55em;
+  }
+  .reader .trace .mx-cell {
+    padding-inline: 0.12em;
+  }
+  .reader .scrub {
+    top: 49px;
+  }
+}
+@media (min-width: 641px) and (max-width: 979px) {
+  .reader .scrub {
+    top: 49px;
+  }
+}
+.reader .opening h2 {
+  line-height: 1.24;
+  font-size: clamp(21px, 2.1vw, 26px);
+  max-width: 55ch;
+  margin: 0 0 14px;
+}
+.reader .reading-step:first-of-type {
+  margin: 0;
+  border-top: 0;
+  padding-top: 0;
+}
+.reader .reading-step .origin {
+  color: var(--dim);
+  font-size: 14px;
+  margin: 8px 0 0;
+}
+.reader .reading-step .recall {
+  margin: 8px 0 0;
+}
+
+.reader .reading-step .step-tag {
+  margin-bottom: 8px;
+}
+.reader .reading-step:first-of-type .step-tag {
+  font-size: 14px;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.trace-value {
+  min-width: 0;
+}
+.trace-value .mx-array {
+  margin-inline: 0;
+  grid-template-columns: repeat(var(--mx-cols), minmax(var(--mx-size), max-content));
+}
+@media (max-width: 640px) {
+  .traceline:has(.mx-wide) .trace-value {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    grid-column: 2 / -1 !important;
+    gap: 4px 12px;
+  }
+  .traceline:has(.mx-wide) .trace-value::before {
+    content: attr(data-input);
+    color: var(--dim);
+    min-width: 56px;
     font-size: 13px;
   }
-  .reader.ds-lesson :is(.chapter, [data-step]) {
-    scroll-margin-top: 118px;
+  .reader .trace .mx-wide .mx-cell {
+    padding-inline: 0.32em;
+  }
+  .reader .trace .mx-sequence .mx-cell {
+    padding-inline: 0.16em;
+  }
+}
+.reader .trace-value .mx-inline {
+  font-size: 15px;
+}
+@media (max-width: 1100px) {
+  .reader .trace-value .mx-inline {
+    font-size: 14px;
+  }
+}
+@media (min-width: 641px) and (max-width: 1100px) {
+  .reader .traceline:has(.mx-wide) {
+    gap: 6px;
+    padding-inline: 4px;
+  }
+  .reader .trace-value .mx-wide .mx-cell {
+    padding-inline: 0.18em;
+  }
+}
+@media (max-width: 480px) {
+  .reader .story-content .norm-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px 12px;
+  }
+  .reader .story-content .norm-row > :first-child {
+    grid-column: 1 / -1;
+    color: var(--dim);
+    font-size: 14px;
+  }
+  .reader .story-content .norm-row.head {
+    margin-top: 12px;
+  }
+  .reader .story-content .norm-row.head span {
+    font-size: 15px;
+  }
+  .reader .story-content .norm-row .mx-window {
+    justify-self: start;
   }
 }

@@ -2,6 +2,111 @@
 const { chromium } = require('playwright'),
   assert = require('node:assert/strict')
 const url = require('node:url').pathToFileURL(__dirname + '/index.html').href
+
+// Exercise the actual delegated event handlers. Reconstruct the drawing from
+// just the URL after every change, including the controls in a selected row.
+async function checkInlineCharts(p) {
+  await p.goto(url + '#106/guide/0/0/plot/3,4')
+  const chart = p.locator('[data-atlas="106"]')
+  const at = (slot, v) => chart.locator('[data-at="' + slot + '"][data-choice="' + v + '"]')
+  await at(1, 3).focus()
+  await p.keyboard.press('Enter')
+  assert.ok(p.url().endsWith('/plot/3,3'))
+  assert.match(await chart.innerText(), /r\(x, x²\) → 0/)
+  await p.keyboard.press('ArrowDown')
+  assert.equal(await chart.getAttribute('data-settings'), '3,8')
+  await p.keyboard.press('ArrowUp')
+  await p.reload()
+  assert.equal(await chart.getAttribute('data-settings'), '3,3')
+  await p.goto(url + '#106/guide/0/0/plot/1,4')
+  await p.waitForSelector('[data-settings="1,4"]')
+  await chart.locator('[data-reset]').click()
+  assert.equal(await chart.getAttribute('data-settings'), '0,4')
+  for (const width of [1250, 350]) {
+    await p.setViewportSize({ width, height: 800 })
+    const [checked, issues] = await p.evaluate(() => {
+      const issues = {},
+        report = (k, v) => (issues[k] ??= []).push(v)
+
+      const f = document.createElement('div')
+      app.replaceChildren(f)
+      let controls = 0
+      for (const i of order) {
+        const init = atlas.render(i)
+        f.innerHTML = init
+        const root = f.querySelector('.atlas')
+        for (const win of f.querySelectorAll('.at-cell,.at-axis,.at-scroll,.atlas,.at-map,.at-pane')) {
+          if (
+            win.scrollWidth > win.clientWidth + 1 ||
+            (win.clientHeight > win.clientWidth * 1.1 && win.matches('.at-cell'))
+          )
+            report(
+              win.className,
+              i + ' ' + win.clientWidth + '/' + win.scrollWidth + ' ' + win.textContent.slice(0, 20),
+            )
+        }
+        for (const svg of f.querySelectorAll('svg')) {
+          let rect = svg.getBBox()
+          if (
+            rect.x < -1 ||
+            rect.y < -1 ||
+            rect.x + rect.width > svg.viewBox.baseVal.width + 1 ||
+            rect.y + rect.height > svg.viewBox.baseVal.height + 1
+          )
+            report('svg', i)
+          const labels = []
+          for (const node of svg.querySelectorAll('text')) {
+            const box = node.getBoundingClientRect()
+            if (
+              labels.some(
+                (b) =>
+                  b.left + 1 < box.right &&
+                  b.right - 1 > box.left &&
+                  b.top + 1 < box.bottom &&
+                  b.bottom - 1 > box.top,
+              )
+            )
+              report('labels', i + ' ' + node.textContent)
+            labels.push(box)
+          }
+        }
+        if (innerWidth > 400) continue
+        const previous = f.innerHTML
+        const unique = [...new Set([...f.querySelectorAll('[data-at]')].map((e) => e.dataset.at))]
+        for (const slot of unique) {
+          f.innerHTML = previous
+          const els = f.querySelectorAll('[data-at="' + slot + '"]')
+          const el = els[els.length - 1]
+          if (el.tagName === 'BUTTON') {
+            if (el.getAttribute('aria-pressed') === 'true') els[0].click()
+            else el.click()
+          } else {
+            if (el.tagName === 'SELECT') el.selectedIndex = el.options.length - 1
+            else el.value = el.value === el.max ? el.min : el.max
+            el.dispatchEvent(new Event('input', { bubbles: true }))
+          }
+          controls++
+          if (f.innerHTML === previous) report('no change', i + ' ' + slot)
+          const after = f.innerHTML
+          f.innerHTML = atlas.render(i)
+          if (after !== f.innerHTML) report('reload', i + ' ' + slot)
+        }
+      }
+
+      return [controls, issues]
+    })
+    assert.deepEqual(
+      issues,
+      {},
+      'Geometry or state of an inline graph at ' + width + 'px: ' + JSON.stringify(issues).slice(0, 500),
+    )
+    if (checked) console.log('Inline chart controls and restored states', checked)
+  }
+
+  await p.setViewportSize({ width: 1250, height: 950 })
+  await p.goto(url)
+  await p.reload()
+}
 ;(async () => {
   const b = await chromium.launch({ executablePath: process.env.CHROME || undefined, args: ['--no-sandbox'] })
   try {
@@ -15,7 +120,7 @@ const url = require('node:url').pathToFileURL(__dirname + '/index.html').href
     p.on('console', (e) => {
       if (e.type() === 'error') issues.push(e.text())
     })
-    await p.goto(url)
+    await checkInlineCharts(p)
     assert.equal(await p.locator('.grid a').count(), 369)
     assert.equal(await p.locator('.grid strong .term-en[lang=en]').count(), 369)
     for (const q of ['key value cache', 'КЭШ КЛЮЧЕЙ', 'KV-cache']) {
@@ -117,7 +222,8 @@ const url = require('node:url').pathToFileURL(__dirname + '/index.html').href
           const slider = app.querySelector('#slider')
           slider.value = n
           slider.dispatchEvent(new Event('input', { bubbles: true }))
-          if (!slider.isConnected || Number(app.querySelector('output').value) !== n) throw Error('slider ' + id)
+          if (!slider.isConnected || Number(app.querySelector('.scrub output').value) !== n)
+            throw Error('slider ' + id)
           const chart = sectionOf('figure')
           if (
             chart.querySelector('.viz-slide input').value != n ||
@@ -151,19 +257,58 @@ const url = require('node:url').pathToFileURL(__dirname + '/index.html').href
     await p.locator('.links a[href*="/l173-"]:visible').click()
     assert.match(await p.locator('main > h1').innerText(), /causal self-attention/)
     assert.match(await p.locator('main > .example .notation').textContent(), /query, Q.*key, K.*value, V/)
+
+    const pageURLs = new Set(legacy.map(([page]) => page))
+    let linksChecked = 0
+    const prerequisitePaths = (page) => {
+      const source = require('node:fs').readFileSync(new URL(page), 'utf8')
+      const block = source.split('<div class="history">')[1]?.split('<footer>')[0] || ''
+      const found = [
+        ...new Set([...block.matchAll(/href="([^"]+\/visual\.html)"/g)].map((m) => new URL(m[1], page).href)),
+      ]
+      for (const path of found) assert.ok(pageURLs.has(path), path)
+      linksChecked += found.length
+      return found.sort()
+    }
+    const original = (n) => legacy.find(([page]) => page.includes('/l' + String(n).padStart(3, '0') + '-'))[0]
+    await p.goto(original(11))
+    const result = p.locator('.matrix-demo .mx-array a')
+    assert.deepEqual(await result.allTextContents(), ['19', '22', '43', '50'])
+    await result.nth(2).focus()
+    await p.keyboard.press('Enter')
+    await p.waitForURL('**#cell-2')
+    await p.waitForSelector('.matrix-demo a[aria-current][href="#cell-2"]')
+    assert.deepEqual(await p.locator('.matrix-demo .mx-cell.mx-left').allTextContents(), ['3', '4'])
+    assert.deepEqual(await p.locator('.matrix-demo .mx-cell.mx-right').allTextContents(), ['5', '7'])
+    assert.equal(await p.locator('.matrix-demo .mx-sum').innerText(), '3 × 5 + 4 × 7 = 43')
+    await p.reload()
+    assert.equal(await p.locator('.matrix-demo .mx-cell.mx-out').innerText(), '43')
+    await p.goto(original(1) + '#cell-1')
+    assert.deepEqual(await p.locator('.mx-pair-grid .mx-out').allTextContents(), ['8'])
+    assert.equal(await p.locator('.mx-dot .mx-sum').innerText(), '2 + 8 = 10 монет')
+
     let steps = 0
     await p.setViewportSize({ width: 350, height: 850 })
     for (const [page, topic] of legacy) {
       await p.goto(page)
+      const actual = await p.locator('.history a').evaluateAll((as) => as.map((a) => a.href).sort())
+      assert.deepEqual(actual, prerequisitePaths(page), page)
       steps += await p.evaluate((term) => {
         const example = document.querySelector('main > .example')
         const rows = [...example.querySelectorAll('.guide li')]
         if (
           document.querySelector('main > h1 .term-en')?.textContent !== term ||
           !rows.length ||
-          document.querySelector('details,.tools') ||
+          document.querySelector('details,.tools,.history :is(.example,.source,.review,pre,p,li)') ||
+          !document.querySelector('.reading-open h2, .matrix-demo h2') ||
+          document.querySelectorAll('.example').length !== 1 ||
+          [...document.querySelectorAll('.book-nav a')].some((a) => !document.getElementById(a.hash.slice(1))) ||
+          [...document.querySelectorAll('.matrix-demo .mx-window')].some(
+            (el) => el.scrollWidth > el.clientWidth + 1,
+          ) ||
           !example.querySelector('.second-case') ||
           !document.querySelector('.viz-legacy svg') ||
+          !document.querySelector('.atlas') ||
           rows.some((li) => !li.dataset.terms || !li.offsetHeight) ||
           [...example.querySelectorAll('.notation dt')].some((dt) => !dt.querySelector('.term-en')) ||
           document.documentElement.scrollWidth > innerWidth
@@ -172,7 +317,7 @@ const url = require('node:url').pathToFileURL(__dirname + '/index.html').href
         return rows.length
       }, topic)
     }
-    console.log('Legacy pages and steps', legacy.length, steps)
+    console.log('Legacy pages and steps', legacy.length, steps, 'Prerequisite links', linksChecked)
     await p.setViewportSize({ width: 1250, height: 950 })
     const generated = new URL('../../../l264-60-trace-deepseek-v41-flash/visual.html', url).href
     await p.goto(generated)
@@ -258,7 +403,50 @@ const url = require('node:url').pathToFileURL(__dirname + '/index.html').href
       assert.ok(await tab.locator('main h1').count())
       await tab.close()
     }
-    for (let width of [1250, 350]) {
+
+    await p.goto(url + '#55/debug/0/2/pair/0,2')
+    const matrix = p.locator('[data-correlations="55"]')
+    await matrix.locator('[data-point="0,2"][aria-pressed=true]').waitFor()
+    assert.match(await matrix.innerText(), /−0.1251/)
+    await matrix.locator('[data-point="0,5"]').focus()
+    await p.keyboard.press('Enter')
+    assert.ok(p.url().endsWith('/pair/0,5'))
+    assert.equal(await p.evaluate(() => document.activeElement.dataset.point), '0,5')
+    assert.match(await matrix.innerText(), /x и Y5 · r −1/)
+    await p.reload()
+    assert.equal(await matrix.getAttribute('data-pair'), '0,5')
+    await p.goto(url + '#260/guide/0/0/plot/151,4,0')
+    const eng = p.locator('[data-atlas="260"]')
+    await eng.locator('[data-choice="151"][aria-pressed=true]').waitFor()
+    assert.match(await eng.innerText(), /≈−0.8808/)
+    await eng.locator('[data-at="2"][data-choice="1"]').click()
+    assert.equal(await eng.locator('.pl-route b').last().innerText(), '0')
+    await p.reload()
+    assert.equal(await eng.getAttribute('data-settings'), '151,4,1')
+    await p.goto(url + '#173/story/2/4')
+    const mask = p.locator('.story-content [data-step="2"] .pl-table')
+    await mask.waitFor()
+    assert.match(await mask.innerText(), /≈0.7203/)
+    await p.goto(url + '#173/story/2/2')
+    await p.waitForFunction(
+      () =>
+        document.querySelector('.story-content [data-step="2"] .pl-table .pl-mark td:last-child')?.textContent ===
+        '0',
+    )
+    await p.goto(url + '#264/architecture/4/25')
+    await p.waitForSelector('.ds-stage[data-step="4"] .pl-set')
+    assert.match(await p.locator('.ds-stage[data-step="4"] .pl-mark').innerText(), /25\s+20\s+24/)
+    await p.goto(url + '#264/architecture/3/25')
+    await p.waitForSelector('.ds-stage[data-step="3"] .pl-route')
+    assert.equal(await p.locator('.ds-stage[data-step="3"] .pl-route b').nth(2).innerText(), '8')
+    console.log('Interactive correlation, Engram, causality and layer charts OK')
+
+    const widths = process.argv.includes('--mobile')
+      ? [350]
+      : process.argv.includes('--desktop')
+        ? [1250]
+        : [1250, 350]
+    for (let width of widths) {
       await p.setViewportSize({ width, height: 900 })
       if (process.env.SHOTS) {
         for (let route of width > 400
@@ -352,6 +540,7 @@ const url = require('node:url').pathToFileURL(__dirname + '/index.html').href
               throw Error('header ' + h)
             if (
               !app.querySelector('.second-case .case-work') ||
+              Number(root.querySelector('.atlas')?.dataset.atlas) !== i ||
               app.querySelector('details, summary,[hidden],.controls') ||
               app.innerHTML.includes('undefined')
             )
@@ -368,8 +557,17 @@ const url = require('node:url').pathToFileURL(__dirname + '/index.html').href
               !root.querySelector('article.result')
             )
               throw Error('steps ' + h)
+            if (app.querySelector('.links-next :is(.reading-step,.board,p,.task,article)'))
+              throw Error('repeated lesson ' + h)
+            for (const win of app.querySelectorAll('.mx-window')) {
+              if (win.scrollWidth > win.clientWidth + 1)
+                problems.push('array ' + h + ' ' + win.textContent.slice(0, 40))
+            }
+            for (const note of root.querySelectorAll('.workspace > .take')) {
+              if (!note.previousElementSibling.matches('.board')) throw Error('prediction order ' + h)
+            }
             const positions = [
-              ...app.querySelectorAll('.reading-step,.second-case,.compare,.debug,.reference'),
+              ...app.querySelectorAll('.reading-step,.second-case,.chapter.figure,.compare,.debug,.reference'),
             ].map((e) => e.getBoundingClientRect().top)
             if (positions.some((n, j) => j > 0 && n <= positions[j - 1])) throw Error('order ' + h)
             previousBoard = ''

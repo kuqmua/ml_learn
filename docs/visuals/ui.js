@@ -870,7 +870,7 @@ tanh|Гиперболический тангенс|hyperbolic tangent, tanh
     }
     const prose = legacy
       ? 'p'
-      : '.task > p, .explain p, .paper > b, .task > article > p, .ds-stage > p, .ds-note, .ds-inspector p'
+      : '.task > p, .explain p, .workspace > .take p, .paper > b, .task > article > p, .ds-stage > p, .ds-note, .ds-inspector p'
     for (const node of root.querySelectorAll(prose)) {
       let count = 0
       for (const text of [...node.childNodes]) {
@@ -1348,7 +1348,370 @@ function secondExample(i) {
   const [question, work, why] = example.map((text) =>
     text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;'),
   )
-  return `<div class="second-case"><small class="eyebrow">Другой пример · данные для ручного счёта</small><h2>${question}</h2><div class="case-work">${work}</div><p>${why}</p></div>`
+  return `<div class="second-case"><small class="eyebrow">Другой пример · данные для ручного счёта</small><h2>${question}</h2>${typeof workedExamples === 'undefined' ? '' : workedExamples.draw(i)}<div class="case-work">${work}</div><p>${why}</p></div>`
+}
+
+// Common notation for generated lessons and the interactive workbook.
+const courseMath = (() => {
+  const escape = (v) =>
+    String(v).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;')
+  const numeric = (rows) =>
+    rows.length > 0 &&
+    rows.every(
+      (r) =>
+        Array.isArray(r) &&
+        r.length &&
+        r.length === rows[0].length &&
+        r.every((v) => /^[!≈]?[-+−]?(?:\d+(?:\.\d+)?(?:e[+-]?\d+)?|∞|\?)$/i.test(String(v))),
+    )
+  function array(rows, { mark = () => '', link, label = '', inline = false } = {}) {
+    const cols = rows[0].length
+    const name = label || (rows.length === 1 ? 'Вектор' : 'Матрица')
+    const body = rows
+      .map((row, r) =>
+        row
+          .map((v, c) => {
+            const state = mark(r, c)
+            const content = escape(v)
+            const tag = link
+              ? `a href="${escape(link(r, c))}" aria-label="Ячейка ${r}, ${c} · ${content}"`
+              : 'span'
+            return `<${tag} class="mx-cell ${state || ''}">${content}</${link ? 'a' : 'span'}>`
+          })
+          .join(''),
+      )
+      .join('')
+    const wide = rows.some((row) => row.join('').length > 12 || row.length >= 5)
+    const multiline = rows.length === 1 && wide
+    return `<span class="mx-window${wide ? ' mx-wide' : ''}${multiline ? ' mx-sequence' : ''}${inline ? ' mx-inline' : ''}"><span class="mx-array" style="--mx-cols:${cols}" role="group" aria-label="${escape(name)}, ${rows.length} на ${cols}">${body}</span></span>`
+  }
+  function value(data, format, prior, compare = false) {
+    if (!Array.isArray(data) || !data.length) return ''
+    const flat = !Array.isArray(data[0])
+    const rows = flat ? [data] : data
+    if (!numeric(rows)) return ''
+    return array(
+      rows.map((row) => row.map(format)),
+      {
+        inline: true,
+        mark: (r, c) =>
+          compare && format(rows[r][c]) !== format(flat ? prior?.[c] : prior?.[r]?.[c]) ? 'mx-new' : '',
+      },
+    )
+  }
+  function operand(name, rows, opts) {
+    return `<span class="mx-part"><span class="mx-name">${name}</span>${array(rows, { label: name, ...opts })}<span class="mx-shape">${rows.length} × ${rows[0].length}</span></span>`
+  }
+  function product(A, B, index, { link, visible = Infinity, trace = true, short = false } = {}) {
+    const n = B[0].length,
+      r = Math.floor(index / n),
+      c = index % n
+    const products = A[r].map((x, j) => x * B[j][c])
+    const sum = products.reduce((a, b) => a + b, 0)
+    const C = A.map((row, i) =>
+      B[0].map((_, k) => (i * n + k < visible ? row.reduce((total, x, j) => total + x * B[j][k], 0) : '?')),
+    )
+    const known = index < visible
+    const pair = (a, b) => `<span class="mx-left">${a}</span> × <span class="mx-right">${b}</span>`
+    const chosen = `<span class="mx-left">Строка ${r}</span> и <span class="mx-right">столбец ${c}</span>`
+    const caption = `${chosen} <span aria-hidden="true">→</span> <span class="mx-out">${n === 1 ? 'y' : 'C'}[${n === 1 ? r : r + ', ' + c}]</span>`
+    const equation =
+      A[r].map((x, j) => pair(x, B[j][c])).join(' + ') +
+      ' = ' +
+      `<strong class="mx-out">${known ? sum : '?'}</strong>`
+    const expanded = products.map((p, j) => `<span>${pair(A[r][j], B[j][c])} = <b>${p}</b></span>`).join('')
+    return `<div class="mx-product"><div class="mx-caption">${caption}</div>
+    ${
+      short
+        ? ''
+        : `<div class="matrices mx-line">
+    ${operand('A', A, { mark: (i) => (i === r ? 'mx-left' : '') })}
+    <span>×</span>
+    ${operand(n === 1 ? 'x' : 'B', B, { mark: (_, j) => (j === c ? 'mx-right' : '') })}
+    <span>=</span>
+    ${operand(n === 1 ? 'y' : 'C', C, { mark: (i, j) => (i === r && j === c ? 'mx-out' : ''), link })}
+    </div>`
+    }
+    ${
+      trace
+        ? `<div class="mx-trace" aria-live="polite">
+    ${known ? `<div class="mx-pairs">${expanded}</div>` : ''}
+    <div class="mx-sum">${equation}</div></div>`
+        : ''
+    }</div>`
+  }
+  const sample = (id, index, options) =>
+    product(
+      [
+        [1, 2],
+        [3, 4],
+      ],
+      id === 10
+        ? [[5], [6]]
+        : [
+            [5, 6],
+            [7, 8],
+          ],
+      index,
+      options,
+    )
+  // A single number in the plain-text walkthrough is a scalar. Explicit
+  // one-element vectors in the experiment data still retain their brackets.
+  function scalar(text) {
+    return `<strong class="mx-scalar">${escape(text.replace(/^!/, ''))}</strong>`
+  }
+  function illustration(element) {
+    const rows = [...element.querySelectorAll('.row')].map((row) => [...row.children])
+    if (!rows[0]?.length || rows.some((row) => row.length !== rows[0].length)) return
+    const data = rows.map((row) => row.map((el) => el.textContent))
+    if (!numeric(data)) return
+    element.className = 'mx-display'
+    element.innerHTML =
+      rows.length === 1 && rows[0].length === 1
+        ? scalar(data[0][0])
+        : array(data, { mark: (i, j) => (rows[i][j].classList.contains('focus') ? 'mx-left' : '') })
+  }
+
+  function pairs(selection, { route, visible = 2, total = true }) {
+    const qty = [1, 2],
+      price = [2, 4]
+    const products = qty.map((q, j) => q * price[j])
+    const bar = (label, values, color) =>
+      `<span class="mx-label">${label}</span>${array([values], { label, mark: (_, j) => (j === selection || selection === 2 ? color : '') })}`
+    const terms = qty.map(
+      (q, j) =>
+        `<span class="${selection === j ? 'mx-out' : ''}">${q} × ${price[j]} = ${visible > j ? products[j] : '?'}</span>`,
+    )
+    const link = (name, j) => `<a href="${route(j)}"${j === selection ? ' aria-current="true"' : ''}>${name}</a>`
+    return `<div class="mx-dot">
+    <div class="mx-pair-grid">
+      <span></span><div class="mx-head">${link('Яблоки', 0)}${link('Груши', 1)}</div>
+      ${bar('Количество', qty, 'mx-left')}
+      ${bar('Цена', price, 'mx-right')}
+      ${bar(
+        'Стоимость',
+        products.map((p, j) => (j < visible ? p : '?')),
+        'mx-out',
+      )}
+    </div>
+    <div class="mx-pairs">${terms.join('')}</div>
+    ${visible === 2 ? `<div class="mx-sum">${products.join(' + ')} = <strong class="mx-out">${total ? products[0] + products[1] : '?'}</strong> монет</div>` : ''}</div>`
+  }
+  function inputs(i, source) {
+    const vector = (row) => array([row], { inline: true, mark: (_, c) => (row[c] === 'x' ? 'mx-left' : '') })
+    const matrix = (rows, label) =>
+      array(rows, { inline: true, label, mark: (r, c) => (rows[r][c] === 'x' ? 'mx-left' : '') })
+    switch (i) {
+      case 8:
+        return `${matrix(
+          [
+            [1, 2, 3],
+            [4, 5, 6],
+          ],
+          'A',
+        )} Столбец x строки 1, отсчёт с нуля.`
+      case 9:
+        return `${matrix(
+          [
+            [1, 2, 3],
+            [4, 5, 6],
+          ],
+          'A',
+        )} Следим за элементом [1, x].`
+      case 114:
+        return `Признаки ${vector([1, 'x'])}. Веса ${matrix(
+          [
+            [1, 2],
+            [-1, 1],
+          ],
+          'Веса',
+        )}.`
+      case 167:
+        return `Вход ${vector([1, 'x'])}. Веса ${matrix(
+          [
+            [1, 0],
+            [0, 0.5],
+          ],
+          'Веса',
+        )}.`
+      case 11:
+        return `A = ${matrix(
+          [
+            ['x', 2],
+            [3, 4],
+          ],
+          'A',
+        )} &nbsp; B = ${matrix(
+          [
+            [5, 6],
+            [7, 8],
+          ],
+          'B',
+        )}`
+      case 10:
+        return `Строки ${matrix(
+          [
+            [1, 2],
+            [3, 4],
+          ],
+          'Матрица весов',
+        )}. Вход ${matrix([['x'], [6]], 'Вход')}.`
+      case 13:
+        return `${matrix(
+          [
+            [1, 'x'],
+            [3, 4],
+          ],
+          'A',
+        )} умножаем на ${matrix([[1], [1]], 'Столбец единиц')}.`
+      case 124:
+        return `${vector(['a', 2])} × ${matrix(
+          [
+            ['x', 6],
+            [7, 8],
+          ],
+          'B',
+        )}. Дифференцируем сумму при a = 1.`
+      default:
+        return escape(source)
+    }
+  }
+
+  return { numeric, array, value, product, sample, illustration, scalar, pairs, inputs }
+})()
+
+function followReading(bar, chapters, key) {
+  const narrow = matchMedia('(max-width: 979px)').matches
+  const position = (narrow ? bar.getBoundingClientRect().bottom : 0) + innerHeight * 0.22
+  let current = chapters[0]
+  for (const item of chapters) if (item.getBoundingClientRect().top <= position) current = item
+  if (scrollY > 0 && scrollY + innerHeight >= document.documentElement.scrollHeight - 2) current = chapters.at(-1)
+  for (const a of bar.querySelectorAll('a')) {
+    if (a.dataset.nav !== key(current)) a.removeAttribute('aria-current')
+    else if (!a.hasAttribute('aria-current')) {
+      a.setAttribute('aria-current', 'location')
+      if (
+        !narrow &&
+        (a.offsetTop < bar.scrollTop || a.offsetTop + a.offsetHeight > bar.scrollTop + bar.clientHeight)
+      )
+        bar.scrollTop = a.offsetTop - 20
+      if (narrow) bar.scrollLeft = a.offsetLeft - (bar.clientWidth - a.offsetWidth) / 2
+    }
+  }
+}
+
+function prerequisiteLinks(block) {
+  const links = new Map()
+  for (const a of block.querySelectorAll(':scope > p a, .source > a')) {
+    const title = a.parentElement.querySelector('summary')?.textContent.trim() || a.textContent.trim()
+    const link = document.createElement('a')
+    link.href = a.getAttribute('href')
+    link.textContent = title
+    links.set(link.href, link)
+  }
+  const heading = document.createElement('h2')
+  heading.textContent = 'Предыдущие уроки'
+  const list = document.createElement('div')
+  list.className = 'related-links'
+  list.append(
+    ...[...links.values()].sort((a, b) => a.textContent.localeCompare(b.textContent, 'ru', { numeric: true })),
+  )
+  block.replaceChildren(heading, list)
+  if (!links.size) block.remove()
+}
+
+function setupReading(main, id, walk, cards, steps) {
+  main.classList.add('book')
+  for (const matrix of main.querySelectorAll('.matrix')) courseMath.illustration(matrix)
+  const sections = new Map()
+  function register(node, anchor, text) {
+    if (!node) return
+    node.id = anchor
+    sections.set(node, text)
+  }
+  if ([1, 10, 11, 167].includes(id)) {
+    const demo = document.createElement('section')
+    demo.className = 'matrix-demo'
+    const title = document.createElement('h2')
+    title.textContent =
+      id === 1
+        ? 'Сколько стоит вся корзина?'
+        : id === 11
+          ? 'Какие числа определяют одну ячейку?'
+          : id === 10
+            ? 'Почему из двух строк получаются два числа?'
+            : 'Как из признаков позиции получить запрос?'
+    const note = document.createElement('p')
+    note.textContent =
+      id === 1
+        ? 'В первой строке указаны штуки, во второй — монеты за штуку. Выбери яблоки или груши и проследи, как их стоимость входит в сумму.'
+        : `Выбери число в ${id === 11 ? 'матрице C' : 'столбце y'} справа. Найди строку и столбец с теми же индексами. Индексы начинаются с нуля.`
+    const view = document.createElement('div')
+    demo.append(title, note, view)
+    function update() {
+      if (view.children.length && !location.hash.startsWith('#cell-') && location.hash) return
+      const selected = Number(location.hash.match(/^#cell-(\d+)$/)?.[1]) || 0
+      const n = id === 11 ? 2 : 1
+      const opts = { link: (r, c) => '#cell-' + (r * n + c) }
+      const k = selected < 2 * n ? selected : 0
+      const focus = view.contains(document.activeElement)
+      view.innerHTML =
+        id === 1
+          ? courseMath.pairs(k, { route: (j) => '#cell-' + j })
+          : id === 167
+            ? courseMath.product(
+                [
+                  [1, 0],
+                  [0, 0.5],
+                ],
+                [[1], [2]],
+                k,
+                opts,
+              )
+            : courseMath.sample(id, k, opts)
+      const active = view.querySelectorAll('a')[k]
+      active.setAttribute('aria-current', 'true')
+      if (focus) active.focus({ preventScroll: true })
+    }
+    update()
+    window.addEventListener('hashchange', update)
+    const ol = document.createElement('ol')
+    ol.className = 'guide'
+    ol.append(...steps)
+    walk.replaceChildren(demo, ol)
+    register(demo, 'inputs', 'Исходные данные')
+    register(steps[1], steps[1].id, 'Расчёт по шагам')
+  } else {
+    for (const [j, card] of cards.entries()) {
+      const heading = card.querySelector('h2')
+      register(card.parentNode, 'stage-' + j, heading.textContent)
+      if (card.querySelector('small').textContent === heading.textContent) card.querySelector('small').remove()
+    }
+  }
+  register(main.querySelector('.second-case'), 'example', 'Другой пример')
+  register(main.querySelector('.viz-legacy'), 'figure', 'Эксперимент')
+  register(main.querySelector('.notation'), 'terms', 'Обозначения')
+  register(main.querySelector('.experiment'), 'model', 'Проверка')
+  register(main.querySelector('.history'), 'previous', 'Предыдущие уроки')
+  const rail = document.createElement('div')
+  rail.className = 'book-side'
+  const nav = document.createElement('nav')
+  nav.className = 'book-nav'
+  nav.setAttribute('aria-label', 'Разделы урока')
+  for (const [section, label] of sections) {
+    const a = document.createElement('a')
+    a.href = '#' + section.id
+    a.dataset.nav = section.id
+    a.textContent = label
+    nav.append(a)
+  }
+  rail.append(nav)
+  main.querySelector('h1').after(rail)
+  const ordered = [...sections.keys()]
+  const track = () => followReading(nav, ordered, (section) => section.id)
+  window.addEventListener('scroll', track, { passive: true })
+  window.addEventListener('resize', track)
+  track()
 }
 
 if (typeof document !== 'undefined' && !document.querySelector('#app')) {
@@ -1394,9 +1757,10 @@ if (typeof document !== 'undefined' && !document.querySelector('#app')) {
       find('#noresults').hidden = matches !== 0
     })
   }
-  for (const example of document.querySelectorAll('.example')) {
-    const summary = example.closest('.source')?.querySelector('summary')
-    const id = summary ? parseInt(summary.textContent, 10) : currentId
+  const historyBlock = find('main > .history')
+  if (historyBlock) prerequisiteLinks(historyBlock)
+  for (const example of document.querySelectorAll('main > .example')) {
+    const id = currentId
     for (const dt of example.querySelectorAll('.notation dt')) {
       dt.innerHTML = courseTerms.notation(dt.textContent, id)
     }
@@ -1414,16 +1778,32 @@ if (typeof document !== 'undefined' && !document.querySelector('#app')) {
       return section
     })
     for (const [j, step] of steps.entries()) {
-      const n = +step.dataset.stage
+      // The generated data groups all arithmetic with the initial board.
+      // Reading order follows the operation, then the prediction, then the answer.
+      const n = j === 0 ? 0 : j === steps.length - 1 ? 2 : 1
       courseTerms.decorate(step, id, cards[n], explained)
-      if (!summary) step.id = 'step-' + (j + 1)
+      step.id = 'step-' + (j + 1)
       groups[n].querySelector('ol').append(step)
     }
     walk.replaceChildren(...groups)
     example.querySelector('.tools')?.remove()
     const glossary = example.querySelector('.notation')
-    if (glossary) example.append(glossary)
-    if (!summary) example.querySelector('aside').insertAdjacentHTML('afterend', secondExample(id))
+    if (glossary) {
+      const heading = glossary.querySelector('summary')
+      heading.outerHTML = '<h2>Как читать обозначения</h2>'
+      const section = document.createElement('section')
+      section.className = 'notation'
+      section.append(...glossary.childNodes)
+      glossary.remove()
+      example.append(section)
+    }
+    example.querySelector('aside').insertAdjacentHTML('afterend', secondExample(id))
+    if (location.port !== '8765') {
+      const figure = document.createElement('section')
+      figure.className = 'viz-legacy'
+      example.querySelector('.second-case').after(figure)
+    }
+    setupReading(find('main'), id, walk, cards, steps)
   }
   for (const fold of [...document.querySelectorAll('details')].reverse()) {
     const section = document.createElement('section')
@@ -1435,24 +1815,48 @@ if (typeof document !== 'undefined' && !document.querySelector('#app')) {
     section.append(...fold.childNodes)
     fold.replaceWith(section)
   }
-  // Keep the main lesson navigation above the extended prerequisite readings.
-  const historyBlock = find('main > .history')
-  if (historyBlock) {
-    const nav = find('main > footer + nav')
-    if (nav) historyBlock.before(nav.cloneNode(true))
-  }
   if (currentId && location.port !== '8765') {
     // The Rust preview on port 8765 exposes only its own generated assets.
-    const lab = new URL('lab/',document.currentScript.src)
+    const lab = new URL('lab/', document.currentScript.src)
     const css = document.createElement('link')
-    css.rel='stylesheet'
-    css.href=new URL('figures.css',lab)
+    css.rel = 'stylesheet'
+    css.href = new URL('figures.css', lab)
     document.head.append(css)
-    for (const name of ['map','experiments','sources','figures']){
-      const script=document.createElement('script')
-      script.async=false
-      script.src=new URL(name+'.js',lab)
-      if(name==='figures') script.onload=()=>figures.attach(title,currentId,new URL('index.html',lab).href)
+    const charts = css.cloneNode()
+    charts.href = new URL('atlas.css', lab)
+    document.head.append(charts)
+    const plateStyle = css.cloneNode()
+    plateStyle.href = new URL('plates.css', lab)
+    document.head.append(plateStyle)
+    for (const name of ['questions', 'map', 'experiments', 'sources', 'figures', 'atlas', 'plates', 'examples']) {
+      const script = document.createElement('script')
+      script.async = false
+      script.src = new URL(name + '.js', lab)
+      if (name === 'questions')
+        script.onload = () => {
+          if (find('.matrix-demo')) return
+          const introduction = document.createElement('div')
+          introduction.className = 'reading-open task'
+          const question = document.createElement('h2')
+          question.textContent = prompts[currentId].question
+          introduction.append(question)
+          find('.walk').before(introduction)
+        }
+      if (name === 'examples')
+        script.onload = () => {
+          figures.attach(find('.viz-legacy'), currentId, new URL('index.html', lab).href)
+          const items = [...document.querySelectorAll('main > .example .guide li')]
+          items.forEach((item, j) =>
+            item.insertAdjacentHTML('beforeend', progression.render(currentId, j, items.length - 1)),
+          )
+          find('main > .example .case-work').insertAdjacentHTML('beforebegin', workedExamples.draw(currentId))
+          find('main > .example .viz-legacy').insertAdjacentHTML(
+            'afterend',
+            traces.lesson(currentId) + dependence.render(currentId),
+          )
+          const parent = find('.matrix-demo') || find('.walk')
+          parent.insertAdjacentHTML(find('.matrix-demo') ? 'afterend' : 'beforebegin', atlas.render(currentId))
+        }
       document.head.append(script)
     }
 
