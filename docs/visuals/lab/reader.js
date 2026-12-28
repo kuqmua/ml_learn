@@ -157,8 +157,6 @@ function paint(state, keepControl = false) {
   }
   target.dataset.variant = k
   target.dataset.at = s
-  const anchor = app.querySelector(`.readbar [data-nav="${m}"]`)
-  anchor.href = href(i, m, 0, m === 'architecture' ? k % 160 : m === 'guide' ? 0 : k)
 }
 // The picture and the comparison describe the same experiment. Keep the
 // inputs in step even when the learner scrolls instead of using the link.
@@ -175,11 +173,6 @@ function locate({ i, m, s, k }) {
   if (!s) return root
   const step = m === 'architecture' && s === 4 && k >= 160 ? 'weights' : s
   return root.querySelector(`[data-step="${step}"]:not(form,input)`) || root
-}
-function track() {
-  const bar = app.querySelector('.readbar')
-  if (!bar) return
-  followReading(bar, [...app.querySelectorAll('[data-chapter]')], (item) => item.dataset.chapter)
 }
 function render(jump = true, from = null) {
   const state = readRoute()
@@ -203,7 +196,6 @@ function render(jump = true, from = null) {
     app.dataset.lesson = i
     app.innerHTML = `<div class="crumb"><a href="#">Курс</a><span> / </span>${esc(groups.find((g) => g[1].includes(i))[0])}</div>
     <h1><span>${num(i)}</span> ${courseTerms.heading(i, d.title)}</h1>
-    <div class="book-side"><nav class="readbar book-nav" aria-label="Перейти к разделу">${chapters.map((v) => `<a data-nav="${v}">${captions[v]}</a>`).join('')}</nav></div>
     ${chapters.map((v) => `<section class="chapter ${v}" data-chapter="${v}"></section>`).join('')}
     <div class="onward"><a href="${href(i)}">↑ К началу урока</a>
     ${next && (next < 900 || i > 900) ? `${link(next, entryMode, 0, undefined, 'Дальше · ' + name(next) + ' →')}` : '<a href="#">Вернуться к оглавлению →</a>'}</div>
@@ -232,7 +224,6 @@ function render(jump = true, from = null) {
     if (matching) {
       scrollBy(0, matching.getBoundingClientRect().top - from.top)
       matching.focus({ preventScroll: true })
-      track()
       return
     }
   }
@@ -244,7 +235,6 @@ function render(jump = true, from = null) {
       target.focus({ preventScroll: true })
     }
   }
-  track()
 }
 let navigation = null
 app.addEventListener('click', (e) => {
@@ -298,7 +288,6 @@ app.oninput = (e) => {
     history.replaceState(null, '', href(i, 'figure', 0, k))
     figures.adjust(root, i, k)
     root.dataset.variant = k
-    app.querySelector('[data-nav=figure]').href = location.hash
     syncExperiment({ i, m: 'figure', k })
     return
   }
@@ -316,5 +305,4 @@ window.onhashchange = () => {
   render(true, navigation)
   navigation = null
 }
-window.addEventListener('scroll', track, { passive: true })
 render()

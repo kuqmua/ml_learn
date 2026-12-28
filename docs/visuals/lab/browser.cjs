@@ -170,6 +170,15 @@ async function checkInlineCharts(p) {
   const b = await chromium.launch({ executablePath: process.env.CHROME || undefined, args: ['--no-sandbox'] })
   try {
     const p = await b.newPage({ viewport: { width: 1250, height: 950 }, reducedMotion: 'reduce' })
+    await p.addInitScript(() => {
+      window.centeredLesson = () => {
+        const { left, right } = document.querySelector('main.book > h1').getBoundingClientRect()
+        return (
+          !document.querySelector('.book-side, .book-nav') &&
+          Math.abs(left + right - document.documentElement.clientWidth) < 1
+        )
+      }
+    })
     const issues = []
     p.setDefaultTimeout(4000)
     p.on('pageerror', (e) => {
@@ -203,12 +212,12 @@ async function checkInlineCharts(p) {
     await p.locator('.reading-step[data-step="4"] .wordrow a').nth(1).click()
     await p.waitForURL('**#173/guide/2/0')
     assert.match(await p.locator('.reading-step[data-step="2"] .scores').innerText(), /закрыто/)
-    await p.locator('.readbar [data-nav=example]').click()
+    await p.goto(url + '#173/example/0/0')
     await p.waitForURL('**#173/example/0/0')
     assert.match(await p.locator('.second-case').innerText(), /36/)
     await p.goBack()
     await p.waitForURL('**#173/guide/2/0')
-    await p.locator('[data-nav=debug]').click()
+    await p.goto(url + '#173/debug/0/2')
     const quiz = p.locator('.debug .challenge .quiz')
     await quiz.locator('[data-right=false]').first().click()
     assert.match(await quiz.locator('[role=status]').innerText(), /ещё раз/)
@@ -362,7 +371,7 @@ async function checkInlineCharts(p) {
           document.querySelector('details,.tools,.history :is(.example,.source,.review,pre,p,li)') ||
           !document.querySelector('.reading-open h2, .matrix-demo h2') ||
           document.querySelectorAll('.example').length !== 1 ||
-          [...document.querySelectorAll('.book-nav a')].some((a) => !document.getElementById(a.hash.slice(1))) ||
+          !centeredLesson() ||
           [...document.querySelectorAll('.matrix-demo .mx-window')].some(
             (el) => el.scrollWidth > el.clientWidth + 1,
           ) ||
@@ -394,7 +403,7 @@ async function checkInlineCharts(p) {
     await p.goto(url)
     await p.locator('#search').fill('264')
     await p.locator('.grid a[href="#264/guide/0/0"]').click()
-    await p.locator('[data-nav=architecture]').click()
+    await p.locator('.guide a[href="#264/architecture/0/25"]').click()
     await p.waitForURL('**#264/architecture/0/25')
     await p.waitForSelector('.ds-inspector')
 
@@ -437,10 +446,10 @@ async function checkInlineCharts(p) {
       assert.match(await q.locator('[role=status]').innerText(), /Верно/)
     }
     assert.equal(await p.locator('.ds-q').count(), 3)
-    await p.locator('[data-nav=example]').click()
+    await p.goto(url + '#264/example/0/0')
     await p.waitForURL('**#264/example/0/0')
     assert.match(await p.locator('.second-case').innerText(), /предпоследняя позиция/)
-    await p.locator('[data-nav=story]').click()
+    await p.goto(url + '#264/story/0/0')
     await p.waitForURL('**#264/story/0/0')
     await p.locator('.story .switcher a').filter({ hasText: '3 · 1' }).click()
     await p.waitForSelector('.story .switcher a.on[href="#264/story/5/120"]')
@@ -448,7 +457,7 @@ async function checkInlineCharts(p) {
     await p.locator('.story .switcher a').filter({ hasText: 'Заменить 3 на 8' }).click()
     await p.waitForSelector('.story .switcher a.on[href="#264/story/5/520"]')
     assert.equal(await p.locator('.story article[data-step="5"] .value').first().textContent(), before)
-    await p.locator('[data-nav=architecture]').click()
+    await p.locator('.guide a[href="#264/architecture/0/25"]').click()
     await p.waitForSelector('.ds-home')
 
     for (let route of [
@@ -642,6 +651,7 @@ async function checkInlineCharts(p) {
               !app.querySelector('.second-case .case-work + .pl-set') ||
               !app.querySelector('.compare .trace + .result') ||
               !app.querySelector('.debug .trace + .result') ||
+              !centeredLesson() ||
               app.querySelector('.chapter') !== root
             )
               throw Error('lesson flow ' + h)

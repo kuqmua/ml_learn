@@ -1580,26 +1580,6 @@ const courseMath = (() => {
   return { numeric, array, value, product, sample, illustration, scalar, pairs, inputs }
 })()
 
-function followReading(bar, chapters, key) {
-  const narrow = matchMedia('(max-width: 979px)').matches
-  const position = (narrow ? bar.getBoundingClientRect().bottom : 0) + innerHeight * 0.22
-  let current = chapters[0]
-  for (const item of chapters) if (item.getBoundingClientRect().top <= position) current = item
-  if (scrollY > 0 && scrollY + innerHeight >= document.documentElement.scrollHeight - 2) current = chapters.at(-1)
-  for (const a of bar.querySelectorAll('a')) {
-    if (a.dataset.nav !== key(current)) a.removeAttribute('aria-current')
-    else if (!a.hasAttribute('aria-current')) {
-      a.setAttribute('aria-current', 'location')
-      if (
-        !narrow &&
-        (a.offsetTop < bar.scrollTop || a.offsetTop + a.offsetHeight > bar.scrollTop + bar.clientHeight)
-      )
-        bar.scrollTop = a.offsetTop - 20
-      if (narrow) bar.scrollLeft = a.offsetLeft - (bar.clientWidth - a.offsetWidth) / 2
-    }
-  }
-}
-
 function prerequisiteLinks(block) {
   const links = new Map()
   for (const a of block.querySelectorAll(':scope > p a, .source > a')) {
@@ -1623,11 +1603,9 @@ function prerequisiteLinks(block) {
 function setupReading(main, id, walk, cards, steps) {
   main.classList.add('book')
   for (const matrix of main.querySelectorAll('.matrix')) courseMath.illustration(matrix)
-  const sections = new Map()
-  function register(node, anchor, text) {
-    if (!node) return
-    node.id = anchor
-    sections.set(node, text)
+  function setAnchor(selector, anchor) {
+    const node = main.querySelector(selector)
+    if (node) node.id = anchor
   }
   if ([1, 10, 11, 167].includes(id)) {
     const demo = document.createElement('section')
@@ -1679,39 +1657,19 @@ function setupReading(main, id, walk, cards, steps) {
     ol.className = 'guide'
     ol.append(...steps)
     walk.replaceChildren(demo, ol)
-    register(demo, 'inputs', 'Исходные данные')
-    register(steps[1], steps[1].id, 'Расчёт по шагам')
+    demo.id = 'inputs'
   } else {
     for (const [j, card] of cards.entries()) {
       const heading = card.querySelector('h2')
-      register(card.parentNode, 'stage-' + j, heading.textContent)
+      card.parentNode.id = 'stage-' + j
       if (card.querySelector('small').textContent === heading.textContent) card.querySelector('small').remove()
     }
   }
-  register(main.querySelector('.second-case'), 'example', 'Другой пример')
-  register(main.querySelector('.viz-legacy'), 'figure', 'Эксперимент')
-  register(main.querySelector('.notation'), 'terms', 'Обозначения')
-  register(main.querySelector('.experiment'), 'model', 'Проверка')
-  register(main.querySelector('.history'), 'previous', 'Предыдущие уроки')
-  const rail = document.createElement('div')
-  rail.className = 'book-side'
-  const nav = document.createElement('nav')
-  nav.className = 'book-nav'
-  nav.setAttribute('aria-label', 'Разделы урока')
-  for (const [section, label] of sections) {
-    const a = document.createElement('a')
-    a.href = '#' + section.id
-    a.dataset.nav = section.id
-    a.textContent = label
-    nav.append(a)
-  }
-  rail.append(nav)
-  main.querySelector('h1').after(rail)
-  const ordered = [...sections.keys()]
-  const track = () => followReading(nav, ordered, (section) => section.id)
-  window.addEventListener('scroll', track, { passive: true })
-  window.addEventListener('resize', track)
-  track()
+  setAnchor('.second-case', 'example')
+  setAnchor('.viz-legacy', 'figure')
+  setAnchor('.notation', 'terms')
+  setAnchor('.experiment', 'model')
+  setAnchor('.history', 'previous')
 }
 
 if (typeof document !== 'undefined' && !document.querySelector('#app')) {

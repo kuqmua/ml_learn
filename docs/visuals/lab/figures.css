@@ -180,9 +180,6 @@
     padding: 15px;
   }
 }
-.reader .readbar {
-  column-gap: clamp(9px, 1.85vw, 24px);
-}
 .viz-legend {
   grid-column: 1/-1;
   color: #384866;

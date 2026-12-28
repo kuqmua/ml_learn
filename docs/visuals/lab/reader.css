@@ -1,10 +1,7 @@
-/* A continuous reading column. The route bar jumps to material already on the page. */
+/* A continuous reading column with direct links to individual steps. */
 .reader {
   --spacing: clamp(20px, 3vw, 40px);
   --page: #fff;
-}
-.reader :is(.chapter, [data-step], .trainer) {
-  scroll-margin-top: 82px;
 }
 .reader :is(.chapter, [data-step]):focus:not(:focus-visible) {
   outline: none;
@@ -361,9 +358,6 @@
   }
 }
 @media print {
-  .readbar {
-    position: static;
-  }
   .reader .chapter {
     box-shadow: none;
   }
