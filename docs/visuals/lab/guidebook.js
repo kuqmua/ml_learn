@@ -62,7 +62,7 @@ const guidebook = (() => {
     <p>${esc(n.lesson)}</p></section>`
   }
   function model(id) {
-    return recap(id) + (id === 251 ? tokenExhibit() : '') + atlas.render(id)
+    return (id === 251 ? tokenExhibit() : '') + atlas.render(id)
   }
   function references(id, prefix = '') {
     const n = studyNotes.get(id)

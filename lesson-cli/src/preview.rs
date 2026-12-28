@@ -52,14 +52,32 @@ pub fn open(file: &str) -> Result<()> {
 fn allowed(path: &str) -> bool {
     if matches!(
         path,
-        "docs/visuals/index.html" | "docs/visuals/style.css" | "docs/visuals/ui.js" | "docs/attention.md"
+        "docs/visuals/index.html"
+            | "docs/visuals/style.css"
+            | "docs/visuals/ui.js"
+            | "docs/visuals/rust-sources.js"
+            | "docs/visuals/videos.js"
+            | "docs/attention.md"
+            | "lesson-datasets/examples/iris_classification.rs"
+            | "lesson-datasets/examples/sms_spam_classification.rs"
+            | "lesson-datasets/examples/wine_quality_regression.rs"
     ) {
         return true;
+    }
+    if let Some(asset) = path.strip_prefix("docs/visuals/lab/") {
+        return matches!(asset, "index.html" | "library.html")
+            || asset
+                .split_once('.')
+                .is_some_and(|(name, ext)| !name.is_empty() && name.bytes().all(|c| c.is_ascii_lowercase()) && matches!(ext, "css" | "js"));
     }
     let Some((directory, file)) = path.split_once('/') else { return false };
     super::lesson_number(directory).is_some()
         && directory.bytes().all(|byte| byte.is_ascii_alphanumeric() || matches!(byte, b'-' | b'_'))
-        && matches!(file, "visual.html" | "README.md" | "src/main.rs" | "src/lib.rs")
+        && (matches!(file, "visual.html" | "README.md")
+            || file
+                .strip_prefix("src/")
+                .and_then(|name| name.strip_suffix(".rs"))
+                .is_some_and(|stem| !stem.is_empty() && stem.bytes().all(|byte| byte.is_ascii_alphanumeric() || byte == b'_')))
 }
 
 pub fn serve() -> Result<()> {
@@ -107,6 +125,14 @@ pub fn serve() -> Result<()> {
 
 #[test]
 fn preview_routes() {
+    assert!(allowed("docs/visuals/videos.js"));
+    assert!(allowed("docs/visuals/lab/index.html"));
+    assert!(allowed("docs/visuals/lab/reader.js"));
+    assert!(!allowed("docs/visuals/lab/../other.js"));
+    assert!(!allowed("docs/visuals/lab/browser.cjs"));
+    assert!(allowed("docs/visuals/rust-sources.js"));
+    assert!(allowed("l253-example/src/model.rs"));
+    assert!(!allowed("l253-example/src/../../other.rs"));
     assert!(allowed("l001-example/visual.html"));
     assert!(!allowed("l001-example/../Cargo.toml"));
     assert!(!allowed(".git/config"));

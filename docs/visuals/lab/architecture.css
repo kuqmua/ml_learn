@@ -5,9 +5,6 @@
 .ds-open .crumb {
   margin-top: 20px;
 }
-.ds-lesson h1 {
-  font-size: clamp(23px, 3vw, 37px);
-}
 .ds-lesson .tabs {
   margin: 11px 0 16px;
 }
@@ -41,6 +38,8 @@
   flex-wrap: wrap;
 }
 .ds-lead {
+  flex-direction: column;
+  align-items: start;
   color: var(--dim);
 }
 .ds-lead h2 {
@@ -99,7 +98,7 @@
 }
 .ds-map {
   display: grid;
-  grid-template-columns: 1.55fr 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: 26px;
 }
 .ds-circuit {
@@ -292,7 +291,6 @@
 }
 .ds-inspector h3 {
   margin: 5px 0 14px;
-  font-size: 24px;
 }
 .ds-inspector p {
   font-size: 15px;
@@ -392,7 +390,7 @@
 }
 .ds-detail {
   display: grid;
-  grid-template-columns: 247px minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
 }
 .ds-side {
   padding: 16px 10px;
@@ -410,7 +408,6 @@
   max-width: 100%;
 }
 .ds-stage h2 {
-  font-size: clamp(22px, 2.2vw, 29px);
   margin-bottom: 7px;
   line-height: 1.22;
 }
@@ -421,7 +418,6 @@
 .ds-stage .ds-intro {
   margin: 0;
   color: #465573;
-  font-size: 17px;
 }
 .ds-upper,
 .ds-refs {
@@ -518,8 +514,10 @@
   text-align: center;
   margin: 14px 0;
 }
+.ds-path {
+  flex-direction: column;
+}
 .ds-path > div {
-  flex: 1;
   align-self: stretch;
   background: var(--sky);
   border-radius: 9px;
@@ -531,10 +529,10 @@
   min-width: 0;
 }
 .ds-path > div + div:before {
-  content: '→';
+  content: '↓';
   position: absolute;
-  left: -18px;
-  top: calc(50% - 13px);
+  left: calc(50% - 4px);
+  top: -23px;
   color: var(--blue);
 }
 .ds-path b {
@@ -694,12 +692,8 @@
   .ds-stripe {
     grid-template-columns: repeat(10, 1fr);
   }
-  .ds-detail {
-    grid-template-columns: 217px minmax(0, 1fr);
-  }
   .ds-map {
     gap: 16px;
-    grid-template-columns: 1.35fr 1fr;
   }
   .ds-stage {
     padding: 20px;
@@ -761,16 +755,8 @@
   .ds-index.steps a {
     padding: 9px;
   }
-  .ds-path {
-    flex-direction: column;
-  }
   .ds-path > div {
     padding: 8px 5px;
-  }
-  .ds-path > div + div:before {
-    content: '↓';
-    top: -23px;
-    left: calc(50% - 4px);
   }
   .ds-path b,
   .ds-twin a,
@@ -818,12 +804,6 @@
   }
   .ds-patches > b {
     transform: rotate(90deg);
-  }
-  .ds-stage .ds-intro {
-    font-size: 16px;
-  }
-  .ds-stage h2 {
-    font-size: 22px;
   }
   .ds-refs {
     margin-top: 16px;
@@ -998,7 +978,6 @@
 }
 .ds-shortcuts h3 {
   margin: 0;
-  font-size: 21px;
 }
 .ds-shortcuts > a {
   text-decoration: underline;

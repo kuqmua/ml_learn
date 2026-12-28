@@ -79,8 +79,7 @@ function menu() {
 <div class="jump"><a class="primary" href="${href(1)}">Читать с первого урока ${icon('arrow')}</a>${link(173, 'guide', 0, 0, 'Разобрать внимание (attention)')}</div></div>
 <div id="preview"></div></section>
 <div class="search"><label>${icon('search')}<input type="search" aria-label="Найти урок" placeholder="Номер, термин на русском или английском, функция Rust" id="search"></label><select aria-label="Раздел"><option value="">Все разделы</option>${groups.map(([g], j) => `<option value="${j}">${g}</option>`).join('')}</select></div>
-<div class="library"><div class="chapters"><h2>Разделы</h2>${[['Весь курс'], ...groups].map(([g], j) => `<button data-index="${j ? j - 1 : ''}"><b>${j ? pad(j) : '∙∙∙'}</b>${esc(g)}</button>`).join('')}</div>
-<div id="list"></div></div>`
+<div class="library" id="list"></div>`
   preview(1)
   let input = app.querySelector('#search'),
     select = app.querySelector('select')
@@ -89,8 +88,6 @@ function menu() {
   function draw() {
     query = input.value
     chapter = select.value
-    for (const b of app.querySelectorAll('.chapters button'))
-      b.setAttribute('aria-pressed', String(b.dataset.index === chapter))
     app.querySelector('#list').innerHTML =
       groups
         .map(([g, ids], j) => {
@@ -122,14 +119,6 @@ function menu() {
         .join('') || '<p>Совпадений нет. Попробуй номер урока или выбери все разделы.</p>'
   }
   input.oninput = select.onchange = draw
-  app.querySelectorAll('.chapters button').forEach(
-    (b) =>
-      (b.onclick = () => {
-        select.value = b.dataset.index
-        draw()
-        app.querySelector('.library').scrollIntoView()
-      }),
-  )
   draw()
 }
 

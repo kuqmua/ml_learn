@@ -96,6 +96,7 @@ function chapterBody({ i, m, k, s }) {
         `<div class="opening"><h2>${esc(mission(i).question)}</h2></div>` +
         guidebook.intro(i) +
         Array.from({ length: end(i) + 1 }, (_, j) => explanationStep(i, j, j === 2 ? k : 0)).join('') +
+        guidebook.recap(i) +
         guidebook.model(i)
       )
     case 'architecture':
@@ -120,6 +121,8 @@ function paint(state, keepControl = false) {
   let target = sectionOf(m)
   const chapter = keepControl ? document.createElement('section') : target
   chapter.innerHTML = chapterBody(state)
+  if (m === 'guide') showRust(chapter.querySelector('.gb-recap'), course[i].path, '../../../')
+  if (m === 'example') showVideos(chapter.querySelector('.second-case'), i)
   // One term legend per local calculation rather than one glossary per label.
   const seen = new Set()
   for (const part of chapter.querySelectorAll('.task,.ds-stage,.ds-home')) {

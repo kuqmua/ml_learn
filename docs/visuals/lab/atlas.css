@@ -27,7 +27,6 @@
   text-transform: uppercase;
 }
 .book .atlas h3 {
-  font-size: clamp(19px, 3.2cqi, 23px);
   line-height: 1.26;
   letter-spacing: -0.02em;
   margin: 4px 0 14px;
@@ -87,7 +86,7 @@
 }
 .atlas .at-duo {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr);
   gap: 15px 28px;
   align-items: start;
 }
@@ -270,7 +269,7 @@
 .atlas .at-ops b {
   font-weight: 500;
   color: #53698c;
-  font-size: 19px;
+  font-size: var(--lesson-math);
 }
 .atlas .at-ops + .at-legend {
   margin-bottom: 14px;
@@ -369,7 +368,6 @@
 }
 @container visual (max-width:590px) {
   .atlas .at-duo {
-    grid-template-columns: minmax(0, 1fr);
     gap: 10px;
   }
   .atlas .at-duo:has(> .at-range) {
@@ -425,7 +423,7 @@
   border-top: 1px solid #d5dfe9;
   margin: 22px 0 16px;
   padding-top: 20px;
-  font-size: 19px;
+  font-size: var(--lesson-math);
   font-weight: 700;
 }
 .book .atlas + .reading-step {
@@ -455,7 +453,6 @@
   margin-top: 0;
 }
 .atlas .at-pane > .at-duo:has(.at-range) {
-  grid-template-columns: minmax(0, 1fr);
   gap: 0;
 }
 .atlas .at-pane > .at-duo:has(.at-range) .at-range {

@@ -3342,11 +3342,12 @@ const figures = (() => {
  <p>${courseMath.inputs(i, given)}</p>
  <div class="viz-list">${inputs.map((v, j) => `<a data-variant="${j}" ${x === v ? 'aria-current="true"' : ''} href="#${i}/figure/0/${j}">x = ${esc(v)}</a>`).join('')}</div>
  ${input ? `<label class="viz-slide">x <input type="range" min="${input[0]}" max="${input[1]}" step="${input[2]}" value="${x}" aria-label="Менять x от ${input[0]} до ${input[1]}"><strong>${esc(x)}</strong></label>` : ''}
- <p class="viz-why">${esc(caption)}</p></div>
+ </div>
  <figure class="viz-drawing">
  <div role="img" aria-label="${esc(desc)}">${chart}</div>
  <figcaption aria-live="polite">${esc(labels[focus])} <b>${esc(fmt(r[focus]))}</b></figcaption>
  </figure>
+ <p class="viz-why">${esc(caption)}</p>
  ${traces.probe(i, x)}
  <div class="viz-legend">${legend.join(' · ')}</div>
  <div class="viz-foot"><a class="viz-calc" href="${base}#${i}/compare/0/${k}">По шагам при x = ${esc(x)} →</a>

@@ -1580,6 +1580,120 @@ const courseMath = (() => {
   return { numeric, array, value, product, sample, illustration, scalar, pairs, inputs }
 })()
 
+// Colour the source without changing its text. Line numbers are CSS counters
+// so selecting or copying the code never includes the gutter.
+function rustLines(source) {
+  const patterns = [
+    /(?<comment>\/\/.*)/,
+    /(?<string>b?"(?:\\.|[^"\\])*"|b?'(?:\\.|[^'\\])')/,
+    /(?<keyword>\b(?:as|async|await|break|const|continue|crate|dyn|else|enum|false|fn|for|if|impl|in|let|loop|match|mod|move|mut|pub|ref|return|self|static|struct|super|trait|true|type|unsafe|use|where|while)\b)/,
+    /(?<type>\b(?:[A-Z]\w*|[iu](?:8|16|32|64|128|size)|f32|f64|str|char|bool)\b)/,
+    /(?<call>\b[a-z_]\w*(?:!|(?=\()))/,
+    /(?<number>\b\d[\d_]*(?:\.\d+)?(?:e[+-]?\d+)?(?:[fiu]\d+)?\b)/,
+    /[&<>]/,
+  ]
+  const tokens = new RegExp(patterns.map((pattern) => pattern.source).join('|'), 'g')
+  const escape = (text) => text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
+  return source.split(/(?<=\n)/).map((line) => {
+    const html = line.replace(tokens, (text, ...args) => {
+      const groups = args.at(-1)
+      const kind = Object.keys(groups).find((key) => groups[key] !== undefined)
+      return kind ? '<span class="rs-' + kind + '">' + escape(text) + '</span>' : escape(text)
+    })
+    return '<span class="rs-line">' + html + '</span>'
+  }).join('')
+}
+
+function showRust(after, path, prefix) {
+  if (typeof rustSources === 'undefined') return
+  const directory = path.slice(0, path.lastIndexOf('/'))
+  const entry = path.slice(directory.length + 1)
+  const files = rustSources[directory]
+  if (!files?.[entry]) return
+  const names = entry === 'main.rs' ? Object.keys(files) : [entry]
+  const first = files['lib.rs'] ? 'lib.rs' : entry
+  const root = document.createElement('section')
+  root.className = 'rust-view'
+  root.setAttribute('aria-label', 'Реализация на Rust')
+  root.innerHTML = `<h3>Реализация на Rust</h3>
+    <div class="rs-box">
+      <div class="rs-bar">
+        <div class="rs-files" role="group" aria-label="Файлы урока"></div>
+        <button type="button" class="rs-copy" aria-live="polite">Копировать</button>
+      </div>
+      <pre tabindex="0"><code></code></pre>
+      <div class="rs-tools"><a target="_blank" rel="noopener">Открыть файл ↗</a></div>
+    </div>`
+  after.after(root)
+  const code = root.querySelector('code')
+  const pre = root.querySelector('pre')
+  const copy = root.querySelector('.rs-copy')
+  const link = root.querySelector('a')
+  let current
+  function select(name) {
+    current = name
+    const source = files[name]
+    for (const button of root.querySelectorAll('.rs-files button'))
+      button.setAttribute('aria-pressed', String(button.value === name))
+    link.href = prefix + directory + '/' + name
+    copy.textContent = 'Копировать'
+    pre.setAttribute('aria-label', 'Rust · ' + name)
+    code.innerHTML = rustLines(source)
+    pre.scrollTop = 0
+    root.querySelector('select')?.remove()
+    const jumps = document.createElement('select')
+    jumps.setAttribute('aria-label', 'Перейти к функции')
+    jumps.add(new Option('Начало файла', '0'))
+    let mainIndex = 0
+    source.split('\n').forEach((line, index) => {
+      const match = line.match(/^\s*(?:pub(?:\(\w+\))?\s+)?(?:const\s+|async\s+)?fn\s+(\w+)/)
+      if (!match) return
+      if (match[1] === 'main') mainIndex = jumps.length
+      jumps.add(new Option(match[1] + '() · ' + (index + 1), index))
+    })
+    if (jumps.length > 1) {
+      link.before(jumps)
+      const jump = () => {
+        const line = code.children[jumps.value]
+        code.querySelector('.rs-selected')?.classList.remove('rs-selected')
+        if (jumps.selectedIndex) line.classList.add('rs-selected')
+        pre.scrollTop = line.offsetTop - code.firstElementChild.offsetTop
+      }
+      jumps.onchange = jump
+      // Start long files at executable code, not pages of imports and constants.
+      const start = mainIndex || 1
+      if (Number(jumps.options[start].value) > 10) {
+        jumps.selectedIndex = start
+        jump()
+      }
+    }
+  }
+  for (const name of [first, ...names.filter((n) => n !== first)]) {
+    const button = document.createElement('button')
+    button.type = 'button'
+    button.value = name
+    button.textContent = name
+    button.onclick = () => select(name)
+    root.querySelector('.rs-files').append(button)
+  }
+  copy.onclick = async () => {
+    const name = current
+    try {
+      await navigator.clipboard.writeText(files[name])
+      if (name === current) copy.textContent = 'Скопировано'
+    } catch {
+      if (name !== current) return
+      const range = document.createRange()
+      range.selectNodeContents(code)
+      const selection = window.getSelection()
+      selection.removeAllRanges()
+      selection.addRange(range)
+      copy.textContent = 'Код выделен'
+    }
+  }
+  select(first)
+}
+
 function prerequisiteLinks(block) {
   const links = new Map()
   for (const a of block.querySelectorAll(':scope > p a, .source > a')) {
@@ -1691,12 +1805,10 @@ if (typeof document !== 'undefined' && !document.querySelector('#app')) {
   }
   const search = find('#search')
   if (search) {
-    if (location.port !== '8765') {
-      const reading = document.createElement('a')
-      reading.href = new URL('lab/library.html', document.currentScript.src)
-      reading.textContent = 'Источники по урокам →'
-      find('main > h1 + p').append(' ', reading)
-    }
+    const reading = document.createElement('a')
+    reading.href = new URL('lab/library.html', document.currentScript.src)
+    reading.textContent = 'Источники по урокам →'
+    find('main > h1 + p').append(' ', reading)
     // VS Code передаёт путь активного файла относительно корня проекта.
     const path = new URLSearchParams(location.search).get('lesson') || ''
     const folder = path.replaceAll('\\', '/').split('/')[0]
@@ -1762,11 +1874,9 @@ if (typeof document !== 'undefined' && !document.querySelector('#app')) {
       example.append(section)
     }
     example.querySelector('aside').insertAdjacentHTML('afterend', secondExample(id))
-    if (location.port !== '8765') {
-      const figure = document.createElement('section')
-      figure.className = 'viz-legacy'
-      example.querySelector('.second-case').after(figure)
-    }
+    const figure = document.createElement('section')
+    figure.className = 'viz-legacy'
+    example.querySelector('.second-case').after(figure)
     setupReading(find('main'), id, walk, cards, steps)
   }
   for (const fold of [...document.querySelectorAll('details')].reverse()) {
@@ -1779,8 +1889,20 @@ if (typeof document !== 'undefined' && !document.querySelector('#app')) {
     section.append(...fold.childNodes)
     fold.replaceWith(section)
   }
-  if (currentId && location.port !== '8765') {
-    // The Rust preview on port 8765 exposes only its own generated assets.
+  if (currentId) {
+    const sources = document.createElement('script')
+    sources.async = false
+    sources.src = new URL('rust-sources.js', document.currentScript.src)
+    sources.onload = () => {
+      const directory = location.pathname.split('/').at(-2)
+      showRust(find('main > .example aside'), directory + '/src/main.rs', '../')
+    }
+    document.head.append(sources)
+
+    const videos = document.createElement('script')
+    videos.src = new URL('videos.js', document.currentScript.src)
+    videos.onload = () => showVideos(find('main > .example .second-case'), currentId)
+    document.head.append(videos)
     const lab = new URL('lab/', document.currentScript.src)
     const css = document.createElement('link')
     css.rel = 'stylesheet'
@@ -1835,7 +1957,8 @@ if (typeof document !== 'undefined' && !document.querySelector('#app')) {
           )
           const example = find('main > .example')
           example.querySelector('.walk').insertAdjacentHTML('beforebegin', guidebook.intro(currentId))
-          example.querySelector('aside').insertAdjacentHTML('afterend', guidebook.model(currentId))
+          example.querySelector('aside').insertAdjacentHTML('afterend', guidebook.recap(currentId))
+          example.querySelector('.second-case').insertAdjacentHTML('beforebegin', guidebook.model(currentId))
           example.insertAdjacentHTML('beforeend', guidebook.references(currentId, lab.href))
           if (atlas.read(currentId).length) example.querySelector('.atlas').scrollIntoView()
         }
@@ -1886,26 +2009,20 @@ if (typeof document !== 'undefined' && !document.querySelector('#app')) {
     const nav = document.createElement('nav')
     nav.setAttribute('aria-label', 'Полная архитектура DeepSeek')
     nav.style.marginBlock = '16px'
-    if (location.port === '8765' && ['127.0.0.1', 'localhost'].includes(location.hostname)) {
-      // The Rust preview serves only the generated pages and shared assets.
-      nav.textContent =
-        'Полная архитектура и все 40 слоёв доступны с диска в docs/visuals/lab/index.html · урок 264.'
-    } else {
-      const overview = document.createElement('a')
-      overview.href = lab.href + '#264/architecture/0/25'
-      overview.textContent = 'Полная архитектура · от запроса до ответа →'
-      nav.append(overview)
-      const block = document.createElement('a')
-      function showBlock(index) {
-        block.href = lab.href + '#264/architecture/4/' + index
-        block.textContent = 'Разобрать слой ' + index + ' изнутри →'
-      }
-      layers.forEach((layer, index) => {
-        if (layer.getAttribute('aria-pressed') === 'true') showBlock(index)
-        layer.addEventListener('click', () => showBlock(index))
-      })
-      find('#detail').after(block)
+    const overview = document.createElement('a')
+    overview.href = lab.href + '#264/architecture/0/25'
+    overview.textContent = 'Полная архитектура · от запроса до ответа →'
+    nav.append(overview)
+    const block = document.createElement('a')
+    function showBlock(index) {
+      block.href = lab.href + '#264/architecture/4/' + index
+      block.textContent = 'Разобрать слой ' + index + ' изнутри →'
     }
+    layers.forEach((layer, index) => {
+      if (layer.getAttribute('aria-pressed') === 'true') showBlock(index)
+      layer.addEventListener('click', () => showBlock(index))
+    })
+    find('#detail').after(block)
     find('main > h1').after(nav)
   }
 }

@@ -1,3 +1,13 @@
+/* Type scale for the standalone lessons and the interactive workbook. */
+:root {
+  --lesson-title: clamp(1.625rem, 1.35rem + 0.9vw, 2rem);
+  --lesson-section: clamp(1.1875rem, 1.1rem + 0.4vw, 1.375rem);
+  --lesson-subhead: 1.125rem;
+  --lesson-body: 1rem;
+  --lesson-math: 1.0625rem;
+  --lesson-chart: 420px;
+}
+
 /* Generated pages, including the built-in Rust preview. */
 :where(html:not(.lab-ui)) {
   .notation {
@@ -31,7 +41,7 @@
     color: var(--ink);
     background: #f4f7f7;
     font:
-      17px/1.5 system-ui,
+      var(--lesson-body)/1.5 system-ui,
       sans-serif;
   }
   * {
@@ -47,7 +57,7 @@
     margin: 0;
   }
   main {
-    width: min(1220px, 93%);
+    width: min(860px, 93%);
     margin: auto;
     padding: 24px 0 42px;
   }
@@ -108,14 +118,14 @@
     font-size: 0.76rem;
   }
   h1 {
-    font-size: clamp(1.75rem, 4.2vw, 3.8rem);
+    font-size: var(--lesson-title);
     line-height: 1.07;
     letter-spacing: -0.043em;
     margin: 12px 0 24px;
     overflow-wrap: anywhere;
   }
   h2 {
-    font-size: 1.18rem;
+    font-size: var(--lesson-section);
     margin: 10px 0 18px;
     line-height: 1.25;
     overflow-wrap: anywhere;
@@ -147,7 +157,7 @@
   }
   .stages {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: minmax(0, 1fr);
     gap: 34px;
     margin: 20px 0;
   }
@@ -164,7 +174,7 @@
     display: flex;
     flex-direction: column;
     position: relative;
-    min-height: 270px;
+    min-height: 170px;
     border-top: 4px solid #788ea7;
   }
   .stage:nth-child(2) {
@@ -174,10 +184,10 @@
     border-top-color: #128576;
   }
   .stage:not(:last-child)::after {
-    content: '→';
+    content: '↓';
     position: absolute;
-    top: 45%;
-    left: calc(100% + 6px);
+    top: 100%;
+    left: 48%;
     color: var(--muted);
     font-size: 22px;
   }
@@ -260,7 +270,7 @@
   }
   .links {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+    grid-template-columns: minmax(0, 1fr);
     gap: 9px;
   }
   .links a {
@@ -347,17 +357,6 @@
     background: var(--ink);
   }
   @media (max-width: 980px) {
-    .stages {
-      grid-template-columns: 1fr;
-    }
-    .stage {
-      min-height: 170px;
-    }
-    .stage:not(:last-child)::after {
-      content: '↓';
-      top: 100%;
-      left: 48%;
-    }
     .layers {
       grid-template-columns: repeat(5, minmax(0, 1fr));
     }
@@ -546,22 +545,34 @@ main.book {
   margin: 0 auto 60px;
   color: var(--ink);
   font:
-    17px/1.63 system-ui,
+    var(--lesson-body)/1.6 system-ui,
     sans-serif;
   overflow-wrap: anywhere;
 }
+.book :is(h1, h2, h3) {
+  text-wrap: balance;
+}
+.book h2 {
+  font-size: var(--lesson-section);
+  line-height: 1.28;
+  letter-spacing: -0.02em;
+}
+.book h3 {
+  font-size: var(--lesson-subhead);
+  line-height: 1.3;
+}
 .book > h1 {
-  font-size: clamp(29px, 3.2vw, 43px);
+  font-size: var(--lesson-title);
   letter-spacing: -0.032em;
-  line-height: 1.16;
-  margin: 14px 0 30px;
+  line-height: 1.2;
+  margin: 12px 0 22px;
 }
 .book > h1 .term-en {
   display: inline;
   color: var(--dim);
   background: none;
   padding: 0;
-  font-size: 0.62em;
+  font-size: var(--lesson-body);
   font-weight: 450;
   letter-spacing: 0;
   white-space: normal;
@@ -570,18 +581,15 @@ main.book {
   display: block;
   padding: 0;
   background: none;
-  font-size: 0.54em;
+  font-size: var(--lesson-body);
   letter-spacing: 0;
   white-space: normal;
   margin-top: 8px;
 }
-.book > h1 .term-topic .term-en {
-  font-size: 1em;
-}
 .book > h1 > span:first-child:not(.term-en, .term-topic) {
   color: var(--blue);
   background: none;
-  font-size: 0.55em;
+  font-size: var(--lesson-body);
   padding: 0;
   margin-right: 6px;
   vertical-align: middle;
@@ -591,7 +599,7 @@ main.book {
 }
 .related-links {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+  grid-template-columns: minmax(0, 1fr);
   gap: 0 28px;
 }
 .related-links a {
@@ -610,13 +618,10 @@ main.book {
   body:has(main.book) {
     --reading-width: calc(100% - 32px);
   }
-  main.book {
-    font-size: 16px;
-  }
   .book > h1 {
     margin-bottom: 15px;
   }
-  .book > h1 .term-en {
+  .book > h1 > .term-en {
     display: block;
     margin-top: 6px;
   }
@@ -640,7 +645,7 @@ main.book {
   scrollbar-width: thin;
   color: #152542;
   font:
-    500 19px/1.45 system-ui,
+    500 var(--lesson-math)/1.45 system-ui,
     sans-serif;
   font-variant-numeric: tabular-nums;
   --mx-size: 2.4em;
@@ -730,7 +735,7 @@ main.book {
   align-items: center;
   justify-content: center;
   gap: clamp(8px, 2vw, 20px);
-  font-size: 22px;
+  font-size: var(--lesson-subhead);
   line-height: 1.4;
   margin: 12px auto;
   font-variant-numeric: tabular-nums;
@@ -743,13 +748,12 @@ main.book {
   gap: 6px;
 }
 .mx-part .mx-window {
-  font-size: 21px;
   --mx-size: 2.28em;
   --mx-pad: 0.3em;
 }
 .mx-name {
   font:
-    italic 600 22px/1.3 Georgia,
+    italic 600 var(--lesson-subhead)/1.3 Georgia,
     serif;
   color: var(--ink);
 }
@@ -787,8 +791,8 @@ main.book {
 }
 .mx-trace {
   text-align: center;
-  font-size: 19px;
-  line-height: 1.9;
+  font-size: var(--lesson-math);
+  line-height: 1.8;
   margin: 12px 0 0;
   font-variant-numeric: tabular-nums;
 }
@@ -836,9 +840,6 @@ main.book {
   .mx-line {
     gap: 5px;
     font-size: 17px;
-  }
-  .mx-name {
-    font-size: 18px;
   }
   .mx-caption {
     font-size: 14px;
@@ -896,8 +897,8 @@ main.book {
     padding: 23px 0;
     border-top: 1px solid var(--line);
     display: grid;
-    grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.12fr);
-    gap: clamp(20px, 4vw, 47px);
+    grid-template-columns: minmax(0, 1fr);
+    gap: 15px;
   }
   & .reading-stage .stage {
     min-height: 0;
@@ -905,9 +906,9 @@ main.book {
     padding: 0;
     border-radius: 0;
     background: none;
-    align-self: start;
-    position: sticky;
-    top: 22px;
+  }
+  & .reading-stage .guide:empty {
+    display: none;
   }
   & .stage::after {
     display: none;
@@ -925,7 +926,7 @@ main.book {
     margin-bottom: 5px;
   }
   & .stage h2 {
-    font-size: 21px;
+    font-size: var(--lesson-subhead);
     margin: 0 0 12px;
   }
   & .stage .matrix,
@@ -987,7 +988,6 @@ main.book {
   }
   & .matrix-demo h2 {
     margin: 0;
-    font-size: clamp(21px, 2.4vw, 26px);
   }
   & .matrix-demo p {
     margin: 10px 0 16px;
@@ -1028,7 +1028,6 @@ main.book {
   }
   & .second-case h2,
   & .notation h2 {
-    font-size: 24px;
     margin-top: 7px;
   }
   & .term-key {
@@ -1057,22 +1056,7 @@ main.book {
     text-decoration: underline;
   }
 }
-@media (max-width: 979px) {
-  .book:not(.reader) .reading-stage .stage {
-    top: 64px;
-  }
-}
 @media (max-width: 760px) {
-  .book:not(.reader) .reading-stage {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 15px;
-  }
-  .book:not(.reader) .reading-stage .stage {
-    position: static;
-  }
-  .book:not(.reader) .reading-stage .guide:empty {
-    display: none;
-  }
   .book:not(.reader) .matrix .row span {
     font-size: 14px;
   }
@@ -1190,7 +1174,6 @@ main.book {
   }
 }
 .book .reading-open h2 {
-  font-size: clamp(21px, 2.1vw, 26px);
   max-width: 55ch;
   margin: 0 0 22px;
 }
@@ -1230,4 +1213,226 @@ main.book {
   padding-inline: 10px;
   white-space: nowrap;
   min-width: max-content;
+}
+
+/* The same source viewer runs in the workbook and offline visual.html. */
+.book .rust-view {
+  min-width: 0;
+  margin: 28px 0;
+}
+.book .rust-view h3 {
+  margin: 0 0 14px;
+}
+.book .rs-box {
+  background: #142037;
+  color: #e2eaf8;
+  border-radius: 12px;
+  font: 14px/1.6 ui-monospace, 'Cascadia Code', monospace;
+  letter-spacing: normal;
+}
+.book .rs-bar,
+.book .rs-tools,
+.book .rs-files {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.book .rs-bar,
+.book .rs-tools {
+  justify-content: space-between;
+  padding: 10px 14px;
+  background: #20304c;
+}
+.book .rs-bar {
+  border-radius: 12px 12px 0 0;
+}
+.book .rs-files {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.book .rs-box :is(button, select, a) {
+  max-width: 100%;
+  border-radius: 6px;
+  font: 550 14px/1.5 system-ui, sans-serif;
+  color: #dce8ff;
+}
+.book .rs-box :is(button, select) {
+  padding: 6px 10px;
+  border: 1px solid #53688a;
+  background: transparent;
+  cursor: pointer;
+  box-shadow: none;
+  min-width: 0;
+}
+.book .rs-files button {
+  font-family: inherit;
+  overflow-wrap: anywhere;
+}
+.book .rs-box button[aria-pressed='true'] {
+  background: #cbdcff;
+  border-color: #cbdcff;
+  color: #15284e;
+}
+.book .rs-box button:hover,
+.book .rs-box a:hover {
+  background: #384e73;
+  color: white;
+}
+.book .rs-box :focus-visible {
+  outline: 2px solid #ffcb82;
+  outline-offset: -2px;
+}
+.book .rs-box pre {
+  position: relative;
+  margin: 0;
+  padding: 15px 0;
+  max-height: min(60vh, 30rem);
+  overflow: auto;
+  font: inherit;
+  tab-size: 4;
+  scrollbar-color: #7288ab #142037;
+}
+.book .rs-box code {
+  display: block;
+  background: none;
+  border: 0;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  counter-reset: rust-line;
+}
+.book .rs-line {
+  display: block;
+  position: relative;
+  min-height: 1.6em;
+  padding: 0 1em 0 5em;
+}
+.book .rs-line::before {
+  counter-increment: rust-line;
+  content: counter(rust-line);
+  position: absolute;
+  left: 0;
+  width: 3.8em;
+  text-align: right;
+  color: #92a6c6;
+  user-select: none;
+}
+.book .rs-line:hover,
+.book .rs-selected {
+  background: #283c5e;
+}
+.book .rs-selected {
+  box-shadow: inset 3px 0 #ffcb82;
+}
+.rs-comment { color: #a7bdd3; }
+.rs-string { color: #9de4be; }
+.rs-keyword { color: #e6afff; }
+.rs-type { color: #8edfea; }
+.rs-call { color: #92c7ff; }
+.rs-number { color: #ffcb82; }
+.book .rs-tools {
+  border-radius: 0 0 12px 12px;
+  gap: 10px;
+}
+.book .rs-tools select {
+  color-scheme: dark;
+  background-color: #142037;
+  max-width: min(100%, 30ch);
+}
+.book .rs-tools a {
+  margin-left: auto;
+  text-underline-offset: 3px;
+}
+@media (max-width: 590px) {
+  .book .rs-box {
+    font-size: 13px;
+  }
+  .book .rs-line {
+    padding-inline: 3.7em 0.6em;
+  }
+  .book .rs-line::before {
+    width: 3em;
+  }
+  .book .rs-box :is(button, select) {
+    padding-inline: 7px;
+  }
+}
+@media print {
+  .book .rs-box pre {
+    max-height: none;
+    overflow: visible;
+  }
+  .book .rs-box code,
+  .book .rs-box code span {
+    color: black;
+  }
+}
+
+.book .lesson-videos {
+  margin-block: 28px;
+}
+.book .lesson-videos iframe {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  min-height: 200px;
+  border: 0;
+  border-radius: 12px;
+  margin-bottom: 12px;
+  background: #101729;
+}
+.book .video-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  padding: 10px 12px;
+  background: #f3f6fb;
+  border-radius: 10px;
+  margin-top: 6px;
+}
+.book .video-row:has(:hover),
+.book .video-row:has([aria-pressed=true]) {
+  background: #e6effe;
+}
+.book .video-row a,
+.book .lesson-videos p {
+  font-size: 14px;
+}
+.book .video-row .video-play {
+  position: relative;
+  flex: 1 1 215px;
+  min-width: 0;
+  padding: 2px 0 2px 42px;
+  border: none;
+  background: transparent;
+  color: var(--ink);
+  text-align: left;
+  text-decoration: none;
+  font: 600 16px/1.4 system-ui, sans-serif;
+  cursor: pointer;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.book .video-play::before {
+  content: '▶';
+  position: absolute;
+  left: 0;
+  top: 5px;
+  width: 32px;
+  border-radius: 7px;
+  background: #bd2031;
+  color: white;
+  text-align: center;
+  font: 12px/23px system-ui;
+}
+.book .video-play span {
+  display: block;
+  margin-top: 3px;
+  color: var(--dim);
+  font-size: 14px;
+  font-weight: 400;
 }

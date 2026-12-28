@@ -320,7 +320,33 @@ fn head(title: &str, prefix: &str) -> String {
     format!(include_str!("../templates/head.html"), title = title, prefix = prefix)
 }
 
+// A local file:// page cannot fetch neighbouring .rs files. Both readers use
+// the same snapshot, checked against the workspace by --generate --check.
+fn rust_sources(lessons: &Catalog, check: bool) -> Result<()> {
+    let mut sources = BTreeMap::new();
+    let directories = lessons.values().map(|lesson| format!("{}/src", lesson.name));
+    for directory in directories.chain(["lesson-datasets/examples".to_owned()]) {
+        let mut files = BTreeMap::new();
+        for entry in fs::read_dir(&directory)? {
+            let entry = entry?;
+            let path = entry.path();
+            if entry.file_type()?.is_file() && path.extension().is_some_and(|ext| ext == "rs") {
+                let name = entry.file_name().into_string().map_err(|_| anyhow::anyhow!("Проверь имя файла {path:?}"))?;
+                files.insert(name, fs::read_to_string(path)?.replace("\r\n", "\n"));
+            }
+        }
+        sources.insert(directory, files);
+    }
+    let data = serde_json::to_string_pretty(&sources)?;
+    save(
+        "docs/visuals/rust-sources.js",
+        &format!("// cargo lesson --generate\nconst rustSources = {data};\n"),
+        check,
+    )
+}
+
 pub fn generate(lessons: &Catalog, check: bool) -> Result<()> {
+    rust_sources(lessons, check)?;
     for asset in ["style.css", "ui.js"] {
         ensure!(Path::new("docs/visuals").join(asset).is_file(), "Нет {asset}");
     }

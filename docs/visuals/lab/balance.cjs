@@ -12,16 +12,23 @@ function measure(root) {
   let drawings = 0,
     prose = 0
   const range = document.createRange()
-  function sum(node) {
+  function sum(node, clip) {
     if (node.nodeType === 3) {
       if (!node.nodeValue.trim()) return
       range.selectNodeContents(node)
-      for (const r of range.getClientRects()) prose += r.width * r.height
+      for (const r of range.getClientRects()) {
+        const height = clip ? Math.max(0, Math.min(clip.bottom, r.bottom) - Math.max(clip.top, r.top)) : r.height
+        prose += r.width * height
+      }
     } else if (node.nodeType === 1 && !node.matches(skip)) {
       if (node.matches(visuals)) {
         const rect = node.getBoundingClientRect()
         drawings += Math.min(rect.width, innerWidth) * rect.height
-      } else for (const c of node.childNodes) sum(c)
+      } else {
+        // Only the visible lines of a scrollable Rust file occupy lesson space.
+        if (node.matches('.rust-view pre')) clip = node.getBoundingClientRect()
+        for (const c of node.childNodes) sum(c, clip)
+      }
     }
   }
   sum(root)

@@ -17,13 +17,12 @@
   margin: 10px 0;
 }
 .book .gb p.gb-lead {
-  font-size: clamp(16px, 1.3vw, 18px);
   color: #14294a;
 }
 .book .gb-demo {
   display: flex;
-  flex-wrap: wrap;
-  gap: 8px 22px;
+  flex-direction: column;
+  gap: 7px;
   align-items: stretch;
   margin: 18px 0;
   font:
@@ -71,7 +70,7 @@
 }
 .book .gb-paths {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  grid-template-columns: minmax(0, 1fr);
   gap: 16px;
 }
 .book .gb-cell {
@@ -91,25 +90,11 @@
   line-height: 1.6;
 }
 @media (max-width: 720px) {
-  .book .gb-demo {
-    flex-direction: column;
-    gap: 6px;
-  }
   .book .gb-demo > div {
     padding: 9px;
   }
 }
 
-@media (min-width: 721px) {
-  .book .gb-demo {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 7px;
-  }
-  .book .gb-demo:has(> div:nth-child(even):last-child):not(:has(> div:nth-child(5))) {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
 .book .gb-demo > div {
   min-width: 0;
 }
@@ -118,7 +103,7 @@
   padding-bottom: 40vh;
 }
 .bibliography h1 {
-  font-size: clamp(28px, 5vw, 40px);
+  font-size: clamp(26px, 4vw, 32px);
   margin: 32px 0 8px;
 }
 .bibliography main > p {
@@ -157,11 +142,11 @@
   border-radius: 6px;
   margin: 32px 0 5px;
   padding: 14px;
-  font-size: clamp(18px, 2.4vw, 23px);
+  font-size: clamp(19px, 2.4vw, 22px);
 }
 #catalog article:not([hidden]) {
   display: grid;
-  grid-template-columns: 42% 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: 10px 24px;
   padding: 19px 14px;
   scroll-margin-top: 155px;
@@ -208,14 +193,11 @@
 }
 @media (max-width: 680px) {
   #catalog article:not([hidden]) {
-    grid-template-columns: 1fr;
     padding: 16px 10px;
+    scroll-margin-top: 185px;
   }
   .bibliography .catalog-search {
     grid-template-columns: 1fr;
-  }
-  #catalog article:not([hidden]) {
-    scroll-margin-top: 185px;
   }
 }
 @media (max-height: 500px) {
@@ -235,7 +217,7 @@
 
 .book .gb-token-row {
   display: grid;
-  grid-template-columns: minmax(126px, 22%) 1fr;
+  grid-template-columns: minmax(0, 1fr);
   align-items: center;
   gap: 8px;
   padding: 12px 0;
@@ -275,9 +257,4 @@
 .book .gb-token-row small {
   font-size: 13px;
   font-variant-numeric: tabular-nums;
-}
-@media (max-width: 680px) {
-  .book .gb-token-row {
-    grid-template-columns: 1fr;
-  }
 }

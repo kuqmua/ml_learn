@@ -3,6 +3,26 @@ const { chromium } = require('playwright'),
   assert = require('node:assert/strict')
 const url = require('node:url').pathToFileURL(__dirname + '/index.html').href
 
+async function checkRust(p) {
+  await p.goto(url + '#300/guide/0/0')
+  const view = p.locator('.rust-view')
+  const original = async () => {
+    const file = await view.locator('a').evaluate((link) => link.href)
+    return require('node:fs').readFileSync(new URL(file), 'utf8').replaceAll('\r\n', '\n')
+  }
+  assert.match(await view.locator('code').textContent(), /pub fn distribution/)
+  assert.equal(await view.locator('code').textContent(), await original())
+  await view.locator('button[value="main.rs"]').click()
+  assert.equal(await view.locator('code').textContent(), await original())
+  await p.goto(url + '#253/guide/0/0')
+  await view.locator('button[value="model.rs"]').click()
+  assert.equal(await view.locator('code').textContent(), await original())
+  const fn = view.locator('option').filter({ hasText: 'compute_attention_probabilities()' })
+  await view.locator('select').selectOption(await fn.getAttribute('value'))
+  assert.match(await view.locator('.rs-selected').textContent(), /fn compute_attention_probabilities/)
+  assert.ok(await view.locator('pre').evaluate((el) => el.scrollTop > 0))
+}
+
 async function checkReading(p) {
   const directory = new URL('library.html', url).href
   await p.goto(directory + '#lesson-141')
@@ -171,7 +191,39 @@ async function checkInlineCharts(p) {
   try {
     const p = await b.newPage({ viewport: { width: 1250, height: 950 }, reducedMotion: 'reduce' })
     await p.addInitScript(() => {
-      window.centeredLesson = () => {
+      window.stacked = (selector) => {
+        for (const group of document.querySelectorAll(selector)) {
+          let bottom = -Infinity
+          for (const child of group.children) {
+            const rect = child.getBoundingClientRect()
+            if (!rect.height) continue
+            if (rect.top < bottom - 1) throw Error('Overlapping lesson rows: ' + group.className)
+            bottom = rect.bottom
+          }
+        }
+      }
+      window.centeredLesson = (id) => {
+        const keys = lessonVideos[id]
+        const videos = document.querySelectorAll('.lesson-videos .video-play')
+        if (!keys?.length || keys.length > 3 || new Set(keys).size !== keys.length || videos.length !== keys.length)
+          throw Error('video count ' + id)
+        videos.forEach((video, index) => {
+          const key = keys[index]
+          if (
+            !/^[\w-]{11}$/.test(key) ||
+            video.href !== 'https://www.youtube.com/watch?v=' + key ||
+            !video.textContent.startsWith(videoCatalog[key][0]) ||
+            video.scrollWidth > video.clientWidth + 1
+          ) throw Error('video ' + id + ' ' + key)
+        })
+        const view = document.querySelector('.gb-recap + .rust-view')
+        const pre = view?.querySelector('pre')
+        if (!pre?.offsetHeight || pre.scrollWidth > pre.clientWidth + 1 || !pre.querySelector('.rs-keyword')) return false
+        const file = view.querySelector('.rs-files [aria-pressed=true]').value
+        const path = decodeURIComponent(new URL(view.querySelector('a').href).pathname)
+        const directory = path.split('/').slice(-3, -1).join('/')
+        if (!path.endsWith('/' + file) || pre.textContent !== rustSources[directory][file]) return false
+        stacked('.reading-stage, .board.with-chart, .at-duo, .pl-pair, .pl-series, .gb-demo, .viz, .glossary, .ds-map')
         const { left, right } = document.querySelector('main.book > h1').getBoundingClientRect()
         return (
           !document.querySelector('.book-side, .book-nav') &&
@@ -188,8 +240,10 @@ async function checkInlineCharts(p) {
     p.on('console', (e) => {
       if (e.type() === 'error') issues.push(e.text())
     })
+    await checkRust(p)
     await checkReading(p)
     await checkInlineCharts(p)
+    await p.evaluate(() => stacked('.cover, .library, .grid'))
     assert.equal(await p.locator('.grid a').count(), 369)
     assert.equal(await p.locator('.grid strong .term-en[lang=en]').count(), 369)
     for (const q of ['key value cache', 'КЭШ КЛЮЧЕЙ', 'KV-cache']) {
@@ -318,12 +372,14 @@ async function checkInlineCharts(p) {
     console.log('Live slider and reload checks', controlsChecked)
 
     await p.goto(new URL('../index.html', url).href)
+    await p.evaluate(() => stacked('.links'))
     assert.equal(await p.locator('.links a .term-en').count(), 366)
     const legacy = await p
       .locator('.links a')
       .evaluateAll((as) => as.map((a) => [a.href, a.querySelector('.term-en').textContent]))
     await p.locator('#search').fill('causal self-attention')
     await p.locator('.links a[href*="/l173-"]:visible').click()
+    await p.evaluate(() => stacked('.reading-stage, .viz, .related-links'))
     assert.match(await p.locator('main > h1').innerText(), /causal self-attention/)
     assert.match(await p.locator('main > .example .notation').textContent(), /query, Q.*key, K.*value, V/)
 
@@ -371,7 +427,7 @@ async function checkInlineCharts(p) {
           document.querySelector('details,.tools,.history :is(.example,.source,.review,pre,p,li)') ||
           !document.querySelector('.reading-open h2, .matrix-demo h2') ||
           document.querySelectorAll('.example').length !== 1 ||
-          !centeredLesson() ||
+          !centeredLesson(Number(location.pathname.match(/\/l(\d{3})-/)[1])) ||
           [...document.querySelectorAll('.matrix-demo .mx-window')].some(
             (el) => el.scrollWidth > el.clientWidth + 1,
           ) ||
@@ -651,7 +707,7 @@ async function checkInlineCharts(p) {
               !app.querySelector('.second-case .case-work + .pl-set') ||
               !app.querySelector('.compare .trace + .result') ||
               !app.querySelector('.debug .trace + .result') ||
-              !centeredLesson() ||
+              !centeredLesson(i) ||
               app.querySelector('.chapter') !== root
             )
               throw Error('lesson flow ' + h)
