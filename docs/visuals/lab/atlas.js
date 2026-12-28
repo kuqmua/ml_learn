@@ -2457,6 +2457,7 @@ const atlas = (() => {
   }
   return {
     render,
+    read,
     spec,
     studies,
     sampleRuns,

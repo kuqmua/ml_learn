@@ -10,7 +10,7 @@ function readRoute(hash = location.hash) {
   const i = +id,
     d = course[i]
   if (!d) return null
-  const m = d.scenarios.includes(mode) || mode === 'reference' ? mode : entryMode(i)
+  const m = d.scenarios.includes(mode) || mode === 'reference' ? mode : entryMode
   if (m === 'architecture') return { i, m, ...architecture.parse(t, u) }
   const steps = {
     guide: end(i),
@@ -68,6 +68,7 @@ function reference(i) {
   <section class="rust"><h3>Где это в Rust</h3>${d.context ? '<p>' + esc(d.context) + '</p>' : ''}
   <p><a href="../../../${d.path}">${d.path}</a> · main() ${d.local?.length ? ' · ' + d.local.join(', ') : ''} ${d.functions.length ? '→ ' + d.functions.join(', ') + ' (src/lib.rs)' : ''}</p>
   Размеры и входы учебной схемы могут отличаться от программы. ${i < 900 ? `<a href="../../../${d.path.split('/')[0]}/visual.html">Схема из курса ↗</a>` : ''}</section>
+  ${guidebook.references(i)}
   <div class="links-next">${connections(i)}</div>`
 }
 const captions = {
@@ -81,7 +82,7 @@ const captions = {
   reference: 'Справка',
 }
 function contents(i) {
-  return ['architecture', 'guide', 'example', 'figure', 'compare', 'story', 'debug', 'reference'].filter(
+  return ['guide', 'example', 'figure', 'compare', 'story', 'debug', 'architecture', 'reference'].filter(
     (m) => course[i].scenarios.includes(m) || m === 'reference',
   )
 }
@@ -94,9 +95,8 @@ function chapterBody({ i, m, k, s }) {
       return (
         `<div class="opening"><h2>${esc(mission(i).question)}</h2></div>` +
         guidebook.intro(i) +
-        atlas.render(i) +
-        guidebook.references(i) +
-        Array.from({ length: end(i) + 1 }, (_, j) => explanationStep(i, j, j === 2 ? k : 0)).join('')
+        Array.from({ length: end(i) + 1 }, (_, j) => explanationStep(i, j, j === 2 ? k : 0)).join('') +
+        guidebook.model(i)
       )
     case 'architecture':
       return architecture.chapter({ s, k })
@@ -167,10 +167,11 @@ function syncExperiment({ i, m, k }) {
   const other = m === 'figure' ? 'compare' : 'figure'
   if (sectionOf(other).dataset.variant !== String(k)) paint({ i, m: other, k, s: 0 })
 }
-function locate({ m, s, k }) {
+function locate({ i, m, s, k }) {
   const root = sectionOf(m)
   if (m === 'debug' && dependence.selection(+app.dataset.lesson).length)
     return root.querySelector('[data-correlations]') || root
+  if (m === 'guide' && atlas.read(i).length) return root.querySelector('.atlas')
   if (!s) return root
   const step = m === 'architecture' && s === 4 && k >= 160 ? 'weights' : s
   return root.querySelector(`[data-step="${step}"]:not(form,input)`) || root
@@ -205,8 +206,8 @@ function render(jump = true, from = null) {
     <div class="book-side"><nav class="readbar book-nav" aria-label="Перейти к разделу">${chapters.map((v) => `<a data-nav="${v}">${captions[v]}</a>`).join('')}</nav></div>
     ${chapters.map((v) => `<section class="chapter ${v}" data-chapter="${v}"></section>`).join('')}
     <div class="onward"><a href="${href(i)}">↑ К началу урока</a>
-    ${next && (next < 900 || i > 900) ? `${link(next, entryMode(next), 0, undefined, 'Дальше · ' + name(next) + ' →')}` : '<a href="#">Вернуться к оглавлению →</a>'}</div>
-    <footer>${prev ? link(prev, entryMode(prev), 0, undefined, '← ' + name(prev)) : ''}<a href="#">Все уроки</a></footer>`
+    ${next && (next < 900 || i > 900) ? `${link(next, entryMode, 0, undefined, 'Дальше · ' + name(next) + ' →')}` : '<a href="#">Вернуться к оглавлению →</a>'}</div>
+    <footer>${prev ? link(prev, entryMode, 0, undefined, '← ' + name(prev)) : ''}<a href="#">Все уроки</a></footer>`
     for (const v of chapters) paint(v === m ? state : readRoute(href(i, v, 0, v === 'compare' ? 1 : undefined)))
   } else {
     const root = sectionOf(m)
@@ -235,7 +236,7 @@ function render(jump = true, from = null) {
       return
     }
   }
-  if (fresh && m === entryMode(i) && !s) scrollTo(0, 0)
+  if (fresh && m === entryMode && target === sectionOf(m)) scrollTo(0, 0)
   else {
     target.scrollIntoView()
     if (!fresh) {

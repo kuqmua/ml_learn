@@ -49,14 +49,20 @@ const guidebook = (() => {
   function intro(id) {
     const n = studyNotes.get(id)
     if (!n) return ''
-    return (
-      `<section class="gb" data-intro="${id}"><p class="gb-lead">${esc(n.purpose)}</p>
+    return `<section class="gb" data-intro="${id}"><p class="gb-lead">${esc(n.purpose)}</p></section>`
+  }
+  function recap(id) {
+    const n = studyNotes.get(id)
+    if (!n) return ''
+    return `<section class="gb gb-recap"><h3>Коротко о главном</h3>
     <div class="gb-demo" role="list" aria-label="Учебный пример для ручного счёта">${n.trace
       .split(' → ')
       .map((s, k) => `<div role="listitem"><span>${k + 1}</span>${esc(s)}</div>`)
       .join('')}</div>
-    <p>${esc(n.lesson)}</p></section>` + (id === 251 ? tokenExhibit() : '')
-    )
+    <p>${esc(n.lesson)}</p></section>`
+  }
+  function model(id) {
+    return recap(id) + (id === 251 ? tokenExhibit() : '') + atlas.render(id)
   }
   function references(id, prefix = '') {
     const n = studyNotes.get(id)
@@ -249,5 +255,5 @@ const guidebook = (() => {
       `<h3>${original.title}</h3>` +
       original.draw(s.slice(2)).replace(/data-at="(\d+)"/g, (_, n) => `data-at="${Number(n) + 2}"`),
   })
-  return { intro, references, citation, gru, mix, encoding }
+  return { intro, recap, model, references, citation, gru, mix, encoding }
 })()

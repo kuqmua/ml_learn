@@ -637,7 +637,7 @@ main.book {
 .book .book-nav a:focus-visible {
   outline-offset: -3px;
 }
-.book :is(.chapter, [id], [data-step]) {
+.book :is(.chapter, .atlas, [id], [data-step]) {
   scroll-margin-top: 24px;
 }
 .related-links {
@@ -687,7 +687,7 @@ main.book {
   .book .book-nav::before {
     display: none;
   }
-  main.book :is(.chapter, [id], [data-step]) {
+  main.book :is(.chapter, .atlas, [id], [data-step]) {
     scroll-margin-top: 68px;
   }
 }

@@ -1348,7 +1348,7 @@ function secondExample(i) {
   const [question, work, why] = example.map((text) =>
     text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;'),
   )
-  return `<div class="second-case"><small class="eyebrow">Другой пример · данные для ручного счёта</small><h2>${question}</h2>${typeof workedExamples === 'undefined' ? '' : workedExamples.draw(i)}<div class="case-work">${work}</div><p>${why}</p></div>`
+  return `<div class="second-case"><small class="eyebrow">Другой пример · данные для ручного счёта</small><h2>${question}</h2><div class="case-work">${work}</div>${typeof workedExamples === 'undefined' ? '' : workedExamples.draw(i)}<p>${why}</p></div>`
 }
 
 // Common notation for generated lessons and the interactive workbook.
@@ -1870,16 +1870,16 @@ if (typeof document !== 'undefined' && !document.querySelector('#app')) {
           items.forEach((item, j) =>
             item.insertAdjacentHTML('beforeend', progression.render(currentId, j, items.length - 1)),
           )
-          find('main > .example .case-work').insertAdjacentHTML('beforebegin', workedExamples.draw(currentId))
+          find('main > .example .case-work').insertAdjacentHTML('afterend', workedExamples.draw(currentId))
           find('main > .example .viz-legacy').insertAdjacentHTML(
             'afterend',
             traces.lesson(currentId) + dependence.render(currentId),
           )
-          const parent = find('.matrix-demo') || find('.walk')
-          parent.insertAdjacentHTML(
-            find('.matrix-demo') ? 'afterend' : 'beforebegin',
-            guidebook.intro(currentId) + atlas.render(currentId) + guidebook.references(currentId, lab.href),
-          )
+          const example = find('main > .example')
+          example.querySelector('.walk').insertAdjacentHTML('beforebegin', guidebook.intro(currentId))
+          example.querySelector('aside').insertAdjacentHTML('afterend', guidebook.model(currentId))
+          example.insertAdjacentHTML('beforeend', guidebook.references(currentId, lab.href))
+          if (atlas.read(currentId).length) example.querySelector('.atlas').scrollIntoView()
         }
       document.head.append(script)
     }

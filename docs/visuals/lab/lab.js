@@ -13,8 +13,8 @@ function val(v) {
   return (abs(v - rounded) > 1e-12 ? '≈' : '') + String(rounded)
 }
 const cell = (v) => courseMath.value(v, val) || `<span class="value">${esc(val(v))}</span>`
-const entryMode = (i) => (+i === 264 ? 'architecture' : 'guide')
-const href = (i, m = entryMode(i), s = 0, k = m === 'architecture' ? 25 : 0) => `#${i}/${m}/${s}/${k}`
+const entryMode = 'guide'
+const href = (i, m = entryMode, s = 0, k = m === 'architecture' ? 25 : 0) => `#${i}/${m}/${s}/${k}`
 const name = (i) => `${num(i)} · ${esc(course[i].title)}`
 
 const link = (i, m, s, k, label = name(i)) => `<a href="${href(i, m, s, k)}">${label}</a>`
@@ -116,7 +116,7 @@ function menu() {
               .includes(needle),
           )
           return rows.length
-            ? `<section><h2><span>${pad(j + 1)}</span><div>${courseTerms.section(j, g)}</div></h2><div class="grid">${rows.map((i) => link(i, entryMode(i), 0, undefined, `<b>${num(i)}</b><div><strong>${courseTerms.heading(i, course[i].title)}</strong><span>${esc(mission(i).question)}</span></div>${icon('arrow')}`)).join('')}</div></section>`
+            ? `<section><h2><span>${pad(j + 1)}</span><div>${courseTerms.section(j, g)}</div></h2><div class="grid">${rows.map((i) => link(i, entryMode, 0, undefined, `<b>${num(i)}</b><div><strong>${courseTerms.heading(i, course[i].title)}</strong><span>${esc(mission(i).question)}</span></div>${icon('arrow')}`)).join('')}</div></section>`
             : ''
         })
         .join('') || '<p>Совпадений нет. Попробуй номер урока или выбери все разделы.</p>'
@@ -364,9 +364,10 @@ function experiment(i, m, k) {
     `<div class="challenge"><h3>${esc(question)}</h3>
    ${quiz(answers, correct, hint, why, review)}</div>
    <div class="worked"><h3>${debug ? 'Решение по шагам' : 'Два расчёта рядом'}</h3>
-   ${panel}${debug ? traces.trial(i, x) + dependence.render(i) : traces.charts(i, x) + traces.lesson(i, x)}<div class="result">
+   ${panel}<div class="result">
    ${explainDifference(labels, a, b, debug ? missing : first, debug)}
-   ${finalView(i, x, b)}</div></div>`
+   ${finalView(i, x, b)}</div>
+   ${debug ? traces.trial(i, x) + dependence.render(i) : traces.charts(i, x) + traces.lesson(i, x)}</div>`
   )
 }
 function quiz(answers, correct, hint, why, success) {

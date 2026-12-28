@@ -64,6 +64,9 @@ async function checkReading(p) {
 async function checkInlineCharts(p) {
   await p.goto(url + '#106/guide/0/0/plot/3,4')
   const chart = p.locator('[data-atlas="106"]')
+  await chart.locator('.at-head').waitFor()
+  const top = await chart.locator('.at-head').evaluate((e) => e.getBoundingClientRect().top)
+  assert.ok(top >= 0 && top < 150, 'plot link should land on the model')
   const at = (slot, v) => chart.locator('[data-at="' + slot + '"][data-choice="' + v + '"]')
   await at(1, 3).focus()
   await p.keyboard.press('Enter')
@@ -365,7 +368,8 @@ async function checkInlineCharts(p) {
           ) ||
           !example.querySelector('.second-case') ||
           !document.querySelector('.viz-legacy svg') ||
-          !document.querySelector('.atlas') ||
+          !example.querySelector('.walk + aside + .gb-recap ~ .atlas + .second-case .case-work + .pl-set') ||
+          !example.querySelector('.viz-legacy ~ .gb-reading') ||
           !example.querySelector('.gb .gb-demo') ||
           !example.querySelector('.gb-reading a[href*="library.html#lesson-"]') ||
           rows.some((li) => !li.dataset.terms || !li.offsetHeight) ||
@@ -389,7 +393,9 @@ async function checkInlineCharts(p) {
     await p.waitForURL('**#264/architecture/0/25')
     await p.goto(url)
     await p.locator('#search').fill('264')
-    await p.locator('.grid a[href="#264/architecture/0/25"]').click()
+    await p.locator('.grid a[href="#264/guide/0/0"]').click()
+    await p.locator('[data-nav=architecture]').click()
+    await p.waitForURL('**#264/architecture/0/25')
     await p.waitForSelector('.ds-inspector')
 
     const home = p.locator('.ds-home')
@@ -593,8 +599,8 @@ async function checkInlineCharts(p) {
           }
           if (m === 'guide' && !s) {
             if (
-              !root.querySelector('[data-intro="' + i + '"] .gb-demo') ||
-              !root.querySelector('[data-biblio="' + i + '"] a[href="library.html#lesson-' + i + '"]')
+              !root.querySelector('[data-intro="' + i + '"] .gb-lead') ||
+              !app.querySelector('.reference [data-biblio="' + i + '"] a[href="library.html#lesson-' + i + '"]')
             )
               throw Error('sources ' + i)
             if (
@@ -630,6 +636,15 @@ async function checkInlineCharts(p) {
             for (const note of root.querySelectorAll('.workspace > .take')) {
               if (!note.previousElementSibling.matches('.board')) throw Error('prediction order ' + h)
             }
+            if (
+              !root.querySelector('[data-intro] + .reading-step[data-step="0"]') ||
+              !root.querySelector('.reading-step:has(.result) + .gb-recap:has(.gb-demo) ~ .atlas') ||
+              !app.querySelector('.second-case .case-work + .pl-set') ||
+              !app.querySelector('.compare .trace + .result') ||
+              !app.querySelector('.debug .trace + .result') ||
+              app.querySelector('.chapter') !== root
+            )
+              throw Error('lesson flow ' + h)
             const positions = [
               ...app.querySelectorAll('.reading-step,.second-case,.chapter.figure,.compare,.debug,.reference'),
             ].map((e) => e.getBoundingClientRect().top)
