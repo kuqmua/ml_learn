@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Вентиль SwiGLU · ML на Rust</title>
+<title>Swish gated linear unit, SwiGLU · ML на Rust</title>
 <link rel="stylesheet" href="../docs/visuals/components/style.css">
 <script defer src="../docs/visuals/components/core.js"></script>
 <script defer src="../docs/visuals/components/math.js"></script>
@@ -9,9 +9,9 @@
 
 <header><a href="../docs/visuals/index.html#part24">← Все уроки</a><span>Урок по порядку · 292 из 366</span></header>
 <progress max="366" value="292"></progress>
-<small>Урок 198 / Современные блоки и варианты внимания</small>
-<h1>Вентиль SwiGLU</h1>
-<div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>Вентиль</dt><dd>Число от 0 до 1 может управлять долей сигнала. В других вариантах, например SwiGLU, множитель может выходить за эти границы.</dd><dt>SwiGLU</dt><dd>Две ветви получают один вход. Значения одной проходят через функцию SiLU, затем перемножаются по координатам со значениями другой.</dd></dl></details>
+<small>Урок 198 / Modern blocks and attention variants</small>
+<h1>Swish gated linear unit, SwiGLU</h1>
+<div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>gate</dt><dd>Число от 0 до 1 может управлять долей сигнала. В других вариантах, например SwiGLU, множитель может выходить за эти границы.</dd><dt>Swish gated linear unit, SwiGLU</dt><dd>Две ветви получают один вход. Значения одной проходят через функцию SiLU, затем перемножаются по координатам со значениями другой.</dd></dl></details>
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>

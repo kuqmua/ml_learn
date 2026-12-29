@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Цена одной ошибки · ML на Rust</title>
+<title>sample size · ML на Rust</title>
 <link rel="stylesheet" href="../docs/visuals/components/style.css">
 <script defer src="../docs/visuals/components/core.js"></script>
 <script defer src="../docs/visuals/components/math.js"></script>
@@ -9,9 +9,9 @@
 
 <header><a href="../docs/visuals/index.html#part19">← Все уроки</a><span>Урок по порядку · 222 из 366</span></header>
 <progress max="366" value="222"></progress>
-<small>Урок 224 / Оценка, сохранение и запуск модели</small>
-<h1>Цена одной ошибки</h1>
-<div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>Размер выборки</dt><dd>Сколько примеров мы проверили. Одна ошибка меняет долю верных ответов тем сильнее, чем меньше примеров.</dd></dl></details>
+<small>Урок 224 / Model evaluation, saving and inference</small>
+<h1>sample size</h1>
+<div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>sample size</dt><dd>Сколько примеров мы проверили. Одна ошибка меняет долю верных ответов тем сильнее, чем меньше примеров.</dd></dl></details>
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
@@ -22,7 +22,7 @@
 </div>
 
 
-<div class="history"><p><strong>Знакомые идеи</strong> · <a href="../l061-11-count-binary-classification-outcomes-from-targets-and-predictions/visual.html">061 · Матрица ошибок</a></p><details class="review"><summary>Повторить предыдущие уроки (1)</summary><p>Раскрой нужный шаг. В каждом примере свои входные данные.</p><details class="source" name="review"><summary>061 · Матрица ошибок</summary><div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>TP и TN</dt><dd>Модель ответила верно. TP — нашла событие, которое было. TN — верно определила, что события не было.</dd><dt>FP и FN</dt><dd>FP — ложная тревога. FN — пропуск настоящего события.</dd></dl></details>
+<div class="history"><p><strong>Знакомые идеи</strong> · <a href="../l061-11-count-binary-classification-outcomes-from-targets-and-predictions/visual.html">061 · confusion matrix</a></p><details class="review"><summary>Повторить предыдущие уроки (1)</summary><p>Раскрой нужный шаг. В каждом примере свои входные данные.</p><details class="source" name="review"><summary>061 · confusion matrix</summary><div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>true positive, TP · true negative, TN</dt><dd>Модель ответила верно. TP — нашла событие, которое было. TN — верно определила, что события не было.</dd><dt>false positive, FP · false negative, FN</dt><dd>FP — ложная тревога. FN — пропуск настоящего события.</dd></dl></details>
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>

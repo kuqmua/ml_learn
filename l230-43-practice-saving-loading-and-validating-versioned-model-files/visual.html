@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Проверка в новом процессе · ML на Rust</title>
+<title>round trip · ML на Rust</title>
 <link rel="stylesheet" href="../docs/visuals/components/style.css">
 <script defer src="../docs/visuals/components/core.js"></script>
 <script defer src="../docs/visuals/components/math.js"></script>
@@ -9,8 +9,8 @@
 
 <header><a href="../docs/visuals/index.html#part19">← Все уроки</a><span>Урок по порядку · 228 из 366</span></header>
 <progress max="366" value="228"></progress>
-<small>Урок 230 / Оценка, сохранение и запуск модели</small>
-<h1>Проверка в новом процессе</h1>
+<small>Урок 230 / Model evaluation, saving and inference</small>
+<h1>round trip</h1>
 <div class="example">
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
@@ -22,12 +22,12 @@
 </div>
 
 
-<div class="history"><p><strong>Знакомые идеи</strong> · <a href="../l228-43-validate-model-field-count-and-reject-nonfinite-weights/visual.html">228 · Проверка полей</a></p><details><summary>Как связаны шаги</summary><pre>226
-  └─→ 227  Версия файла
+<div class="history"><p><strong>Знакомые идеи</strong> · <a href="../l228-43-validate-model-field-count-and-reject-nonfinite-weights/visual.html">228 · data validation</a></p><details><summary>Как связаны шаги</summary><pre>226
+  └─→ 227  version check
 227
-  └─→ 228  Проверка полей
+  └─→ 228  data validation
 228
-  └─→ 230  Проверка в новом процессе</pre></details><details class="review"><summary>Повторить предыдущие уроки (3)</summary><p>Раскрой нужный шаг. В каждом примере свои входные данные.</p><details class="source" name="review"><summary>226 · Сохранение параметров</summary><div class="example">
+  └─→ 230  round trip</pre></details><details class="review"><summary>Повторить предыдущие уроки (3)</summary><p>Раскрой нужный шаг. В каждом примере свои входные данные.</p><details class="source" name="review"><summary>226 · serialization</summary><div class="example">
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
@@ -36,7 +36,7 @@
 <ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>Сохраним параметры прямой, чтобы получить тот же прогноз после чтения файла.</p></li><li data-stage="0"><small>2 · Расчёт</small><p>Сначала пишем вес 2, затем смещение 1. Порядок задаёт смысл строк.</p><course-math class="matrix" data-grid><div class="row"><span class="cell">строка 1</span><span class="cell">вес</span><span class="cell">2</span></div><div class="row"><span class="cell">строка 2</span><span class="cell">смещение</span><span class="cell">1</span></div></course-math></li><li data-stage="0"><small>3 · Расчёт</small><p>Читаем числа и восстанавливаем правило 2x + 1.</p></li><li data-stage="1"><small>4 · Проверь себя</small><p>Как заметить случайную перестановку полей при x = 3?</p></li><li data-stage="2"><small>5 · Объяснение</small><p>Правильный ответ 7. Если прочитать вес 1 и смещение 2, выйдет 5.</p></li></ol></div>
 <aside>Загрузчик должен знать порядок полей.</aside>
 </div>
-<a href="../l226-43-save-model-weights-in-defined-file-fields/visual.html">Перейти к уроку 226 →</a></details><details class="source" name="review"><summary>227 · Версия файла</summary><p>226 → 227</p><div class="example">
+<a href="../l226-43-save-model-weights-in-defined-file-fields/visual.html">Перейти к уроку 226 →</a></details><details class="source" name="review"><summary>227 · version check</summary><p>226 → 227</p><div class="example">
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
@@ -45,7 +45,7 @@
 <ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>До чтения чисел узнаём версию формата из первой строки.</p></li><li data-stage="0"><small>2 · Расчёт</small><p>Для model_v1 известен порядок следующих полей. Продолжаем разбор.</p><course-math class="matrix" data-grid><div class="row"><span class="cell">model_v1</span><span class="cell">→</span><span class="cell">поля</span></div></course-math></li><li data-stage="0"><small>3 · Расчёт</small><p>Для model_v9 правила не заданы. Те же числа могут иметь другой смысл.</p></li><li data-stage="1"><small>4 · Проверь себя</small><p>Когда остановить загрузку неизвестной версии?</p></li><li data-stage="2"><small>5 · Объяснение</small><p>Сразу после заголовка. Возвращаем ошибку версии до создания модели.</p></li></ol></div>
 <aside>Проверь версию до интерпретации весов.</aside>
 </div>
-<a href="../l227-43-read-model-file-version-before-loading-weights/visual.html">Перейти к уроку 227 →</a></details><details class="source" name="review"><summary>228 · Проверка полей</summary><p>227 → 228</p><div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>NaN</dt><dd>Специальное значение для результата, который нельзя представить обычным числом. Пример — деление нуля на ноль в арифметике с плавающей точкой.</dd></dl></details>
+<a href="../l227-43-read-model-file-version-before-loading-weights/visual.html">Перейти к уроку 227 →</a></details><details class="source" name="review"><summary>228 · data validation</summary><p>227 → 228</p><div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>not a number, NaN</dt><dd>Специальное значение для результата, который нельзя представить обычным числом. Пример — деление нуля на ноль в арифметике с плавающей точкой.</dd></dl></details>
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>

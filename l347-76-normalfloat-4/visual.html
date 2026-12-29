@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Кодируем уровни и масштабы · NormalFloat 4 (NF4) / double quantization · ML на Rust</title>
+<title>NormalFloat 4, NF4 / double quantization · ML на Rust</title>
 <link rel="stylesheet" href="../docs/visuals/components/style.css">
 <script defer src="../docs/visuals/components/core.js"></script>
 <script defer src="../docs/visuals/components/math.js"></script>
@@ -9,9 +9,9 @@
 
 <header><a href="../docs/visuals/index.html#part25">← Все уроки</a><span>Урок по порядку · 303 из 366</span></header>
 <progress max="366" value="303"></progress>
-<small>Урок 347 / Адаптация и сжатие весов</small>
-<h1>Кодируем уровни и масштабы · NormalFloat 4 (NF4) / double quantization</h1>
-<div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>Квантование</dt><dd>Заменяем число одним из ограниченного набора уровней. Это экономит память, но вносит ошибку округления.</dd><dt>NF4</dt><dd>Четыре бита выбирают один уровень из 16. Расстояния между уровнями различаются.</dd></dl></details>
+<small>Урок 347 / Weight adaptation and compression</small>
+<h1>NormalFloat 4, NF4 / double quantization</h1>
+<div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>quantization</dt><dd>Заменяем число одним из ограниченного набора уровней. Это экономит память, но вносит ошибку округления.</dd><dt>NormalFloat 4, NF4</dt><dd>Четыре бита выбирают один уровень из 16. Расстояния между уровнями различаются.</dd></dl></details>
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
@@ -22,14 +22,14 @@
 </div>
 
 
-<div class="history"><p><strong>Знакомые идеи</strong> · <a href="../l279-66-importance-quantization/visual.html">279 · I-quants · importance matrix и legacy</a> · <a href="../l314-76-fp8/visual.html">314 · Форматы FP8 возле единицы · FP8</a></p><details><summary>Как связаны шаги</summary><pre>250
-  └─→ 313  Округление до BF16 · BF16
+<div class="history"><p><strong>Знакомые идеи</strong> · <a href="../l279-66-importance-quantization/visual.html">279 · importance weighting, I-quants</a> · <a href="../l314-76-fp8/visual.html">314 · 8-bit floating point, FP8</a></p><details><summary>Как связаны шаги</summary><pre>250
+  └─→ 313  bfloat16
 203 + 313
-  └─→ 314  Форматы FP8 возле единицы · FP8
+  └─→ 314  8-bit floating point, FP8
 203
-  └─→ 279  I-quants · importance matrix и legacy
+  └─→ 279  importance weighting, I-quants
 279 + 314
-  └─→ 347  Кодируем уровни и масштабы · NormalFloat 4 (NF4) / double quantization</pre></details><details class="review"><summary>Повторить предыдущие уроки (5)</summary><p>Раскрой нужный шаг. В каждом примере свои входные данные.</p><details class="source" name="review"><summary>250 · Устройство float32</summary><div class="example">
+  └─→ 347  NormalFloat 4, NF4 / double quantization</pre></details><details class="review"><summary>Повторить предыдущие уроки (5)</summary><p>Раскрой нужный шаг. В каждом примере свои входные данные.</p><details class="source" name="review"><summary>250 · single-precision floating point, float32</summary><div class="example">
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
@@ -38,7 +38,7 @@
 <ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>Разбираем обычное нормализованное число float32 на знак, восемь бит порядка и дробную часть.</p></li><li data-stage="0"><small>2 · Расчёт</small><p>Первый бит 1 задаёт минус. Биты 10000000 дают 128. Вычитаем смещение 127, получаем степень 1.</p><course-math class="matrix" data-grid><div class="row"><span class="cell">знак</span><span class="cell">порядок</span></div><div class="row"><span class="cell">минус</span><span class="cell">128 − 127</span></div></course-math></li><li data-stage="0"><small>3 · Расчёт</small><p>Возвращаем скрытую ведущую единицу. Двоичное 1.101 равно 1 + 1/2 + 1/8 = 1.625.</p></li><li data-stage="1"><small>4 · Проверь себя</small><p>Что даст применение знака и степени двойки?</p></li><li data-stage="2"><small>5 · Объяснение</small><p>−1 × 2¹ × 1.625 = −3.25. Для нулевого и максимального полей порядка действуют отдельные правила.</p></li></ol></div>
 <aside>Первый бит задаёт знак, следующие восемь кодируют порядок со смещением 127.</aside>
 </div>
-<a href="../l250-55-calc-float32-arithmetic-using-integer-bits/visual.html">Перейти к уроку 250 →</a></details><details class="source" name="review"><summary>313 · Округление до BF16 · BF16</summary><p>250 → 313</p><div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>BF16 и FP8</dt><dd>Форматы чисел с плавающей точкой. Число в названии указывает количество битов для одного значения.</dd></dl></details>
+<a href="../l250-55-calc-float32-arithmetic-using-integer-bits/visual.html">Перейти к уроку 250 →</a></details><details class="source" name="review"><summary>313 · bfloat16</summary><p>250 → 313</p><div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>bfloat16 · 8-bit floating point, FP8</dt><dd>Форматы чисел с плавающей точкой. Число в названии указывает количество битов для одного значения.</dd></dl></details>
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
@@ -47,7 +47,7 @@
 <ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>Возле единицы соседние BF16 отстоят друг от друга на 0.0078125.</p></li><li data-stage="0"><small>2 · Расчёт</small><p>Представим конечное число f32 битами. Сохраняем старшие 16 бит с округлением к ближайшему чётному при равенстве.</p></li><li data-stage="0"><small>3 · Расчёт</small><p>Значение 1.003 ближе к 1. Значение 1.005 ближе к следующему числу.</p><course-math class="matrix" data-grid><div class="row"><span class="cell">1/128</span></div></course-math></li><li data-stage="0"><small>4 · Расчёт</small><p>Дописываем 16 нулевых бит для просмотра результата как f32. Потерянная точность не возвращается.</p></li><li data-stage="1"><small>5 · Проверь себя</small><p>Куда округлится точная середина 1 + 1/256?</p></li><li data-stage="2"><small>6 · Объяснение</small><p>К единице, поскольку младший сохраняемый бит у неё чётный.</p></li></ol></div>
 <aside>16-битный формат с 8 битами порядка и 7 явными битами дробной части.</aside>
 </div>
-<a href="../l313-69-bf16/visual.html">Перейти к уроку 313 →</a></details><details class="source" name="review"><summary>203 · Квантование INT8</summary><div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>Квантование</dt><dd>Заменяем число одним из ограниченного набора уровней. Это экономит память, но вносит ошибку округления.</dd></dl></details>
+<a href="../l313-69-bf16/visual.html">Перейти к уроку 313 →</a></details><details class="source" name="review"><summary>203 · INT8 quantization</summary><div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>quantization</dt><dd>Заменяем число одним из ограниченного набора уровней. Это экономит память, но вносит ошибку округления.</dd></dl></details>
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
@@ -56,7 +56,7 @@
 <ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>Наибольший модуль веса равен 1. Сопоставим ему код 127 при симметричном квантовании.</p></li><li data-stage="0"><small>2 · Расчёт</small><p>Умножаем каждый вес на 127. Для −0.5 выходит −63.5, для 0.25 выходит 31.75.</p><course-math class="matrix" data-grid><div class="row"><span class="cell">−0.5 × 127</span><span class="cell">0.25 × 127</span></div><div class="row"><span class="cell">−63.5</span><span class="cell">31.75</span></div></course-math></li><li data-stage="0"><small>3 · Расчёт</small><p>Округляем до целых кодов −64 и 32. Ноль остаётся нулём.</p></li><li data-stage="1"><small>4 · Проверь себя</small><p>Вернётся ли ровно 0.25 при делении кода на 127?</p></li><li data-stage="2"><small>5 · Объяснение</small><p>32 ÷ 127 ≈ 0.252. Потеря точности возникла при округлении. Крайние значения здесь вернулись точно.</p></li></ol></div>
 <aside>Сравни восстановленные дроби с исходными. Ошибка ограничена половиной шага округления.</aside>
 </div>
-<a href="../l203-37-compress-model-weights-by-scaling-and-rounding-to-eight-bit-integers/visual.html">Перейти к уроку 203 →</a></details><details class="source" name="review"><summary>314 · Форматы FP8 возле единицы · FP8</summary><p>313 + 203 → 314</p><div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>Квантование</dt><dd>Заменяем число одним из ограниченного набора уровней. Это экономит память, но вносит ошибку округления.</dd><dt>BF16 и FP8</dt><dd>Форматы чисел с плавающей точкой. Число в названии указывает количество битов для одного значения.</dd></dl></details>
+<a href="../l203-37-compress-model-weights-by-scaling-and-rounding-to-eight-bit-integers/visual.html">Перейти к уроку 203 →</a></details><details class="source" name="review"><summary>314 · 8-bit floating point, FP8</summary><p>313 + 203 → 314</p><div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>quantization</dt><dd>Заменяем число одним из ограниченного набора уровней. Это экономит память, но вносит ошибку округления.</dd><dt>bfloat16 · 8-bit floating point, FP8</dt><dd>Форматы чисел с плавающей точкой. Число в названии указывает количество битов для одного значения.</dd></dl></details>
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
@@ -65,7 +65,7 @@
 <ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>Сравним два формата на положительных числах от 1 включительно до 2 исключительно.</p></li><li data-stage="0"><small>2 · Расчёт</small><p>У обоих есть знаковый бит. В E4M3 остаются три бита дроби, в E5M2 два.</p></li><li data-stage="0"><small>3 · Расчёт</small><p>Делим 1.10 на шаг сетки, округляем к ближайшему целому и умножаем назад.</p><course-math class="matrix" data-grid><div class="row"><span class="cell">E4M3</span><span class="cell">0.125</span></div><div class="row"><span class="cell">E5M2</span><span class="cell">0.25</span></div></course-math></li><li data-stage="0"><small>4 · Расчёт</small><p>Более мелкий шаг даёт 1.125 вместо 1. Здесь не моделируем края диапазона, масштабы и специальные значения.</p></li><li data-stage="1"><small>5 · Проверь себя</small><p>Всегда ли E4M3 лучше?</p></li><li data-stage="2"><small>6 · Объяснение</small><p>Дополнительный бит порядка E5M2 позволяет охватить больший диапазон величин.</p></li></ol></div>
 <aside>Семейство 8-битных форматов с плавающей точкой.</aside>
 </div>
-<a href="../l314-76-fp8/visual.html">Перейти к уроку 314 →</a></details><details class="source" name="review"><summary>279 · I-quants · importance matrix и legacy</summary><p>203 → 279</p><div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>Квантование</dt><dd>Заменяем число одним из ограниченного набора уровней. Это экономит память, но вносит ошибку округления.</dd><dt>NF4</dt><dd>Четыре бита выбирают один уровень из 16. Расстояния между уровнями различаются.</dd></dl></details>
+<a href="../l314-76-fp8/visual.html">Перейти к уроку 314 →</a></details><details class="source" name="review"><summary>279 · importance weighting, I-quants</summary><p>203 → 279</p><div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>quantization</dt><dd>Заменяем число одним из ограниченного набора уровней. Это экономит память, но вносит ошибку округления.</dd><dt>NormalFloat 4, NF4</dt><dd>Четыре бита выбирают один уровень из 16. Расстояния между уровнями различаются.</dd></dl></details>
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>

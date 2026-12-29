@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Сигмоида · ML на Rust</title>
+<title>sigmoid · ML на Rust</title>
 <link rel="stylesheet" href="../docs/visuals/components/style.css">
 <script defer src="../docs/visuals/components/core.js"></script>
 <script defer src="../docs/visuals/components/math.js"></script>
@@ -9,16 +9,16 @@
 
 <header><a href="../docs/visuals/index.html#part5">← Все уроки</a><span>Урок по порядку · 56 из 366</span></header>
 <progress max="366" value="56"></progress>
-<small>Урок 056 / Регрессия и классификация</small>
-<h1>Сигмоида</h1>
-<div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>p</dt><dd>Вероятность события от 0 до 1. Значение 0.75 соответствует 75 процентам.</dd></dl></details>
+<small>Урок 056 / Regression and classification</small>
+<h1>sigmoid</h1>
+<div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>p · probability</dt><dd>Вероятность события от 0 до 1. Значение 0.75 соответствует 75 процентам.</dd></dl></details>
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
 </div>
-<div class="walk"><div class="stages"><section class="stage"><small>Вход</small><h2>Логиты</h2><course-math class="matrix" data-grid><div class="row"><span class="cell">-2</span><span class="cell">0</span><span class="cell">2</span></div></course-math></section><section class="stage"><small>Преобразование</small><h2>Преобразование</h2><course-math class="matrix" data-grid><div class="row"><span class="cell">1 ÷ (1 + exp(−логит))</span></div></course-math></section><section class="stage"><small>Результат</small><h2>Вероятности</h2><div class="bars"><div><b>0.1192</b><i style="height:13.533%"></i></div><div><b>0.5</b><i style="height:56.767%"></i></div><div><b>0.8808</b><i style="height:100.000%"></i></div></div></section></div>
-<ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>Логит — произвольное число. Сигмоида переводит его в интервал от 0 до 1.</p></li><li data-stage="0"><small>2 · Расчёт</small><p>При −2 в знаменателе 1 + exp(2) ≈ 8.389. Обратная величина ≈ 0.1192.</p><course-math class="matrix" data-grid><div class="row"><span class="cell">−2</span><span class="cell">→</span><span class="cell">exp(2)</span></div><div class="row"><span class="cell">7.389</span><span class="cell">+ 1</span><span class="focus">8.389</span></div></course-math></li><li data-stage="0"><small>3 · Расчёт</small><p>При 0 имеем 1 ÷ (1 + 1) = 0.5.</p></li><li data-stage="1"><small>4 · Проверь себя</small><p>Что произойдёт при смене −2 на 2?</p></li><li data-stage="2"><small>5 · Объяснение</small><p>Знаменатель уменьшится до 1 + 0.1353. Получим 0.8808, то есть 1 − 0.1192.</p></li></ol></div>
-<aside>Нулевой логит даёт равные шансы.</aside>
+<div class="walk"><div class="stages"><section class="stage"><small>Вход</small><h2>logits</h2><course-math class="matrix" data-grid><div class="row"><span class="cell">-2</span><span class="cell">0</span><span class="cell">2</span></div></course-math></section><section class="stage"><small>Преобразование</small><h2>Преобразование</h2><course-math class="matrix" data-grid><div class="row"><span class="cell">1 ÷ (1 + exp(−logit))</span></div></course-math></section><section class="stage"><small>Результат</small><h2>Вероятности</h2><div class="bars"><div><b>0.1192</b><i style="height:13.533%"></i></div><div><b>0.5</b><i style="height:56.767%"></i></div><div><b>0.8808</b><i style="height:100.000%"></i></div></div></section></div>
+<ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>logit — произвольное число. sigmoid переводит его в интервал от 0 до 1.</p></li><li data-stage="0"><small>2 · Расчёт</small><p>При −2 в знаменателе 1 + exp(2) ≈ 8.389. Обратная величина ≈ 0.1192.</p><course-math class="matrix" data-grid><div class="row"><span class="cell">−2</span><span class="cell">→</span><span class="cell">exp(2)</span></div><div class="row"><span class="cell">7.389</span><span class="cell">+ 1</span><span class="focus">8.389</span></div></course-math></li><li data-stage="0"><small>3 · Расчёт</small><p>При 0 имеем 1 ÷ (1 + 1) = 0.5.</p></li><li data-stage="1"><small>4 · Проверь себя</small><p>Что произойдёт при смене −2 на 2?</p></li><li data-stage="2"><small>5 · Объяснение</small><p>Знаменатель уменьшится до 1 + 0.1353. Получим 0.8808, то есть 1 − 0.1192.</p></li></ol></div>
+<aside>Нулевой logit даёт равные шансы.</aside>
 </div>
 
 

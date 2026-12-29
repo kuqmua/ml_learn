@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Округление до BF16 · BF16 · ML на Rust</title>
+<title>bfloat16 · ML на Rust</title>
 <link rel="stylesheet" href="../docs/visuals/components/style.css">
 <script defer src="../docs/visuals/components/core.js"></script>
 <script defer src="../docs/visuals/components/math.js"></script>
@@ -9,9 +9,9 @@
 
 <header><a href="../docs/visuals/index.html#part11">← Все уроки</a><span>Урок по порядку · 139 из 366</span></header>
 <progress max="366" value="139"></progress>
-<small>Урок 313 / Обучение и численная точность</small>
-<h1>Округление до BF16 · BF16</h1>
-<div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>BF16 и FP8</dt><dd>Форматы чисел с плавающей точкой. Число в названии указывает количество битов для одного значения.</dd></dl></details>
+<small>Урок 313 / Training and numerical precision</small>
+<h1>bfloat16</h1>
+<div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>bfloat16 · 8-bit floating point, FP8</dt><dd>Форматы чисел с плавающей точкой. Число в названии указывает количество битов для одного значения.</dd></dl></details>
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
@@ -22,7 +22,7 @@
 </div>
 
 
-<div class="history"><p><strong>Знакомые идеи</strong> · <a href="../l250-55-calc-float32-arithmetic-using-integer-bits/visual.html">250 · Устройство float32</a></p><details class="review"><summary>Повторить предыдущие уроки (1)</summary><p>Раскрой нужный шаг. В каждом примере свои входные данные.</p><details class="source" name="review"><summary>250 · Устройство float32</summary><div class="example">
+<div class="history"><p><strong>Знакомые идеи</strong> · <a href="../l250-55-calc-float32-arithmetic-using-integer-bits/visual.html">250 · single-precision floating point, float32</a></p><details class="review"><summary>Повторить предыдущие уроки (1)</summary><p>Раскрой нужный шаг. В каждом примере свои входные данные.</p><details class="source" name="review"><summary>250 · single-precision floating point, float32</summary><div class="example">
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>

@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Категории и бустинг · ML на Rust</title>
+<title>categorical boosting · ML на Rust</title>
 <link rel="stylesheet" href="../docs/visuals/components/style.css">
 <script defer src="../docs/visuals/components/core.js"></script>
 <script defer src="../docs/visuals/components/math.js"></script>
@@ -9,8 +9,8 @@
 
 <header><a href="../docs/visuals/index.html#part8">← Все уроки</a><span>Урок по порядку · 94 из 366</span></header>
 <progress max="366" value="94"></progress>
-<small>Урок 094 / Деревья и ансамбли</small>
-<h1>Категории и бустинг</h1>
+<small>Урок 094 / Trees and ensembles</small>
+<h1>categorical boosting</h1>
 <div class="example">
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
@@ -22,8 +22,8 @@
 </div>
 
 
-<div class="history"><p><strong>Код из уроков</strong> · <a href="../l091-16-predict-tree-output-by-choosing-leaf-with-shared-threshold-tests/visual.html">091 · Симметричное дерево</a> · <a href="../l092-16-encode-categories-as-average-previous-targets-with-prior-weight/visual.html">092 · Кодирование по прошлому</a></p><details><summary>Как связаны шаги</summary><pre>091 + 092
-  └─→ 094  Категории и бустинг</pre></details><details class="review"><summary>Повторить предыдущие уроки (2)</summary><p>Раскрой нужный шаг. В каждом примере свои входные данные.</p><details class="source" name="review"><summary>091 · Симметричное дерево</summary><div class="example">
+<div class="history"><p><strong>Код из уроков</strong> · <a href="../l091-16-predict-tree-output-by-choosing-leaf-with-shared-threshold-tests/visual.html">091 · oblivious tree</a> · <a href="../l092-16-encode-categories-as-average-previous-targets-with-prior-weight/visual.html">092 · ordered target encoding</a></p><details><summary>Как связаны шаги</summary><pre>091 + 092
+  └─→ 094  categorical boosting</pre></details><details class="review"><summary>Повторить предыдущие уроки (2)</summary><p>Раскрой нужный шаг. В каждом примере свои входные данные.</p><details class="source" name="review"><summary>091 · oblivious tree</summary><div class="example">
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
@@ -32,7 +32,7 @@
 <ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>Каждое из двух сравнений даёт бит. Лево кодируем нулём, право единицей.</p></li><li data-stage="0"><small>2 · Расчёт</small><p>Первый бит выбирает пару листьев, поэтому умножаем его на 2.</p><course-math class="matrix" data-grid><div class="row"><span class="cell">0…</span><span class="cell">1…</span></div><div class="row"><span class="cell">0 или 1</span><span class="cell">2 или 3</span></div></course-math></li><li data-stage="0"><small>3 · Расчёт</small><p>Второй выбирает один лист внутри пары. Складываем 2 × первый + второй.</p></li><li data-stage="1"><small>4 · Проверь себя</small><p>Какой номер у пути вправо, затем влево?</p></li><li data-stage="2"><small>5 · Объяснение</small><p>Биты 10 дают 2 × 1 + 0 = 2. Всего доступны номера 0…3.</p></li></ol></div>
 <aside>На одной глубине для всех узлов действует общий вопрос.</aside>
 </div>
-<a href="../l091-16-predict-tree-output-by-choosing-leaf-with-shared-threshold-tests/visual.html">Перейти к уроку 091 →</a></details><details class="source" name="review"><summary>092 · Кодирование по прошлому</summary><div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>Начальное среднее</dt><dd>С этого значения начинаем, когда ещё нет ответов. В коде оно называется initial_target_average. Вес показывает, сколько условных ответов оно заменяет.</dd></dl></details>
+<a href="../l091-16-predict-tree-output-by-choosing-leaf-with-shared-threshold-tests/visual.html">Перейти к уроку 091 →</a></details><details class="source" name="review"><summary>092 · ordered target encoding</summary><div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>initial mean</dt><dd>С этого значения начинаем, когда ещё нет ответов. В коде оно называется initial_target_average. Вес показывает, сколько условных ответов оно заменяет.</dd></dl></details>
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>

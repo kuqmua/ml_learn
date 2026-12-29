@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Лучший путь Unigram · ML на Rust</title>
+<title>unigram segmentation · ML на Rust</title>
 <link rel="stylesheet" href="../docs/visuals/components/style.css">
 <script defer src="../docs/visuals/components/core.js"></script>
 <script defer src="../docs/visuals/components/math.js"></script>
@@ -9,20 +9,20 @@
 
 <header><a href="../docs/visuals/index.html#part14">← Все уроки</a><span>Урок по порядку · 175 из 366</span></header>
 <progress max="366" value="175"></progress>
-<small>Урок 252 / Токены, словари и эмбеддинги</small>
-<h1>Лучший путь Unigram</h1>
-<div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>ln и exp</dt><dd>ln — натуральный логарифм. exp выполняет обратное действие. Например, exp(ln 3) возвращает 3.</dd></dl></details>
+<small>Урок 252 / Tokens, vocabularies and embeddings</small>
+<h1>unigram segmentation</h1>
+<div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>natural logarithm, ln · exponential function, exp</dt><dd>ln — натуральный логарифм. exp выполняет обратное действие. Например, exp(ln 3) возвращает 3.</dd></dl></details>
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
 </div>
 <div class="walk"><div class="stages"><section class="stage"><small>Вход</small><h2>Строка с маркером</h2><course-math class="matrix" data-grid><div class="row"><span class="cell">▁</span><span class="cell">a</span><span class="cell">b</span></div></course-math></section><section class="stage"><small>Преобразование</small><h2>Вероятности путей</h2><course-math class="matrix" data-grid><div class="row"><span class="cell">▁ab</span><span class="cell">0.01</span></div><div class="row"><span class="cell">▁ + ab</span><span class="cell">0.001</span></div><div class="row"><span class="cell">▁ + a + b</span><span class="focus">0.01936</span></div></course-math></section><section class="stage"><small>Результат</small><h2>Победитель</h2><course-math class="matrix" data-grid><div class="row"><span class="cell">▁</span><span class="cell">a</span><span class="cell">b</span></div></course-math></section></div>
-<ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>Маркер ▁ обозначает начало после пробела. Для одной строки возможны разные пути по словарю. Берём второй набор вероятностей урока.</p></li><li data-stage="0"><small>2 · Расчёт</small><p>Один токен ▁ab даёт 0.01. Путь ▁ и ab даёт 0.1 × 0.01 = 0.001.</p><course-math class="matrix" data-grid><div class="row"><span class="cell">▁ab</span><span class="cell">0.01</span></div><div class="row"><span class="cell">▁ + ab</span><span class="cell">0.001</span></div></course-math></li><li data-stage="0"><small>3 · Расчёт</small><p>Для трёх токенов перемножаем 0.1 × 0.44 × 0.44 = 0.01936.</p></li><li data-stage="0"><small>4 · Расчёт</small><p>Сравниваем вероятности полных путей. В коде суммируются логарифмы, чтобы не терять очень малые числа.</p></li><li data-stage="1"><small>5 · Проверь себя</small><p>Всегда ли побеждает самое короткое разбиение?</p></li><li data-stage="2"><small>6 · Объяснение</small><p>Нет. 0.01936 больше 0.01 и 0.001. Здесь выгоднее три токена.</p></li></ol></div>
+<ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>Маркер ▁ обозначает начало после пробела. Для одной строки возможны разные пути по словарю. Берём второй набор вероятностей урока.</p></li><li data-stage="0"><small>2 · Расчёт</small><p>Один token ▁ab даёт 0.01. Путь ▁ и ab даёт 0.1 × 0.01 = 0.001.</p><course-math class="matrix" data-grid><div class="row"><span class="cell">▁ab</span><span class="cell">0.01</span></div><div class="row"><span class="cell">▁ + ab</span><span class="cell">0.001</span></div></course-math></li><li data-stage="0"><small>3 · Расчёт</small><p>Для трёх tokens перемножаем 0.1 × 0.44 × 0.44 = 0.01936.</p></li><li data-stage="0"><small>4 · Расчёт</small><p>Сравниваем вероятности полных путей. В коде суммируются логарифмы, чтобы не терять очень малые числа.</p></li><li data-stage="1"><small>5 · Проверь себя</small><p>Всегда ли побеждает самое короткое разбиение?</p></li><li data-stage="2"><small>6 · Объяснение</small><p>Нет. 0.01936 больше 0.01 и 0.001. Здесь выгоднее три tokens.</p></li></ol></div>
 <aside>Во втором словаре три короткие части вместе вероятнее одной длинной.</aside>
 </div>
 
 
-<div class="history"><p><strong>Знакомые идеи</strong> · <a href="../l147-27-encode-unicode-characters-as-utf8-bytes/visual.html">147 · Символы и байты UTF-8</a></p><details class="review"><summary>Повторить предыдущие уроки (1)</summary><p>Раскрой нужный шаг. В каждом примере свои входные данные.</p><details class="source" name="review"><summary>147 · Символы и байты UTF-8</summary><div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>UTF-8</dt><dd>Способ записать символы байтами. Для одного символа может понадобиться несколько байтов.</dd></dl></details>
+<div class="history"><p><strong>Знакомые идеи</strong> · <a href="../l147-27-encode-unicode-characters-as-utf8-bytes/visual.html">147 · UTF-8</a></p><details class="review"><summary>Повторить предыдущие уроки (1)</summary><p>Раскрой нужный шаг. В каждом примере свои входные данные.</p><details class="source" name="review"><summary>147 · UTF-8</summary><div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>UTF-8</dt><dd>Способ записать символы байтами. Для одного символа может понадобиться несколько байтов.</dd></dl></details>
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>

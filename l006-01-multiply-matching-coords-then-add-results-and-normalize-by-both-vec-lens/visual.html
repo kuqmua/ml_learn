@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Косинус угла · ML на Rust</title>
+<title>cosine similarity · ML на Rust</title>
 <link rel="stylesheet" href="../docs/visuals/components/style.css">
 <script defer src="../docs/visuals/components/core.js"></script>
 <script defer src="../docs/visuals/components/math.js"></script>
@@ -9,9 +9,9 @@
 
 <header><a href="../docs/visuals/index.html#part1">← Все уроки</a><span>Урок по порядку · 6 из 366</span></header>
 <progress max="366" value="6"></progress>
-<small>Урок 006 / Векторы и матрицы</small>
-<h1>Косинус угла</h1>
-<div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>Координата</dt><dd>Одно число в векторе. В [3, 4] первая координата равна 3, вторая равна 4.</dd><dt>Размерность</dt><dd>Сколько чисел в одном векторе. В коде это dimension. Длина вектора в геометрии означает другое — расстояние от начала координат.</dd></dl></details>
+<small>Урок 006 / Vectors and matrices</small>
+<h1>cosine similarity</h1>
+<div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>coordinate</dt><dd>Одно число в векторе. В [3, 4] первая координата равна 3, вторая равна 4.</dd><dt>dimension</dt><dd>Сколько чисел в одном векторе. В коде это dimension. Длина вектора в геометрии означает другое — расстояние от начала координат.</dd></dl></details>
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
@@ -22,12 +22,12 @@
 </div>
 
 
-<div class="history"><p><strong>Код из уроков</strong> · <a href="../l001-01-multiply-matching-coords-then-add-results/visual.html">001 · Скалярное произведение</a> · <a href="../l003-01-calc-vec-len-as-square-root-of-sum-of-squared-coords/visual.html">003 · Длина по прямой</a></p><h2>Два одинаковых вектора</h2><pre>001  a = b = [3, 4]   a·b = 9 + 16 = 25
+<div class="history"><p><strong>Код из уроков</strong> · <a href="../l001-01-multiply-matching-coords-then-add-results/visual.html">001 · dot product</a> · <a href="../l003-01-calc-vec-len-as-square-root-of-sum-of-squared-coords/visual.html">003 · L2 norm (Euclidean norm)</a></p><h2>Два одинаковых вектора</h2><pre>001  a = b = [3, 4]   a·b = 9 + 16 = 25
 003  Длина каждого    √25 = 5
 006  Косинус          25 / (5 × 5) = 1</pre><details><summary>Как связаны шаги</summary><pre>001
-  └─→ 003  Длина по прямой
+  └─→ 003  L2 norm (Euclidean norm)
 001 + 003
-  └─→ 006  Косинус угла</pre></details><details class="review"><summary>Повторить предыдущие уроки (2)</summary><p>Раскрой нужный шаг. В каждом примере свои входные данные.</p><details class="source" name="review"><summary>001 · Скалярное произведение</summary><div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>Координата</dt><dd>Одно число в векторе. В [3, 4] первая координата равна 3, вторая равна 4.</dd><dt>Размерность</dt><dd>Сколько чисел в одном векторе. В коде это dimension. Длина вектора в геометрии означает другое — расстояние от начала координат.</dd></dl></details>
+  └─→ 006  cosine similarity</pre></details><details class="review"><summary>Повторить предыдущие уроки (2)</summary><p>Раскрой нужный шаг. В каждом примере свои входные данные.</p><details class="source" name="review"><summary>001 · dot product</summary><div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>coordinate</dt><dd>Одно число в векторе. В [3, 4] первая координата равна 3, вторая равна 4.</dd><dt>dimension</dt><dd>Сколько чисел в одном векторе. В коде это dimension. Длина вектора в геометрии означает другое — расстояние от начала координат.</dd></dl></details>
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
@@ -36,7 +36,7 @@
 <ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>Две строки — два вектора. Хотим получить одно число. Совмещаем координаты по столбцам.</p></li><li data-stage="0"><small>2 · Расчёт</small><p>Первый столбец даёт 1 × 2 = 2.</p><course-math class="matrix" data-grid><div class="row"><span class="cell">1</span><span class="cell">×</span><span class="cell">2</span><span class="cell">=</span><span class="focus">2</span></div></course-math></li><li data-stage="0"><small>3 · Расчёт</small><p>Во втором столбце 2 × 4 = 8. Пока у нас два вклада.</p><course-math class="matrix" data-grid><div class="row"><span class="cell">2</span><span class="cell">×</span><span class="cell">4</span><span class="cell">=</span><span class="focus">8</span></div></course-math></li><li data-stage="0"><small>4 · Расчёт</small><p>Складываем вклады, потому что каждая пара отвечает за свою координату.</p></li><li data-stage="1"><small>5 · Проверь себя</small><p>Что получится из 2 и 8? А если поменять знак у всей второй строки?</p></li><li data-stage="2"><small>6 · Объяснение</small><p>2 + 8 = 10. При смене знака оба вклада меняют знак. Получим −2 − 8 = −10.</p></li></ol></div>
 <aside>Вторая координата дала восемь из десяти. Что изменится при смене знака второго вектора?</aside>
 </div>
-<a href="../l001-01-multiply-matching-coords-then-add-results/visual.html">Перейти к уроку 001 →</a></details><details class="source" name="review"><summary>003 · Длина по прямой</summary><p>001 → 003</p><div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>Координата</dt><dd>Одно число в векторе. В [3, 4] первая координата равна 3, вторая равна 4.</dd><dt>Размерность</dt><dd>Сколько чисел в одном векторе. В коде это dimension. Длина вектора в геометрии означает другое — расстояние от начала координат.</dd></dl></details>
+<a href="../l001-01-multiply-matching-coords-then-add-results/visual.html">Перейти к уроку 001 →</a></details><details class="source" name="review"><summary>003 · L2 norm (Euclidean norm)</summary><p>001 → 003</p><div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>coordinate</dt><dd>Одно число в векторе. В [3, 4] первая координата равна 3, вторая равна 4.</dd><dt>dimension</dt><dd>Сколько чисел в одном векторе. В коде это dimension. Длина вектора в геометрии означает другое — расстояние от начала координат.</dd></dl></details>
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>

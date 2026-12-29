@@ -307,7 +307,7 @@ async function checkInlineCharts(p) {
     await p.locator('#preview a').click()
     await p.waitForURL('**#173/guide/4/0')
 
-    assert.match(await p.locator('.lesson h1').innerText(), /Причинное внимание \(causal self-attention\)/)
+    assert.equal(await p.locator('.lesson h1').textContent(), '173 causal self-attention')
     assert.match(await p.locator('.reference').textContent(), /query, Q.*key, K.*value, V/)
     await p.locator('.reading-step[data-step="4"] .wordrow a').nth(1).click()
     await p.waitForURL('**#173/guide/2/0')
@@ -445,6 +445,8 @@ async function checkInlineCharts(p) {
     const legacy = await p
       .locator('.links a')
       .evaluateAll((as) => as.map((a) => [a.href, a.querySelector('.term-en').textContent]))
+    await p.locator('#search').fill('Причинное внимание')
+    assert.equal(await p.locator('.links a[href*="/l173-"]:visible').count(), 1)
     await p.locator('#search').fill('causal self-attention')
     await p.locator('.links a[href*="/l173-"]:visible').click()
     await p.evaluate(() => stacked('.reading-stage, .viz, .related-links'))
@@ -706,11 +708,6 @@ async function checkInlineCharts(p) {
           visited = new Set(),
           routes = []
         let previousBoard = ''
-        function originalExplanation() {
-          const copy = app.querySelector('.explain').cloneNode(true)
-          copy.querySelectorAll('.term-translation').forEach((el) => el.remove())
-          return copy.textContent
-        }
 
         function visit(h) {
           history.replaceState(null, '', h)
@@ -742,7 +739,7 @@ async function checkInlineCharts(p) {
               throw Error('sources ' + i)
             if (
               !app.querySelector('h1').textContent.startsWith(num(i)) ||
-              app.querySelector('h1 .term-en')?.textContent !== '(' + courseTerms.topics.get(i)[1] + ')'
+              app.querySelector('h1 .term-en')?.textContent !== courseTerms.topics.get(i)[1]
             )
               throw Error('header ' + h)
             if (
@@ -754,12 +751,12 @@ async function checkInlineCharts(p) {
               throw Error('missing or hidden section ' + h)
             if (
               app.querySelector(
-                ':is(svg, .board, .equation, .quiz, td, button, course-math) .term-translation',
+                ':is(svg, .board, .equation, .quiz, td, button, course-math) .term-key',
               )
             )
               throw Error('diagram ' + h)
             if (
-              !originalExplanation().includes(prompts[i].idea) ||
+              !app.querySelector('.explain').textContent.includes(prompts[i].idea) ||
               root.querySelector('h2').textContent !== prompts[i].question
             )
               throw Error('question ' + h)

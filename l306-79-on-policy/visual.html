@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ответы старой политики · On-policy / off-policy · ML на Rust</title>
+<title>on-policy / off-policy learning · ML на Rust</title>
 <link rel="stylesheet" href="../docs/visuals/components/style.css">
 <script defer src="../docs/visuals/components/core.js"></script>
 <script defer src="../docs/visuals/components/math.js"></script>
@@ -9,9 +9,9 @@
 
 <header><a href="../docs/visuals/index.html#part18">← Все уроки</a><span>Урок по порядку · 218 из 366</span></header>
 <progress max="366" value="218"></progress>
-<small>Урок 306 / Диффузия и обучение с подкреплением</small>
-<h1>Ответы старой политики · On-policy / off-policy</h1>
-<div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>Политика</dt><dd>Правило выбора действия. У языковой модели действием может быть выбор следующего токена.</dd></dl></details>
+<small>Урок 306 / Diffusion and reinforcement learning</small>
+<h1>on-policy / off-policy learning</h1>
+<div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>policy</dt><dd>Правило выбора действия. У языковой модели действием может быть выбор следующего token.</dd></dl></details>
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
@@ -22,18 +22,18 @@
 </div>
 
 
-<div class="history"><p><strong>Знакомые идеи</strong> · <a href="../l254-59-train-agent-with-ppo-clip/visual.html">254 · PPO-Clip · Proximal Policy Optimization</a></p><details><summary>Как связаны шаги</summary><pre>215
-  └─→ 216  Переход с границей
+<div class="history"><p><strong>Знакомые идеи</strong> · <a href="../l254-59-train-agent-with-ppo-clip/visual.html">254 · proximal policy optimization, PPO-Clip</a></p><details><summary>Как связаны шаги</summary><pre>215
+  └─→ 216  transition
 216
-  └─→ 217  Награда за путь
+  └─→ 217  return
 217 + 218
-  └─→ 220  Обучение ценности действий
+  └─→ 220  Q-learning
 220
-  └─→ 274  Actor-Critic · действие и оценка
+  └─→ 274  actor-critic
 217 + 274
-  └─→ 254  PPO-Clip · Proximal Policy Optimization
+  └─→ 254  proximal policy optimization, PPO-Clip
 254
-  └─→ 306  Ответы старой политики · On-policy / off-policy</pre></details><details class="review"><summary>Повторить предыдущие уроки (7)</summary><p>Раскрой нужный шаг. В каждом примере свои входные данные.</p><details class="source" name="review"><summary>215 · Состояние и цель</summary><div class="example">
+  └─→ 306  on-policy / off-policy learning</pre></details><details class="review"><summary>Повторить предыдущие уроки (7)</summary><p>Раскрой нужный шаг. В каждом примере свои входные данные.</p><details class="source" name="review"><summary>215 · state</summary><div class="example">
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
@@ -42,7 +42,7 @@
 <ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>Агент находится в клетке 2. Цель — крайняя правая клетка 4.</p></li><li data-stage="0"><small>2 · Расчёт</small><p>Один шаг вправо переводит из 2 в 3.</p><course-math class="matrix" data-grid><div class="row"><span class="cell">2</span><span class="cell">→</span><span class="focus">3</span><span class="cell">4</span></div></course-math></li><li data-stage="0"><small>3 · Расчёт</small><p>Ещё один переводит из 3 в 4.</p></li><li data-stage="1"><small>4 · Проверь себя</small><p>Почему между пятью клетками максимум четыре шага?</p></li><li data-stage="2"><small>5 · Объяснение</small><p>Считаем переходы между клетками. От старта 2 до цели требуется 4 − 2 = 2 перехода.</p></li></ol></div>
 <aside>Состояние меняется, положение цели остаётся фиксированным.</aside>
 </div>
-<a href="../l215-41-describe-agent-position-and-available-world-states/visual.html">Перейти к уроку 215 →</a></details><details class="source" name="review"><summary>216 · Переход с границей</summary><p>215 → 216</p><div class="example">
+<a href="../l215-41-describe-agent-position-and-available-world-states/visual.html">Перейти к уроку 215 →</a></details><details class="source" name="review"><summary>216 · transition</summary><p>215 → 216</p><div class="example">
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
@@ -51,7 +51,7 @@
 <ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>Индексы клеток ограничены диапазоном от 0 до 4.</p></li><li data-stage="0"><small>2 · Расчёт</small><p>Команда «влево» предлагает уменьшить позицию 0 на 1.</p><course-math class="matrix" data-grid><div class="row"><span class="cell">0</span><span class="cell">−</span><span class="cell">1</span><span class="cell">=</span><span class="focus">−1</span></div></course-math></li><li data-stage="0"><small>3 · Расчёт</small><p>Проверяем кандидата −1 до обращения к таблице. Он ниже нижней границы.</p></li><li data-stage="1"><small>4 · Проверь себя</small><p>Какое состояние увидит агент дальше?</p></li><li data-stage="2"><small>5 · Объяснение</small><p>Ближайшее разрешённое значение 0. Попытка выйти за край не сдвинула агента.</p></li></ol></div>
 <aside>Стена не разрешает отрицательную позицию.</aside>
 </div>
-<a href="../l216-41-move-agent-left-or-right-within-world-boundaries/visual.html">Перейти к уроку 216 →</a></details><details class="source" name="review"><summary>217 · Награда за путь</summary><p>216 → 217</p><div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>Политика</dt><dd>Правило выбора действия. У языковой модели действием может быть выбор следующего токена.</dd></dl></details>
+<a href="../l216-41-move-agent-left-or-right-within-world-boundaries/visual.html">Перейти к уроку 216 →</a></details><details class="source" name="review"><summary>217 · return</summary><p>216 → 217</p><div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>policy</dt><dd>Правило выбора действия. У языковой модели действием может быть выбор следующего token.</dd></dl></details>
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
@@ -60,7 +60,7 @@
 <ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>Из клетки 0 идём к цели 4 без возвратов. За промежуточный ход теряем 0.01.</p></li><li data-stage="0"><small>2 · Расчёт</small><p>Переходы в 1, 2 и 3 дают вместе −0.03.</p><course-math class="matrix" data-grid><div class="row"><span class="cell">1</span><span class="cell">2</span><span class="cell">3</span></div><div class="row"><span class="cell">−0.01</span><span class="cell">−0.01</span><span class="cell">−0.01</span></div></course-math></li><li data-stage="0"><small>3 · Расчёт</small><p>Вход в цель приносит +1. Для него отдельный штраф не начисляем.</p></li><li data-stage="1"><small>4 · Проверь себя</small><p>Какой итог без дисконтирования?</p></li><li data-stage="2"><small>5 · Объяснение</small><p>1 − 0.03 = 0.97. Лишний промежуточный ход уменьшил бы сумму ещё на 0.01.</p></li></ol></div>
 <aside>Каждый дополнительный шаг до цели уменьшает общий выигрыш.</aside>
 </div>
-<a href="../l217-41-assign-reward-to-agent-state-transition/visual.html">Перейти к уроку 217 →</a></details><details class="source" name="review"><summary>218 · Жадный выбор действия</summary><div class="example">
+<a href="../l217-41-assign-reward-to-agent-state-transition/visual.html">Перейти к уроку 217 →</a></details><details class="source" name="review"><summary>218 · greedy action</summary><div class="example">
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
@@ -69,7 +69,7 @@
 <ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>Агент уже оценил оба действия для текущего состояния.</p></li><li data-stage="0"><small>2 · Расчёт</small><p>Слева ожидаемая ценность 0.2, справа 0.8.</p><course-math class="matrix" data-grid><div class="row"><span class="cell">влево</span><span class="cell">вправо</span></div><div class="row"><span class="cell">0.2</span><span class="focus">0.8</span></div></course-math></li><li data-stage="0"><small>3 · Расчёт</small><p>Жадное правило берёт индекс наибольшего числа. Разница оценок равна 0.6.</p></li><li data-stage="1"><small>4 · Проверь себя</small><p>Нужно ли бросать монету с вероятностью 0.8?</p></li><li data-stage="2"><small>5 · Объяснение</small><p>Нет. Выбираем вправо. Здесь числа сравниваются как оценки полезности действий.</p></li></ol></div>
 <aside>Выбрано действие с большей ожидаемой ценностью.</aside>
 </div>
-<a href="../l218-41-choose-action-with-highest-estimated-reward/visual.html">Перейти к уроку 218 →</a></details><details class="source" name="review"><summary>220 · Обучение ценности действий</summary><p>217 + 218 → 220</p><div class="example">
+<a href="../l218-41-choose-action-with-highest-estimated-reward/visual.html">Перейти к уроку 218 →</a></details><details class="source" name="review"><summary>220 · Q-learning</summary><p>217 + 218 → 220</p><div class="example">
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
@@ -78,16 +78,16 @@
 <ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>Из клетки 3 идём вправо в конечную клетку 4. Обновим значение этого действия в таблице Q.</p></li><li data-stage="0"><small>2 · Расчёт</small><p>За переход получаем 1. После финиша нет будущих наград, цель равна 1 + 0.</p><course-math class="matrix" data-grid><div class="row"><span class="cell">награда</span><span class="cell">будущее</span></div><div class="row"><span class="cell">1</span><span class="cell">0</span></div></course-math></li><li data-stage="0"><small>3 · Расчёт</small><p>Вычитаем прежнюю оценку из 1. Часть этой разницы добавляем к прежней оценке.</p></li><li data-stage="1"><small>4 · Проверь себя</small><p>Нужно ли менять оценку движения влево из клетки 3?</p></li><li data-stage="2"><small>5 · Объяснение</small><p>Нет. Опыт относится к движению вправо. Только его ячейка приближается к 1.</p></li></ol></div>
 <aside>Из конечного состояния нет будущей награды. Ценность распространяется назад при следующих опытах.</aside>
 </div>
-<a href="../l220-41-practice-learning-action-values-from-movement-and-rewards/visual.html">Перейти к уроку 220 →</a></details><details class="source" name="review"><summary>274 · Actor-Critic · действие и оценка</summary><p>220 → 274</p><div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>Политика</dt><dd>Правило выбора действия. У языковой модели действием может быть выбор следующего токена.</dd><dt>Преимущество</dt><dd>Оценка того, насколько выбранное действие оказалось лучше или хуже ожидаемого.</dd></dl></details>
+<a href="../l220-41-practice-learning-action-values-from-movement-and-rewards/visual.html">Перейти к уроку 220 →</a></details><details class="source" name="review"><summary>274 · actor-critic</summary><p>220 → 274</p><div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>policy</dt><dd>Правило выбора действия. У языковой модели действием может быть выбор следующего token.</dd><dt>advantage</dt><dd>Оценка того, насколько выбранное действие оказалось лучше или хуже ожидаемого.</dd></dl></details>
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
 </div>
 <div class="walk"><div class="stages"><section class="stage"><small>Вход</small><h2>Награда и будущее</h2><course-math class="matrix" data-grid><div class="row"><span class="cell">1</span><span class="cell">0.9 × 1</span></div></course-math></section><section class="stage"><small>Преобразование</small><h2>Цель и прогноз</h2><course-math class="matrix" data-grid><div class="row"><span class="cell">1.9</span><span class="cell">−0.9</span><span class="focus">≈1</span></div></course-math></section><section class="stage"><small>Результат</small><h2>Два обновления</h2><course-math class="matrix" data-grid><div class="row"><span class="cell">V</span><span class="cell">0.9 → 1</span></div><div class="row"><span class="cell">π</span><span class="cell">0.5 → 0.622</span></div></course-math></section></div>
-<ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>Актор выбрал одно действие из двух. Насколько результат лучше ожиданий критика?</p></li><li data-stage="0"><small>2 · Расчёт</small><p>Награда сейчас равна 1. Для следующего состояния критик предсказывает 1. Дисконтируем будущее множителем 0.9 и получаем цель 1.9.</p><course-math class="matrix" data-grid><div class="row"><span class="cell">сейчас</span><span class="cell">будущее</span><span class="cell">цель</span></div><div class="row"><span class="cell">1</span><span class="cell">0.9</span><span class="focus">1.9</span></div></course-math></li><li data-stage="0"><small>3 · Расчёт</small><p>Из цели вычитаем прогноз для исходного состояния. TD-ошибка равна 1. Используем её как оценку преимущества. Критик проходит 0.1 этой ошибки.</p></li><li data-stage="0"><small>4 · Расчёт</small><p>Для бинарной политики производная log π по логиту равна 1 − π. С шагом 1 прибавляем 1 × 0.5 к логиту. Сигмоида переводит его в вероятность.</p><course-math class="matrix" data-grid><div class="row"><span class="cell">логит</span><span class="cell">0</span><span class="cell">0.5</span></div><div class="row"><span class="cell">вероятность</span><span class="cell">0.5</span><span class="focus">0.622</span></div></course-math></li><li data-stage="1"><small>5 · Проверь себя</small><p>Как меняется цель в терминальном состоянии?</p></li><li data-stage="2"><small>6 · Объяснение</small><p>Будущего шага нет, цель равна только текущей награде 1.</p></li></ol></div>
+<ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>Актор выбрал одно действие из двух. Насколько результат лучше ожиданий критика?</p></li><li data-stage="0"><small>2 · Расчёт</small><p>Награда сейчас равна 1. Для следующего состояния критик предсказывает 1. Дисконтируем будущее множителем 0.9 и получаем цель 1.9.</p><course-math class="matrix" data-grid><div class="row"><span class="cell">сейчас</span><span class="cell">будущее</span><span class="cell">цель</span></div><div class="row"><span class="cell">1</span><span class="cell">0.9</span><span class="focus">1.9</span></div></course-math></li><li data-stage="0"><small>3 · Расчёт</small><p>Из цели вычитаем прогноз для исходного состояния. TD-ошибка равна 1. Используем её как оценку преимущества. Критик проходит 0.1 этой ошибки.</p></li><li data-stage="0"><small>4 · Расчёт</small><p>Для бинарной политики производная log π по logit равна 1 − π. С шагом 1 прибавляем 1 × 0.5 к logit. sigmoid переводит его в вероятность.</p><course-math class="matrix" data-grid><div class="row"><span class="cell">logit</span><span class="cell">0</span><span class="cell">0.5</span></div><div class="row"><span class="cell">вероятность</span><span class="cell">0.5</span><span class="focus">0.622</span></div></course-math></li><li data-stage="1"><small>5 · Проверь себя</small><p>Как меняется цель в терминальном состоянии?</p></li><li data-stage="2"><small>6 · Объяснение</small><p>Будущего шага нет, цель равна только текущей награде 1.</p></li></ol></div>
 <aside>Критик предсказывает ожидаемый возврат. Актор меняет вероятность выбранного действия.</aside>
 </div>
-<a href="../l274-64-actor-critic/visual.html">Перейти к уроку 274 →</a></details><details class="source" name="review"><summary>254 · PPO-Clip · Proximal Policy Optimization</summary><p>217 + 274 → 254</p><div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>Политика</dt><dd>Правило выбора действия. У языковой модели действием может быть выбор следующего токена.</dd><dt>Преимущество</dt><dd>Оценка того, насколько выбранное действие оказалось лучше или хуже ожидаемого.</dd><dt>PPO</dt><dd>Обновляем правило выбора действий. Вариант PPO-Clip ограничивает выигрыш от слишком резкого изменения вероятности.</dd></dl></details>
+<a href="../l274-64-actor-critic/visual.html">Перейти к уроку 274 →</a></details><details class="source" name="review"><summary>254 · proximal policy optimization, PPO-Clip</summary><p>217 + 274 → 254</p><div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>policy</dt><dd>Правило выбора действия. У языковой модели действием может быть выбор следующего token.</dd><dt>advantage</dt><dd>Оценка того, насколько выбранное действие оказалось лучше или хуже ожидаемого.</dd><dt>proximal policy optimization, PPO</dt><dd>Обновляем правило выбора действий. Вариант PPO-Clip ограничивает выигрыш от слишком резкого изменения вероятности.</dd></dl></details>
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>

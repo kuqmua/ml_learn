@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>От обучения до теста · ML на Rust</title>
+<title>model selection · ML на Rust</title>
 <link rel="stylesheet" href="../docs/visuals/components/style.css">
 <script defer src="../docs/visuals/components/core.js"></script>
 <script defer src="../docs/visuals/components/math.js"></script>
@@ -9,9 +9,9 @@
 
 <header><a href="../docs/visuals/index.html#part19">← Все уроки</a><span>Урок по порядку · 239 из 366</span></header>
 <progress max="366" value="239"></progress>
-<small>Урок 241 / Оценка, сохранение и запуск модели</small>
-<h1>От обучения до теста</h1>
-<div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>MAE</dt><dd>Средняя абсолютная ошибка. У каждой разницы убираем знак, затем берём среднее.</dd><dt>Train, validation, test</dt><dd>На первой части учимся, на второй выбираем настройки, на третьей оцениваем готовую модель.</dd></dl></details>
+<small>Урок 241 / Model evaluation, saving and inference</small>
+<h1>model selection</h1>
+<div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>mean absolute error, MAE</dt><dd>Средняя абсолютная ошибка. У каждой разницы убираем знак, затем берём среднее.</dd><dt>training set, train · validation set · test set</dt><dd>На первой части учимся, на второй выбираем настройки, на третьей оцениваем готовую модель.</dd></dl></details>
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
@@ -22,12 +22,12 @@
 </div>
 
 
-<div class="history"><p><strong>Код из уроков</strong> · <a href="../l030-06-calc-mean-by-summing-values-and-dividing-by-count/visual.html">030 · Среднее</a> · <a href="../l051-09-calc-mean-absolute-error-by-summing-absolute-errors-and-dividing-by-count/visual.html">051 · Средняя абсолютная ошибка</a></p><p><strong>Знакомые идеи</strong> · <a href="../l039-07-split-data-for-training-model-selection-and-final-check/visual.html">039 · Три части данных</a> · <a href="../l045-08-build-baseline-classifier-by-predicting-most-common-training-class/visual.html">045 · Постоянный прогноз</a></p><details><summary>Как связаны шаги</summary><pre>030
-  └─→ 045  Постоянный прогноз
+<div class="history"><p><strong>Код из уроков</strong> · <a href="../l030-06-calc-mean-by-summing-values-and-dividing-by-count/visual.html">030 · mean</a> · <a href="../l051-09-calc-mean-absolute-error-by-summing-absolute-errors-and-dividing-by-count/visual.html">051 · mean absolute error, MAE</a></p><p><strong>Знакомые идеи</strong> · <a href="../l039-07-split-data-for-training-model-selection-and-final-check/visual.html">039 · data split</a> · <a href="../l045-08-build-baseline-classifier-by-predicting-most-common-training-class/visual.html">045 · majority baseline</a></p><details><summary>Как связаны шаги</summary><pre>030
+  └─→ 045  majority baseline
 030
-  └─→ 051  Средняя абсолютная ошибка
+  └─→ 051  mean absolute error, MAE
 030 + 051 + 039 + 045
-  └─→ 241  От обучения до теста</pre></details><details class="review"><summary>Повторить предыдущие уроки (4)</summary><p>Раскрой нужный шаг. В каждом примере свои входные данные.</p><details class="source" name="review"><summary>030 · Среднее</summary><div class="example">
+  └─→ 241  model selection</pre></details><details class="review"><summary>Повторить предыдущие уроки (4)</summary><p>Раскрой нужный шаг. В каждом примере свои входные данные.</p><details class="source" name="review"><summary>030 · mean</summary><div class="example">
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
@@ -36,7 +36,7 @@
 <ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>Представь три стопки с 2, 4 и 6 жетонами.</p></li><li data-stage="0"><small>2 · Расчёт</small><p>Собираем 2 + 4 + 6 = 12 жетонов.</p><course-math class="matrix" data-grid><div class="row"><span class="cell">2</span><span class="cell">+</span><span class="cell">4</span><span class="cell">+</span><span class="cell">6</span></div><div class="row"><span class="cell">сумма</span><span class="cell">12</span></div></course-math></li><li data-stage="0"><small>3 · Расчёт</small><p>Делим поровну между тремя стопками.</p></li><li data-stage="1"><small>4 · Проверь себя</small><p>Как сохранить общую сумму?</p></li><li data-stage="2"><small>5 · Объяснение</small><p>Кладём по 4. Проверка даёт 4 × 3 = 12.</p></li></ol></div>
 <aside>Общая сумма сохранилась.</aside>
 </div>
-<a href="../l030-06-calc-mean-by-summing-values-and-dividing-by-count/visual.html">Перейти к уроку 030 →</a></details><details class="source" name="review"><summary>039 · Три части данных</summary><div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>Train, validation, test</dt><dd>На первой части учимся, на второй выбираем настройки, на третьей оцениваем готовую модель.</dd></dl></details>
+<a href="../l030-06-calc-mean-by-summing-values-and-dividing-by-count/visual.html">Перейти к уроку 030 →</a></details><details class="source" name="review"><summary>039 · data split</summary><div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>training set, train · validation set · test set</dt><dd>На первой части учимся, на второй выбираем настройки, на третьей оцениваем готовую модель.</dd></dl></details>
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
@@ -45,7 +45,7 @@
 <ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>Десять примеров надо разделить по ролям до настройки модели.</p></li><li data-stage="0"><small>2 · Расчёт</small><p>На индексах 0…5 учим параметры. Индексы 6 и 7 помогают выбрать настройки.</p><course-math class="matrix" data-grid><div class="row"><span class="cell">обучение</span><span class="cell">0…5</span><span class="cell">6</span></div><div class="row"><span class="cell">проверка</span><span class="cell">6…7</span><span class="cell">2</span></div></course-math></li><li data-stage="0"><small>3 · Расчёт</small><p>Оставляем 8 и 9 до итоговой оценки.</p></li><li data-stage="1"><small>4 · Проверь себя</small><p>Сколько примеров увидит обучение?</p></li><li data-stage="2"><small>5 · Объяснение</small><p>Шесть. Проверка размеров даёт 6 + 2 + 2 = 10, индексы не пересекаются.</p></li></ol></div>
 <aside>Подгоняем веса на первой части, выбираем настройки на второй, проверяем итог на третьей.</aside>
 </div>
-<a href="../l039-07-split-data-for-training-model-selection-and-final-check/visual.html">Перейти к уроку 039 →</a></details><details class="source" name="review"><summary>045 · Постоянный прогноз</summary><p>030 → 045</p><div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>Train, validation, test</dt><dd>На первой части учимся, на второй выбираем настройки, на третьей оцениваем готовую модель.</dd></dl></details>
+<a href="../l039-07-split-data-for-training-model-selection-and-final-check/visual.html">Перейти к уроку 039 →</a></details><details class="source" name="review"><summary>045 · majority baseline</summary><p>030 → 045</p><div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>training set, train · validation set · test set</dt><dd>На первой части учимся, на второй выбираем настройки, на третьей оцениваем готовую модель.</dd></dl></details>
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
@@ -54,7 +54,7 @@
 <ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>Проверим, насколько хорошо работает самый простой постоянный ответ.</p></li><li data-stage="0"><small>2 · Расчёт</small><p>Считаем три нуля и две единицы. Выбираем более частый ноль.</p><course-math class="matrix" data-grid><div class="row"><span class="cell">метка</span><span class="cell">0</span><span class="cell">1</span></div><div class="row"><span class="cell">сколько</span><span class="focus">3</span><span class="cell">2</span></div></course-math></li><li data-stage="0"><small>3 · Расчёт</small><p>Сравниваем пять нулей с метками по позициям. Совпадения на местах 1, 2 и 4.</p></li><li data-stage="1"><small>4 · Проверь себя</small><p>Какую долю верных решений надо превзойти?</p></li><li data-stage="2"><small>5 · Объяснение</small><p>3 ÷ 5 = 60% на этом наборе. Это точка отсчёта для сложной модели.</p></li></ol></div>
 <aside>Сравни обученную модель с этим ориентиром на тех же примерах.</aside>
 </div>
-<a href="../l045-08-build-baseline-classifier-by-predicting-most-common-training-class/visual.html">Перейти к уроку 045 →</a></details><details class="source" name="review"><summary>051 · Средняя абсолютная ошибка</summary><p>030 → 051</p><div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>MSE</dt><dd>Среднее квадратов ошибок. Возводим каждую разницу в квадрат и делим сумму на число наблюдений.</dd><dt>MAE</dt><dd>Средняя абсолютная ошибка. У каждой разницы убираем знак, затем берём среднее.</dd></dl></details>
+<a href="../l045-08-build-baseline-classifier-by-predicting-most-common-training-class/visual.html">Перейти к уроку 045 →</a></details><details class="source" name="review"><summary>051 · mean absolute error, MAE</summary><p>030 → 051</p><div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>mean squared error, MSE</dt><dd>Среднее квадратов ошибок. Возводим каждую разницу в квадрат и делим сумму на число наблюдений.</dd><dt>mean absolute error, MAE</dt><dd>Средняя абсолютная ошибка. У каждой разницы убираем знак, затем берём среднее.</dd></dl></details>
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>

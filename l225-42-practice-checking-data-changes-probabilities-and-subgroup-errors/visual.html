@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Несколько проверок качества · ML на Rust</title>
+<title>model evaluation · ML на Rust</title>
 <link rel="stylesheet" href="../docs/visuals/components/style.css">
 <script defer src="../docs/visuals/components/core.js"></script>
 <script defer src="../docs/visuals/components/math.js"></script>
@@ -9,9 +9,9 @@
 
 <header><a href="../docs/visuals/index.html#part19">← Все уроки</a><span>Урок по порядку · 223 из 366</span></header>
 <progress max="366" value="223"></progress>
-<small>Урок 225 / Оценка, сохранение и запуск модели</small>
-<h1>Несколько проверок качества</h1>
-<div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>Размер выборки</dt><dd>Сколько примеров мы проверили. Одна ошибка меняет долю верных ответов тем сильнее, чем меньше примеров.</dd></dl></details>
+<small>Урок 225 / Model evaluation, saving and inference</small>
+<h1>model evaluation</h1>
+<div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>sample size</dt><dd>Сколько примеров мы проверили. Одна ошибка меняет долю верных ответов тем сильнее, чем меньше примеров.</dd></dl></details>
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
@@ -22,14 +22,14 @@
 </div>
 
 
-<div class="history"><p><strong>Знакомые идеи</strong> · <a href="../l222-42-check-probability-calibration-by-comparing-predictions-with-event-frequencies/visual.html">222 · Калибровка</a> · <a href="../l223-42-compare-prediction-errors-across-data-subgroups/visual.html">223 · Качество по подгруппам</a> · <a href="../l224-42-explain-what-small-test-samples-cannot-establish/visual.html">224 · Цена одной ошибки</a></p><details><summary>Как связаны шаги</summary><pre>061
-  └─→ 063  Доля верных ответов · Accuracy
+<div class="history"><p><strong>Знакомые идеи</strong> · <a href="../l222-42-check-probability-calibration-by-comparing-predictions-with-event-frequencies/visual.html">222 · calibration</a> · <a href="../l223-42-compare-prediction-errors-across-data-subgroups/visual.html">223 · subgroup evaluation</a> · <a href="../l224-42-explain-what-small-test-samples-cannot-establish/visual.html">224 · sample size</a></p><details><summary>Как связаны шаги</summary><pre>061
+  └─→ 063  accuracy
 063
-  └─→ 223  Качество по подгруппам
+  └─→ 223  subgroup evaluation
 061
-  └─→ 224  Цена одной ошибки
+  └─→ 224  sample size
 222 + 223 + 224
-  └─→ 225  Несколько проверок качества</pre></details><details class="review"><summary>Повторить предыдущие уроки (5)</summary><p>Раскрой нужный шаг. В каждом примере свои входные данные.</p><details class="source" name="review"><summary>061 · Матрица ошибок</summary><div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>TP и TN</dt><dd>Модель ответила верно. TP — нашла событие, которое было. TN — верно определила, что события не было.</dd><dt>FP и FN</dt><dd>FP — ложная тревога. FN — пропуск настоящего события.</dd></dl></details>
+  └─→ 225  model evaluation</pre></details><details class="review"><summary>Повторить предыдущие уроки (5)</summary><p>Раскрой нужный шаг. В каждом примере свои входные данные.</p><details class="source" name="review"><summary>061 · confusion matrix</summary><div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>true positive, TP · true negative, TN</dt><dd>Модель ответила верно. TP — нашла событие, которое было. TN — верно определила, что события не было.</dd><dt>false positive, FP · false negative, FN</dt><dd>FP — ложная тревога. FN — пропуск настоящего события.</dd></dl></details>
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
@@ -38,7 +38,7 @@
 <ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>Сравниваем истину сверху и ответ снизу по столбцам.</p></li><li data-stage="0"><small>2 · Расчёт</small><p>При ответе 1 получаем верное обнаружение TP или ложную тревогу FP.</p><course-math class="matrix" data-grid><div class="row"><span class="cell">истина</span><span class="cell">1</span><span class="cell">0</span></div><div class="row"><span class="cell">ответ</span><span class="cell">1</span><span class="cell">1</span></div><div class="row"><span class="cell">тип</span><span class="focus">TP</span><span class="focus">FP</span></div></course-math></li><li data-stage="0"><small>3 · Расчёт</small><p>При ответе 0 возможны пропуск FN и верное отрицание TN.</p></li><li data-stage="1"><small>4 · Проверь себя</small><p>Куда попадёт пара «истина 1, ответ 0»?</p></li><li data-stage="2"><small>5 · Объяснение</small><p>Это FN. Все четыре варианта встретились по разу.</p></li></ol></div>
 <aside>Верхняя строка содержит все реальные положительные примеры.</aside>
 </div>
-<a href="../l061-11-count-binary-classification-outcomes-from-targets-and-predictions/visual.html">Перейти к уроку 061 →</a></details><details class="source" name="review"><summary>063 · Доля верных ответов · Accuracy</summary><p>061 → 063</p><div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>Accuracy, precision, recall</dt><dd>Accuracy — доля верных ответов. Precision — доля верных тревог среди всех тревог. Recall — какую долю настоящих событий удалось найти.</dd></dl></details>
+<a href="../l061-11-count-binary-classification-outcomes-from-targets-and-predictions/visual.html">Перейти к уроку 061 →</a></details><details class="source" name="review"><summary>063 · accuracy</summary><p>061 → 063</p><div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>accuracy · precision · recall</dt><dd>Accuracy — доля верных ответов. Precision — доля верных тревог среди всех тревог. Recall — какую долю настоящих событий удалось найти.</dd></dl></details>
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
@@ -47,7 +47,7 @@
 <ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>Проверяем каждое из десяти решений без разделения на классы.</p></li><li data-stage="0"><small>2 · Расчёт</small><p>В первой строке пять совпадений, во второй четыре.</p><course-math class="matrix" data-grid><div class="row"><span class="cell">ряд 1</span><span class="cell">5</span></div><div class="row"><span class="cell">ряд 2</span><span class="cell">4</span></div></course-math></li><li data-stage="0"><small>3 · Расчёт</small><p>Складываем 5 + 4 = 9 и делим на общее число решений.</p></li><li data-stage="1"><small>4 · Проверь себя</small><p>Какова доля ошибок?</p></li><li data-stage="2"><small>5 · Объяснение</small><p>1 из 10, то есть 10%. Остальные 90% верны.</p></li></ol></div>
 <aside>Единственный редкий объект мог оказаться тем самым пропуском.</aside>
 </div>
-<a href="../l063-11-calc-prediction-accuracy-as-correct-predictions-divided-by-all-predictions/visual.html">Перейти к уроку 063 →</a></details><details class="source" name="review"><summary>222 · Калибровка</summary><div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>p</dt><dd>Вероятность события от 0 до 1. Значение 0.75 соответствует 75 процентам.</dd><dt>Размер выборки</dt><dd>Сколько примеров мы проверили. Одна ошибка меняет долю верных ответов тем сильнее, чем меньше примеров.</dd></dl></details>
+<a href="../l063-11-calc-prediction-accuracy-as-correct-predictions-divided-by-all-predictions/visual.html">Перейти к уроку 063 →</a></details><details class="source" name="review"><summary>222 · calibration</summary><div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>p · probability</dt><dd>Вероятность события от 0 до 1. Значение 0.75 соответствует 75 процентам.</dd><dt>sample size</dt><dd>Сколько примеров мы проверили. Одна ошибка меняет долю верных ответов тем сильнее, чем меньше примеров.</dd></dl></details>
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
@@ -56,7 +56,7 @@
 <ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>Берём пять случаев, которым модель дала одинаковую вероятность 0.8.</p></li><li data-stage="0"><small>2 · Расчёт</small><p>Считаем фактические единицы. Их четыре из пяти.</p><course-math class="matrix" data-grid><div class="row"><span class="focus">1</span><span class="focus">1</span><span class="focus">1</span><span class="cell">0</span><span class="focus">1</span></div></course-math></li><li data-stage="0"><small>3 · Расчёт</small><p>Переводим количество в долю 4 ÷ 5 = 0.8.</p></li><li data-stage="1"><small>4 · Проверь себя</small><p>Велик ли разрыв с обещанной вероятностью?</p></li><li data-stage="2"><small>5 · Объяснение</small><p>Разрыв 0.8 − 0.8 = 0 в этой группе. Пяти наблюдений мало для вывода обо всех прогнозах.</p></li></ol></div>
 <aside>Пять примеров дают очень неточную оценку калибровки.</aside>
 </div>
-<a href="../l222-42-check-probability-calibration-by-comparing-predictions-with-event-frequencies/visual.html">Перейти к уроку 222 →</a></details><details class="source" name="review"><summary>223 · Качество по подгруппам</summary><p>063 → 223</p><div class="example">
+<a href="../l222-42-check-probability-calibration-by-comparing-predictions-with-event-frequencies/visual.html">Перейти к уроку 222 →</a></details><details class="source" name="review"><summary>223 · subgroup evaluation</summary><p>063 → 223</p><div class="example">
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
@@ -65,7 +65,7 @@
 <ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>Проверим качество по отдельности для двух групп одинакового размера.</p></li><li data-stage="0"><small>2 · Расчёт</small><p>У A два попадания из двух, у B одно из двух.</p><course-math class="matrix" data-grid><div class="row"><span class="cell">A</span><span class="cell">2 ÷ 2</span><span class="cell">1</span></div><div class="row"><span class="cell">B</span><span class="cell">1 ÷ 2</span><span class="cell">0.5</span></div></course-math></li><li data-stage="0"><small>3 · Расчёт</small><p>Для общей точности складываем верные ответы и размеры групп.</p></li><li data-stage="1"><small>4 · Проверь себя</small><p>Что скрывает общая доля 3/4?</p></li><li data-stage="2"><small>5 · Объяснение</small><p>В среднем 75%, но в B ошибочен каждый второй прогноз. Разрыв групп равен 50 процентным пунктам.</p></li></ol></div>
 <aside>Среднее скрывает худшее качество для группы B.</aside>
 </div>
-<a href="../l223-42-compare-prediction-errors-across-data-subgroups/visual.html">Перейти к уроку 223 →</a></details><details class="source" name="review"><summary>224 · Цена одной ошибки</summary><p>061 → 224</p><div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>Размер выборки</dt><dd>Сколько примеров мы проверили. Одна ошибка меняет долю верных ответов тем сильнее, чем меньше примеров.</dd></dl></details>
+<a href="../l223-42-compare-prediction-errors-across-data-subgroups/visual.html">Перейти к уроку 223 →</a></details><details class="source" name="review"><summary>224 · sample size</summary><p>061 → 224</p><div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>sample size</dt><dd>Сколько примеров мы проверили. Одна ошибка меняет долю верных ответов тем сильнее, чем меньше примеров.</dd></dl></details>
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>

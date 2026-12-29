@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Стабильность оптимизации · ML на Rust</title>
+<title>stable update · ML на Rust</title>
 <link rel="stylesheet" href="../docs/visuals/components/style.css">
 <script defer src="../docs/visuals/components/core.js"></script>
 <script defer src="../docs/visuals/components/math.js"></script>
@@ -9,9 +9,9 @@
 
 <header><a href="../docs/visuals/index.html#part11">← Все уроки</a><span>Урок по порядку · 137 из 366</span></header>
 <progress max="366" value="137"></progress>
-<small>Урок 131 / Обучение и численная точность</small>
-<h1>Стабильность оптимизации</h1>
-<div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>x и y</dt><dd>В задачах прогноза x — известный вход, y — правильный ответ. В программе их часто называют feature и target.</dd></dl></details>
+<small>Урок 131 / Training and numerical precision</small>
+<h1>stable update</h1>
+<div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>x · feature · y · target</dt><dd>В задачах прогноза x — известный вход, y — правильный ответ. В программе их часто называют feature и target.</dd></dl></details>
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
@@ -22,22 +22,22 @@
 </div>
 
 
-<div class="history"><p><strong>Знакомые идеи</strong> · <a href="../l126-23-calc-momentum-update-by-combining-current-slope-and-past-direction/visual.html">126 · Инерция</a> · <a href="../l129-23-prevent-large-updates-by-clamping-error-slopes-to-symmetric-interval/visual.html">129 · Ограничение градиента</a> · <a href="../l130-23-stop-when-error-on-validation-data-no-longer-improves/visual.html">130 · Ранняя остановка</a></p><details><summary>Как связаны шаги</summary><pre>001
-  └─→ 003  Длина по прямой
+<div class="history"><p><strong>Знакомые идеи</strong> · <a href="../l126-23-calc-momentum-update-by-combining-current-slope-and-past-direction/visual.html">126 · momentum</a> · <a href="../l129-23-prevent-large-updates-by-clamping-error-slopes-to-symmetric-interval/visual.html">129 · gradient clipping</a> · <a href="../l130-23-stop-when-error-on-validation-data-no-longer-improves/visual.html">130 · early stopping</a></p><details><summary>Как связаны шаги</summary><pre>001
+  └─→ 003  L2 norm (Euclidean norm)
 014
-  └─→ 015  Частная производная
+  └─→ 015  partial derivative
 015
-  └─→ 017  Градиент
+  └─→ 017  gradient
 017
-  └─→ 020  Шаг градиентного спуска
+  └─→ 020  gradient descent
 020
-  └─→ 125  SGD
+  └─→ 125  stochastic gradient descent, SGD
 125
-  └─→ 126  Инерция
+  └─→ 126  momentum
 003
-  └─→ 129  Ограничение градиента
+  └─→ 129  gradient clipping
 126 + 129 + 130
-  └─→ 131  Стабильность оптимизации</pre></details><details class="review"><summary>Повторить предыдущие уроки (10)</summary><p>Раскрой нужный шаг. В каждом примере свои входные данные.</p><details class="source" name="review"><summary>001 · Скалярное произведение</summary><div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>Координата</dt><dd>Одно число в векторе. В [3, 4] первая координата равна 3, вторая равна 4.</dd><dt>Размерность</dt><dd>Сколько чисел в одном векторе. В коде это dimension. Длина вектора в геометрии означает другое — расстояние от начала координат.</dd></dl></details>
+  └─→ 131  stable update</pre></details><details class="review"><summary>Повторить предыдущие уроки (10)</summary><p>Раскрой нужный шаг. В каждом примере свои входные данные.</p><details class="source" name="review"><summary>001 · dot product</summary><div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>coordinate</dt><dd>Одно число в векторе. В [3, 4] первая координата равна 3, вторая равна 4.</dd><dt>dimension</dt><dd>Сколько чисел в одном векторе. В коде это dimension. Длина вектора в геометрии означает другое — расстояние от начала координат.</dd></dl></details>
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
@@ -46,7 +46,7 @@
 <ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>Две строки — два вектора. Хотим получить одно число. Совмещаем координаты по столбцам.</p></li><li data-stage="0"><small>2 · Расчёт</small><p>Первый столбец даёт 1 × 2 = 2.</p><course-math class="matrix" data-grid><div class="row"><span class="cell">1</span><span class="cell">×</span><span class="cell">2</span><span class="cell">=</span><span class="focus">2</span></div></course-math></li><li data-stage="0"><small>3 · Расчёт</small><p>Во втором столбце 2 × 4 = 8. Пока у нас два вклада.</p><course-math class="matrix" data-grid><div class="row"><span class="cell">2</span><span class="cell">×</span><span class="cell">4</span><span class="cell">=</span><span class="focus">8</span></div></course-math></li><li data-stage="0"><small>4 · Расчёт</small><p>Складываем вклады, потому что каждая пара отвечает за свою координату.</p></li><li data-stage="1"><small>5 · Проверь себя</small><p>Что получится из 2 и 8? А если поменять знак у всей второй строки?</p></li><li data-stage="2"><small>6 · Объяснение</small><p>2 + 8 = 10. При смене знака оба вклада меняют знак. Получим −2 − 8 = −10.</p></li></ol></div>
 <aside>Вторая координата дала восемь из десяти. Что изменится при смене знака второго вектора?</aside>
 </div>
-<a href="../l001-01-multiply-matching-coords-then-add-results/visual.html">Перейти к уроку 001 →</a></details><details class="source" name="review"><summary>003 · Длина по прямой</summary><p>001 → 003</p><div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>Координата</dt><dd>Одно число в векторе. В [3, 4] первая координата равна 3, вторая равна 4.</dd><dt>Размерность</dt><dd>Сколько чисел в одном векторе. В коде это dimension. Длина вектора в геометрии означает другое — расстояние от начала координат.</dd></dl></details>
+<a href="../l001-01-multiply-matching-coords-then-add-results/visual.html">Перейти к уроку 001 →</a></details><details class="source" name="review"><summary>003 · L2 norm (Euclidean norm)</summary><p>001 → 003</p><div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>coordinate</dt><dd>Одно число в векторе. В [3, 4] первая координата равна 3, вторая равна 4.</dd><dt>dimension</dt><dd>Сколько чисел в одном векторе. В коде это dimension. Длина вектора в геометрии означает другое — расстояние от начала координат.</dd></dl></details>
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
@@ -55,7 +55,7 @@
 <ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>Прямой путь замыкает треугольник со сторонами 3 и 4.</p></li><li data-stage="0"><small>2 · Расчёт</small><p>Строим квадраты на катетах. Их площади равны 3² = 9 и 4² = 16.</p><course-math class="matrix" data-grid><div class="row"><span class="cell">3×3</span><span class="cell">4×4</span></div><div class="row"><span class="focus">9</span><span class="focus">16</span></div></course-math></li><li data-stage="0"><small>3 · Расчёт</small><p>По теореме Пифагора квадрат искомой длины равен 9 + 16 = 25.</p></li><li data-stage="1"><small>4 · Проверь себя</small><p>Какое положительное число в квадрате даёт 25?</p></li><li data-stage="2"><small>5 · Объяснение</small><p>5 × 5 = 25. Прямая экономит 7 − 5 = 2 единицы длины.</p></li></ol></div>
 <aside>Сравни с семью шагами вдоль осей в предыдущем примере.</aside>
 </div>
-<a href="../l003-01-calc-vec-len-as-square-root-of-sum-of-squared-coords/visual.html">Перейти к уроку 003 →</a></details><details class="source" name="review"><summary>014 · Наклон квадрата</summary><div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>x</dt><dd>Входное число. В коде оно называется input.</dd><dt>Производная</dt><dd>Показывает, как быстро меняется результат рядом с выбранным входом. Отрицательный знак означает, что при небольшом росте входа результат уменьшается.</dd></dl></details>
+<a href="../l003-01-calc-vec-len-as-square-root-of-sum-of-squared-coords/visual.html">Перейти к уроку 003 →</a></details><details class="source" name="review"><summary>014 · derivative</summary><div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>x · input</dt><dd>Входное число. В коде оно называется input.</dd><dt>derivative</dt><dd>Показывает, как быстро меняется результат рядом с выбранным входом. Отрицательный знак означает, что при небольшом росте входа результат уменьшается.</dd></dl></details>
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
@@ -64,7 +64,7 @@
 <ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>Ищем скорость изменения квадрата рядом с 3. Сначала делаем большой шаг до 4.</p></li><li data-stage="0"><small>2 · Расчёт</small><p>Квадрат вырос на 16 − 9 = 7 при шаге 1. Делим рост на шаг.</p><course-math class="matrix" data-grid><div class="row"><span class="cell">3</span><span class="cell">→</span><span class="cell">4</span></div><div class="row"><span class="cell">9</span><span class="cell">→</span><span class="cell">16</span></div></course-math></li><li data-stage="0"><small>3 · Расчёт</small><p>При шаге 0.1 получаем (9.61 − 9) ÷ 0.1 = 6.1.</p></li><li data-stage="0"><small>4 · Расчёт</small><p>Раскроем скобки. ((3 + h)² − 9) ÷ h = 6 + h.</p></li><li data-stage="1"><small>5 · Проверь себя</small><p>К чему стремится наклон при уменьшении h?</p></li><li data-stage="2"><small>6 · Объяснение</small><p>К 6. При h = 0.001 остаётся небольшая добавка 0.001.</p></li></ol></div>
 <aside>По мере уменьшения шага отношение изменений приближается к 6.</aside>
 </div>
-<a href="../l014-03-calc-derivative-as-function-output-change-per-input-change/visual.html">Перейти к уроку 014 →</a></details><details class="source" name="review"><summary>015 · Частная производная</summary><p>014 → 015</p><div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>x и y</dt><dd>Первое и второе входные числа. В коде это first_input и second_input.</dd><dt>Производная</dt><dd>Показывает, как быстро меняется результат рядом с выбранным входом. Отрицательный знак означает, что при небольшом росте входа результат уменьшается.</dd></dl></details>
+<a href="../l014-03-calc-derivative-as-function-output-change-per-input-change/visual.html">Перейти к уроку 014 →</a></details><details class="source" name="review"><summary>015 · partial derivative</summary><p>014 → 015</p><div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>x, y · inputs</dt><dd>Первое и второе входные числа. В коде это first_input и second_input.</dd><dt>derivative</dt><dd>Показывает, как быстро меняется результат рядом с выбранным входом. Отрицательный знак означает, что при небольшом росте входа результат уменьшается.</dd></dl></details>
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
@@ -73,7 +73,7 @@
 <ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>Выход зависит от двух входов. Ищем влияние каждого отдельно в точке (2, −1).</p></li><li data-stage="0"><small>2 · Расчёт</small><p>Фиксируем y. Производная x² равна 2x, поэтому 2 × 2 = 4.</p><course-math class="matrix" data-grid><div class="row"><span class="cell">x</span><span class="cell">2</span></div><div class="row"><span class="cell">2x</span><span class="focus">4</span></div></course-math></li><li data-stage="0"><small>3 · Расчёт</small><p>Фиксируем x. Производная 3y² равна 6y.</p></li><li data-stage="1"><small>4 · Проверь себя</small><p>Какой знак будет у второго наклона при y = −1?</p></li><li data-stage="2"><small>5 · Объяснение</small><p>6 × (−1) = −6. Малое увеличение y здесь уменьшает выход, а увеличение x повышает.</p></li></ol></div>
 <aside>Знак показывает, куда меняется результат при увеличении выбранной координаты.</aside>
 </div>
-<a href="../l015-03-calc-partial-derivative-by-varying-one-of-two-inputs/visual.html">Перейти к уроку 015 →</a></details><details class="source" name="review"><summary>017 · Градиент</summary><p>015 → 017</p><div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>x и y</dt><dd>Первое и второе входные числа. В коде это first_input и second_input.</dd><dt>Производная</dt><dd>Показывает, как быстро меняется результат рядом с выбранным входом. Отрицательный знак означает, что при небольшом росте входа результат уменьшается.</dd></dl></details>
+<a href="../l015-03-calc-partial-derivative-by-varying-one-of-two-inputs/visual.html">Перейти к уроку 015 →</a></details><details class="source" name="review"><summary>017 · gradient</summary><p>015 → 017</p><div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>x, y · inputs</dt><dd>Первое и второе входные числа. В коде это first_input и second_input.</dd><dt>derivative</dt><dd>Показывает, как быстро меняется результат рядом с выбранным входом. Отрицательный знак означает, что при небольшом росте входа результат уменьшается.</dd></dl></details>
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
@@ -82,7 +82,7 @@
 <ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>Уменьшаем ошибку (x − 2)² + 3(y + 1)². Стартуем в нуле.</p></li><li data-stage="0"><small>2 · Расчёт</small><p>Наклоны равны 2(0 − 2) = −4 и 6(0 + 1) = 6.</p><course-math class="matrix" data-grid><div class="row"><span class="cell">2 × (−2)</span><span class="cell">6 × 1</span></div><div class="row"><span class="focus">−4</span><span class="focus">6</span></div></course-math></li><li data-stage="0"><small>3 · Расчёт</small><p>Для спуска меняем знаки и берём десятую часть.</p><course-math class="matrix" data-grid><div class="row"><span class="cell">−4</span><span class="cell">6</span></div><div class="row"><span class="cell">× −0.1</span><span class="cell">× −0.1</span></div><div class="row"><span class="focus">0.4</span><span class="focus">−0.6</span></div></course-math></li><li data-stage="1"><small>4 · Проверь себя</small><p>В какую сторону сдвигается каждая координата?</p></li><li data-stage="2"><small>5 · Объяснение</small><p>x растёт до 0.4, y падает до −0.6. Ошибка уменьшается с 7 до 2.56 + 0.48 = 3.04.</p></li></ol></div>
 <aside>Отрицательная производная увеличила первую координату при спуске.</aside>
 </div>
-<a href="../l017-03-calc-gradient-by-collecting-rates-of-change-for-both-inputs/visual.html">Перейти к уроку 017 →</a></details><details class="source" name="review"><summary>020 · Шаг градиентного спуска</summary><p>017 → 020</p><div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>Производная</dt><dd>Показывает, как быстро меняется результат рядом с выбранным входом. Отрицательный знак означает, что при небольшом росте входа результат уменьшается.</dd><dt>Градиент</dt><dd>Набор производных по параметрам. При обучении вычитаем из параметров градиент, умноженный на размер шага.</dd><dt>Скорость обучения</dt><dd>Число, которое задаёт размер обновления весов. В коде этот параметр часто называют learning_rate.</dd></dl></details>
+<a href="../l017-03-calc-gradient-by-collecting-rates-of-change-for-both-inputs/visual.html">Перейти к уроку 017 →</a></details><details class="source" name="review"><summary>020 · gradient descent</summary><p>017 → 020</p><div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>derivative</dt><dd>Показывает, как быстро меняется результат рядом с выбранным входом. Отрицательный знак означает, что при небольшом росте входа результат уменьшается.</dd><dt>gradient</dt><dd>Набор производных по параметрам. При обучении вычитаем из параметров градиент, умноженный на размер шага.</dd><dt>learning rate</dt><dd>Число, которое задаёт размер обновления весов. В коде этот параметр часто называют learning_rate.</dd></dl></details>
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
@@ -91,7 +91,7 @@
 <ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>Хотим приблизить вес к 3. В нуле квадрат промаха равен 9.</p></li><li data-stage="0"><small>2 · Расчёт</small><p>Наклон 2 × (0 − 3) равен −6. Двигаемся против него.</p><course-math class="matrix" data-grid><div class="row"><span class="cell">вес</span><span class="cell">цель</span></div><div class="row"><span class="cell">0</span><span class="cell">3</span></div><div class="row"><span class="cell">наклон</span><span class="focus">−6</span></div></course-math></li><li data-stage="0"><small>3 · Расчёт</small><p>Вычитаем 0.1 × (−6). Два минуса дают прибавку 0.6.</p></li><li data-stage="1"><small>4 · Проверь себя</small><p>Какой промах останется после шага?</p></li><li data-stage="2"><small>5 · Объяснение</small><p>До цели осталось 2.4. Новая ошибка 2.4² = 5.76 меньше 9.</p></li></ol></div>
 <aside>Новая ошибка вычисляется уже с новым весом.</aside>
 </div>
-<a href="../l020-04-reduce-error-by-subtracting-step-size-times-error-slope-from-parameter/visual.html">Перейти к уроку 020 →</a></details><details class="source" name="review"><summary>125 · SGD</summary><p>020 → 125</p><div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>Градиент</dt><dd>Набор производных по параметрам. При обучении вычитаем из параметров градиент, умноженный на размер шага.</dd><dt>Скорость обучения</dt><dd>Число, которое задаёт размер обновления весов. В коде этот параметр часто называют learning_rate.</dd><dt>SGD</dt><dd>Обновляем веса по одному случайному примеру или небольшой группе примеров за шаг.</dd></dl></details>
+<a href="../l020-04-reduce-error-by-subtracting-step-size-times-error-slope-from-parameter/visual.html">Перейти к уроку 020 →</a></details><details class="source" name="review"><summary>125 · stochastic gradient descent, SGD</summary><p>020 → 125</p><div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>gradient</dt><dd>Набор производных по параметрам. При обучении вычитаем из параметров градиент, умноженный на размер шага.</dd><dt>learning rate</dt><dd>Число, которое задаёт размер обновления весов. В коде этот параметр часто называют learning_rate.</dd><dt>stochastic gradient descent, SGD</dt><dd>Обновляем веса по одному случайному примеру или небольшой группе примеров за шаг.</dd></dl></details>
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
@@ -100,7 +100,7 @@
 <ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>В SGD используем градиент очередного примера или небольшой группы.</p></li><li data-stage="0"><small>2 · Расчёт</small><p>Градиент −4 говорит, что увеличение веса локально уменьшает ошибку.</p><course-math class="matrix" data-grid><div class="row"><span class="cell">наклон</span><span class="cell">−4</span></div><div class="row"><span class="cell">спуск</span><span class="cell">→</span></div></course-math></li><li data-stage="0"><small>3 · Расчёт</small><p>Масштабируем его шагом 0.1 и получаем −0.4.</p></li><li data-stage="1"><small>4 · Проверь себя</small><p>Прибавить или вычесть 0.4 из нуля?</p></li><li data-stage="2"><small>5 · Объяснение</small><p>Вычитаем отрицательное число. Новый вес равен +0.4.</p></li></ol></div>
 <aside>Следующий пример увидит уже обновлённый параметр.</aside>
 </div>
-<a href="../l125-23-update-linear-weight-after-each-training-example/visual.html">Перейти к уроку 125 →</a></details><details class="source" name="review"><summary>126 · Инерция</summary><p>125 → 126</p><div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>SGD</dt><dd>Обновляем веса по одному случайному примеру или небольшой группе примеров за шаг.</dd></dl></details>
+<a href="../l125-23-update-linear-weight-after-each-training-example/visual.html">Перейти к уроку 125 →</a></details><details class="source" name="review"><summary>126 · momentum</summary><p>125 → 126</p><div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>stochastic gradient descent, SGD</dt><dd>Обновляем веса по одному случайному примеру или небольшой группе примеров за шаг.</dd></dl></details>
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
@@ -109,7 +109,7 @@
 <ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>Запоминаем 80% предыдущего накопленного градиента и добавляем новый.</p></li><li data-stage="0"><small>2 · Расчёт</small><p>Сначала накапливаем 2. Вес 1 − 0.2 = 0.8.</p><course-math class="matrix" data-grid><div class="row"><span class="cell">вес</span><span class="cell">1</span><span class="cell">0.8</span></div><div class="row"><span class="cell">память</span><span class="cell">0</span><span class="focus">2</span></div></course-math></li><li data-stage="0"><small>3 · Расчёт</small><p>Дальше 0.8 × 2 + 1 = 2.6. Вес 0.8 − 0.26 = 0.54.</p></li><li data-stage="0"><small>4 · Расчёт</small><p>Новый градиент уже −0.5, но в памяти 0.8 × 2.6 = 2.08.</p></li><li data-stage="1"><small>5 · Проверь себя</small><p>Развернётся ли обновление сразу?</p></li><li data-stage="2"><small>6 · Объяснение</small><p>Нет. Осталось 2.08 − 0.5 = 1.58. Вес уменьшается до 0.54 − 0.158 = 0.382.</p></li></ol></div>
 <aside>К текущему градиенту добавляется часть прошлого движения.</aside>
 </div>
-<a href="../l126-23-calc-momentum-update-by-combining-current-slope-and-past-direction/visual.html">Перейти к уроку 126 →</a></details><details class="source" name="review"><summary>129 · Ограничение градиента</summary><p>003 → 129</p><div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>Градиент</dt><dd>Набор производных по параметрам. При обучении вычитаем из параметров градиент, умноженный на размер шага.</dd><dt>Ограничение по координатам</dt><dd>Каждое число приводим к заданным границам отдельно. Например, 12 заменяем на 1, а 0.5 оставляем.</dd></dl></details>
+<a href="../l126-23-calc-momentum-update-by-combining-current-slope-and-past-direction/visual.html">Перейти к уроку 126 →</a></details><details class="source" name="review"><summary>129 · gradient clipping</summary><p>003 → 129</p><div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>gradient</dt><dd>Набор производных по параметрам. При обучении вычитаем из параметров градиент, умноженный на размер шага.</dd><dt>element-wise clipping</dt><dd>Каждое число приводим к заданным границам отдельно. Например, 12 заменяем на 1, а 0.5 оставляем.</dd></dl></details>
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
@@ -118,7 +118,7 @@
 <ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>Ограничиваем каждую компоненту отдельно диапазоном от −1 до 1.</p></li><li data-stage="0"><small>2 · Расчёт</small><p>−12 ниже нижней границы, заменяем его на −1.</p><course-math class="matrix" data-grid><div class="row"><span class="focus">−12</span><span class="cell">0.5</span><span class="cell">12</span></div><div class="row"><span class="focus">−1</span><span class="cell">?</span><span class="cell">?</span></div></course-math></li><li data-stage="0"><small>3 · Расчёт</small><p>0.5 внутри диапазона. Оставляем его как есть.</p></li><li data-stage="1"><small>4 · Проверь себя</small><p>Что делать с 12?</p></li><li data-stage="2"><small>5 · Объяснение</small><p>Срезаем до 1. Два больших значения ограничены, знак каждого сохранён.</p></li></ol></div>
 <aside>В этом примере ограничиваем каждое число отдельно.</aside>
 </div>
-<a href="../l129-23-prevent-large-updates-by-clamping-error-slopes-to-symmetric-interval/visual.html">Перейти к уроку 129 →</a></details><details class="source" name="review"><summary>130 · Ранняя остановка</summary><div class="example">
+<a href="../l129-23-prevent-large-updates-by-clamping-error-slopes-to-symmetric-interval/visual.html">Перейти к уроку 129 →</a></details><details class="source" name="review"><summary>130 · early stopping</summary><div class="example">
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>

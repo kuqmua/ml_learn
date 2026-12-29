@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Расстояние между точками · ML на Rust</title>
+<title>Euclidean distance · ML на Rust</title>
 <link rel="stylesheet" href="../docs/visuals/components/style.css">
 <script defer src="../docs/visuals/components/core.js"></script>
 <script defer src="../docs/visuals/components/math.js"></script>
@@ -9,9 +9,9 @@
 
 <header><a href="../docs/visuals/index.html#part1">← Все уроки</a><span>Урок по порядку · 5 из 366</span></header>
 <progress max="366" value="5"></progress>
-<small>Урок 005 / Векторы и матрицы</small>
-<h1>Расстояние между точками</h1>
-<div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>Координата</dt><dd>Одно число в векторе. В [3, 4] первая координата равна 3, вторая равна 4.</dd><dt>Размерность</dt><dd>Сколько чисел в одном векторе. В коде это dimension. Длина вектора в геометрии означает другое — расстояние от начала координат.</dd></dl></details>
+<small>Урок 005 / Vectors and matrices</small>
+<h1>Euclidean distance</h1>
+<div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>coordinate</dt><dd>Одно число в векторе. В [3, 4] первая координата равна 3, вторая равна 4.</dd><dt>dimension</dt><dd>Сколько чисел в одном векторе. В коде это dimension. Длина вектора в геометрии означает другое — расстояние от начала координат.</dd></dl></details>
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
@@ -22,8 +22,8 @@
 </div>
 
 
-<div class="history"><p><strong>Код из уроков</strong> · <a href="../l004-01-calc-squared-point-dist-by-summing-squared-coord-diffs/visual.html">004 · Квадрат расстояния</a></p><h2>Два одинаковых вектора</h2><pre>004  Квадрат расстояния 0² + 0² = 0
-005  Расстояние       √0 = 0</pre><details class="review"><summary>Повторить предыдущие уроки (1)</summary><p>Раскрой нужный шаг. В каждом примере свои входные данные.</p><details class="source" name="review"><summary>004 · Квадрат расстояния</summary><div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>Координата</dt><dd>Одно число в векторе. В [3, 4] первая координата равна 3, вторая равна 4.</dd><dt>Размерность</dt><dd>Сколько чисел в одном векторе. В коде это dimension. Длина вектора в геометрии означает другое — расстояние от начала координат.</dd></dl></details>
+<div class="history"><p><strong>Код из уроков</strong> · <a href="../l004-01-calc-squared-point-dist-by-summing-squared-coord-diffs/visual.html">004 · squared Euclidean distance</a></p><h2>Два одинаковых вектора</h2><pre>004  Квадрат расстояния 0² + 0² = 0
+005  Расстояние       √0 = 0</pre><details class="review"><summary>Повторить предыдущие уроки (1)</summary><p>Раскрой нужный шаг. В каждом примере свои входные данные.</p><details class="source" name="review"><summary>004 · squared Euclidean distance</summary><div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>coordinate</dt><dd>Одно число в векторе. В [3, 4] первая координата равна 3, вторая равна 4.</dd><dt>dimension</dt><dd>Сколько чисел в одном векторе. В коде это dimension. Длина вектора в геометрии означает другое — расстояние от начала координат.</dd></dl></details>
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>

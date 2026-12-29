@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Исследование среды · ML на Rust</title>
+<title>epsilon-greedy policy · ML на Rust</title>
 <link rel="stylesheet" href="../docs/visuals/components/style.css">
 <script defer src="../docs/visuals/components/core.js"></script>
 <script defer src="../docs/visuals/components/math.js"></script>
@@ -9,8 +9,8 @@
 
 <header><a href="../docs/visuals/index.html#part18">← Все уроки</a><span>Урок по порядку · 214 из 366</span></header>
 <progress max="366" value="214"></progress>
-<small>Урок 219 / Диффузия и обучение с подкреплением</small>
-<h1>Исследование среды</h1>
+<small>Урок 219 / Diffusion and reinforcement learning</small>
+<h1>epsilon-greedy policy</h1>
 <div class="example">
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
@@ -22,7 +22,7 @@
 </div>
 
 
-<div class="history"><p><strong>Знакомые идеи</strong> · <a href="../l218-41-choose-action-with-highest-estimated-reward/visual.html">218 · Жадный выбор действия</a></p><details class="review"><summary>Повторить предыдущие уроки (1)</summary><p>Раскрой нужный шаг. В каждом примере свои входные данные.</p><details class="source" name="review"><summary>218 · Жадный выбор действия</summary><div class="example">
+<div class="history"><p><strong>Знакомые идеи</strong> · <a href="../l218-41-choose-action-with-highest-estimated-reward/visual.html">218 · greedy action</a></p><details class="review"><summary>Повторить предыдущие уроки (1)</summary><p>Раскрой нужный шаг. В каждом примере свои входные данные.</p><details class="source" name="review"><summary>218 · greedy action</summary><div class="example">
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>

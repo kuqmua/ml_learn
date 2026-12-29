@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Матрица ошибок · ML на Rust</title>
+<title>confusion matrix · ML на Rust</title>
 <link rel="stylesheet" href="../docs/visuals/components/style.css">
 <script defer src="../docs/visuals/components/core.js"></script>
 <script defer src="../docs/visuals/components/math.js"></script>
@@ -9,9 +9,9 @@
 
 <header><a href="../docs/visuals/index.html#part6">← Все уроки</a><span>Урок по порядку · 61 из 366</span></header>
 <progress max="366" value="61"></progress>
-<small>Урок 061 / Как оценивать прогнозы</small>
-<h1>Матрица ошибок</h1>
-<div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>TP и TN</dt><dd>Модель ответила верно. TP — нашла событие, которое было. TN — верно определила, что события не было.</dd><dt>FP и FN</dt><dd>FP — ложная тревога. FN — пропуск настоящего события.</dd></dl></details>
+<small>Урок 061 / Prediction metrics</small>
+<h1>confusion matrix</h1>
+<div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>true positive, TP · true negative, TN</dt><dd>Модель ответила верно. TP — нашла событие, которое было. TN — верно определила, что события не было.</dd><dt>false positive, FP · false negative, FN</dt><dd>FP — ложная тревога. FN — пропуск настоящего события.</dd></dl></details>
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>

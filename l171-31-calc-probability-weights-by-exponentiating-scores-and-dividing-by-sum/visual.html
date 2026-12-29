@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Softmax · ML на Rust</title>
+<title>softmax · ML на Rust</title>
 <link rel="stylesheet" href="../docs/visuals/components/style.css">
 <script defer src="../docs/visuals/components/core.js"></script>
 <script defer src="../docs/visuals/components/math.js"></script>
@@ -9,9 +9,9 @@
 
 <header><a href="../docs/visuals/index.html#part20">← Все уроки</a><span>Урок по порядку · 247 из 366</span></header>
 <progress max="366" value="247"></progress>
-<small>Урок 171 / Внимание и выбор токенов</small>
-<h1>Softmax</h1>
-<div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>Q, K и V</dt><dd>Q — запрос, что ищем. K — ключ, с чем сравниваем запрос. V — значение, какую информацию возьмём при совпадении.</dd><dt>Softmax</dt><dd>Преобразует оценки в положительные доли с суммой 1. Чем выше оценка, тем больше доля.</dd><dt>ln и exp</dt><dd>ln — натуральный логарифм. exp выполняет обратное действие. Например, exp(ln 3) возвращает 3.</dd></dl></details>
+<small>Урок 171 / Attention and token selection</small>
+<h1>softmax</h1>
+<div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>query, Q · key, K · value, V</dt><dd>Q — запрос, что ищем. K — ключ, с чем сравниваем запрос. V — значение, какую информацию возьмём при совпадении.</dd><dt>softmax</dt><dd>Преобразует оценки в положительные доли с суммой 1. Чем выше оценка, тем больше доля.</dd><dt>natural logarithm, ln · exponential function, exp</dt><dd>ln — натуральный логарифм. exp выполняет обратное действие. Например, exp(ln 3) возвращает 3.</dd></dl></details>
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>

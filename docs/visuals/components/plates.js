@@ -316,7 +316,7 @@ const traces = (() => {
   const { many, esc, fmt, bars, axes, table, panel, pair, layout, key, heat, units, eq, blue, teal, rust, gray } =
     plates
   const discrete = (t) =>
-    /индекс|адрес|победител|номер|какой|токен ID|ID\b|слой \d|выбранн|класс\b|метк[аи]|флаг|маск[аи]|порядок|индексы/i.test(
+    /индекс|адрес|победител|номер|какой|token ID|ID\b|слой \d|выбранн|класс\b|метк[аи]|флаг|маск[аи]|порядок|индексы/i.test(
       t,
     )
   const equal = (a, b) => a === b || fmt(a, 6) === fmt(b, 6)
@@ -535,7 +535,7 @@ const progression = (() => {
   }
   const parse = (i) => inventory.course[i].example.slice(1, 4).map(split)
   const categorical =
-    /слова|словари|порядок|индекс|номер|токен|префикс|класс|метк|байт|адрес|слои|id\b|текст|бит[ыа]|цель ответа/i
+    /слова|словари|порядок|индекс|номер|token|префикс|класс|метк|байт|адрес|слои|id\b|текст|бит[ыа]|цель ответа/i
   function picture(i, { title, rows }, s) {
     const data = rows.map((row) => row.map(num))
     const n = data[0].length
@@ -604,7 +604,7 @@ const progression = (() => {
             ),
           ),
           panel(
-            'Сигмоида',
+            'sigmoid',
             table(
               ['z', 'exp(−z)', 'σ(z)'],
               z.map((v, j) => [v, Math.exp(-v), gate[j]]),
@@ -712,7 +712,7 @@ const dependence = (() => {
       .slice()
       .reverse()
       .filter(
-        (c) => !/индекс|адрес|номер|класс|метк|выбран|байт|токен ID|ID\b|маск[аи]|порядок|флаг/i.test(c.label),
+        (c) => !/индекс|адрес|номер|класс|метк|выбран|байт|token ID|ID\b|маск[аи]|порядок|флаг/i.test(c.label),
       )
     const { inputs, run, labels } = labs[id]
     if (

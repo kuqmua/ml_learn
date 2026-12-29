@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Маска будущего · ML на Rust</title>
+<title>causal mask · ML на Rust</title>
 <link rel="stylesheet" href="../docs/visuals/components/style.css">
 <script defer src="../docs/visuals/components/core.js"></script>
 <script defer src="../docs/visuals/components/math.js"></script>
@@ -9,21 +9,21 @@
 
 <header><a href="../docs/visuals/index.html#part20">← Все уроки</a><span>Урок по порядку · 251 из 366</span></header>
 <progress max="366" value="251"></progress>
-<small>Урок 172 / Внимание и выбор токенов</small>
-<h1>Маска будущего</h1>
-<div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>Q, K и V</dt><dd>Q — запрос, что ищем. K — ключ, с чем сравниваем запрос. V — значение, какую информацию возьмём при совпадении.</dd></dl></details>
+<small>Урок 172 / Attention and token selection</small>
+<h1>causal mask</h1>
+<div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>query, Q · key, K · value, V</dt><dd>Q — запрос, что ищем. K — ключ, с чем сравниваем запрос. V — значение, какую информацию возьмём при совпадении.</dd></dl></details>
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
 </div>
 <div class="walk"><div class="stages"><section class="stage"><small>Вход</small><h2>Исходные веса</h2><course-math class="matrix" data-grid><div class="row"><span class="cell">0.2</span><span class="cell">0.3</span><span class="cell">0.5</span></div></course-math></section><section class="stage"><small>Преобразование</small><h2>Позиция 1</h2><course-math class="matrix" data-grid><div class="row"><span class="cell">0.2</span><span class="cell">0.3</span><span class="cell">×</span></div></course-math></section><section class="stage"><small>Результат</small><h2>После нормировки</h2><div class="bars"><div><b>0.4</b><i style="height:66.667%"></i></div><div><b>0.6</b><i style="height:100.000%"></i></div><div><b>0</b><i style="height:0.000%"></i></div></div></section></div>
-<ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>На позиции с индексом 1 уже известны токены 0 и 1. Токен 2 ещё впереди.</p></li><li data-stage="0"><small>2 · Расчёт</small><p>Запрещаем читать третью позицию. Её вес заменяем нулём.</p><course-math class="matrix" data-grid><div class="row"><span class="cell">0.2</span><span class="cell">0.3</span><span class="focus">0</span></div></course-math></li><li data-stage="0"><small>3 · Расчёт</small><p>Оставшиеся доли дают лишь 0.5. Чтобы сумма снова стала 1, делим обе на 0.5.</p><course-math class="matrix" data-grid><div class="row"><span class="cell">0.2 ÷ 0.5</span><span class="cell">0.3 ÷ 0.5</span><span class="focus">0</span></div></course-math></li><li data-stage="1"><small>4 · Проверь себя</small><p>Как разделится весь вес между двумя видимыми позициями?</p></li><li data-stage="2"><small>5 · Объяснение</small><p>0.2 ÷ 0.5 = 0.4 и 0.3 ÷ 0.5 = 0.6. Будущее получает 0. В реализации можно поставить −∞ до softmax.</p></li></ol></div>
-<aside>Уже готовые веса можно обнулить и перенормировать. Логиты маскируют до softmax значением −∞.</aside>
+<ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>На позиции с индексом 1 уже известны tokens 0 и 1. token 2 ещё впереди.</p></li><li data-stage="0"><small>2 · Расчёт</small><p>Запрещаем читать третью позицию. Её вес заменяем нулём.</p><course-math class="matrix" data-grid><div class="row"><span class="cell">0.2</span><span class="cell">0.3</span><span class="focus">0</span></div></course-math></li><li data-stage="0"><small>3 · Расчёт</small><p>Оставшиеся доли дают лишь 0.5. Чтобы сумма снова стала 1, делим обе на 0.5.</p><course-math class="matrix" data-grid><div class="row"><span class="cell">0.2 ÷ 0.5</span><span class="cell">0.3 ÷ 0.5</span><span class="focus">0</span></div></course-math></li><li data-stage="1"><small>4 · Проверь себя</small><p>Как разделится весь вес между двумя видимыми позициями?</p></li><li data-stage="2"><small>5 · Объяснение</small><p>0.2 ÷ 0.5 = 0.4 и 0.3 ÷ 0.5 = 0.6. Будущее получает 0. В реализации можно поставить −∞ до softmax.</p></li></ol></div>
+<aside>Уже готовые веса можно обнулить и перенормировать. logits маскируют до softmax значением −∞.</aside>
 </div>
 
 
-<div class="history"><p><strong>Знакомые идеи</strong> · <a href="../l171-31-calc-probability-weights-by-exponentiating-scores-and-dividing-by-sum/visual.html">171 · Softmax</a></p><h2>Второй запрос из урока 199</h2><pre>171  softmax([0, 0.7071]) → [0.3302, 0.6698]
-172  Будущий ключ k₂ закрыт → [0.3302, 0.6698, 0]</pre><details class="review"><summary>Повторить предыдущие уроки (1)</summary><p>Раскрой нужный шаг. В каждом примере свои входные данные.</p><details class="source" name="review"><summary>171 · Softmax</summary><div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>Q, K и V</dt><dd>Q — запрос, что ищем. K — ключ, с чем сравниваем запрос. V — значение, какую информацию возьмём при совпадении.</dd><dt>Softmax</dt><dd>Преобразует оценки в положительные доли с суммой 1. Чем выше оценка, тем больше доля.</dd><dt>ln и exp</dt><dd>ln — натуральный логарифм. exp выполняет обратное действие. Например, exp(ln 3) возвращает 3.</dd></dl></details>
+<div class="history"><p><strong>Знакомые идеи</strong> · <a href="../l171-31-calc-probability-weights-by-exponentiating-scores-and-dividing-by-sum/visual.html">171 · softmax</a></p><h2>Второй запрос из урока 199</h2><pre>171  softmax([0, 0.7071]) → [0.3302, 0.6698]
+172  Будущий ключ k₂ закрыт → [0.3302, 0.6698, 0]</pre><details class="review"><summary>Повторить предыдущие уроки (1)</summary><p>Раскрой нужный шаг. В каждом примере свои входные данные.</p><details class="source" name="review"><summary>171 · softmax</summary><div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>query, Q · key, K · value, V</dt><dd>Q — запрос, что ищем. K — ключ, с чем сравниваем запрос. V — значение, какую информацию возьмём при совпадении.</dd><dt>softmax</dt><dd>Преобразует оценки в положительные доли с суммой 1. Чем выше оценка, тем больше доля.</dd><dt>natural logarithm, ln · exponential function, exp</dt><dd>ln — натуральный логарифм. exp выполняет обратное действие. Например, exp(ln 3) возвращает 3.</dd></dl></details>
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>

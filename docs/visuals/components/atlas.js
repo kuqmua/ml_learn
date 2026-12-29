@@ -500,7 +500,7 @@ const atlas = (() => {
       equation(`Сумма по столбцам → ${print(out[i])}`) +
       note(
         'Одна учебная голова. Первые три строки Q и K из 173, остальные добавлены вручную. V сначала совпадает с K. Множитель меняет только вторую координату V.' +
-          (mask === 1 ? ' Для предсказания следующего токена это утечка будущего.' : ''),
+          (mask === 1 ? ' Для предсказания следующего token это утечка будущего.' : ''),
       )
     )
   }
@@ -526,7 +526,7 @@ const atlas = (() => {
       ) +
       duo(slide(0, 'Температура', t, 0.25, 3, 0.25), slide(1, 'Добавка «идёт»', bonus, -3, 3, 0.5)) +
       slide(2, 'Оставить лучших (top-k)', k, 1, 8) +
-      equation(`Сумма долей = ${fmt(total(probs))}   ·   самый вероятный токен «${labels[rank[0]]}»`) +
+      equation(`Сумма долей = ${fmt(total(probs))}   ·   самый вероятный token «${labels[rank[0]]}»`) +
       note(
         'Оценки выбраны вручную. Сначала оставляем k лучших, затем делим оценки на T и нормируем. При равенстве выше первый в списке.',
       )
@@ -750,7 +750,7 @@ const atlas = (() => {
           ),
         ),
         caption(
-          'Матрица ошибок (confusion matrix)',
+          'confusion matrix',
           table(
             ['Истина', 'Ответ 1', 'Ответ 0'],
             [
@@ -903,7 +903,7 @@ const atlas = (() => {
           'Пары ключей и значений (KV cache)',
           slide(0, 'Шагов', step, 1, n) +
             slide(1, 'Размер окна', window, 1, n) +
-            bars(['Заново', 'С кэшем'], [total(old) + step, step], 1) +
+            bars(['Заново', 'С cache'], [total(old) + step, step], 1) +
             equation(`Сейчас в окне ${min(step, window)}   ·   повторных чтений ${total(old)}`),
         ),
       ) +
@@ -923,7 +923,7 @@ const atlas = (() => {
       studies.set(id, { title, defaults, draw })
     }
   }
-  study([1, 6, 7, 155, 164], 'Скалярное произведение и направление', [2], vectors)
+  study([1, 6, 7, 155, 164], 'dot product и направление', [2], vectors)
   study([8, 9], 'Где окажется число в таблице 8 × 8?', [19, 1], transpose)
   study([10, 11, 13, 121, 124, 316], 'Из 64 ячеек в одну сумму', [19, 0], products)
   study([17, 19, 20, 21, 24, 125], 'Траектория спуска по двум координатам', [3, 0.1], descent)
@@ -944,7 +944,7 @@ const atlas = (() => {
   study([132, 136, 137, 246], 'Какой фрагмент попал в фильтр?', [0, 0, 1, 0], convolution)
   study([133, 135], 'Движение окна по изображению', [4, 3, 2, 0], convolution)
   study([134], 'Окно на границе изображения', [0, 1, 1, 1], convolution)
-  study([167, 168, 169, 170, 173, 191, 253], 'Карта внимания (attention map)', [17, 0, 1, 1], attention)
+  study([167, 168, 169, 170, 173, 191, 253], 'attention map', [17, 0, 1, 1], attention)
   study([180, 182], 'Двустороннее чтение позиций', [17, 1, 1, 1], attention)
   study([171, 186, 192, 193, 300, 341], 'От восьми оценок к распределению', [1, 0, 8], probabilities)
   study([324], 'Отбор перед нормировкой', [1, 0, 3], probabilities)
@@ -1064,7 +1064,7 @@ const atlas = (() => {
   }
   function activation([w, b, x, fn]) {
     const f = (z) => [max(0, z), 1 / (1 + exp(-z)), Math.tanh(z), z / (1 + exp(-z))][fn]
-    const names = ['ReLU', 'Сигмоида', 'tanh', 'SiLU']
+    const names = ['ReLU', 'sigmoid', 'tanh', 'SiLU']
     const u = (t) => w * t + b
     const values = span(-4, 4, 120).map((t) => [t, f(u(t))])
     const level = max(1, ...values.map((v) => abs(v[1])))
@@ -1171,7 +1171,7 @@ const atlas = (() => {
     return (
       duo(
         caption(
-          'Токен ↓  ·  эксперт →',
+          'token ↓  ·  эксперт →',
           map(m, {
             title: 'Оценка эксперта',
             rows: numbers(10),
@@ -1183,7 +1183,7 @@ const atlas = (() => {
         ),
         caption(
           'Назначения по экспертам',
-          slide(0, 'Экспертов на токен', count, 1, 4) +
+          slide(0, 'Экспертов на token', count, 1, 4) +
             bars(
               numbers(6).map((v) => 'E' + v),
               slots,
@@ -1193,7 +1193,7 @@ const atlas = (() => {
             ) +
             equation(`10 × ${count} = ${total(slots)} назначений`) +
             table(
-              ['Токен ' + i, 'Оценка', 'Доля'],
+              ['token ' + i, 'Оценка', 'Доля'],
               rank[i].map((h) => ['E' + h, m[i][h], scores[i][h] / total(weights)]),
             ),
         ),
@@ -1299,7 +1299,7 @@ const atlas = (() => {
       caption(
         'Таблица векторов (embedding table)',
         table(
-          ['ID', 'Токен', 'x', 'y', 'z'],
+          ['ID', 'token', 'x', 'y', 'z'],
           vec.map((row, i) => [{ html: pick(0, i, i, sel === i, 'Выбрать ' + names[i]) }, names[i], ...row]),
           sel,
         ),
@@ -1674,7 +1674,7 @@ const atlas = (() => {
       const counts = list(rules.length + 1, (i) => encode(s, i).length)
       const p = plane([0, rules.length], [0, bytes.length + 1], {
         x: 'число правил',
-        y: 'длина в токенах',
+        y: 'длина в tokens',
         ticksY: [0, Math.ceil(bytes.length / 2), bytes.length],
         ticksX: [0, floor(rules.length / 2), rules.length],
       })
@@ -1695,7 +1695,7 @@ const atlas = (() => {
           caption(
             'Длина этой строки',
             p.graph(
-              'Число токенов ' + print(counts),
+              'Число tokens ' + print(counts),
               p.curve(counts.map((v, i) => [i, v])) +
                 counts.map((v, i) => p.pt(i, v, i === k ? orange : blue, i === k ? 7 : 4)).join(''),
             ),
@@ -1703,7 +1703,7 @@ const atlas = (() => {
           caption(
             'Самая частая пара в корпусе',
             table(
-              ['Шаг', 'Пара ID', 'Част.', 'Токен'],
+              ['Шаг', 'Пара ID', 'Част.', 'token'],
               rules
                 .slice(start, start + 5)
                 .map(([a, b, n], t) => [start + t + 1, [a, b], n, part(256 + start + t)]),
@@ -1712,13 +1712,13 @@ const atlas = (() => {
           ),
         ) +
         note(
-          `Корпус · ${texts.join(' / ')}. При равной частоте берём меньшую пару ID. Снизу у каждого токена его ID. ␣ обозначает пробел, неполные символы показаны в шестнадцатеричной записи.`,
+          `Корпус · ${texts.join(' / ')}. При равной частоте берём меньшую пару ID. Снизу у каждого token его ID. ␣ обозначает пробел, неполные символы показаны в шестнадцатеричной записи.`,
         )
       )
     }
     study(
       [id],
-      'Границы байтовых токенов (byte-level BPE)',
+      'Границы байтовых tokens (byte-level BPE)',
       [id === 148 ? 1 : id === 149 ? 12 : 19, id === 148 ? 0 : id === 149 ? 1 : 2],
       draw,
     )
@@ -1763,7 +1763,7 @@ const atlas = (() => {
           ),
         ),
         caption(
-          'Косинусное сходство (cosine similarity)',
+          'cosine similarity',
           bars(names, score, results[0], '', 1) +
             table(
               ['Документ', 'D · Q', '|D|', '|Q|'],
@@ -1793,7 +1793,7 @@ const atlas = (() => {
     )
     const p = plane([0, 9], [0, 0.12], {
       x: 'шаг',
-      y: 'скорость обучения',
+      y: 'learning rate',
       ticksX: numbers(10),
       ticksY: [0, 0.02, 0.05, 0.1],
     })
@@ -1970,14 +1970,14 @@ const atlas = (() => {
 
   function hybrid([n]) {
     const values = [4, 6, 8]
-    const p = plane([0, 24], [0, 60], { x: 'токенов', y: 'храним чисел', ticksY: [0, 9, 18, 32, 44, 57] })
+    const p = plane([0, 24], [0, 60], { x: 'tokens', y: 'храним чисел', ticksY: [0, 9, 18, 32, 44, 57] })
     const size = (j) => 9 + 2 * j
     return (
       duo(
         caption(
           'Память на 24 шагах',
           p.graph(
-            'Три состояния по 3 числа и по два числа на токен, всего ' + size(n),
+            'Три состояния по 3 числа и по два числа на token, всего ' + size(n),
             p.segment(0, 9, 24, 9, green, 3) +
               p.segment(0, 0, 24, 48, orange, 3) +
               p.segment(0, 9, 24, 57, blue, 3) +
@@ -1986,7 +1986,7 @@ const atlas = (() => {
         ),
         caption(
           'Три строки фиксированы',
-          slide(0, 'Токенов', n, 1, 24) +
+          slide(0, 'tokens', n, 1, 24) +
             table(
               ['Шаг', 'Вход', 'Состояния', 'История', 'Всего'],
               [...new Set([1, 2, 3, n])].map((j) => [j, values[j - 1] ?? '—', 9, 2 * j, size(j)]),

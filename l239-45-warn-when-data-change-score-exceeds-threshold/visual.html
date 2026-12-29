@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Сигнал по порогу · ML на Rust</title>
+<title>alert · ML на Rust</title>
 <link rel="stylesheet" href="../docs/visuals/components/style.css">
 <script defer src="../docs/visuals/components/core.js"></script>
 <script defer src="../docs/visuals/components/math.js"></script>
@@ -9,8 +9,8 @@
 
 <header><a href="../docs/visuals/index.html#part19">← Все уроки</a><span>Урок по порядку · 237 из 366</span></header>
 <progress max="366" value="237"></progress>
-<small>Урок 239 / Оценка, сохранение и запуск модели</small>
-<h1>Сигнал по порогу</h1>
+<small>Урок 239 / Model evaluation, saving and inference</small>
+<h1>alert</h1>
 <div class="example">
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
@@ -22,10 +22,10 @@
 </div>
 
 
-<div class="history"><p><strong>Знакомые идеи</strong> · <a href="../l221-42-compare-feature-means-to-detect-changed-data/visual.html">221 · Сдвиг среднего</a></p><details><summary>Как связаны шаги</summary><pre>030
-  └─→ 221  Сдвиг среднего
+<div class="history"><p><strong>Знакомые идеи</strong> · <a href="../l221-42-compare-feature-means-to-detect-changed-data/visual.html">221 · mean shift</a></p><details><summary>Как связаны шаги</summary><pre>030
+  └─→ 221  mean shift
 221
-  └─→ 239  Сигнал по порогу</pre></details><details class="review"><summary>Повторить предыдущие уроки (2)</summary><p>Раскрой нужный шаг. В каждом примере свои входные данные.</p><details class="source" name="review"><summary>030 · Среднее</summary><div class="example">
+  └─→ 239  alert</pre></details><details class="review"><summary>Повторить предыдущие уроки (2)</summary><p>Раскрой нужный шаг. В каждом примере свои входные данные.</p><details class="source" name="review"><summary>030 · mean</summary><div class="example">
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
@@ -34,7 +34,7 @@
 <ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>Представь три стопки с 2, 4 и 6 жетонами.</p></li><li data-stage="0"><small>2 · Расчёт</small><p>Собираем 2 + 4 + 6 = 12 жетонов.</p><course-math class="matrix" data-grid><div class="row"><span class="cell">2</span><span class="cell">+</span><span class="cell">4</span><span class="cell">+</span><span class="cell">6</span></div><div class="row"><span class="cell">сумма</span><span class="cell">12</span></div></course-math></li><li data-stage="0"><small>3 · Расчёт</small><p>Делим поровну между тремя стопками.</p></li><li data-stage="1"><small>4 · Проверь себя</small><p>Как сохранить общую сумму?</p></li><li data-stage="2"><small>5 · Объяснение</small><p>Кладём по 4. Проверка даёт 4 × 3 = 12.</p></li></ol></div>
 <aside>Общая сумма сохранилась.</aside>
 </div>
-<a href="../l030-06-calc-mean-by-summing-values-and-dividing-by-count/visual.html">Перейти к уроку 030 →</a></details><details class="source" name="review"><summary>221 · Сдвиг среднего</summary><p>030 → 221</p><div class="example">
+<a href="../l030-06-calc-mean-by-summing-values-and-dividing-by-count/visual.html">Перейти к уроку 030 →</a></details><details class="source" name="review"><summary>221 · mean shift</summary><p>030 → 221</p><div class="example">
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>

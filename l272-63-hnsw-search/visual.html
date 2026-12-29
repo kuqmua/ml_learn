@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>HNSW · поиск по слоям графа · ML на Rust</title>
+<title>hierarchical navigable small world, HNSW · ML на Rust</title>
 <link rel="stylesheet" href="../docs/visuals/components/style.css">
 <script defer src="../docs/visuals/components/core.js"></script>
 <script defer src="../docs/visuals/components/math.js"></script>
@@ -9,9 +9,9 @@
 
 <header><a href="../docs/visuals/index.html#part17">← Все уроки</a><span>Урок по порядку · 199 из 366</span></header>
 <progress max="366" value="199"></progress>
-<small>Урок 272 / Поиск и ответы по документам</small>
-<h1>HNSW · поиск по слоям графа</h1>
-<div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>ID</dt><dd>Номер или метка, по которой можно найти объект. Например, номер токена указывает строку в таблице его векторов.</dd></dl></details>
+<small>Урок 272 / Retrieval and document question answering</small>
+<h1>hierarchical navigable small world, HNSW</h1>
+<div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>identifier, ID</dt><dd>Номер или метка, по которой можно найти объект. Например, номер token указывает строку в таблице его векторов.</dd></dl></details>
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
@@ -22,14 +22,14 @@
 </div>
 
 
-<div class="history"><p><strong>Знакомые идеи</strong> · <a href="../l271-63-ivf-flat/visual.html">271 · IVF-Flat · поиск по группам векторов</a></p><details><summary>Как связаны шаги</summary><pre>004
-  └─→ 071  Поиск ближайшей точки
+<div class="history"><p><strong>Знакомые идеи</strong> · <a href="../l271-63-ivf-flat/visual.html">271 · IVF-Flat</a></p><details><summary>Как связаны шаги</summary><pre>004
+  └─→ 071  nearest neighbor
 162
-  └─→ 269  Инвертированный индекс · пересечение списков
+  └─→ 269  postings list intersection
 071 + 104 + 269
-  └─→ 271  IVF-Flat · поиск по группам векторов
+  └─→ 271  IVF-Flat
 271
-  └─→ 272  HNSW · поиск по слоям графа</pre></details><details class="review"><summary>Повторить предыдущие уроки (6)</summary><p>Раскрой нужный шаг. В каждом примере свои входные данные.</p><details class="source" name="review"><summary>004 · Квадрат расстояния</summary><div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>Координата</dt><dd>Одно число в векторе. В [3, 4] первая координата равна 3, вторая равна 4.</dd><dt>Размерность</dt><dd>Сколько чисел в одном векторе. В коде это dimension. Длина вектора в геометрии означает другое — расстояние от начала координат.</dd></dl></details>
+  └─→ 272  hierarchical navigable small world, HNSW</pre></details><details class="review"><summary>Повторить предыдущие уроки (6)</summary><p>Раскрой нужный шаг. В каждом примере свои входные данные.</p><details class="source" name="review"><summary>004 · squared Euclidean distance</summary><div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>coordinate</dt><dd>Одно число в векторе. В [3, 4] первая координата равна 3, вторая равна 4.</dd><dt>dimension</dt><dd>Сколько чисел в одном векторе. В коде это dimension. Длина вектора в геометрии означает другое — расстояние от начала координат.</dd></dl></details>
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
@@ -38,7 +38,7 @@
 <ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>Верхняя строка задаёт начало пути, нижняя — конец.</p></li><li data-stage="0"><small>2 · Расчёт</small><p>Считаем смещение отдельно по осям.</p><course-math class="matrix" data-grid><div class="row"><span class="cell">4 − 1</span><span class="cell">6 − 2</span></div><div class="row"><span class="focus">3</span><span class="focus">4</span></div></course-math></li><li data-stage="0"><small>3 · Расчёт</small><p>Возводим в квадрат, чтобы противоположные направления не погасили друг друга.</p><course-math class="matrix" data-grid><div class="row"><span class="cell">3²</span><span class="cell">4²</span></div><div class="row"><span class="cell">9</span><span class="cell">16</span></div></course-math></li><li data-stage="1"><small>4 · Проверь себя</small><p>Сколько дадут 3² и 4² вместе?</p></li><li data-stage="2"><small>5 · Объяснение</small><p>9 + 16 = 25. Это квадрат длины. Сама длина равна 5.</p></li></ol></div>
 <aside>Смена порядка точек меняет знаки разностей. Квадраты сохраняются.</aside>
 </div>
-<a href="../l004-01-calc-squared-point-dist-by-summing-squared-coord-diffs/visual.html">Перейти к уроку 004 →</a></details><details class="source" name="review"><summary>071 · Поиск ближайшей точки</summary><p>004 → 071</p><div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>k соседей</dt><dd>Сколько самых близких примеров используем для ответа. В Rust это число называется neighbor_count.</dd></dl></details>
+<a href="../l004-01-calc-squared-point-dist-by-summing-squared-coord-diffs/visual.html">Перейти к уроку 004 →</a></details><details class="source" name="review"><summary>071 · nearest neighbor</summary><p>004 → 071</p><div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>k · number of neighbors</dt><dd>Сколько самых близких примеров используем для ответа. В Rust это число называется neighbor_count.</dd></dl></details>
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
@@ -47,7 +47,7 @@
 <ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>Из трёх точек вычитаем запрос [1, 2, 1].</p></li><li data-stage="0"><small>2 · Расчёт</small><p>Первая разность [1, 0, 0] даёт квадрат расстояния 1.</p><course-math class="matrix" data-grid><div class="row"><span class="cell">1</span><span class="cell">0</span><span class="cell">0</span></div></course-math></li><li data-stage="0"><small>3 · Расчёт</small><p>Для второй получаем 9 + 16 = 25. Для третьей 4 + 4 = 8.</p></li><li data-stage="1"><small>4 · Проверь себя</small><p>Кто ближе к запросу?</p></li><li data-stage="2"><small>5 · Объяснение</small><p>[2, 2, 1]. Меньший квадрат расстояния означает и меньшее расстояние.</p></li></ol></div>
 <aside>Корень не изменит порядок соседей.</aside>
 </div>
-<a href="../l071-12-calc-squared-example-dist-by-summing-squared-feature-diffs/visual.html">Перейти к уроку 071 →</a></details><details class="source" name="review"><summary>104 · Один раунд k-means</summary><div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>Кластер</dt><dd>Группа похожих точек. В k-means число k задаёт количество групп.</dd></dl></details>
+<a href="../l071-12-calc-squared-example-dist-by-summing-squared-feature-diffs/visual.html">Перейти к уроку 071 →</a></details><details class="source" name="review"><summary>104 · k-means</summary><div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>cluster</dt><dd>Группа похожих точек. В k-means число k задаёт количество групп.</dd></dl></details>
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
@@ -56,7 +56,7 @@
 <ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>В начале раунда два центра находятся около (0, 0) и (10, 10).</p></li><li data-stage="0"><small>2 · Расчёт</small><p>Отдаём каждую точку ближайшему центру. В каждую группу попадает по две точки.</p><course-math class="matrix" data-grid><div class="row"><span class="cell">A</span><span class="cell">A</span><span class="cell">B</span><span class="cell">B</span></div><div class="row"><span class="cell">0 0</span><span class="cell">0 1</span><span class="cell">10 10</span><span class="cell">10 11</span></div></course-math></li><li data-stage="0"><small>3 · Расчёт</small><p>В A первые координаты нулевые. Среднее вторых (0 + 1) ÷ 2 = 0.5.</p></li><li data-stage="1"><small>4 · Проверь себя</small><p>Куда переместится центр B?</p></li><li data-stage="2"><small>5 · Объяснение</small><p>В (10, 10.5), так как (10 + 11) ÷ 2 = 10.5. Следующий раунд начнётся с новых центров.</p></li></ol></div>
 <aside>Повторяй оба шага, пока точки не перестанут переходить из группы в группу.</aside>
 </div>
-<a href="../l104-18-practice-assigning-points-to-nearest-centers-and-updating-centers/visual.html">Перейти к уроку 104 →</a></details><details class="source" name="review"><summary>162 · Индекс документов</summary><div class="example">
+<a href="../l104-18-practice-assigning-points-to-nearest-centers-and-updating-centers/visual.html">Перейти к уроку 104 →</a></details><details class="source" name="review"><summary>162 · inverted index</summary><div class="example">
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
@@ -65,7 +65,7 @@
 <ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>Построим обратный указатель от слова к документам.</p></li><li data-stage="0"><small>2 · Расчёт</small><p>Читаем guide. Записываем его имя для cargo и build.</p><course-math class="matrix" data-grid><div class="row"><span class="cell">cargo</span><span class="cell">→</span><span class="cell">guide</span></div><div class="row"><span class="cell">build</span><span class="cell">→</span><span class="cell">guide</span></div></course-math></li><li data-stage="0"><small>3 · Расчёт</small><p>Читаем notes. Для слова «модель» записываем notes.</p></li><li data-stage="1"><small>4 · Проверь себя</small><p>Где искать ответ на запрос cargo?</p></li><li data-stage="2"><small>5 · Объяснение</small><p>В списке при слове cargo указан guide. Остальные документы при таком запросе перечитывать не нужно.</p></li></ol></div>
 <aside>Индекс ведёт от слова к документам с этим словом.</aside>
 </div>
-<a href="../l162-30-find-documents-containing-query-words/visual.html">Перейти к уроку 162 →</a></details><details class="source" name="review"><summary>269 · Инвертированный индекс · пересечение списков</summary><p>162 → 269</p><div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>ID</dt><dd>Номер или метка, по которой можно найти объект. Например, номер токена указывает строку в таблице его векторов.</dd></dl></details>
+<a href="../l162-30-find-documents-containing-query-words/visual.html">Перейти к уроку 162 →</a></details><details class="source" name="review"><summary>269 · postings list intersection</summary><p>162 → 269</p><div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>identifier, ID</dt><dd>Номер или метка, по которой можно найти объект. Например, номер token указывает строку в таблице его векторов.</dd></dl></details>
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
@@ -74,7 +74,7 @@
 <ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>Найдём документы с обоими словами. Индекс из урока 162 даёт кандидатов по каждому слову.</p></li><li data-stage="0"><small>2 · Расчёт</small><p>При обходе документов записываем ID один раз на слово. Списки растут в порядке ID.</p><course-math class="matrix" data-grid><div class="row"><span class="cell">0</span><span class="cell">кот кот</span></div><div class="row"><span class="cell">1</span><span class="cell">кот спит</span></div><div class="row"><span class="cell">2</span><span class="cell">пёс спит</span></div><div class="row"><span class="cell">3</span><span class="cell">рыжий кот спит</span></div></course-math></li><li data-stage="0"><small>3 · Расчёт</small><p>Сравниваем 0 и 1. В правом списке нуля уже не будет. Сдвигаем левый указатель. Теперь обе единицы совпали.</p><course-math class="matrix" data-grid><div class="row"><span class="cell">кот</span><span class="cell">0</span><span class="focus">1</span><span class="cell">3</span></div><div class="row"><span class="cell">спит</span><span class="focus">1</span><span class="cell">2</span><span class="cell">3</span></div></course-math></li><li data-stage="0"><small>4 · Расчёт</small><p>Сохраняем 1 и сдвигаем оба указателя. Пара 3 и 2 заставляет пропустить 2. Две тройки дают второе совпадение.</p></li><li data-stage="1"><small>5 · Проверь себя</small><p>Можно ли восстановить порядок слов по этим спискам?</p></li><li data-stage="2"><small>6 · Объяснение</small><p>Нет. Для точного поиска фразы понадобятся ещё позиции слов внутри документа.</p></li></ol></div>
 <aside>Документ 0 содержит «кот» дважды, но его ID нужен только один раз.</aside>
 </div>
-<a href="../l269-63-inverted-index/visual.html">Перейти к уроку 269 →</a></details><details class="source" name="review"><summary>271 · IVF-Flat · поиск по группам векторов</summary><p>071 + 104 + 269 → 271</p><div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>ID</dt><dd>Номер или метка, по которой можно найти объект. Например, номер токена указывает строку в таблице его векторов.</dd></dl></details>
+<a href="../l269-63-inverted-index/visual.html">Перейти к уроку 269 →</a></details><details class="source" name="review"><summary>271 · IVF-Flat</summary><p>071 + 104 + 269 → 271</p><div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>identifier, ID</dt><dd>Номер или метка, по которой можно найти объект. Например, номер token указывает строку в таблице его векторов.</dd></dl></details>
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>

@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Подробные фрагменты изображения · Pan &amp; Scan · ML на Rust</title>
+<title>Pan &amp; Scan · ML на Rust</title>
 <link rel="stylesheet" href="../docs/visuals/components/style.css">
 <script defer src="../docs/visuals/components/core.js"></script>
 <script defer src="../docs/visuals/components/math.js"></script>
@@ -9,9 +9,9 @@
 
 <header><a href="../docs/visuals/index.html#part32">← Все уроки</a><span>Урок по порядку · 363 из 366</span></header>
 <progress max="366" value="363"></progress>
-<small>Урок 342 / От мультимодального входа к DeepSeek-V4.1-Flash-1214</small>
-<h1>Подробные фрагменты изображения · Pan &amp; Scan</h1>
-<div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>ViT</dt><dd>Модель для изображений. Делит картинку на участки и обрабатывает их как последовательность векторов.</dd></dl></details>
+<small>Урок 342 / Multimodal input and DeepSeek-V4.1-Flash-1214</small>
+<h1>Pan &amp; Scan</h1>
+<div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>Vision Transformer, ViT</dt><dd>Модель для изображений. Делит картинку на участки и обрабатывает их как последовательность векторов.</dd></dl></details>
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
@@ -22,10 +22,10 @@
 </div>
 
 
-<div class="history"><p><strong>Знакомые идеи</strong> · <a href="../l262-60-merge-image-patches/visual.html">262 · Из патчей в позиции модели</a></p><details><summary>Как связаны шаги</summary><pre>179
-  └─→ 262  Из патчей в позиции модели
+<div class="history"><p><strong>Знакомые идеи</strong> · <a href="../l262-60-merge-image-patches/visual.html">262 · patch merging</a></p><details><summary>Как связаны шаги</summary><pre>179
+  └─→ 262  patch merging
 262
-  └─→ 342  Подробные фрагменты изображения · Pan &amp; Scan</pre></details><details class="review"><summary>Повторить предыдущие уроки (2)</summary><p>Раскрой нужный шаг. В каждом примере свои входные данные.</p><details class="source" name="review"><summary>179 · Изображение как токены</summary><div class="example">
+  └─→ 342  Pan &amp; Scan</pre></details><details class="review"><summary>Повторить предыдущие уроки (2)</summary><p>Раскрой нужный шаг. В каждом примере свои входные данные.</p><details class="source" name="review"><summary>179 · patchification</summary><div class="example">
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
@@ -34,7 +34,7 @@
 <ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>Картинку 6 × 6 делим на квадраты 3 × 3 без перекрытий.</p></li><li data-stage="0"><small>2 · Расчёт</small><p>Берём по три числа из первых трёх строк.</p><course-math class="matrix" data-grid><div class="row"><span class="cell">1</span><span class="cell">2</span><span class="cell">3</span></div><div class="row"><span class="cell">7</span><span class="cell">8</span><span class="cell">9</span></div><div class="row"><span class="cell">13</span><span class="cell">14</span><span class="cell">15</span></div></course-math></li><li data-stage="0"><small>3 · Расчёт</small><p>Читаем по строкам и получаем [1, 2, 3, 7, 8, 9, 13, 14, 15].</p></li><li data-stage="1"><small>4 · Проверь себя</small><p>Сколько позиций понадобится?</p></li><li data-stage="2"><small>5 · Объяснение</small><p>Четыре позиции по девять признаков. Каждый пиксель встретился ровно один раз.</p></li></ol></div>
 <aside>Каждый участок даёт девять признаков. Всего четыре участка.</aside>
 </div>
-<a href="../l179-33-extract-nonoverlapping-square-patches-from-square-image/visual.html">Перейти к уроку 179 →</a></details><details class="source" name="review"><summary>262 · Из патчей в позиции модели</summary><p>179 → 262</p><div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>ViT</dt><dd>Модель для изображений. Делит картинку на участки и обрабатывает их как последовательность векторов.</dd></dl></details>
+<a href="../l179-33-extract-nonoverlapping-square-patches-from-square-image/visual.html">Перейти к уроку 179 →</a></details><details class="source" name="review"><summary>262 · patch merging</summary><p>179 → 262</p><div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>Vision Transformer, ViT</dt><dd>Модель для изображений. Делит картинку на участки и обрабатывает их как последовательность векторов.</dd></dl></details>
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>

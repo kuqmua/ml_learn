@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Сжатие и выбор памяти · ML на Rust</title>
+<title>compressed memory · ML на Rust</title>
 <link rel="stylesheet" href="../docs/visuals/components/style.css">
 <script defer src="../docs/visuals/components/core.js"></script>
 <script defer src="../docs/visuals/components/math.js"></script>
@@ -9,9 +9,9 @@
 
 <header><a href="../docs/visuals/index.html#part31">← Все уроки</a><span>Урок по порядку · 352 из 366</span></header>
 <progress max="366" value="352"></progress>
-<small>Урок 257 / Длинная память и эксперты</small>
-<h1>Сжатие и выбор памяти</h1>
-<div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>KV-кэш</dt><dd>Сохранённые ключи и значения прошлых позиций. На следующем шаге их можно прочитать повторно.</dd></dl></details>
+<small>Урок 257 / Long-term memory and experts</small>
+<h1>compressed memory</h1>
+<div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>key-value cache, KV cache</dt><dd>Сохранённые ключи и значения прошлых позиций. На следующем шаге их можно прочитать повторно.</dd></dl></details>
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
@@ -22,7 +22,7 @@
 </div>
 
 
-<div class="history"><p><strong>Знакомые идеи</strong> · <a href="../l169-31-calc-context-by-combining-value-vecs-with-weights/visual.html">169 · Смесь значений</a></p><details class="review"><summary>Повторить предыдущие уроки (1)</summary><p>Раскрой нужный шаг. В каждом примере свои входные данные.</p><details class="source" name="review"><summary>169 · Смесь значений</summary><div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>Q, K и V</dt><dd>Q — запрос, что ищем. K — ключ, с чем сравниваем запрос. V — значение, какую информацию возьмём при совпадении.</dd></dl></details>
+<div class="history"><p><strong>Знакомые идеи</strong> · <a href="../l169-31-calc-context-by-combining-value-vecs-with-weights/visual.html">169 · weighted sum</a></p><details class="review"><summary>Повторить предыдущие уроки (1)</summary><p>Раскрой нужный шаг. В каждом примере свои входные данные.</p><details class="source" name="review"><summary>169 · weighted sum</summary><div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>query, Q · key, K · value, V</dt><dd>Q — запрос, что ищем. K — ключ, с чем сравниваем запрос. V — значение, какую информацию возьмём при совпадении.</dd></dl></details>
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>

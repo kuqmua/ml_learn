@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Статистика из CSV · ML на Rust</title>
+<title>descriptive statistics · ML на Rust</title>
 <link rel="stylesheet" href="../docs/visuals/components/style.css">
 <script defer src="../docs/visuals/components/core.js"></script>
 <script defer src="../docs/visuals/components/math.js"></script>
@@ -9,9 +9,9 @@
 
 <header><a href="../docs/visuals/index.html#part3">← Все уроки</a><span>Урок по порядку · 36 из 366</span></header>
 <progress max="366" value="36"></progress>
-<small>Урок 036 / Вероятность и статистика</small>
-<h1>Статистика из CSV</h1>
-<div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>CSV</dt><dd>Текстовая таблица. Каждая строка задаёт запись, а поля разделены запятыми.</dd></dl></details>
+<small>Урок 036 / Probability and statistics</small>
+<h1>descriptive statistics</h1>
+<div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>comma-separated values, CSV</dt><dd>Текстовая таблица. Каждая строка задаёт запись, а поля разделены запятыми.</dd></dl></details>
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
@@ -22,10 +22,10 @@
 </div>
 
 
-<div class="history"><p><strong>Код из уроков</strong> · <a href="../l030-06-calc-mean-by-summing-values-and-dividing-by-count/visual.html">030 · Среднее</a> · <a href="../l032-06-calc-sample-variance-from-squared-diffs-from-mean-divided-by-count-minus-one/visual.html">032 · Выборочная дисперсия</a></p><details><summary>Как связаны шаги</summary><pre>030
-  └─→ 032  Выборочная дисперсия
+<div class="history"><p><strong>Код из уроков</strong> · <a href="../l030-06-calc-mean-by-summing-values-and-dividing-by-count/visual.html">030 · mean</a> · <a href="../l032-06-calc-sample-variance-from-squared-diffs-from-mean-divided-by-count-minus-one/visual.html">032 · sample variance</a></p><details><summary>Как связаны шаги</summary><pre>030
+  └─→ 032  sample variance
 030 + 032
-  └─→ 036  Статистика из CSV</pre></details><details class="review"><summary>Повторить предыдущие уроки (2)</summary><p>Раскрой нужный шаг. В каждом примере свои входные данные.</p><details class="source" name="review"><summary>030 · Среднее</summary><div class="example">
+  └─→ 036  descriptive statistics</pre></details><details class="review"><summary>Повторить предыдущие уроки (2)</summary><p>Раскрой нужный шаг. В каждом примере свои входные данные.</p><details class="source" name="review"><summary>030 · mean</summary><div class="example">
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
@@ -34,7 +34,7 @@
 <ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>Представь три стопки с 2, 4 и 6 жетонами.</p></li><li data-stage="0"><small>2 · Расчёт</small><p>Собираем 2 + 4 + 6 = 12 жетонов.</p><course-math class="matrix" data-grid><div class="row"><span class="cell">2</span><span class="cell">+</span><span class="cell">4</span><span class="cell">+</span><span class="cell">6</span></div><div class="row"><span class="cell">сумма</span><span class="cell">12</span></div></course-math></li><li data-stage="0"><small>3 · Расчёт</small><p>Делим поровну между тремя стопками.</p></li><li data-stage="1"><small>4 · Проверь себя</small><p>Как сохранить общую сумму?</p></li><li data-stage="2"><small>5 · Объяснение</small><p>Кладём по 4. Проверка даёт 4 × 3 = 12.</p></li></ol></div>
 <aside>Общая сумма сохранилась.</aside>
 </div>
-<a href="../l030-06-calc-mean-by-summing-values-and-dividing-by-count/visual.html">Перейти к уроку 030 →</a></details><details class="source" name="review"><summary>032 · Выборочная дисперсия</summary><p>030 → 032</p><div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>n</dt><dd>Сколько наблюдений попало в выборку.</dd></dl></details>
+<a href="../l030-06-calc-mean-by-summing-values-and-dividing-by-count/visual.html">Перейти к уроку 030 →</a></details><details class="source" name="review"><summary>032 · sample variance</summary><p>030 → 032</p><div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>n · sample size</dt><dd>Сколько наблюдений попало в выборку.</dd></dl></details>
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>

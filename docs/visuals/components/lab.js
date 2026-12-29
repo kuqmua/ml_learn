@@ -103,6 +103,7 @@ function menu() {
                   course[i].title,
                   g,
                   courseTerms.sections[j],
+                  courseTerms.sectionAliases[j],
                   course[i].path,
                   labs[i].term,
                   ...courseTerms.topics.get(i),

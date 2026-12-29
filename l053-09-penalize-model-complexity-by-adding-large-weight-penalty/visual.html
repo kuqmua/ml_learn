@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Штраф за большой вес · ML на Rust</title>
+<title>L2 penalty · ML на Rust</title>
 <link rel="stylesheet" href="../docs/visuals/components/style.css">
 <script defer src="../docs/visuals/components/core.js"></script>
 <script defer src="../docs/visuals/components/math.js"></script>
@@ -9,8 +9,8 @@
 
 <header><a href="../docs/visuals/index.html#part5">← Все уроки</a><span>Урок по порядку · 53 из 366</span></header>
 <progress max="366" value="53"></progress>
-<small>Урок 053 / Регрессия и классификация</small>
-<h1>Штраф за большой вес</h1>
+<small>Урок 053 / Regression and classification</small>
+<h1>L2 penalty</h1>
 <div class="example">
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
@@ -22,7 +22,7 @@
 </div>
 
 
-<div class="history"><p><strong>Знакомые идеи</strong> · <a href="../l052-09-calc-linear-prediction-by-multiplying-input-and-adding-constant-weight/visual.html">052 · Линейный прогноз</a></p><details class="review"><summary>Повторить предыдущие уроки (1)</summary><p>Раскрой нужный шаг. В каждом примере свои входные данные.</p><details class="source" name="review"><summary>052 · Линейный прогноз</summary><div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>x и y</dt><dd>В задачах прогноза x — известный вход, y — правильный ответ. В программе их часто называют feature и target.</dd></dl></details>
+<div class="history"><p><strong>Знакомые идеи</strong> · <a href="../l052-09-calc-linear-prediction-by-multiplying-input-and-adding-constant-weight/visual.html">052 · linear regression</a></p><details class="review"><summary>Повторить предыдущие уроки (1)</summary><p>Раскрой нужный шаг. В каждом примере свои входные данные.</p><details class="source" name="review"><summary>052 · linear regression</summary><div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>x · feature · y · target</dt><dd>В задачах прогноза x — известный вход, y — правильный ответ. В программе их часто называют feature и target.</dd></dl></details>
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>

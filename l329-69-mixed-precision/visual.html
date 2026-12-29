@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Точность накопителя · Mixed precision · ML на Rust</title>
+<title>mixed precision · ML на Rust</title>
 <link rel="stylesheet" href="../docs/visuals/components/style.css">
 <script defer src="../docs/visuals/components/core.js"></script>
 <script defer src="../docs/visuals/components/math.js"></script>
@@ -9,9 +9,9 @@
 
 <header><a href="../docs/visuals/index.html#part11">← Все уроки</a><span>Урок по порядку · 140 из 366</span></header>
 <progress max="366" value="140"></progress>
-<small>Урок 329 / Обучение и численная точность</small>
-<h1>Точность накопителя · Mixed precision</h1>
-<div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>BF16 и FP8</dt><dd>Форматы чисел с плавающей точкой. Число в названии указывает количество битов для одного значения.</dd></dl></details>
+<small>Урок 329 / Training and numerical precision</small>
+<h1>mixed precision</h1>
+<div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>bfloat16 · 8-bit floating point, FP8</dt><dd>Форматы чисел с плавающей точкой. Число в названии указывает количество битов для одного значения.</dd></dl></details>
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
@@ -22,10 +22,10 @@
 </div>
 
 
-<div class="history"><p><strong>Код из уроков</strong> · <a href="../l313-69-bf16/visual.html">313 · Округление до BF16 · BF16</a></p><p><strong>Знакомые идеи</strong> · <a href="../l250-55-calc-float32-arithmetic-using-integer-bits/visual.html">250 · Устройство float32</a></p><details><summary>Как связаны шаги</summary><pre>250
-  └─→ 313  Округление до BF16 · BF16
+<div class="history"><p><strong>Код из уроков</strong> · <a href="../l313-69-bf16/visual.html">313 · bfloat16</a></p><p><strong>Знакомые идеи</strong> · <a href="../l250-55-calc-float32-arithmetic-using-integer-bits/visual.html">250 · single-precision floating point, float32</a></p><details><summary>Как связаны шаги</summary><pre>250
+  └─→ 313  bfloat16
 313 + 250
-  └─→ 329  Точность накопителя · Mixed precision</pre></details><details class="review"><summary>Повторить предыдущие уроки (2)</summary><p>Раскрой нужный шаг. В каждом примере свои входные данные.</p><details class="source" name="review"><summary>250 · Устройство float32</summary><div class="example">
+  └─→ 329  mixed precision</pre></details><details class="review"><summary>Повторить предыдущие уроки (2)</summary><p>Раскрой нужный шаг. В каждом примере свои входные данные.</p><details class="source" name="review"><summary>250 · single-precision floating point, float32</summary><div class="example">
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
@@ -34,7 +34,7 @@
 <ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>Разбираем обычное нормализованное число float32 на знак, восемь бит порядка и дробную часть.</p></li><li data-stage="0"><small>2 · Расчёт</small><p>Первый бит 1 задаёт минус. Биты 10000000 дают 128. Вычитаем смещение 127, получаем степень 1.</p><course-math class="matrix" data-grid><div class="row"><span class="cell">знак</span><span class="cell">порядок</span></div><div class="row"><span class="cell">минус</span><span class="cell">128 − 127</span></div></course-math></li><li data-stage="0"><small>3 · Расчёт</small><p>Возвращаем скрытую ведущую единицу. Двоичное 1.101 равно 1 + 1/2 + 1/8 = 1.625.</p></li><li data-stage="1"><small>4 · Проверь себя</small><p>Что даст применение знака и степени двойки?</p></li><li data-stage="2"><small>5 · Объяснение</small><p>−1 × 2¹ × 1.625 = −3.25. Для нулевого и максимального полей порядка действуют отдельные правила.</p></li></ol></div>
 <aside>Первый бит задаёт знак, следующие восемь кодируют порядок со смещением 127.</aside>
 </div>
-<a href="../l250-55-calc-float32-arithmetic-using-integer-bits/visual.html">Перейти к уроку 250 →</a></details><details class="source" name="review"><summary>313 · Округление до BF16 · BF16</summary><p>250 → 313</p><div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>BF16 и FP8</dt><dd>Форматы чисел с плавающей точкой. Число в названии указывает количество битов для одного значения.</dd></dl></details>
+<a href="../l250-55-calc-float32-arithmetic-using-integer-bits/visual.html">Перейти к уроку 250 →</a></details><details class="source" name="review"><summary>313 · bfloat16</summary><p>250 → 313</p><div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>bfloat16 · 8-bit floating point, FP8</dt><dd>Форматы чисел с плавающей точкой. Число в названии указывает количество битов для одного значения.</dd></dl></details>
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>

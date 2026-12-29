@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>LSM-tree · обновление поискового индекса · ML на Rust</title>
+<title>log-structured merge tree, LSM-tree · ML на Rust</title>
 <link rel="stylesheet" href="../docs/visuals/components/style.css">
 <script defer src="../docs/visuals/components/core.js"></script>
 <script defer src="../docs/visuals/components/math.js"></script>
@@ -9,9 +9,9 @@
 
 <header><a href="../docs/visuals/index.html#part17">← Все уроки</a><span>Урок по порядку · 197 из 366</span></header>
 <progress max="366" value="197"></progress>
-<small>Урок 270 / Поиск и ответы по документам</small>
-<h1>LSM-tree · обновление поискового индекса</h1>
-<div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>ID</dt><dd>Номер или метка, по которой можно найти объект. Например, номер токена указывает строку в таблице его векторов.</dd></dl></details>
+<small>Урок 270 / Retrieval and document question answering</small>
+<h1>log-structured merge tree, LSM-tree</h1>
+<div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>identifier, ID</dt><dd>Номер или метка, по которой можно найти объект. Например, номер token указывает строку в таблице его векторов.</dd></dl></details>
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
@@ -22,10 +22,10 @@
 </div>
 
 
-<div class="history"><p><strong>Знакомые идеи</strong> · <a href="../l269-63-inverted-index/visual.html">269 · Инвертированный индекс · пересечение списков</a></p><details><summary>Как связаны шаги</summary><pre>162
-  └─→ 269  Инвертированный индекс · пересечение списков
+<div class="history"><p><strong>Знакомые идеи</strong> · <a href="../l269-63-inverted-index/visual.html">269 · postings list intersection</a></p><details><summary>Как связаны шаги</summary><pre>162
+  └─→ 269  postings list intersection
 269
-  └─→ 270  LSM-tree · обновление поискового индекса</pre></details><details class="review"><summary>Повторить предыдущие уроки (2)</summary><p>Раскрой нужный шаг. В каждом примере свои входные данные.</p><details class="source" name="review"><summary>162 · Индекс документов</summary><div class="example">
+  └─→ 270  log-structured merge tree, LSM-tree</pre></details><details class="review"><summary>Повторить предыдущие уроки (2)</summary><p>Раскрой нужный шаг. В каждом примере свои входные данные.</p><details class="source" name="review"><summary>162 · inverted index</summary><div class="example">
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
@@ -34,7 +34,7 @@
 <ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>Построим обратный указатель от слова к документам.</p></li><li data-stage="0"><small>2 · Расчёт</small><p>Читаем guide. Записываем его имя для cargo и build.</p><course-math class="matrix" data-grid><div class="row"><span class="cell">cargo</span><span class="cell">→</span><span class="cell">guide</span></div><div class="row"><span class="cell">build</span><span class="cell">→</span><span class="cell">guide</span></div></course-math></li><li data-stage="0"><small>3 · Расчёт</small><p>Читаем notes. Для слова «модель» записываем notes.</p></li><li data-stage="1"><small>4 · Проверь себя</small><p>Где искать ответ на запрос cargo?</p></li><li data-stage="2"><small>5 · Объяснение</small><p>В списке при слове cargo указан guide. Остальные документы при таком запросе перечитывать не нужно.</p></li></ol></div>
 <aside>Индекс ведёт от слова к документам с этим словом.</aside>
 </div>
-<a href="../l162-30-find-documents-containing-query-words/visual.html">Перейти к уроку 162 →</a></details><details class="source" name="review"><summary>269 · Инвертированный индекс · пересечение списков</summary><p>162 → 269</p><div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>ID</dt><dd>Номер или метка, по которой можно найти объект. Например, номер токена указывает строку в таблице его векторов.</dd></dl></details>
+<a href="../l162-30-find-documents-containing-query-words/visual.html">Перейти к уроку 162 →</a></details><details class="source" name="review"><summary>269 · postings list intersection</summary><p>162 → 269</p><div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>identifier, ID</dt><dd>Номер или метка, по которой можно найти объект. Например, номер token указывает строку в таблице его векторов.</dd></dl></details>
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>

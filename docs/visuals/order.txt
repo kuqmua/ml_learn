@@ -1,32 +1,32 @@
-Векторы и матрицы|1-13
-Производные и оптимизация|14-24
-Вероятность и статистика|25-36
-Данные и воспроизводимость|37-49
-Регрессия и классификация|50-60
-Как оценивать прогнозы|61-70
-Соседи и наивный Байес|71-79
-Деревья и ансамбли|80-94
-Валидация, кластеры и PCA|95-109
-Граф вычислений и нейросети|110-124 328
-Обучение и численная точность|125-127 330 293 128-129 265 327 266 130-131 250 313 329
-Свёртки и распознавание цифр|132-137 243-246
-Память последовательности и сигналы|138-146 212-214 340
-Токены, словари и эмбеддинги|147-156 251-252 289
-Языковая модель и обучение на именах|157-161 247 249 267-268 248
-Распределение работы между устройствами|315-317 345
-Поиск и ответы по документам|162-166 269-273 204-208 299
-Диффузия и обучение с подкреплением|209-211 215-220 274 254 306
-Оценка, сохранение и запуск модели|221-242 359 365
-Внимание и выбор токенов|167-171 300 324 301 172-174 337
-Transformer и зрение|175 275 176 322 177-182 321 183-184
-От декодера к обучению GPT|185-186 341 187 277 343 188-193 320 253
-Корпус, масштаб и оценка|287 291 278 292 311
-Современные блоки и варианты внимания|194-195 298 196-198 336 199 338 200 295 201
-Адаптация и сжатие весов|202-203 314 279 347 346
-Представления и интерпретация|276 348-351 312 352-353
-От базовой модели к демонстрациям|280-281 325 310 290 303 356 282 302 305
-Обратная связь и проверка решений|283 288 284 307 285-286 309 304 308 326 354-355 357-358
-Оценка поведения и инструменты|362-364 360 366 361
-Обслуживание запросов|255 331-334 319
-Длинная память и эксперты|256 296 339 257 335 258-261 294 323 318 344
-От мультимодального входа к DeepSeek-V4.1-Flash-1214|262 342 263 297 264
+Vectors and matrices|1-13
+Derivatives and optimization|14-24
+Probability and statistics|25-36
+Data and reproducibility|37-49
+Regression and classification|50-60
+Prediction metrics|61-70
+Nearest neighbors and naive Bayes|71-79
+Trees and ensembles|80-94
+Validation, clustering and PCA|95-109
+Computation graphs and neural networks|110-124 328
+Training and numerical precision|125-127 330 293 128-129 265 327 266 130-131 250 313 329
+Convolutions and digit recognition|132-137 243-246
+Sequence memory and signals|138-146 212-214 340
+Tokens, vocabularies and embeddings|147-156 251-252 289
+Language modeling and training on names|157-161 247 249 267-268 248
+Distributed computing|315-317 345
+Retrieval and document question answering|162-166 269-273 204-208 299
+Diffusion and reinforcement learning|209-211 215-220 274 254 306
+Model evaluation, saving and inference|221-242 359 365
+Attention and token selection|167-171 300 324 301 172-174 337
+Transformers and computer vision|175 275 176 322 177-182 321 183-184
+From the decoder to GPT training|185-186 341 187 277 343 188-193 320 253
+Corpora, scaling and evaluation|287 291 278 292 311
+Modern blocks and attention variants|194-195 298 196-198 336 199 338 200 295 201
+Weight adaptation and compression|202-203 314 279 347 346
+Representations and interpretability|276 348-351 312 352-353
+From the base model to demonstrations|280-281 325 310 290 303 356 282 302 305
+Feedback and solution verification|283 288 284 307 285-286 309 304 308 326 354-355 357-358
+Behavior evaluation and tools|362-364 360 366 361
+Model serving|255 331-334 319
+Long-term memory and experts|256 296 339 257 335 258-261 294 323 318 344
+Multimodal input and DeepSeek-V4.1-Flash-1214|262 342 263 297 264

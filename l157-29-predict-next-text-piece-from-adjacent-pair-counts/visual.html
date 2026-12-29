@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Биграмма · ML на Rust</title>
+<title>bigram · ML на Rust</title>
 <link rel="stylesheet" href="../docs/visuals/components/style.css">
 <script defer src="../docs/visuals/components/core.js"></script>
 <script defer src="../docs/visuals/components/math.js"></script>
@@ -9,15 +9,15 @@
 
 <header><a href="../docs/visuals/index.html#part15">← Все уроки</a><span>Урок по порядку · 177 из 366</span></header>
 <progress max="366" value="177"></progress>
-<small>Урок 157 / Языковая модель и обучение на именах</small>
-<h1>Биграмма</h1>
+<small>Урок 157 / Language modeling and training on names</small>
+<h1>bigram</h1>
 <div class="example">
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
 </div>
-<div class="walk"><div class="stages"><section class="stage"><small>Вход</small><h2>Текущий токен</h2><course-math class="matrix" data-grid><div class="row"><span class="cell">я</span></div></course-math></section><section class="stage"><small>Преобразование</small><h2>Частые соседи</h2><course-math class="matrix" data-grid><div class="row"><span class="cell">я</span><span class="cell">→</span><span class="cell">учу</span></div><div class="row"><span class="cell">учу</span><span class="cell">→</span><span class="cell">rust</span></div></course-math></section><section class="stage"><small>Результат</small><h2>Продолжение</h2><course-math class="matrix" data-grid><div class="row"><span class="cell">я</span><span class="cell">учу</span><span class="cell">rust</span></div></course-math></section></div>
-<ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>Биграмма использует один текущий токен для выбора следующего.</p></li><li data-stage="0"><small>2 · Расчёт</small><p>Ищем в таблице строку «я». Самый частый сосед — «учу».</p><course-math class="matrix" data-grid><div class="row"><span class="cell">я</span><span class="cell">→</span><span class="focus">учу</span></div></course-math></li><li data-stage="0"><small>3 · Расчёт</small><p>Добавляем «учу» и теперь ищем уже его строку.</p></li><li data-stage="1"><small>4 · Проверь себя</small><p>Какое слово модель использует для выбора rust?</p></li><li data-stage="2"><small>5 · Объяснение</small><p>Только «учу». В тексте осталось «я», но биграмма его на этом шаге не читает.</p></li></ol></div>
+<div class="walk"><div class="stages"><section class="stage"><small>Вход</small><h2>Текущий token</h2><course-math class="matrix" data-grid><div class="row"><span class="cell">я</span></div></course-math></section><section class="stage"><small>Преобразование</small><h2>Частые соседи</h2><course-math class="matrix" data-grid><div class="row"><span class="cell">я</span><span class="cell">→</span><span class="cell">учу</span></div><div class="row"><span class="cell">учу</span><span class="cell">→</span><span class="cell">rust</span></div></course-math></section><section class="stage"><small>Результат</small><h2>Продолжение</h2><course-math class="matrix" data-grid><div class="row"><span class="cell">я</span><span class="cell">учу</span><span class="cell">rust</span></div></course-math></section></div>
+<ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>Биграмма использует один текущий token для выбора следующего.</p></li><li data-stage="0"><small>2 · Расчёт</small><p>Ищем в таблице строку «я». Самый частый сосед — «учу».</p><course-math class="matrix" data-grid><div class="row"><span class="cell">я</span><span class="cell">→</span><span class="focus">учу</span></div></course-math></li><li data-stage="0"><small>3 · Расчёт</small><p>Добавляем «учу» и теперь ищем уже его строку.</p></li><li data-stage="1"><small>4 · Проверь себя</small><p>Какое слово модель использует для выбора rust?</p></li><li data-stage="2"><small>5 · Объяснение</small><p>Только «учу». В тексте осталось «я», но биграмма его на этом шаге не читает.</p></li></ol></div>
 <aside>Прогноз зависит только от последнего слова.</aside>
 </div>
 

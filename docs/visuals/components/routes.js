@@ -174,7 +174,7 @@ const routePlots = (() => {
     return pair(
       ...[0, 1].map((j) =>
         panel(
-          'Шаг ' + (j + 1) + ' · вклад в изменение логита',
+          'Шаг ' + (j + 1) + ' · вклад в изменение logit',
           axes(xs, [{ values: runs.map((t) => t.change[j]) }], {
             x: 'шанс движения вправо',
             y: 'вклад',
@@ -435,7 +435,7 @@ const routePlots = (() => {
           [k === 1 ? 100 : 0, (k === 1 ? 100 : 0) + Math.log(3)],
           [-z[1], 0],
         ],
-        ['Логиты', '÷T и сдвиг'],
+        ['logits', '÷T и сдвиг'],
         ['кот', 'пёс'],
       ),
       2: bar(
@@ -461,7 +461,7 @@ const routePlots = (() => {
         mat('Значения', values.slice(0, j + 1), n, ['x', 'y', 'z']),
       ),
       2: bar('Доля внимания', n, a[2], { limit: 1 }),
-      3: bar('Сколько строк K/V построили с начала', ['Заново', 'С кэшем'], [((j + 1) * (j + 2)) / 2, j + 1]),
+      3: bar('Сколько строк K/V построили с начала', ['Заново', 'С cache'], [((j + 1) * (j + 2)) / 2, j + 1]),
     }
   })
   linked([147, 148, 149, 151], (k) => {
@@ -484,7 +484,7 @@ const routePlots = (() => {
       ),
       2: panel(
         'Как сжимается запись',
-        axes(idx(counts.length), [{ values: counts }], { x: 'применено правил', y: 'токенов', join: true }),
+        axes(idx(counts.length), [{ values: counts }], { x: 'применено правил', y: 'tokens', join: true }),
       ),
       3: panel(
         'Длины частей в байтах',
@@ -494,7 +494,7 @@ const routePlots = (() => {
         ),
       ),
       4:
-        bar('Итоговые длины', ['Символы', 'Байты', 'Токены'], [[...text].length, bytes.length, tokens.length]) +
+        bar('Итоговые длины', ['Символы', 'Байты', 'tokens'], [[...text].length, bytes.length, tokens.length]) +
         binary(text),
     }
   })
@@ -548,7 +548,7 @@ const routePlots = (() => {
             ),
       ),
       4: table(
-        ['Проверка', 'Перплексия'],
+        ['Проверка', 'perplexity'],
         validation.map((t) => [t, perplexity([t]) ?? '∞']),
         { scale: [1], marked: k },
       ),
@@ -789,13 +789,13 @@ const routePlots = (() => {
       ),
       3: bar('Значения после слоя ' + l, ['Поток 0', 'Поток 1', 'Поток 2'], row[l]),
       4: mat(
-        'Выключатели экспертов · логиты',
+        'Выключатели экспертов · logits',
         total.layers[l].map((a) => a.z),
         idx(tokens.length),
         [0, 1, 2],
         { mark: (i) => i === p },
       ),
-      5: mat('Итоговые логиты по позициям', total.logits, idx(tokens.length), [0, 1, 2], { mark: (i) => i === p }),
+      5: mat('Итоговые logits по позициям', total.logits, idx(tokens.length), [0, 1, 2], { mark: (i) => i === p }),
     }
   })
   return { views, layerReads, render: (id, k) => views.get(id)?.(k) || {} }
@@ -990,7 +990,7 @@ const modelPlots = (() => {
           ),
         ),
       ) +
-      '<p class="pl-note">Единица означает доступ к позиции блока. Учебные ID в таблице относятся к последовательному выбору из логитов.</p>'
+      '<p class="pl-note">Единица означает доступ к позиции блока. Учебные ID в таблице относятся к последовательному выбору из logits.</p>'
     )
   }
 
@@ -1267,13 +1267,13 @@ const modelPlots = (() => {
     if (s === 16)
       return pair(
         mat('Учебные строки W', ds.choose(0).weights, vocab, ['x', 'y', 'z'], { mark: (j) => j === o }),
-        bar('Логиты', vocab, ds.choose(0).z, { focus: o }),
+        bar('logits', vocab, ds.choose(0).z, { focus: o }),
       )
     if (s === 17) {
       const d = ds.choose(o)
       return pair(
-        bar('Логиты', vocab, d.z),
-        bar(d.temp ? 'Доля / жребий' : 'Максимум логитов', vocab, d.metric, { focus: d.winner }),
+        bar('logits', vocab, d.z),
+        bar(d.temp ? 'Доля / жребий' : 'Максимум logits', vocab, d.metric, { focus: d.winner }),
       )
     }
     if (s === 18) {

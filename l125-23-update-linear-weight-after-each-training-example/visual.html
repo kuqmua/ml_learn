@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SGD · ML на Rust</title>
+<title>stochastic gradient descent, SGD · ML на Rust</title>
 <link rel="stylesheet" href="../docs/visuals/components/style.css">
 <script defer src="../docs/visuals/components/core.js"></script>
 <script defer src="../docs/visuals/components/math.js"></script>
@@ -9,9 +9,9 @@
 
 <header><a href="../docs/visuals/index.html#part11">← Все уроки</a><span>Урок по порядку · 126 из 366</span></header>
 <progress max="366" value="126"></progress>
-<small>Урок 125 / Обучение и численная точность</small>
-<h1>SGD</h1>
-<div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>Градиент</dt><dd>Набор производных по параметрам. При обучении вычитаем из параметров градиент, умноженный на размер шага.</dd><dt>Скорость обучения</dt><dd>Число, которое задаёт размер обновления весов. В коде этот параметр часто называют learning_rate.</dd><dt>SGD</dt><dd>Обновляем веса по одному случайному примеру или небольшой группе примеров за шаг.</dd></dl></details>
+<small>Урок 125 / Training and numerical precision</small>
+<h1>stochastic gradient descent, SGD</h1>
+<div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>gradient</dt><dd>Набор производных по параметрам. При обучении вычитаем из параметров градиент, умноженный на размер шага.</dd><dt>learning rate</dt><dd>Число, которое задаёт размер обновления весов. В коде этот параметр часто называют learning_rate.</dd><dt>stochastic gradient descent, SGD</dt><dd>Обновляем веса по одному случайному примеру или небольшой группе примеров за шаг.</dd></dl></details>
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
@@ -22,14 +22,14 @@
 </div>
 
 
-<div class="history"><p><strong>Знакомые идеи</strong> · <a href="../l020-04-reduce-error-by-subtracting-step-size-times-error-slope-from-parameter/visual.html">020 · Шаг градиентного спуска</a></p><details><summary>Как связаны шаги</summary><pre>014
-  └─→ 015  Частная производная
+<div class="history"><p><strong>Знакомые идеи</strong> · <a href="../l020-04-reduce-error-by-subtracting-step-size-times-error-slope-from-parameter/visual.html">020 · gradient descent</a></p><details><summary>Как связаны шаги</summary><pre>014
+  └─→ 015  partial derivative
 015
-  └─→ 017  Градиент
+  └─→ 017  gradient
 017
-  └─→ 020  Шаг градиентного спуска
+  └─→ 020  gradient descent
 020
-  └─→ 125  SGD</pre></details><details class="review"><summary>Повторить предыдущие уроки (4)</summary><p>Раскрой нужный шаг. В каждом примере свои входные данные.</p><details class="source" name="review"><summary>014 · Наклон квадрата</summary><div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>x</dt><dd>Входное число. В коде оно называется input.</dd><dt>Производная</dt><dd>Показывает, как быстро меняется результат рядом с выбранным входом. Отрицательный знак означает, что при небольшом росте входа результат уменьшается.</dd></dl></details>
+  └─→ 125  stochastic gradient descent, SGD</pre></details><details class="review"><summary>Повторить предыдущие уроки (4)</summary><p>Раскрой нужный шаг. В каждом примере свои входные данные.</p><details class="source" name="review"><summary>014 · derivative</summary><div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>x · input</dt><dd>Входное число. В коде оно называется input.</dd><dt>derivative</dt><dd>Показывает, как быстро меняется результат рядом с выбранным входом. Отрицательный знак означает, что при небольшом росте входа результат уменьшается.</dd></dl></details>
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
@@ -38,7 +38,7 @@
 <ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>Ищем скорость изменения квадрата рядом с 3. Сначала делаем большой шаг до 4.</p></li><li data-stage="0"><small>2 · Расчёт</small><p>Квадрат вырос на 16 − 9 = 7 при шаге 1. Делим рост на шаг.</p><course-math class="matrix" data-grid><div class="row"><span class="cell">3</span><span class="cell">→</span><span class="cell">4</span></div><div class="row"><span class="cell">9</span><span class="cell">→</span><span class="cell">16</span></div></course-math></li><li data-stage="0"><small>3 · Расчёт</small><p>При шаге 0.1 получаем (9.61 − 9) ÷ 0.1 = 6.1.</p></li><li data-stage="0"><small>4 · Расчёт</small><p>Раскроем скобки. ((3 + h)² − 9) ÷ h = 6 + h.</p></li><li data-stage="1"><small>5 · Проверь себя</small><p>К чему стремится наклон при уменьшении h?</p></li><li data-stage="2"><small>6 · Объяснение</small><p>К 6. При h = 0.001 остаётся небольшая добавка 0.001.</p></li></ol></div>
 <aside>По мере уменьшения шага отношение изменений приближается к 6.</aside>
 </div>
-<a href="../l014-03-calc-derivative-as-function-output-change-per-input-change/visual.html">Перейти к уроку 014 →</a></details><details class="source" name="review"><summary>015 · Частная производная</summary><p>014 → 015</p><div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>x и y</dt><dd>Первое и второе входные числа. В коде это first_input и second_input.</dd><dt>Производная</dt><dd>Показывает, как быстро меняется результат рядом с выбранным входом. Отрицательный знак означает, что при небольшом росте входа результат уменьшается.</dd></dl></details>
+<a href="../l014-03-calc-derivative-as-function-output-change-per-input-change/visual.html">Перейти к уроку 014 →</a></details><details class="source" name="review"><summary>015 · partial derivative</summary><p>014 → 015</p><div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>x, y · inputs</dt><dd>Первое и второе входные числа. В коде это first_input и second_input.</dd><dt>derivative</dt><dd>Показывает, как быстро меняется результат рядом с выбранным входом. Отрицательный знак означает, что при небольшом росте входа результат уменьшается.</dd></dl></details>
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
@@ -47,7 +47,7 @@
 <ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>Выход зависит от двух входов. Ищем влияние каждого отдельно в точке (2, −1).</p></li><li data-stage="0"><small>2 · Расчёт</small><p>Фиксируем y. Производная x² равна 2x, поэтому 2 × 2 = 4.</p><course-math class="matrix" data-grid><div class="row"><span class="cell">x</span><span class="cell">2</span></div><div class="row"><span class="cell">2x</span><span class="focus">4</span></div></course-math></li><li data-stage="0"><small>3 · Расчёт</small><p>Фиксируем x. Производная 3y² равна 6y.</p></li><li data-stage="1"><small>4 · Проверь себя</small><p>Какой знак будет у второго наклона при y = −1?</p></li><li data-stage="2"><small>5 · Объяснение</small><p>6 × (−1) = −6. Малое увеличение y здесь уменьшает выход, а увеличение x повышает.</p></li></ol></div>
 <aside>Знак показывает, куда меняется результат при увеличении выбранной координаты.</aside>
 </div>
-<a href="../l015-03-calc-partial-derivative-by-varying-one-of-two-inputs/visual.html">Перейти к уроку 015 →</a></details><details class="source" name="review"><summary>017 · Градиент</summary><p>015 → 017</p><div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>x и y</dt><dd>Первое и второе входные числа. В коде это first_input и second_input.</dd><dt>Производная</dt><dd>Показывает, как быстро меняется результат рядом с выбранным входом. Отрицательный знак означает, что при небольшом росте входа результат уменьшается.</dd></dl></details>
+<a href="../l015-03-calc-partial-derivative-by-varying-one-of-two-inputs/visual.html">Перейти к уроку 015 →</a></details><details class="source" name="review"><summary>017 · gradient</summary><p>015 → 017</p><div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>x, y · inputs</dt><dd>Первое и второе входные числа. В коде это first_input и second_input.</dd><dt>derivative</dt><dd>Показывает, как быстро меняется результат рядом с выбранным входом. Отрицательный знак означает, что при небольшом росте входа результат уменьшается.</dd></dl></details>
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
@@ -56,7 +56,7 @@
 <ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>Уменьшаем ошибку (x − 2)² + 3(y + 1)². Стартуем в нуле.</p></li><li data-stage="0"><small>2 · Расчёт</small><p>Наклоны равны 2(0 − 2) = −4 и 6(0 + 1) = 6.</p><course-math class="matrix" data-grid><div class="row"><span class="cell">2 × (−2)</span><span class="cell">6 × 1</span></div><div class="row"><span class="focus">−4</span><span class="focus">6</span></div></course-math></li><li data-stage="0"><small>3 · Расчёт</small><p>Для спуска меняем знаки и берём десятую часть.</p><course-math class="matrix" data-grid><div class="row"><span class="cell">−4</span><span class="cell">6</span></div><div class="row"><span class="cell">× −0.1</span><span class="cell">× −0.1</span></div><div class="row"><span class="focus">0.4</span><span class="focus">−0.6</span></div></course-math></li><li data-stage="1"><small>4 · Проверь себя</small><p>В какую сторону сдвигается каждая координата?</p></li><li data-stage="2"><small>5 · Объяснение</small><p>x растёт до 0.4, y падает до −0.6. Ошибка уменьшается с 7 до 2.56 + 0.48 = 3.04.</p></li></ol></div>
 <aside>Отрицательная производная увеличила первую координату при спуске.</aside>
 </div>
-<a href="../l017-03-calc-gradient-by-collecting-rates-of-change-for-both-inputs/visual.html">Перейти к уроку 017 →</a></details><details class="source" name="review"><summary>020 · Шаг градиентного спуска</summary><p>017 → 020</p><div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>Производная</dt><dd>Показывает, как быстро меняется результат рядом с выбранным входом. Отрицательный знак означает, что при небольшом росте входа результат уменьшается.</dd><dt>Градиент</dt><dd>Набор производных по параметрам. При обучении вычитаем из параметров градиент, умноженный на размер шага.</dd><dt>Скорость обучения</dt><dd>Число, которое задаёт размер обновления весов. В коде этот параметр часто называют learning_rate.</dd></dl></details>
+<a href="../l017-03-calc-gradient-by-collecting-rates-of-change-for-both-inputs/visual.html">Перейти к уроку 017 →</a></details><details class="source" name="review"><summary>020 · gradient descent</summary><p>017 → 020</p><div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>derivative</dt><dd>Показывает, как быстро меняется результат рядом с выбранным входом. Отрицательный знак означает, что при небольшом росте входа результат уменьшается.</dd><dt>gradient</dt><dd>Набор производных по параметрам. При обучении вычитаем из параметров градиент, умноженный на размер шага.</dd><dt>learning rate</dt><dd>Число, которое задаёт размер обновления весов. В коде этот параметр часто называют learning_rate.</dd></dl></details>
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>

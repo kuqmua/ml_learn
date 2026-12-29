@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Градиент через время · ML на Rust</title>
+<title>backpropagation through time, BPTT · ML на Rust</title>
 <link rel="stylesheet" href="../docs/visuals/components/style.css">
 <script defer src="../docs/visuals/components/core.js"></script>
 <script defer src="../docs/visuals/components/math.js"></script>
@@ -9,9 +9,9 @@
 
 <header><a href="../docs/visuals/index.html#part13">← Все уроки</a><span>Урок по порядку · 152 из 366</span></header>
 <progress max="366" value="152"></progress>
-<small>Урок 139 / Память последовательности и сигналы</small>
-<h1>Градиент через время</h1>
-<div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>RNN</dt><dd>Сеть читает последовательность по одному элементу и передаёт своё состояние на следующий шаг.</dd></dl></details>
+<small>Урок 139 / Sequence memory and signals</small>
+<h1>backpropagation through time, BPTT</h1>
+<div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>recurrent neural network, RNN</dt><dd>Сеть читает последовательность по одному элементу и передаёт своё состояние на следующий шаг.</dd></dl></details>
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
@@ -22,12 +22,12 @@
 </div>
 
 
-<div class="history"><p><strong>Код из уроков</strong> · <a href="../l138-25-calc-memory-states-by-applying-tanh-to-weighted-input-plus-weighted-previous-state/visual.html">138 · Память RNN</a></p><p><strong>Знакомые идеи</strong> · <a href="../l111-20-calc-input-influence-by-passing-output-slopes-back-through-operations/visual.html">111 · Обратный проход</a></p><details><summary>Как связаны шаги</summary><pre>014
-  └─→ 016  Цепное правило
+<div class="history"><p><strong>Код из уроков</strong> · <a href="../l138-25-calc-memory-states-by-applying-tanh-to-weighted-input-plus-weighted-previous-state/visual.html">138 · recurrent neural network, RNN</a></p><p><strong>Знакомые идеи</strong> · <a href="../l111-20-calc-input-influence-by-passing-output-slopes-back-through-operations/visual.html">111 · backpropagation</a></p><details><summary>Как связаны шаги</summary><pre>014
+  └─→ 016  chain rule
 110 + 016
-  └─→ 111  Обратный проход
+  └─→ 111  backpropagation
 138 + 111
-  └─→ 139  Градиент через время</pre></details><details class="review"><summary>Повторить предыдущие уроки (5)</summary><p>Раскрой нужный шаг. В каждом примере свои входные данные.</p><details class="source" name="review"><summary>014 · Наклон квадрата</summary><div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>x</dt><dd>Входное число. В коде оно называется input.</dd><dt>Производная</dt><dd>Показывает, как быстро меняется результат рядом с выбранным входом. Отрицательный знак означает, что при небольшом росте входа результат уменьшается.</dd></dl></details>
+  └─→ 139  backpropagation through time, BPTT</pre></details><details class="review"><summary>Повторить предыдущие уроки (5)</summary><p>Раскрой нужный шаг. В каждом примере свои входные данные.</p><details class="source" name="review"><summary>014 · derivative</summary><div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>x · input</dt><dd>Входное число. В коде оно называется input.</dd><dt>derivative</dt><dd>Показывает, как быстро меняется результат рядом с выбранным входом. Отрицательный знак означает, что при небольшом росте входа результат уменьшается.</dd></dl></details>
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
@@ -36,7 +36,7 @@
 <ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>Ищем скорость изменения квадрата рядом с 3. Сначала делаем большой шаг до 4.</p></li><li data-stage="0"><small>2 · Расчёт</small><p>Квадрат вырос на 16 − 9 = 7 при шаге 1. Делим рост на шаг.</p><course-math class="matrix" data-grid><div class="row"><span class="cell">3</span><span class="cell">→</span><span class="cell">4</span></div><div class="row"><span class="cell">9</span><span class="cell">→</span><span class="cell">16</span></div></course-math></li><li data-stage="0"><small>3 · Расчёт</small><p>При шаге 0.1 получаем (9.61 − 9) ÷ 0.1 = 6.1.</p></li><li data-stage="0"><small>4 · Расчёт</small><p>Раскроем скобки. ((3 + h)² − 9) ÷ h = 6 + h.</p></li><li data-stage="1"><small>5 · Проверь себя</small><p>К чему стремится наклон при уменьшении h?</p></li><li data-stage="2"><small>6 · Объяснение</small><p>К 6. При h = 0.001 остаётся небольшая добавка 0.001.</p></li></ol></div>
 <aside>По мере уменьшения шага отношение изменений приближается к 6.</aside>
 </div>
-<a href="../l014-03-calc-derivative-as-function-output-change-per-input-change/visual.html">Перейти к уроку 014 →</a></details><details class="source" name="review"><summary>016 · Цепное правило</summary><p>014 → 016</p><div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>x</dt><dd>Входное число. В коде оно называется input.</dd><dt>Производная</dt><dd>Показывает, как быстро меняется результат рядом с выбранным входом. Отрицательный знак означает, что при небольшом росте входа результат уменьшается.</dd></dl></details>
+<a href="../l014-03-calc-derivative-as-function-output-change-per-input-change/visual.html">Перейти к уроку 014 →</a></details><details class="source" name="review"><summary>016 · chain rule</summary><p>014 → 016</p><div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>x · input</dt><dd>Входное число. В коде оно называется input.</dd><dt>derivative</dt><dd>Показывает, как быстро меняется результат рядом с выбранным входом. Отрицательный знак означает, что при небольшом росте входа результат уменьшается.</dd></dl></details>
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
@@ -45,7 +45,7 @@
 <ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>Сначала считаем u = 2x + 1. При x = 3 имеем u = 7, затем u² = 49.</p></li><li data-stage="0"><small>2 · Расчёт</small><p>Малое изменение x увеличивается вдвое на первом участке.</p><course-math class="matrix" data-grid><div class="row"><span class="cell">x</span><span class="cell">3</span></div><div class="row"><span class="cell">2x + 1</span><span class="focus">7</span></div></course-math></li><li data-stage="0"><small>3 · Расчёт</small><p>На втором участке наклон квадрата равен 2u = 14. Он действует на уже удвоенное изменение.</p></li><li data-stage="1"><small>4 · Проверь себя</small><p>Во сколько раз примерно усилится малое изменение x?</p></li><li data-stage="2"><small>5 · Объяснение</small><p>В 2 × 14 = 28 раз. При добавке 0.001 к x выход вырастет примерно на 0.028.</p></li></ol></div>
 <aside>Первое преобразование удваивает малое изменение, второе усиливает его ещё в 14 раз.</aside>
 </div>
-<a href="../l016-03-calc-composed-function-derivative-by-multiplying-rates-of-change/visual.html">Перейти к уроку 016 →</a></details><details class="source" name="review"><summary>110 · Прямой проход по графу</summary><div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>x</dt><dd>Входное число. В коде оно называется input.</dd></dl></details>
+<a href="../l016-03-calc-composed-function-derivative-by-multiplying-rates-of-change/visual.html">Перейти к уроку 016 →</a></details><details class="source" name="review"><summary>110 · forward pass</summary><div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>x · input</dt><dd>Входное число. В коде оно называется input.</dd></dl></details>
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
@@ -54,7 +54,7 @@
 <ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>В графе вычислений один результат можно использовать несколько раз.</p></li><li data-stage="0"><small>2 · Расчёт</small><p>Вход 2 умножаем сам на себя и запоминаем 4.</p><course-math class="matrix" data-grid><div class="row"><span class="cell">2</span><span class="cell">×</span><span class="cell">2</span><span class="cell">=</span><span class="focus">4</span></div></course-math></li><li data-stage="0"><small>3 · Расчёт</small><p>Обе стрелки к сложению указывают на эту четвёрку.</p></li><li data-stage="1"><small>4 · Проверь себя</small><p>Сколько раз нужно вычислять квадрат?</p></li><li data-stage="2"><small>5 · Объяснение</small><p>Один раз. Значение читаем дважды и получаем 4 + 4 = 8.</p></li></ol></div>
 <aside>Квадрат нужен двум ветвям. Вычислить его достаточно один раз.</aside>
 </div>
-<a href="../l110-20-calc-forward-result-by-evaluating-intermediate-operations-in-order/visual.html">Перейти к уроку 110 →</a></details><details class="source" name="review"><summary>111 · Обратный проход</summary><p>016 + 110 → 111</p><div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>x</dt><dd>Входное число. В коде оно называется input.</dd></dl></details>
+<a href="../l110-20-calc-forward-result-by-evaluating-intermediate-operations-in-order/visual.html">Перейти к уроку 110 →</a></details><details class="source" name="review"><summary>111 · backpropagation</summary><p>016 + 110 → 111</p><div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>x · input</dt><dd>Входное число. В коде оно называется input.</dd></dl></details>
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
@@ -63,7 +63,7 @@
 <ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>Ищем чувствительность выхода u + u к x, где u = x² и x = 2.</p></li><li data-stage="0"><small>2 · Расчёт</small><p>Обе копии u дают вклад 1, вместе 2.</p><course-math class="matrix" data-grid><div class="row"><span class="cell">путь 1</span><span class="cell">путь 2</span></div><div class="row"><span class="cell">1</span><span class="cell">1</span></div></course-math></li><li data-stage="0"><small>3 · Расчёт</small><p>У квадрата наклон 2x = 4. Передаём к нему полученную двойку.</p></li><li data-stage="1"><small>4 · Проверь себя</small><p>Почему ответ больше наклона квадрата?</p></li><li data-stage="2"><small>5 · Объяснение</small><p>Два пути усиливают его вдвое. Градиент равен 2 × 4 = 8.</p></li></ol></div>
 <aside>Иди от выхода к входу, перемножая производные вдоль пути.</aside>
 </div>
-<a href="../l111-20-calc-input-influence-by-passing-output-slopes-back-through-operations/visual.html">Перейти к уроку 111 →</a></details><details class="source" name="review"><summary>138 · Память RNN</summary><div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>RNN</dt><dd>Сеть читает последовательность по одному элементу и передаёт своё состояние на следующий шаг.</dd></dl></details>
+<a href="../l111-20-calc-input-influence-by-passing-output-slopes-back-through-operations/visual.html">Перейти к уроку 111 →</a></details><details class="source" name="review"><summary>138 · recurrent neural network, RNN</summary><div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>recurrent neural network, RNN</dt><dd>Сеть читает последовательность по одному элементу и передаёт своё состояние на следующий шаг.</dd></dl></details>
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>

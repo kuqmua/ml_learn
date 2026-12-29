@@ -1,5 +1,6 @@
 """Rebuild the offline map from the workspace without invoking lesson-cli."""
 import json,re,subprocess,sys
+from html import unescape
 from pathlib import Path
 base=Path(__file__).resolve().parent
 root=base.parents[2]
@@ -9,7 +10,7 @@ def indexed(name):return {int(i):data for i,*data in rows(name)}
 packs=json.loads(subprocess.check_output(['cargo','metadata','--no-deps','--format-version','1','--locked','--offline'],cwd=root))['packages']
 ex,walk=indexed('examples'),indexed('walkthroughs')
 concepts={int(i):list(map(int,rest)) for i,*rest in (s.split() for s in read('docs/visuals/concepts.txt').splitlines())}
-titles={int(i):t for i,t in re.findall(r'^- (\d+) · \[(.*?)\]\(l',read('COURSE.md'),re.M)}
+titles={int(i):unescape(t) for i,t in re.findall(r'^- (\d+) · \[(.*?)\]\(l',read('COURSE.md'),re.M)}
 groups=[]
 for title,order in rows('order'):
     ids=[]
@@ -19,8 +20,8 @@ for title,order in rows('order'):
     groups.append([title,ids])
 order=sum([g[1] for g in groups],[])
 assert order==list(titles) and len(order)==len(ex)==len(walk)==366
-extra={'iris_classification':(901,'Iris · ближайший цветок',[4,73]),'sms_spam_classification':(902,'SMS · ловушка большинства',[45,65]),'wine_quality_regression':(903,'Wine · прямая или среднее',[50,51,55])}
-groups.append(['Практикум lesson-datasets',[901,902,903]])
+extra={'iris_classification':(901,'Iris · nearest neighbor classification',[4,73]),'sms_spam_classification':(902,'SMS spam detection · majority class baseline',[45,65]),'wine_quality_regression':(903,'Wine quality · linear regression baseline',[50,51,55])}
+groups.append(['Dataset exercises',[901,902,903]])
 def details(path,src,i):
     info={}
     package=path.parent.parent

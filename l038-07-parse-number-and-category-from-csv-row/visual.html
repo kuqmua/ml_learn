@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Типы полей · ML на Rust</title>
+<title>parsing · ML на Rust</title>
 <link rel="stylesheet" href="../docs/visuals/components/style.css">
 <script defer src="../docs/visuals/components/core.js"></script>
 <script defer src="../docs/visuals/components/math.js"></script>
@@ -9,8 +9,8 @@
 
 <header><a href="../docs/visuals/index.html#part4">← Все уроки</a><span>Урок по порядку · 38 из 366</span></header>
 <progress max="366" value="38"></progress>
-<small>Урок 038 / Данные и воспроизводимость</small>
-<h1>Типы полей</h1>
+<small>Урок 038 / Data and reproducibility</small>
+<h1>parsing</h1>
 <div class="example">
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
@@ -22,7 +22,7 @@
 </div>
 
 
-<div class="history"><p><strong>Знакомые идеи</strong> · <a href="../l037-07-validate-csv-header-against-data-schema/visual.html">037 · Заголовок CSV</a></p><details class="review"><summary>Повторить предыдущие уроки (1)</summary><p>Раскрой нужный шаг. В каждом примере свои входные данные.</p><details class="source" name="review"><summary>037 · Заголовок CSV</summary><div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>CSV</dt><dd>Текстовая таблица. Каждая строка задаёт запись, а поля разделены запятыми.</dd></dl></details>
+<div class="history"><p><strong>Знакомые идеи</strong> · <a href="../l037-07-validate-csv-header-against-data-schema/visual.html">037 · schema validation</a></p><details class="review"><summary>Повторить предыдущие уроки (1)</summary><p>Раскрой нужный шаг. В каждом примере свои входные данные.</p><details class="source" name="review"><summary>037 · schema validation</summary><div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>comma-separated values, CSV</dt><dd>Текстовая таблица. Каждая строка задаёт запись, а поля разделены запятыми.</dd></dl></details>
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>

@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Средний квадрат ошибки · ML на Rust</title>
+<title>mean squared error, MSE · ML на Rust</title>
 <link rel="stylesheet" href="../docs/visuals/components/style.css">
 <script defer src="../docs/visuals/components/core.js"></script>
 <script defer src="../docs/visuals/components/math.js"></script>
@@ -9,9 +9,9 @@
 
 <header><a href="../docs/visuals/index.html#part5">← Все уроки</a><span>Урок по порядку · 50 из 366</span></header>
 <progress max="366" value="50"></progress>
-<small>Урок 050 / Регрессия и классификация</small>
-<h1>Средний квадрат ошибки</h1>
-<div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>MSE</dt><dd>Среднее квадратов ошибок. Возводим каждую разницу в квадрат и делим сумму на число наблюдений.</dd></dl></details>
+<small>Урок 050 / Regression and classification</small>
+<h1>mean squared error, MSE</h1>
+<div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>mean squared error, MSE</dt><dd>Среднее квадратов ошибок. Возводим каждую разницу в квадрат и делим сумму на число наблюдений.</dd></dl></details>
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
@@ -22,7 +22,7 @@
 </div>
 
 
-<div class="history"><p><strong>Знакомые идеи</strong> · <a href="../l030-06-calc-mean-by-summing-values-and-dividing-by-count/visual.html">030 · Среднее</a></p><details class="review"><summary>Повторить предыдущие уроки (1)</summary><p>Раскрой нужный шаг. В каждом примере свои входные данные.</p><details class="source" name="review"><summary>030 · Среднее</summary><div class="example">
+<div class="history"><p><strong>Знакомые идеи</strong> · <a href="../l030-06-calc-mean-by-summing-values-and-dividing-by-count/visual.html">030 · mean</a></p><details class="review"><summary>Повторить предыдущие уроки (1)</summary><p>Раскрой нужный шаг. В каждом примере свои входные данные.</p><details class="source" name="review"><summary>030 · mean</summary><div class="example">
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>

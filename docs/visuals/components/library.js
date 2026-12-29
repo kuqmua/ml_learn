@@ -8,7 +8,7 @@ function element(tag, parent, text) {
   parent.append(node)
   return node
 }
-for (const [title, ids] of inventory.groups) {
+for (const [j, [title, ids]] of inventory.groups.entries()) {
   const group = element('section', catalog)
   element('h2', group, title)
   for (const id of ids) {
@@ -29,7 +29,8 @@ for (const [title, ids] of inventory.groups) {
       link.rel = 'noopener noreferrer'
     }
     const keywords = normalize(
-      [entry.textContent, topic.title, topic.path, ...n.refs.map((k) => readings.get(k).url)].join(' '),
+      [entry.textContent, courseTerms.topics.get(id)[0], title, courseTerms.sectionAliases[j], topic.path,
+        ...n.refs.map((k) => readings.get(k).url)].join(' '),
     )
     rows.push({ id, entry, keywords })
   }

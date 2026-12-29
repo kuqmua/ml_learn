@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Точность среди найденных · Precision · ML на Rust</title>
+<title>precision · ML на Rust</title>
 <link rel="stylesheet" href="../docs/visuals/components/style.css">
 <script defer src="../docs/visuals/components/core.js"></script>
 <script defer src="../docs/visuals/components/math.js"></script>
@@ -9,9 +9,9 @@
 
 <header><a href="../docs/visuals/index.html#part6">← Все уроки</a><span>Урок по порядку · 64 из 366</span></header>
 <progress max="366" value="64"></progress>
-<small>Урок 064 / Как оценивать прогнозы</small>
-<h1>Точность среди найденных · Precision</h1>
-<div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>TP и TN</dt><dd>Модель ответила верно. TP — нашла событие, которое было. TN — верно определила, что события не было.</dd><dt>FP и FN</dt><dd>FP — ложная тревога. FN — пропуск настоящего события.</dd><dt>Accuracy, precision, recall</dt><dd>Accuracy — доля верных ответов. Precision — доля верных тревог среди всех тревог. Recall — какую долю настоящих событий удалось найти.</dd></dl></details>
+<small>Урок 064 / Prediction metrics</small>
+<h1>precision</h1>
+<div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>true positive, TP · true negative, TN</dt><dd>Модель ответила верно. TP — нашла событие, которое было. TN — верно определила, что события не было.</dd><dt>false positive, FP · false negative, FN</dt><dd>FP — ложная тревога. FN — пропуск настоящего события.</dd><dt>accuracy · precision · recall</dt><dd>Accuracy — доля верных ответов. Precision — доля верных тревог среди всех тревог. Recall — какую долю настоящих событий удалось найти.</dd></dl></details>
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
@@ -22,7 +22,7 @@
 </div>
 
 
-<div class="history"><p><strong>Код из уроков</strong> · <a href="../l061-11-count-binary-classification-outcomes-from-targets-and-predictions/visual.html">061 · Матрица ошибок</a></p><details class="review"><summary>Повторить предыдущие уроки (1)</summary><p>Раскрой нужный шаг. В каждом примере свои входные данные.</p><details class="source" name="review"><summary>061 · Матрица ошибок</summary><div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>TP и TN</dt><dd>Модель ответила верно. TP — нашла событие, которое было. TN — верно определила, что события не было.</dd><dt>FP и FN</dt><dd>FP — ложная тревога. FN — пропуск настоящего события.</dd></dl></details>
+<div class="history"><p><strong>Код из уроков</strong> · <a href="../l061-11-count-binary-classification-outcomes-from-targets-and-predictions/visual.html">061 · confusion matrix</a></p><details class="review"><summary>Повторить предыдущие уроки (1)</summary><p>Раскрой нужный шаг. В каждом примере свои входные данные.</p><details class="source" name="review"><summary>061 · confusion matrix</summary><div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>true positive, TP · true negative, TN</dt><dd>Модель ответила верно. TP — нашла событие, которое было. TN — верно определила, что события не было.</dd><dt>false positive, FP · false negative, FN</dt><dd>FP — ложная тревога. FN — пропуск настоящего события.</dd></dl></details>
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>

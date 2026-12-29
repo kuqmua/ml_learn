@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Скрытый слой MNIST · ML на Rust</title>
+<title>hidden layer · ML на Rust</title>
 <link rel="stylesheet" href="../docs/visuals/components/style.css">
 <script defer src="../docs/visuals/components/core.js"></script>
 <script defer src="../docs/visuals/components/math.js"></script>
@@ -9,21 +9,21 @@
 
 <header><a href="../docs/visuals/index.html#part12">← Все уроки</a><span>Урок по порядку · 149 из 366</span></header>
 <progress max="366" value="149"></progress>
-<small>Урок 245 / Свёртки и распознавание цифр</small>
-<h1>Скрытый слой MNIST</h1>
-<div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>ReLU</dt><dd>Оставляет положительное число без изменения, а вместо отрицательного возвращает ноль.</dd><dt>MNIST</dt><dd>Набор картинок с рукописными цифрами. Каждая картинка состоит из 28 × 28 пикселей.</dd></dl></details>
+<small>Урок 245 / Convolutions and digit recognition</small>
+<h1>hidden layer</h1>
+<div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>rectified linear unit, ReLU</dt><dd>Оставляет положительное число без изменения, а вместо отрицательного возвращает ноль.</dd><dt>Modified National Institute of Standards and Technology database, MNIST</dt><dd>Набор картинок с рукописными цифрами. Каждая картинка состоит из 28 × 28 пикселей.</dd></dl></details>
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
 </div>
-<div class="walk"><div class="stages"><section class="stage"><small>Вход</small><h2>Одна картинка</h2><course-math class="matrix" data-grid><div class="row"><span class="cell">784 признака</span></div></course-math></section><section class="stage"><small>Преобразование</small><h2>Скрытый слой</h2><course-math class="matrix" data-grid><div class="row"><span class="cell">128 нейронов</span><span class="cell">→</span><span class="cell">ReLU</span></div></course-math></section><section class="stage"><small>Результат</small><h2>Выход</h2><course-math class="matrix" data-grid><div class="row"><span class="cell">10 логитов</span><span class="cell">→</span><span class="cell">класс</span></div></course-math></section></div>
+<div class="walk"><div class="stages"><section class="stage"><small>Вход</small><h2>Одна картинка</h2><course-math class="matrix" data-grid><div class="row"><span class="cell">784 признака</span></div></course-math></section><section class="stage"><small>Преобразование</small><h2>Скрытый слой</h2><course-math class="matrix" data-grid><div class="row"><span class="cell">128 нейронов</span><span class="cell">→</span><span class="cell">ReLU</span></div></course-math></section><section class="stage"><small>Результат</small><h2>Выход</h2><course-math class="matrix" data-grid><div class="row"><span class="cell">10 logits</span><span class="cell">→</span><span class="cell">класс</span></div></course-math></section></div>
 <ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>Добавляем скрытое представление между 784 пикселями и десятью ответами.</p></li><li data-stage="0"><small>2 · Расчёт</small><p>Каждый из 128 нейронов собирает свою сумму из 784 входов и смещения.</p><course-math class="matrix" data-grid><div class="row"><span class="cell">784</span><span class="cell">→</span><span class="cell">128</span></div></course-math></li><li data-stage="0"><small>3 · Расчёт</small><p>ReLU заменяет отрицательные отклики нулями. Например, [−2, 0.4, 3] переходит в [0, 0.4, 3].</p></li><li data-stage="0"><small>4 · Расчёт</small><p>Второй слой получает все 128 откликов и формирует десять оценок.</p></li><li data-stage="1"><small>5 · Проверь себя</small><p>Зачем понадобилась нелинейность между слоями?</p></li><li data-stage="2"><small>6 · Объяснение</small><p>Без неё две последовательные линейные операции со смещениями можно было бы заменить одной. ReLU позволяет по-разному реагировать на разные картинки.</p></li></ol></div>
 <aside>Первый слой учит промежуточные признаки, второй комбинирует их для десяти цифр.</aside>
 </div>
 
 
-<div class="history"><p><strong>Знакомые идеи</strong> · <a href="../l114-21-calc-layer-output-by-summing-weighted-inputs-and-adding-constant-weights/visual.html">114 · Три нейрона</a> · <a href="../l116-21-calc-rectified-activation-by-replacing-neg-outputs-with-zero/visual.html">116 · ReLU</a></p><details><summary>Как связаны шаги</summary><pre>114 + 116
-  └─→ 245  Скрытый слой MNIST</pre></details><details class="review"><summary>Повторить предыдущие уроки (2)</summary><p>Раскрой нужный шаг. В каждом примере свои входные данные.</p><details class="source" name="review"><summary>114 · Три нейрона</summary><div class="example">
+<div class="history"><p><strong>Знакомые идеи</strong> · <a href="../l114-21-calc-layer-output-by-summing-weighted-inputs-and-adding-constant-weights/visual.html">114 · fully connected layer, dense layer</a> · <a href="../l116-21-calc-rectified-activation-by-replacing-neg-outputs-with-zero/visual.html">116 · rectified linear unit, ReLU</a></p><details><summary>Как связаны шаги</summary><pre>114 + 116
+  └─→ 245  hidden layer</pre></details><details class="review"><summary>Повторить предыдущие уроки (2)</summary><p>Раскрой нужный шаг. В каждом примере свои входные данные.</p><details class="source" name="review"><summary>114 · fully connected layer, dense layer</summary><div class="example">
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
@@ -32,7 +32,7 @@
 <ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>Три нейрона видят [1, 2, 1]. У каждого своя строка весов и одно смещение.</p></li><li data-stage="0"><small>2 · Расчёт</small><p>Первый считает 0.5 + 0.4 + 0.1 + 0.1 = 1.1.</p><course-math class="matrix" data-grid><div class="row"><span class="cell">0.5</span><span class="cell">0.4</span><span class="cell">0.1</span><span class="cell">0.1</span></div></course-math></li><li data-stage="0"><small>3 · Расчёт</small><p>Второй считает −0.3 + 1.6 − 0.1 − 0.2 = 1.</p></li><li data-stage="1"><small>4 · Проверь себя</small><p>Чему равен третий выход со смещением 0.3?</p></li><li data-stage="2"><small>5 · Объяснение</small><p>1 + 1 + 0.2 + 0.3 = 2.5. Вместе нейроны выдают [1.1, 1, 2.5].</p></li></ol></div>
 <aside>Каждая строка задаёт свой нейрон. Смещения равны 0.1, −0.2 и 0.3.</aside>
 </div>
-<a href="../l114-21-calc-layer-output-by-summing-weighted-inputs-and-adding-constant-weights/visual.html">Перейти к уроку 114 →</a></details><details class="source" name="review"><summary>116 · ReLU</summary><div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>x</dt><dd>Входное число. В коде оно называется input.</dd><dt>ReLU</dt><dd>Оставляет положительное число без изменения, а вместо отрицательного возвращает ноль.</dd></dl></details>
+<a href="../l114-21-calc-layer-output-by-summing-weighted-inputs-and-adding-constant-weights/visual.html">Перейти к уроку 114 →</a></details><details class="source" name="review"><summary>116 · rectified linear unit, ReLU</summary><div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>x · input</dt><dd>Входное число. В коде оно называется input.</dd><dt>rectified linear unit, ReLU</dt><dd>Оставляет положительное число без изменения, а вместо отрицательного возвращает ноль.</dd></dl></details>
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>

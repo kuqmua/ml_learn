@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Смешивание в GRU · ML на Rust</title>
+<title>gated recurrent unit, GRU · ML на Rust</title>
 <link rel="stylesheet" href="../docs/visuals/components/style.css">
 <script defer src="../docs/visuals/components/core.js"></script>
 <script defer src="../docs/visuals/components/math.js"></script>
@@ -9,9 +9,9 @@
 
 <header><a href="../docs/visuals/index.html#part13">← Все уроки</a><span>Урок по порядку · 154 из 366</span></header>
 <progress max="366" value="154"></progress>
-<small>Урок 141 / Память последовательности и сигналы</small>
-<h1>Смешивание в GRU</h1>
-<div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>Вентиль</dt><dd>Число от 0 до 1 может управлять долей сигнала. В других вариантах, например SwiGLU, множитель может выходить за эти границы.</dd><dt>GRU</dt><dd>Сеть обновляет одно состояние. Отдельные коэффициенты управляют сбросом и добавлением новой информации.</dd></dl></details>
+<small>Урок 141 / Sequence memory and signals</small>
+<h1>gated recurrent unit, GRU</h1>
+<div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>gate</dt><dd>Число от 0 до 1 может управлять долей сигнала. В других вариантах, например SwiGLU, множитель может выходить за эти границы.</dd><dt>gated recurrent unit, GRU</dt><dd>Сеть обновляет одно состояние. Отдельные коэффициенты управляют сбросом и добавлением новой информации.</dd></dl></details>
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
@@ -22,7 +22,7 @@
 </div>
 
 
-<div class="history"><p><strong>Знакомые идеи</strong> · <a href="../l138-25-calc-memory-states-by-applying-tanh-to-weighted-input-plus-weighted-previous-state/visual.html">138 · Память RNN</a></p><details class="review"><summary>Повторить предыдущие уроки (1)</summary><p>Раскрой нужный шаг. В каждом примере свои входные данные.</p><details class="source" name="review"><summary>138 · Память RNN</summary><div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>RNN</dt><dd>Сеть читает последовательность по одному элементу и передаёт своё состояние на следующий шаг.</dd></dl></details>
+<div class="history"><p><strong>Знакомые идеи</strong> · <a href="../l138-25-calc-memory-states-by-applying-tanh-to-weighted-input-plus-weighted-previous-state/visual.html">138 · recurrent neural network, RNN</a></p><details class="review"><summary>Повторить предыдущие уроки (1)</summary><p>Раскрой нужный шаг. В каждом примере свои входные данные.</p><details class="source" name="review"><summary>138 · recurrent neural network, RNN</summary><div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>recurrent neural network, RNN</dt><dd>Сеть читает последовательность по одному элементу и передаёт своё состояние на следующий шаг.</dd></dl></details>
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>

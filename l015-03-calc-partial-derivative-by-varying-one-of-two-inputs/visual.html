@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Частная производная · ML на Rust</title>
+<title>partial derivative · ML на Rust</title>
 <link rel="stylesheet" href="../docs/visuals/components/style.css">
 <script defer src="../docs/visuals/components/core.js"></script>
 <script defer src="../docs/visuals/components/math.js"></script>
@@ -9,9 +9,9 @@
 
 <header><a href="../docs/visuals/index.html#part2">← Все уроки</a><span>Урок по порядку · 15 из 366</span></header>
 <progress max="366" value="15"></progress>
-<small>Урок 015 / Производные и оптимизация</small>
-<h1>Частная производная</h1>
-<div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>x и y</dt><dd>Первое и второе входные числа. В коде это first_input и second_input.</dd><dt>Производная</dt><dd>Показывает, как быстро меняется результат рядом с выбранным входом. Отрицательный знак означает, что при небольшом росте входа результат уменьшается.</dd></dl></details>
+<small>Урок 015 / Derivatives and optimization</small>
+<h1>partial derivative</h1>
+<div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>x, y · inputs</dt><dd>Первое и второе входные числа. В коде это first_input и second_input.</dd><dt>derivative</dt><dd>Показывает, как быстро меняется результат рядом с выбранным входом. Отрицательный знак означает, что при небольшом росте входа результат уменьшается.</dd></dl></details>
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
@@ -22,7 +22,7 @@
 </div>
 
 
-<div class="history"><p><strong>Знакомые идеи</strong> · <a href="../l014-03-calc-derivative-as-function-output-change-per-input-change/visual.html">014 · Наклон квадрата</a></p><details class="review"><summary>Повторить предыдущие уроки (1)</summary><p>Раскрой нужный шаг. В каждом примере свои входные данные.</p><details class="source" name="review"><summary>014 · Наклон квадрата</summary><div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>x</dt><dd>Входное число. В коде оно называется input.</dd><dt>Производная</dt><dd>Показывает, как быстро меняется результат рядом с выбранным входом. Отрицательный знак означает, что при небольшом росте входа результат уменьшается.</dd></dl></details>
+<div class="history"><p><strong>Знакомые идеи</strong> · <a href="../l014-03-calc-derivative-as-function-output-change-per-input-change/visual.html">014 · derivative</a></p><details class="review"><summary>Повторить предыдущие уроки (1)</summary><p>Раскрой нужный шаг. В каждом примере свои входные данные.</p><details class="source" name="review"><summary>014 · derivative</summary><div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>x · input</dt><dd>Входное число. В коде оно называется input.</dd><dt>derivative</dt><dd>Показывает, как быстро меняется результат рядом с выбранным входом. Отрицательный знак означает, что при небольшом росте входа результат уменьшается.</dd></dl></details>
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>

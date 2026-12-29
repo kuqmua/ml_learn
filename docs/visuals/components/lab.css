@@ -1642,36 +1642,9 @@ input {
 }
 
 /* Термины читаются вместе с фразой. Формулы сохраняют исходную ширину. */
-.term-en,
-.term-topic,
-.term-translation {
+.term-en {
   font-style: normal;
-  font-weight: 500;
-  letter-spacing: normal;
-  color: #4b5687;
   overflow-wrap: anywhere;
-}
-.term-translation {
-  font-size: 0.94em;
-  color: inherit;
-}
-h1 .term-en {
-  font-size: 0.66em;
-}
-.term-topic {
-  display: block;
-  line-height: 1.4;
-  margin-top: 0.3em;
-}
-h1 .term-topic {
-  font-size: clamp(17px, 1.65vw, 22px);
-}
-.term-topic .term-en {
-  font-size: inherit;
-}
-.grid .term-topic,
-.grid strong > .term-en {
-  font-size: 0.88em;
 }
 .term-key {
   padding-top: 12px;
@@ -1692,7 +1665,4 @@ h1 .term-topic {
   font-weight: 600;
   color: var(--blue);
   cursor: pointer;
-}
-.library h2 .term-en {
-  font-size: 0.72em;
 }

@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ближайшая средняя цифра · ML на Rust</title>
+<title>nearest centroid · ML на Rust</title>
 <link rel="stylesheet" href="../docs/visuals/components/style.css">
 <script defer src="../docs/visuals/components/core.js"></script>
 <script defer src="../docs/visuals/components/math.js"></script>
@@ -9,9 +9,9 @@
 
 <header><a href="../docs/visuals/index.html#part12">← Все уроки</a><span>Урок по порядку · 147 из 366</span></header>
 <progress max="366" value="147"></progress>
-<small>Урок 243 / Свёртки и распознавание цифр</small>
-<h1>Ближайшая средняя цифра</h1>
-<div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>MNIST</dt><dd>Набор картинок с рукописными цифрами. Каждая картинка состоит из 28 × 28 пикселей.</dd></dl></details>
+<small>Урок 243 / Convolutions and digit recognition</small>
+<h1>nearest centroid</h1>
+<div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>Modified National Institute of Standards and Technology database, MNIST</dt><dd>Набор картинок с рукописными цифрами. Каждая картинка состоит из 28 × 28 пикселей.</dd></dl></details>
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
@@ -22,8 +22,8 @@
 </div>
 
 
-<div class="history"><p><strong>Знакомые идеи</strong> · <a href="../l004-01-calc-squared-point-dist-by-summing-squared-coord-diffs/visual.html">004 · Квадрат расстояния</a> · <a href="../l030-06-calc-mean-by-summing-values-and-dividing-by-count/visual.html">030 · Среднее</a></p><details><summary>Как связаны шаги</summary><pre>004 + 030
-  └─→ 243  Ближайшая средняя цифра</pre></details><details class="review"><summary>Повторить предыдущие уроки (2)</summary><p>Раскрой нужный шаг. В каждом примере свои входные данные.</p><details class="source" name="review"><summary>004 · Квадрат расстояния</summary><div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>Координата</dt><dd>Одно число в векторе. В [3, 4] первая координата равна 3, вторая равна 4.</dd><dt>Размерность</dt><dd>Сколько чисел в одном векторе. В коде это dimension. Длина вектора в геометрии означает другое — расстояние от начала координат.</dd></dl></details>
+<div class="history"><p><strong>Знакомые идеи</strong> · <a href="../l004-01-calc-squared-point-dist-by-summing-squared-coord-diffs/visual.html">004 · squared Euclidean distance</a> · <a href="../l030-06-calc-mean-by-summing-values-and-dividing-by-count/visual.html">030 · mean</a></p><details><summary>Как связаны шаги</summary><pre>004 + 030
+  └─→ 243  nearest centroid</pre></details><details class="review"><summary>Повторить предыдущие уроки (2)</summary><p>Раскрой нужный шаг. В каждом примере свои входные данные.</p><details class="source" name="review"><summary>004 · squared Euclidean distance</summary><div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>coordinate</dt><dd>Одно число в векторе. В [3, 4] первая координата равна 3, вторая равна 4.</dd><dt>dimension</dt><dd>Сколько чисел в одном векторе. В коде это dimension. Длина вектора в геометрии означает другое — расстояние от начала координат.</dd></dl></details>
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
@@ -32,7 +32,7 @@
 <ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>Верхняя строка задаёт начало пути, нижняя — конец.</p></li><li data-stage="0"><small>2 · Расчёт</small><p>Считаем смещение отдельно по осям.</p><course-math class="matrix" data-grid><div class="row"><span class="cell">4 − 1</span><span class="cell">6 − 2</span></div><div class="row"><span class="focus">3</span><span class="focus">4</span></div></course-math></li><li data-stage="0"><small>3 · Расчёт</small><p>Возводим в квадрат, чтобы противоположные направления не погасили друг друга.</p><course-math class="matrix" data-grid><div class="row"><span class="cell">3²</span><span class="cell">4²</span></div><div class="row"><span class="cell">9</span><span class="cell">16</span></div></course-math></li><li data-stage="1"><small>4 · Проверь себя</small><p>Сколько дадут 3² и 4² вместе?</p></li><li data-stage="2"><small>5 · Объяснение</small><p>9 + 16 = 25. Это квадрат длины. Сама длина равна 5.</p></li></ol></div>
 <aside>Смена порядка точек меняет знаки разностей. Квадраты сохраняются.</aside>
 </div>
-<a href="../l004-01-calc-squared-point-dist-by-summing-squared-coord-diffs/visual.html">Перейти к уроку 004 →</a></details><details class="source" name="review"><summary>030 · Среднее</summary><div class="example">
+<a href="../l004-01-calc-squared-point-dist-by-summing-squared-coord-diffs/visual.html">Перейти к уроку 004 →</a></details><details class="source" name="review"><summary>030 · mean</summary><div class="example">
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>

@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Байесовский классификатор · ML на Rust</title>
+<title>naive Bayes classifier · ML на Rust</title>
 <link rel="stylesheet" href="../docs/visuals/components/style.css">
 <script defer src="../docs/visuals/components/core.js"></script>
 <script defer src="../docs/visuals/components/math.js"></script>
@@ -9,9 +9,9 @@
 
 <header><a href="../docs/visuals/index.html#part7">← Все уроки</a><span>Урок по порядку · 76 из 366</span></header>
 <progress max="366" value="76"></progress>
-<small>Урок 076 / Соседи и наивный Байес</small>
-<h1>Байесовский классификатор</h1>
-<div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>Априорная вероятность (prior)</dt><dd>Насколько вероятен класс, пока мы ещё не прочитали слова нового сообщения. Например, если 3 из 4 учебных текстов о коде, начальная оценка для этого класса равна 0.75.</dd></dl></details>
+<small>Урок 076 / Nearest neighbors and naive Bayes</small>
+<h1>naive Bayes classifier</h1>
+<div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>prior probability</dt><dd>Насколько вероятен класс, пока мы ещё не прочитали слова нового сообщения. Например, если 3 из 4 учебных текстов о коде, начальная оценка для этого класса равна 0.75.</dd></dl></details>
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
@@ -22,10 +22,10 @@
 </div>
 
 
-<div class="history"><p><strong>Знакомые идеи</strong> · <a href="../l027-05-update-event-probability-using-observation-rates/visual.html">027 · Пересчёт по Байесу</a></p><details><summary>Как связаны шаги</summary><pre>025
-  └─→ 027  Пересчёт по Байесу
+<div class="history"><p><strong>Знакомые идеи</strong> · <a href="../l027-05-update-event-probability-using-observation-rates/visual.html">027 · Bayes’ rule</a></p><details><summary>Как связаны шаги</summary><pre>025
+  └─→ 027  Bayes’ rule
 027
-  └─→ 076  Байесовский классификатор</pre></details><details class="review"><summary>Повторить предыдущие уроки (2)</summary><p>Раскрой нужный шаг. В каждом примере свои входные данные.</p><details class="source" name="review"><summary>025 · Условная вероятность</summary><div class="example">
+  └─→ 076  naive Bayes classifier</pre></details><details class="review"><summary>Повторить предыдущие уроки (2)</summary><p>Раскрой нужный шаг. В каждом примере свои входные данные.</p><details class="source" name="review"><summary>025 · conditional probability</summary><div class="example">
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
@@ -34,7 +34,7 @@
 <ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>Известно, что тест положительный. Ищем долю верных срабатываний.</p></li><li data-stage="0"><small>2 · Расчёт</small><p>Отбрасываем все отрицательные тесты.</p><course-math class="matrix" data-grid><div class="row"><span class="cell">+</span><span class="cell">+</span><span class="cell">+</span><span class="cell">+</span><span class="cell">+</span></div><div class="row"><span class="cell">+</span><span class="cell">+</span><span class="cell">+</span><span class="cell">+</span><span class="cell">+</span></div></course-math></li><li data-stage="0"><small>3 · Расчёт</small><p>Среди оставшихся 4 верных и 6 ложных, всего 10.</p></li><li data-stage="1"><small>4 · Проверь себя</small><p>Какую долю из десяти составляют четыре?</p></li><li data-stage="2"><small>5 · Объяснение</small><p>4 ÷ 10 = 0.4. Умножаем на 100 и получаем 40%.</p></li></ol></div>
 <aside>В знаменателе только положительные тесты. Это учебные числа.</aside>
 </div>
-<a href="../l025-05-calc-conditional-probability-by-dividing-joint-by-known-event-probability/visual.html">Перейти к уроку 025 →</a></details><details class="source" name="review"><summary>027 · Пересчёт по Байесу</summary><p>025 → 027</p><div class="example">
+<a href="../l025-05-calc-conditional-probability-by-dividing-joint-by-known-event-probability/visual.html">Перейти к уроку 025 →</a></details><details class="source" name="review"><summary>027 · Bayes’ rule</summary><p>025 → 027</p><div class="example">
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>

@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>RMSNorm · ML на Rust</title>
+<title>root mean square normalization, RMSNorm · ML на Rust</title>
 <link rel="stylesheet" href="../docs/visuals/components/style.css">
 <script defer src="../docs/visuals/components/core.js"></script>
 <script defer src="../docs/visuals/components/math.js"></script>
@@ -9,9 +9,9 @@
 
 <header><a href="../docs/visuals/index.html#part24">← Все уроки</a><span>Урок по порядку · 287 из 366</span></header>
 <progress max="366" value="287"></progress>
-<small>Урок 194 / Современные блоки и варианты внимания</small>
-<h1>RMSNorm</h1>
-<div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>LayerNorm</dt><dd>Внутри одного вектора вычитаем среднее и делим на меру разброса. Затем модель может изменить масштаб и сдвиг.</dd><dt>RMSNorm</dt><dd>Делим координаты на корень из среднего их квадратов с малой добавкой, затем умножаем на обучаемые коэффициенты.</dd></dl></details>
+<small>Урок 194 / Modern blocks and attention variants</small>
+<h1>root mean square normalization, RMSNorm</h1>
+<div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>layer normalization, LayerNorm</dt><dd>Внутри одного вектора вычитаем среднее и делим на меру разброса. Затем модель может изменить масштаб и сдвиг.</dd><dt>root mean square normalization, RMSNorm</dt><dd>Делим координаты на корень из среднего их квадратов с малой добавкой, затем умножаем на обучаемые коэффициенты.</dd></dl></details>
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>

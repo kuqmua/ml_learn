@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Разные подвыборки · ML на Rust</title>
+<title>bootstrap aggregating, bagging · ML на Rust</title>
 <link rel="stylesheet" href="../docs/visuals/components/style.css">
 <script defer src="../docs/visuals/components/core.js"></script>
 <script defer src="../docs/visuals/components/math.js"></script>
@@ -9,8 +9,8 @@
 
 <header><a href="../docs/visuals/index.html#part8">← Все уроки</a><span>Урок по порядку · 86 из 366</span></header>
 <progress max="366" value="86"></progress>
-<small>Урок 086 / Деревья и ансамбли</small>
-<h1>Разные подвыборки</h1>
+<small>Урок 086 / Trees and ensembles</small>
+<h1>bootstrap aggregating, bagging</h1>
 <div class="example">
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
@@ -22,7 +22,7 @@
 </div>
 
 
-<div class="history"><p><strong>Знакомые идеи</strong> · <a href="../l085-15-create-bootstrap-training-samples-by-drawing-examples-with-replacement/visual.html">085 · Выборка с возвращением</a></p><details class="review"><summary>Повторить предыдущие уроки (1)</summary><p>Раскрой нужный шаг. В каждом примере свои входные данные.</p><details class="source" name="review"><summary>085 · Выборка с возвращением</summary><div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>Выборка с возвращением</dt><dd>После каждого выбора элемент снова доступен. Один и тот же пример может выпасть несколько раз.</dd></dl></details>
+<div class="history"><p><strong>Знакомые идеи</strong> · <a href="../l085-15-create-bootstrap-training-samples-by-drawing-examples-with-replacement/visual.html">085 · bootstrap sample</a></p><details class="review"><summary>Повторить предыдущие уроки (1)</summary><p>Раскрой нужный шаг. В каждом примере свои входные данные.</p><details class="source" name="review"><summary>085 · bootstrap sample</summary><div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>sampling with replacement</dt><dd>После каждого выбора элемент снова доступен. Один и тот же пример может выпасть несколько раз.</dd></dl></details>
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>

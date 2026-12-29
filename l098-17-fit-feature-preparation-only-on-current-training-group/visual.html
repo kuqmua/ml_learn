@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Подготовка внутри разбиения · ML на Rust</title>
+<title>within-fold preprocessing · ML на Rust</title>
 <link rel="stylesheet" href="../docs/visuals/components/style.css">
 <script defer src="../docs/visuals/components/core.js"></script>
 <script defer src="../docs/visuals/components/math.js"></script>
@@ -9,9 +9,9 @@
 
 <header><a href="../docs/visuals/index.html#part9">← Все уроки</a><span>Урок по порядку · 98 из 366</span></header>
 <progress max="366" value="98"></progress>
-<small>Урок 098 / Валидация, кластеры и PCA</small>
-<h1>Подготовка внутри разбиения</h1>
-<div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>Разбиение / fold</dt><dd>Одну часть данных оставляем для проверки, на остальных учимся. На следующем круге меняем проверочную часть.</dd><dt>Train, validation, test</dt><dd>На первой части учимся, на второй выбираем настройки, на третьей оцениваем готовую модель.</dd></dl></details>
+<small>Урок 098 / Validation, clustering and PCA</small>
+<h1>within-fold preprocessing</h1>
+<div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>fold</dt><dd>Одну часть данных оставляем для проверки, на остальных учимся. На следующем круге меняем проверочную часть.</dd><dt>training set, train · validation set · test set</dt><dd>На первой части учимся, на второй выбираем настройки, на третьей оцениваем готовую модель.</dd></dl></details>
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>

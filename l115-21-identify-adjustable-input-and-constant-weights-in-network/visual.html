@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Роль веса и смещения · ML на Rust</title>
+<title>weight and bias · ML на Rust</title>
 <link rel="stylesheet" href="../docs/visuals/components/style.css">
 <script defer src="../docs/visuals/components/core.js"></script>
 <script defer src="../docs/visuals/components/math.js"></script>
@@ -9,8 +9,8 @@
 
 <header><a href="../docs/visuals/index.html#part10">← Все уроки</a><span>Урок по порядку · 115 из 366</span></header>
 <progress max="366" value="115"></progress>
-<small>Урок 115 / Граф вычислений и нейросети</small>
-<h1>Роль веса и смещения</h1>
+<small>Урок 115 / Computation graphs and neural networks</small>
+<h1>weight and bias</h1>
 <div class="example">
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
@@ -22,7 +22,7 @@
 </div>
 
 
-<div class="history"><p><strong>Знакомые идеи</strong> · <a href="../l114-21-calc-layer-output-by-summing-weighted-inputs-and-adding-constant-weights/visual.html">114 · Три нейрона</a></p><details class="review"><summary>Повторить предыдущие уроки (1)</summary><p>Раскрой нужный шаг. В каждом примере свои входные данные.</p><details class="source" name="review"><summary>114 · Три нейрона</summary><div class="example">
+<div class="history"><p><strong>Знакомые идеи</strong> · <a href="../l114-21-calc-layer-output-by-summing-weighted-inputs-and-adding-constant-weights/visual.html">114 · fully connected layer, dense layer</a></p><details class="review"><summary>Повторить предыдущие уроки (1)</summary><p>Раскрой нужный шаг. В каждом примере свои входные данные.</p><details class="source" name="review"><summary>114 · fully connected layer, dense layer</summary><div class="example">
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>

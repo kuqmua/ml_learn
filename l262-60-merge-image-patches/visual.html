@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Из патчей в позиции модели · ML на Rust</title>
+<title>patch merging · ML на Rust</title>
 <link rel="stylesheet" href="../docs/visuals/components/style.css">
 <script defer src="../docs/visuals/components/core.js"></script>
 <script defer src="../docs/visuals/components/math.js"></script>
@@ -9,9 +9,9 @@
 
 <header><a href="../docs/visuals/index.html#part32">← Все уроки</a><span>Урок по порядку · 362 из 366</span></header>
 <progress max="366" value="362"></progress>
-<small>Урок 262 / От мультимодального входа к DeepSeek-V4.1-Flash-1214</small>
-<h1>Из патчей в позиции модели</h1>
-<div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>ViT</dt><dd>Модель для изображений. Делит картинку на участки и обрабатывает их как последовательность векторов.</dd></dl></details>
+<small>Урок 262 / Multimodal input and DeepSeek-V4.1-Flash-1214</small>
+<h1>patch merging</h1>
+<div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>Vision Transformer, ViT</dt><dd>Модель для изображений. Делит картинку на участки и обрабатывает их как последовательность векторов.</dd></dl></details>
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
@@ -22,7 +22,7 @@
 </div>
 
 
-<div class="history"><p><strong>Знакомые идеи</strong> · <a href="../l179-33-extract-nonoverlapping-square-patches-from-square-image/visual.html">179 · Изображение как токены</a></p><details class="review"><summary>Повторить предыдущие уроки (1)</summary><p>Раскрой нужный шаг. В каждом примере свои входные данные.</p><details class="source" name="review"><summary>179 · Изображение как токены</summary><div class="example">
+<div class="history"><p><strong>Знакомые идеи</strong> · <a href="../l179-33-extract-nonoverlapping-square-patches-from-square-image/visual.html">179 · patchification</a></p><details class="review"><summary>Повторить предыдущие уроки (1)</summary><p>Раскрой нужный шаг. В каждом примере свои входные данные.</p><details class="source" name="review"><summary>179 · patchification</summary><div class="example">
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>

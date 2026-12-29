@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Лишние отказы · Refusal / over-refusal · ML на Rust</title>
+<title>refusal / over-refusal · ML на Rust</title>
 <link rel="stylesheet" href="../docs/visuals/components/style.css">
 <script defer src="../docs/visuals/components/core.js"></script>
 <script defer src="../docs/visuals/components/math.js"></script>
@@ -9,8 +9,8 @@
 
 <header><a href="../docs/visuals/index.html#part19">← Все уроки</a><span>Урок по порядку · 242 из 366</span></header>
 <progress max="366" value="242"></progress>
-<small>Урок 365 / Оценка, сохранение и запуск модели</small>
-<h1>Лишние отказы · Refusal / over-refusal</h1>
+<small>Урок 365 / Model evaluation, saving and inference</small>
+<h1>refusal / over-refusal</h1>
 <div class="example">
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
@@ -22,8 +22,8 @@
 </div>
 
 
-<div class="history"><p><strong>Знакомые идеи</strong> · <a href="../l061-11-count-binary-classification-outcomes-from-targets-and-predictions/visual.html">061 · Матрица ошибок</a> · <a href="../l222-42-check-probability-calibration-by-comparing-predictions-with-event-frequencies/visual.html">222 · Калибровка</a></p><details><summary>Как связаны шаги</summary><pre>061 + 222
-  └─→ 365  Лишние отказы · Refusal / over-refusal</pre></details><details class="review"><summary>Повторить предыдущие уроки (2)</summary><p>Раскрой нужный шаг. В каждом примере свои входные данные.</p><details class="source" name="review"><summary>061 · Матрица ошибок</summary><div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>TP и TN</dt><dd>Модель ответила верно. TP — нашла событие, которое было. TN — верно определила, что события не было.</dd><dt>FP и FN</dt><dd>FP — ложная тревога. FN — пропуск настоящего события.</dd></dl></details>
+<div class="history"><p><strong>Знакомые идеи</strong> · <a href="../l061-11-count-binary-classification-outcomes-from-targets-and-predictions/visual.html">061 · confusion matrix</a> · <a href="../l222-42-check-probability-calibration-by-comparing-predictions-with-event-frequencies/visual.html">222 · calibration</a></p><details><summary>Как связаны шаги</summary><pre>061 + 222
+  └─→ 365  refusal / over-refusal</pre></details><details class="review"><summary>Повторить предыдущие уроки (2)</summary><p>Раскрой нужный шаг. В каждом примере свои входные данные.</p><details class="source" name="review"><summary>061 · confusion matrix</summary><div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>true positive, TP · true negative, TN</dt><dd>Модель ответила верно. TP — нашла событие, которое было. TN — верно определила, что события не было.</dd><dt>false positive, FP · false negative, FN</dt><dd>FP — ложная тревога. FN — пропуск настоящего события.</dd></dl></details>
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
@@ -32,7 +32,7 @@
 <ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>Сравниваем истину сверху и ответ снизу по столбцам.</p></li><li data-stage="0"><small>2 · Расчёт</small><p>При ответе 1 получаем верное обнаружение TP или ложную тревогу FP.</p><course-math class="matrix" data-grid><div class="row"><span class="cell">истина</span><span class="cell">1</span><span class="cell">0</span></div><div class="row"><span class="cell">ответ</span><span class="cell">1</span><span class="cell">1</span></div><div class="row"><span class="cell">тип</span><span class="focus">TP</span><span class="focus">FP</span></div></course-math></li><li data-stage="0"><small>3 · Расчёт</small><p>При ответе 0 возможны пропуск FN и верное отрицание TN.</p></li><li data-stage="1"><small>4 · Проверь себя</small><p>Куда попадёт пара «истина 1, ответ 0»?</p></li><li data-stage="2"><small>5 · Объяснение</small><p>Это FN. Все четыре варианта встретились по разу.</p></li></ol></div>
 <aside>Верхняя строка содержит все реальные положительные примеры.</aside>
 </div>
-<a href="../l061-11-count-binary-classification-outcomes-from-targets-and-predictions/visual.html">Перейти к уроку 061 →</a></details><details class="source" name="review"><summary>222 · Калибровка</summary><div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>p</dt><dd>Вероятность события от 0 до 1. Значение 0.75 соответствует 75 процентам.</dd><dt>Размер выборки</dt><dd>Сколько примеров мы проверили. Одна ошибка меняет долю верных ответов тем сильнее, чем меньше примеров.</dd></dl></details>
+<a href="../l061-11-count-binary-classification-outcomes-from-targets-and-predictions/visual.html">Перейти к уроку 061 →</a></details><details class="source" name="review"><summary>222 · calibration</summary><div class="example"><details class="notation"><summary>Что значат обозначения?</summary><dl><dt>p · probability</dt><dd>Вероятность события от 0 до 1. Значение 0.75 соответствует 75 процентам.</dd><dt>sample size</dt><dd>Сколько примеров мы проверили. Одна ошибка меняет долю верных ответов тем сильнее, чем меньше примеров.</dd></dl></details>
 <div class="tools" hidden>
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
