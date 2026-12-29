@@ -49,7 +49,7 @@ const guidebook = (() => {
   function intro(id) {
     const n = studyNotes.get(id)
     if (!n) return ''
-    return `<section class="gb" data-intro="${id}"><p class="gb-lead">${esc(n.purpose)}</p></section>`
+    return `<section class="gb" data-intro="${id}">${prediction.intro(id)}<p class="gb-lead">${esc(n.purpose)}</p></section>`
   }
   function recap(id) {
     const n = studyNotes.get(id)
@@ -59,7 +59,7 @@ const guidebook = (() => {
       .split(' → ')
       .map((s, k) => `<div role="listitem"><span>${k + 1}</span>${esc(s)}</div>`)
       .join('')}</div>
-    <p>${esc(n.lesson)}</p></section>`
+    <p>${esc(n.lesson)}</p>${prediction.transfer(id)}</section>`
   }
   function model(id) {
     return (id === 251 ? tokenExhibit() : '') + atlas.render(id)

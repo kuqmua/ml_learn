@@ -3,6 +3,25 @@ const { chromium } = require('playwright'),
   assert = require('node:assert/strict')
 const url = require('node:url').pathToFileURL(__dirname + '/index.html').href
 
+async function checkPrediction(p) {
+  await p.goto(url + '#6/guide/0/0')
+  const card = p.locator('[data-predict="6"]')
+  assert.equal(await card.locator('table').count(), 0)
+  await card.getByRole('button', { name: 'Увеличится' }).click()
+  assert.match(await card.innerText(), /Сверь прогноз/)
+  await card.getByRole('button', { name: 'Не изменится' }).press('Enter')
+  assert.match(await card.innerText(), /Прогноз подтвердился/)
+  const input = card.getByRole('slider')
+  await input.press('Home')
+  for (let i = 0; i < 6; i++) await input.press('ArrowRight')
+  assert.match(await card.locator('.pr-live').innerText(), /нет направления/)
+  await card.getByRole('button', { name: 'Другой вход' }).click()
+  assert.equal(await card.locator('table').count(), 0)
+  const transfer = p.locator('[data-transfer="6"]')
+  await transfer.locator('button').click()
+  assert.match(await transfer.getByRole('status').innerText(), /перпендикулярен/)
+}
+
 async function checkRust(p) {
   await p.goto(url + '#300/guide/0/0')
   const view = p.locator('.rust-view')
@@ -266,6 +285,7 @@ async function checkInlineCharts(p) {
     p.on('console', (e) => {
       if (e.type() === 'error') issues.push(e.text())
     })
+    await checkPrediction(p)
     await checkRust(p)
     await checkReading(p)
     await checkInlineCharts(p)
@@ -486,6 +506,8 @@ async function checkInlineCharts(p) {
           !example.querySelector('.walk + aside + .gb-recap ~ .atlas + .second-case .case-work + .pl-set') ||
           !example.querySelector('.viz-legacy ~ .gb-reading') ||
           !example.querySelector('.gb .gb-demo') ||
+          !example.querySelector('[data-predict] [data-guess]') ||
+          !example.querySelector('[data-transfer] button') ||
           !example.querySelector('.gb-reading a[href*="library.html#lesson-"]') ||
           rows.some((li) => !li.dataset.terms || !li.offsetHeight) ||
           [...example.querySelectorAll('.notation dt')].some((dt) => !dt.querySelector('.term-en')) ||

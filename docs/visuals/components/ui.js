@@ -1713,6 +1713,8 @@ if (typeof document !== 'undefined' && !document.querySelector('#app')) {
       'components/worked',
       'lab/readings',
       'lab/notes',
+      'lab/transfer',
+      'components/prediction',
       'components/guidebook',
     ]) {
       const script = document.createElement('script')

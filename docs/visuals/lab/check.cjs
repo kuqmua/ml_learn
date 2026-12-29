@@ -357,6 +357,8 @@ for (let file of [
   '../components/routes',
   'readings',
   'notes',
+  'transfer',
+  '../components/prediction',
   '../components/guidebook',
 ])
   load(file)
@@ -843,6 +845,30 @@ console.log(
 // Every lesson owns a worked example, an explanation of its limits and a
 // stable bibliography target. Network access is not part of this test.
 const { guidebook, readings, studyNotes } = run('({guidebook,readings,studyNotes})')
+const { prediction, transferCases } = run('({prediction,transferCases})')
+const numbered = courseIds.filter((id) => id < 900)
+assert.equal(transferCases.size, numbered.length)
+assert.equal(new Set([...transferCases.values()].map((item) => item.question)).size, numbered.length)
+for (const id of numbered) {
+  const task = transferCases.get(id)
+  assert.ok(task && guidebook.intro(id).includes(`data-predict="${id}"`), id)
+  assert.ok(guidebook.recap(id).includes(`data-transfer="${id}"`), id)
+  assert.ok(!guidebook.recap(id).includes(task.reason), 'premature solution ' + id)
+  for (const variant of [1, 2]) {
+    const trial = prediction.trial(id, variant)
+    const shown = prediction.solve(id, variant, trial.correct)
+    assert.doesNotMatch(shown, /undefined|Infinity|\[object Object\]/, String(id))
+    assert.equal(trial.changed.length, labs[id].labels.length)
+  }
+}
+// Reflection keeps every norm step; summands can differ while the final value agrees.
+assert.equal(prediction.trial(2, 1).first, -1)
+assert.equal(prediction.trial(1, 1).correct, 0)
+assert.equal(prediction.trial(6, 1).first, 0)
+assert.equal(prediction.trial(6, 1).correct, 1)
+assert.equal(prediction.trial(3, 2).correct, 0)
+assert.equal(prediction.trial(7, 1).correct, 2)
+console.log(numbered.length, 'prediction pairs and independent transfer questions OK')
 assert.equal(studyNotes.size, courseIds.length)
 const usedSources = new Set()
 for (const id of courseIds) {
