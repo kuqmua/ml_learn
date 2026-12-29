@@ -1,22 +1,22 @@
 //! Один шаг обучения декодера при фиксированном разреженном коде.
-type Vector = [f64; 2];
+type Vector = [f64; 3];
 fn dot(left: Vector, right: Vector) -> f64 {
-    left[0] * right[0] + left[1] * right[1]
+    left[0] * right[0] + left[1] * right[1] + left[2] * right[2]
 }
 fn main() {
-    let input = [1.5, 2.];
-    let encoder = [[1., 0.], [0., 1.], [0.6, 0.8]];
+    let input = [1.5, 2., 0.5];
+    let encoder = [[1., 0., 0.], [0., 1., 0.], [0.6, 0.8, 0.]];
     let scores = encoder.map(|row| dot(row, input).max(0.));
     let active = (0..scores.len()).max_by(|&left, &right| scores[left].total_cmp(&scores[right])).unwrap();
     let mut code = [0.; 3];
     code[active] = scores[active];
-    let mut dictionary = [[1., 0.], [0., 1.], [0.4, 0.8]];
+    let mut dictionary = [[1., 0., 0.], [0., 1., 0.], [0.4, 0.8, 0.2]];
     println!("Проекции {scores:?}, код Top-1 {code:?}");
     let mut losses = Vec::new();
     for step in 0..=1 {
         let prediction = dictionary[active].map(|weight| weight * code[active]);
         let error = std::array::from_fn(|coordinate| prediction[coordinate] - input[coordinate]);
-        let mean_squared_error = dot(error, error) / 2.;
+        let mean_squared_error = dot(error, error) / 3.;
         println!("Шаг {step} → {prediction:?}, MSE {mean_squared_error}");
         losses.push(mean_squared_error);
         if step == 0 {
@@ -25,5 +25,5 @@ fn main() {
             }
         }
     }
-    assert_eq!(losses, [0.125, 0.03125]);
+    assert_eq!(losses, [0.25 / 3., 0.0625 / 3.]);
 }

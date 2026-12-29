@@ -144,7 +144,7 @@
 - 111 · [Обратный проход](l111-20-calc-input-influence-by-passing-output-slopes-back-through-operations/visual.html) · [Rust](l111-20-calc-input-influence-by-passing-output-slopes-back-through-operations/src/main.rs)
 - 112 · [Вклад каждой ветви](l112-20-calc-total-input-influence-by-adding-all-path-contributions/visual.html) · [Rust](l112-20-calc-total-input-influence-by-adding-all-path-contributions/src/main.rs)
 - 113 · [Градиент через tanh](l113-20-practice-forward-values-and-backward-rates-of-change/visual.html) · [Rust](l113-20-practice-forward-values-and-backward-rates-of-change/src/main.rs)
-- 114 · [Два нейрона](l114-21-calc-layer-output-by-summing-weighted-inputs-and-adding-constant-weights/visual.html) · [Rust](l114-21-calc-layer-output-by-summing-weighted-inputs-and-adding-constant-weights/src/main.rs)
+- 114 · [Три нейрона](l114-21-calc-layer-output-by-summing-weighted-inputs-and-adding-constant-weights/visual.html) · [Rust](l114-21-calc-layer-output-by-summing-weighted-inputs-and-adding-constant-weights/src/main.rs)
 - 115 · [Роль веса и смещения](l115-21-identify-adjustable-input-and-constant-weights-in-network/visual.html) · [Rust](l115-21-identify-adjustable-input-and-constant-weights-in-network/src/main.rs)
 - 116 · [ReLU](l116-21-calc-rectified-activation-by-replacing-neg-outputs-with-zero/visual.html) · [Rust](l116-21-calc-rectified-activation-by-replacing-neg-outputs-with-zero/src/main.rs)
 - 117 · [Симметрия нейронов](l117-21-break-neuron-symmetry-by-choosing-different-starting-weights/visual.html) · [Rust](l117-21-break-neuron-symmetry-by-choosing-different-starting-weights/src/main.rs)
@@ -304,7 +304,7 @@
 ## 20. Внимание и выбор токенов
 
 - 167 · [Проекция запроса](l167-31-transform-position-coords-into-search-query-vec/visual.html) · [Rust](l167-31-transform-position-coords-into-search-query-vec/src/main.rs)
-- 168 · [Оценка ключа](l168-31-compare-query-with-position-key-by-multiplying-coords/visual.html) · [Rust](l168-31-compare-query-with-position-key-by-multiplying-coords/src/main.rs)
+- 168 · [Совпадение запроса и ключа](l168-31-compare-query-with-position-key-by-multiplying-coords/visual.html) · [Rust](l168-31-compare-query-with-position-key-by-multiplying-coords/src/main.rs)
 - 169 · [Смесь значений](l169-31-calc-context-by-combining-value-vecs-with-weights/visual.html) · [Rust](l169-31-calc-context-by-combining-value-vecs-with-weights/src/main.rs)
 - 170 · [Масштабирование внимания](l170-31-calc-scaled-match-score-by-multiplying-query-and-key-then-dividing-sum/visual.html) · [Rust](l170-31-calc-scaled-match-score-by-multiplying-query-and-key-then-dividing-sum/src/main.rs)
 - 171 · [Softmax](l171-31-calc-probability-weights-by-exponentiating-scores-and-dividing-by-sum/visual.html) · [Rust](l171-31-calc-probability-weights-by-exponentiating-scores-and-dividing-by-sum/src/main.rs)
@@ -366,8 +366,8 @@
 - 197 · [Нормализация запроса и ключа](l197-36-scale-query-and-key-vecs-by-their-root-mean-square/visual.html) · [Rust](l197-36-scale-query-and-key-vecs-by-their-root-mean-square/src/main.rs)
 - 198 · [Вентиль SwiGLU](l198-36-calc-gated-layer-output-as-silu-gate-times-up-value/visual.html) · [Rust](l198-36-calc-gated-layer-output-as-silu-gate-times-up-value/src/main.rs)
 - 336 · [Вентиль после внимания · Gated attention](l336-75-gated-attention/visual.html) · [Rust](l336-75-gated-attention/src/main.rs)
-- 199 · [KV-cache на втором шаге](l199-36-avoid-recomputing-past-context-by-reusing-saved-keys-and-values/visual.html) · [Rust](l199-36-avoid-recomputing-past-context-by-reusing-saved-keys-and-values/src/main.rs)
-- 338 · [Исправляем память по ключу · Linear attention / delta rule](l338-75-linear-attention/visual.html) · [Rust](l338-75-linear-attention/src/main.rs)
+- 199 · [KV-cache](l199-36-avoid-recomputing-past-context-by-reusing-saved-keys-and-values/visual.html) · [Rust](l199-36-avoid-recomputing-past-context-by-reusing-saved-keys-and-values/src/main.rs)
+- 338 · [Исправляем память по ключу](l338-75-linear-attention/visual.html) · [Rust](l338-75-linear-attention/src/main.rs)
 - 200 · [Выбор двух экспертов · Mixture of Experts (MoE)](l200-36-calc-selected-branch-output-by-combining-two-chosen-branches/visual.html) · [Rust](l200-36-calc-selected-branch-output-by-combining-two-chosen-branches/src/main.rs)
 - 295 · [Плотный слой и выбор ветви · Dense model](l295-77-dense-model/visual.html) · [Rust](l295-77-dense-model/src/main.rs)
 - 201 · [Сборка современного блока](l201-36-calc-sequence-block-output-by-normalizing-rotating-and-mixing-past-values-and-gated-features/visual.html) · [Rust](l201-36-calc-sequence-block-output-by-normalizing-rotating-and-mixing-past-values-and-gated-features/src/main.rs)

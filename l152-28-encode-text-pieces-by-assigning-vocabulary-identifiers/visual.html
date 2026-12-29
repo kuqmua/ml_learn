@@ -1,8 +1,12 @@
 <!doctype html>
 <html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Словарь слов · ML на Rust</title>
-<link rel="stylesheet" href="../docs/visuals/style.css"><script defer src="../docs/visuals/ui.js"></script>
+<link rel="stylesheet" href="../docs/visuals/components/style.css">
+<script defer src="../docs/visuals/components/core.js"></script>
+<script defer src="../docs/visuals/components/math.js"></script>
+<script defer src="../docs/visuals/components/ui.js"></script>
 <body><main>
+
 <header><a href="../docs/visuals/index.html#part14">← Все уроки</a><span>Урок по порядку · 169 из 366</span></header>
 <progress max="366" value="169"></progress>
 <small>Урок 152 / Токены, словари и эмбеддинги</small>
@@ -12,8 +16,8 @@
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
 </div>
-<div class="walk"><div class="stages"><section class="stage"><small>Вход</small><h2>Текст</h2><div class="matrix"><div class="row"><span class="cell">кот</span><span class="cell">спит</span><span class="cell">кот</span></div></div></section><section class="stage"><small>Преобразование</small><h2>Таблица</h2><div class="matrix"><div class="row"><span class="cell">кот</span><span class="cell" style="background:rgba(34,138,130,0.160)">1</span></div><div class="row"><span class="cell">спит</span><span class="cell" style="background:rgba(34,138,130,0.275)">2</span></div></div></section><section class="stage"><small>Результат</small><h2>ID</h2><div class="matrix"><div class="row"><span class="cell" style="background:rgba(34,138,130,0.160)">1</span><span class="cell" style="background:rgba(34,138,130,0.275)">2</span><span class="cell" style="background:rgba(34,138,130,0.160)">1</span></div></div></section></div>
-<ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>Присвоим каждому разному слову постоянный номер.</p></li><li data-stage="0"><small>2 · Расчёт</small><p>Первое слово «кот» получает 1, второе «спит» получает 2.</p><div class="matrix"><div class="row"><span class="cell">кот</span><span class="cell">спит</span></div><div class="row"><span class="cell" style="background:rgba(34,138,130,0.160)">1</span><span class="cell" style="background:rgba(34,138,130,0.275)">2</span></div></div></li><li data-stage="0"><small>3 · Расчёт</small><p>Третье слово уже встречалось. Находим его в словаре.</p></li><li data-stage="1"><small>4 · Проверь себя</small><p>Нужно ли создавать третий номер?</p></li><li data-stage="2"><small>5 · Объяснение</small><p>Нет. Получаем [1, 2, 1]. Три позиции содержат только два разных слова.</p></li></ol></div>
+<div class="walk"><div class="stages"><section class="stage"><small>Вход</small><h2>Текст</h2><course-math class="matrix" data-grid><div class="row"><span class="cell">кот</span><span class="cell">спит</span><span class="cell">кот</span></div></course-math></section><section class="stage"><small>Преобразование</small><h2>Таблица</h2><course-math class="matrix" data-grid><div class="row"><span class="cell">кот</span><span class="cell">1</span></div><div class="row"><span class="cell">спит</span><span class="cell">2</span></div></course-math></section><section class="stage"><small>Результат</small><h2>ID</h2><course-math class="matrix" data-grid><div class="row"><span class="cell">1</span><span class="cell">2</span><span class="cell">1</span></div></course-math></section></div>
+<ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>Присвоим каждому разному слову постоянный номер.</p></li><li data-stage="0"><small>2 · Расчёт</small><p>Первое слово «кот» получает 1, второе «спит» получает 2.</p><course-math class="matrix" data-grid><div class="row"><span class="cell">кот</span><span class="cell">спит</span></div><div class="row"><span class="cell">1</span><span class="cell">2</span></div></course-math></li><li data-stage="0"><small>3 · Расчёт</small><p>Третье слово уже встречалось. Находим его в словаре.</p></li><li data-stage="1"><small>4 · Проверь себя</small><p>Нужно ли создавать третий номер?</p></li><li data-stage="2"><small>5 · Объяснение</small><p>Нет. Получаем [1, 2, 1]. Три позиции содержат только два разных слова.</p></li></ol></div>
 <aside>Одинаковому слову соответствует одна строка словаря.</aside>
 </div>
 

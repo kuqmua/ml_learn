@@ -8,12 +8,10 @@
 use l182_34_calc_visible_context_by_summing_states_weighted_by_exponentiated_coord_scores::visible_context;
 
 fn main() {
-    let real: [[f64; 2]; 2] = [[1.0, 0.0], [0.0, 1.0]];
-
-    let input_with_padding_rows: [[f64; 2]; 3] = [[1.0, 0.0], [0.0, 1.0], [100.0, 100.0]];
-
-    let context = visible_context(&real, &[true, true]).unwrap();
-    assert_eq!(context, visible_context(&input_with_padding_rows, &[true, true, false],).unwrap()[..2]);
+    let real = [[1., 0., 0.], [0., 1., 0.], [0., 0., 1.]];
+    let input_with_padding_rows = [real[0], real[1], real[2], [100.; 3]];
+    let context = visible_context(&real, &[true; 3]).unwrap();
+    assert_eq!(context, visible_context(&input_with_padding_rows, &[true, true, true, false]).unwrap()[..3]);
     println!("Контекст реальных позиций до и после добавления padding = {context:?}");
 }
 

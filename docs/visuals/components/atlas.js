@@ -14,8 +14,7 @@ const atlas = (() => {
   const mean = (a) => total(a) / a.length
   const dot = (a, b) => total(a.map((x, j) => x * b[j]))
   const zeros = (n) => list(n, () => 0)
-  const esc = (v) =>
-    String(v).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;')
+  const { esc, pick, svg: drawing, atlas: panels } = courseUI
   const fmt = (x, n = 3) => {
     if (typeof x !== 'number') return String(x)
     if (!Number.isFinite(x)) return x < 0 ? '−∞' : '∞'
@@ -23,31 +22,21 @@ const atlas = (() => {
     return (abs(x - Number(z)) > 1e-10 ? '≈' : '') + z.replace('-', '−')
   }
   const print = (x) => (Array.isArray(x) ? '[' + x.map(print).join(', ') + ']' : fmt(x))
-  const pick = (slot, v, name, active = false, hint = '') =>
-    `<button type="button" class="at-key" data-at="${slot}" data-choice="${v}" aria-pressed="${active}" ${hint ? `aria-label="${esc(hint)}"` : ''}>${esc(name)}</button>`
-  const options = (slot, titles, k) =>
-    `<div class="at-choices">${titles.map((v, j) => pick(slot, j, v, k === j)).join('')}</div>`
+  const options = (slot, titles, k) => courseUI.choices(slot, k, titles.map((v, j) => [j, v]))
   const slide = (slot, label, k, low, high, step = 1) =>
-    `<label class="at-range">${esc(label)} <input type="range" min="${low}" max="${high}" step="${step}" value="${k}" data-at="${slot}" aria-label="${esc(label)}"><output>${fmt(k)}</output></label>`
-  const caption = (s, content) => `<div class="at-pane"><div class="at-cap">${esc(s)}</div>${content}</div>`
-  const duo = (a, b) => `<div class="at-duo">${a}${b}</div>`
-  const equation = (s) => `<div class="at-eq">${esc(s).replaceAll(' = ≈', ' ≈ ')}</div>`
-  const legend = (...items) =>
-    `<div class="at-legend">${items.map(([color, name]) => `<span><i style="background:${color}"></i>${esc(name)}</span>`).join('')}</div>`
+    courseUI.range(slot, label, k, low, high, step, fmt(k))
+  const { panel: caption, pair: duo, legend } = panels
+  const equation = (s) => courseMath.calculation(String(s).replaceAll(' = ≈', ' ≈ '))
   function table(titles, rows, active = -1) {
-    const val = (v) => (typeof v === 'object' && v?.html !== undefined ? v.html : esc(print(v)))
-    return `<div class="at-scroll"><table class="at-table"><thead><tr>${titles.map((v) => `<th scope="col">${esc(v)}</th>`).join('')}</tr></thead><tbody>${rows.map((row, j) => `<tr${j === active ? ' class="at-em"' : ''}>${row.map((v, k) => (k ? `<td>${val(v)}</td>` : `<th scope="row">${val(v)}</th>`)).join('')}</tr>`).join('')}</tbody></table></div>`
+    const val = (v) => (typeof v === 'object' && v?.html !== undefined ? v.html : courseMath.text(print(v)))
+    return panels.table(titles, rows, { active, cell: (v) => ({ html: val(v) }) })
   }
-  const svg = (w, h, desc, body) =>
-    `<svg class="at-plot" viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(desc)}">${body}</svg>`
-  const line = (x, y, r, s, color = grid, w = 1, dash = '') =>
-    `<line x1="${x}" y1="${y}" x2="${r}" y2="${s}" stroke="${color}" stroke-width="${w}" stroke-dasharray="${dash}"/>`
+  const svg = (w, h, desc, body) => drawing.plot(w, h, body, 'at-plot', desc)
+  const line = (x, y, r, s, color = grid, w, dash) => drawing.line(x, y, r, s, color, w, dash)
   const text = (x, y, msg, c = dim, anchor = 'middle', size = 13) =>
-    `<text ${anchor === 'end' && x <= 50 && String(msg).length > 5 ? 'textLength="45" lengthAdjust="spacingAndGlyphs"' : ''} x="${x}" y="${y}" fill="${c}" text-anchor="${anchor}" font-size="${size}">${esc(msg)}</text>`
-  const dotMark = (x, y, c = blue, r = 5) =>
-    `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" stroke="white" stroke-width="1.6"/>`
-  const box = (x, y, w, h, fill, opacity = 1) =>
-    `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill}" opacity="${opacity}"/>`
+    drawing.label(x, y, msg, c, anchor, size, anchor === 'end' && x <= 50 ? 45 : Infinity)
+  const dotMark = (x, y, c = blue, r = 5) => drawing.dot(x, y, c, r)
+  const box = (x, y, w, h, fill, opacity = 1) => drawing.rect(x, y, w, h, fill, 0, 'none', opacity)
   const path = (pairs, c = blue, width = 2.4, dash = '') =>
     `<polyline points="${pairs.map((p) => p.join(',')).join(' ')}" fill="none" stroke="${c}" stroke-width="${width}" stroke-dasharray="${dash}" stroke-linejoin="round"/>`
   const span = (a, b, n) => list(n + 1, (j) => a + ((b - a) * j) / n)
@@ -104,35 +93,27 @@ const atlas = (() => {
   ) {
     const n = values[0].length
     const high = limit || max(...values.flat().filter(Number.isFinite).map(abs), 1e-9)
-    const width = n + (rows ? 1 : 0)
-    const label = (v) => `<span class="at-axis">${esc(v)}</span>`
-    const header = cols ? (rows ? label('') : '') + cols.map(label).join('') : ''
-    const body = values
-      .map(
-        (row, i) =>
-          (rows ? label(rows[i]) : '') +
-          row
-            .map((v, j) => {
-              const k = i * n + j,
-                active = k === selected,
-                on = focus(i, j)
-              const name = `${title}, ${rows?.[i] ?? 'строка ' + i}, ${cols?.[j] ?? 'столбец ' + j}, ${v === null ? 'закрыто' : aria(v)}`
-              const attr = `class="at-cell${active ? ' at-selected' : ''}${on ? ' at-on' : ''}${v === null ? ' at-off' : ''}" aria-label="${esc(name)}" style="--at-bg:${v === null ? '#f4f6fa' : heat(v, high)};--at-ink:${foreground(v, high)}"`
-              const value = String(v === null ? '×' : show(v)),
-                val = esc(value),
-                fit = value.length >= 3 ? ' data-digits="' + value.length + '"' : ''
-              return slot >= 0
-                ? `<button type="button" ${attr}${fit} data-at="${slot}" data-choice="${k}" tabindex="${active ? 0 : -1}" aria-pressed="${active}">${val}</button>`
-                : `<span ${attr}${fit}>${val}</span>`
-            })
-            .join(''),
-      )
-      .join('')
-    return `<div class="at-map${rows?.some((v) => String(v).length > 3) ? ' at-words' : ''}" role="group" data-stride="${n}" aria-label="${esc(title)}${slot < 0 ? '' : ', выбор стрелками'}" style="--at-cols:${width}">${header}${body}</div>`
+    return courseMath.heatmap(
+      values,
+      { title: title + (slot < 0 ? '' : ', выбор стрелками'), rows, cols },
+      (v, i, j) => {
+        const k = i * n + j,
+          active = k === selected,
+          on = focus(i, j)
+        const name = `${title}, ${rows?.[i] ?? 'строка ' + i}, ${cols?.[j] ?? 'столбец ' + j}, ${v === null ? 'закрыто' : aria(v)}`
+        const attr = `class="at-cell${active ? ' at-selected' : ''}${on ? ' at-on' : ''}${v === null ? ' at-off' : ''}" aria-label="${esc(name)}" style="--at-bg:${v === null ? '#f4f6fa' : heat(v, high)};--at-ink:${foreground(v, high)}"`
+        const value = String(v === null ? '×' : show(v)),
+          val = esc(value),
+          fit = value.length >= 3 ? ' data-digits="' + value.length + '"' : ''
+        return slot >= 0
+          ? `<button type="button" ${attr}${fit} data-at="${slot}" data-choice="${k}" tabindex="${active ? 0 : -1}" aria-pressed="${active}">${val}</button>`
+          : `<span ${attr}${fit}>${val}</span>`
+      },
+    )
   }
   const numbers = (n) => list(n, (j) => j)
   const axis = (n) => ({ rows: numbers(n), cols: numbers(n) })
-  const note = (s) => `<div class="at-note">${esc(s)}</div>`
+  const note = (s) => `<div class="at-note">${courseMath.text(String(s))}</div>`
 
   function covariance(a, b) {
     const u = mean(a),
@@ -304,7 +285,7 @@ const atlas = (() => {
     return (
       options(1, ['A × B', 'A[2, 4] + 2', 'B единичная'], mode) +
       `<div class="at-ops">${one('A · строка ' + i, a, (r) => r === i)}<b>×</b>${one('B · столбец ' + j, b, (_, c) => c === j)}<b>=</b>${one('C · выбери ячейку', result, (r, c) => mode === 1 && r === 2 && b[4][c] !== 0, sel)}</div>` +
-      legend([orange, 'минус'], [grid, '0'], [blue, 'плюс'], [green, 'выбрано']) +
+      legend(['#1e50ae', 'строка'], ['#006458', 'столбец'], ['#d87c2a', 'результат']) +
       table(
         ['k', ...numbers(n)],
         [
@@ -454,10 +435,10 @@ const atlas = (() => {
     [0, 2],
     [0, -1],
     [2, 0],
-  ]
+  ].map((row) => [...row, 0.5])
   function attentionData(mask, temp, factor) {
-    const values = states.map(([x, y]) => [x, y * factor])
-    const scores = matrix(8, 8, (r, c) => dot(states[r], states[c]) / sqrt(2) / temp)
+    const values = states.map(([x, y, z]) => [x, y * factor, z])
+    const scores = matrix(8, 8, (r, c) => dot(states[r], states[c]) / sqrt(3) / temp)
     const masked = scores.map((row, i) =>
       row.map((v, j) => (mask === 1 || (j <= i && (mask !== 2 || i - j < 3)) ? v : -Infinity)),
     )
@@ -468,26 +449,13 @@ const atlas = (() => {
   function bars(labels, data, highlight = -1, unit = '', limit = 0) {
     const size = max(limit, ...data.map(abs)) || 1
     const signed = min(...data) < 0
-    const origin = signed ? 198 : 92,
-      L = signed ? 104 : 210
-    return svg(
-      396,
-      data.length * 31 + 12,
-      labels.map((l, i) => l + ' ' + fmt(data[i]) + unit).join(', '),
-      data
-        .map((v, i) => {
-          const y = 8 + 31 * i,
-            w = abs(v / size) * L
-          const color = v < 0 ? orange : i === highlight ? green : blue
-          return (
-            text(79, y + 16, labels[i], i === highlight ? green : ink, 'end', 14) +
-            box(92, y, 211, 21, '#ecf0f7') +
-            box(v < 0 ? origin - w : origin, y, w, 21, color) +
-            text(313, y + 16, (v > 0 && v < 0.01 ? '<0.01' : fmt(v, 2)) + unit, color, 'start', 14)
-          )
-        })
-        .join('') + line(origin, 4, origin, data.length * 31 + 3, dim),
-    )
+    const values = data.map((v) => (v > 0 && v < 0.01 ? '<0.01' : fmt(v, 2)) + unit)
+    const { width, height, body } = drawing.bars(labels, data, {
+      labels: values, low: signed ? -size : 0, high: size,
+      color: (v, i) => v < 0 ? orange : i === highlight ? green : blue,
+      ink, axis: dim, track: '#ecf0f7',
+    })
+    return svg(width, height, labels.map((l, i) => l + ' ' + fmt(data[i]) + unit).join(', '), body)
   }
   function attention([sel, mask, t, factor]) {
     const i = floor(sel / 8),
@@ -519,7 +487,8 @@ const atlas = (() => {
             j,
             '%',
             100,
-          ) + equation(`Q·K / (√2 × ${t}) → ${fmt(scores[i][j])} → ${hidden ? '−∞ → 0' : fmt(weights[i][j])}`),
+          ) +
+            equation(`Q·K / (√3 × ${t}) → ${fmt(scores[i][j])} → ${hidden ? '−∞ → 0' : fmt(weights[i][j])}`),
         ),
       ) +
       duo(slide(2, 'Температура T', t, 0.5, 2, 0.25), slide(3, 'Множитель V₂', factor, 0, 3)) +
@@ -596,29 +565,28 @@ const atlas = (() => {
     )
   }
   function convolutionData(mode, stride, pad) {
-    const start = [
-      [1, 2],
-      [3, 4],
-    ]
     const image = matrix(8, 8, (i, j) =>
-      i < 2 && j < 2 ? start[i][j] : j === 2 || j === 5 || (i === 4 && j > 2 && j < 5) ? 4 : 0,
+      i < 3 && j < 3 ? 3 * i + j + 1 : j === 2 || j === 5 || (i === 4 && j > 2 && j < 5) ? 4 : 0,
     )
     const filter = [
       [
-        [1, 0],
-        [0, -1],
+        [1, 0, 0],
+        [0, 0, 0],
+        [0, 0, -1],
       ],
       [
-        [-1, 1],
-        [-1, 1],
+        [-1, 0, 1],
+        [-1, 0, 1],
+        [-1, 0, 1],
       ],
       [
-        [1, 1],
-        [-1, -1],
+        [1, 1, 1],
+        [0, 0, 0],
+        [-1, -1, -1],
       ],
     ][mode]
-    const n = 1 + floor((8 + 2 * pad - 2) / stride)
-    const patch = (r, c) => matrix(2, 2, (i, j) => image[stride * r + i - pad]?.[stride * c + j - pad] ?? 0)
+    const n = 1 + floor((8 + 2 * pad - 3) / stride)
+    const patch = (r, c) => matrix(3, 3, (i, j) => image[stride * r + i - pad]?.[stride * c + j - pad] ?? 0)
     const out = matrix(n, n, (i, j) =>
       mode === 3 ? max(...patch(i, j).flat()) : dot(patch(i, j).flat(), filter.flat()),
     )
@@ -633,11 +601,11 @@ const atlas = (() => {
       left = c * stride - pad
     const a = patch(r, c).flat(),
       b = filter?.flat()
-    const mark = (i, j) => i >= top && i < top + 2 && j >= left && j < left + 2
+    const mark = (i, j) => i >= top && i < top + 3 && j >= left && j < left + 3
     return (
       options(1, ['Диагональ', 'Вертикальный край', 'Горизонтальный край', 'Максимум'], mode) +
       duo(
-        caption('Вход 8 × 8 · окно 2 × 2', map(image, { title: 'Пиксель', ...axis(8), focus: mark })),
+        caption('Вход 8 × 8 · окно 3 × 3', map(image, { title: 'Пиксель', ...axis(8), focus: mark })),
         caption(
           `Результат ${n} × ${n} · выбери ячейку`,
           map(out, { title: 'Отклик', ...axis(n), selected: sel, slot: 0 }),
@@ -1310,7 +1278,7 @@ const atlas = (() => {
       [0.1, -0.8],
       [0.35, -0.73],
       [0.2, -0.9],
-    ]
+    ].map((row, i) => [...row, [0, 0.1, 0.4, 0.2, 0.5, 0.1, 0.3, -0.2, -0.4, -0.3][i]])
     const p = plane([-1.15, 1.15], [-1.15, 1.15], {
       square: true,
       ticksX: [-1, -0.5, 0, 0.5, 1],
@@ -1331,17 +1299,17 @@ const atlas = (() => {
       caption(
         'Таблица векторов (embedding table)',
         table(
-          ['ID', 'Токен', 'x', 'y'],
-          vec.map(([a, b], i) => [{ html: pick(0, i, i, sel === i, 'Выбрать ' + names[i]) }, names[i], a, b]),
+          ['ID', 'Токен', 'x', 'y', 'z'],
+          vec.map((row, i) => [{ html: pick(0, i, i, sel === i, 'Выбрать ' + names[i]) }, names[i], ...row]),
           sel,
         ),
       ),
       caption(
-        'Две координаты · подписи точек = ID',
+        'Проекция на x и y · подписи = ID',
         graph +
           equation(`ID ${sel} → ${names[sel]} → ${print(vec[sel])}`) +
           note(
-            'Первые три строки из 154. Названия и остальные векторы подобраны вручную. Номер выбирает строку, положение точки задают два числа.',
+            'Первые три строки из 154. Названия и остальные векторы подобраны вручную. Номер выбирает строку, на плоскости показаны первые две координаты.',
           ),
       ),
     )
@@ -1430,29 +1398,30 @@ const atlas = (() => {
     )
   }
   function patches([sel]) {
-    const cells = matrix(8, 8, (i, j) => 8 * i + j + 1)
-    const patches = matrix(16, 4, (q, n) => cells[floor(q / 4) * 2 + floor(n / 2)][2 * (q % 4) + (n % 2)])
-    const id = floor(sel / 16) * 4 + floor((sel % 8) / 2)
+    const cells = matrix(9, 9, (i, j) => 9 * i + j + 1)
+    const patches = matrix(9, 9, (q, n) => cells[floor(q / 3) * 3 + floor(n / 3)][3 * (q % 3) + (n % 3)])
+    const id = floor(sel / 27) * 3 + floor((sel % 9) / 3)
     return (
       duo(
         caption(
           'Изображение · выбери пиксель',
           map(cells, {
             title: 'Пиксель',
-            ...axis(8),
+            ...axis(9),
             slot: 0,
             selected: sel,
-            focus: (r, c) => floor(r / 2) * 4 + floor(c / 2) === id,
+            focus: (r, c) => floor(r / 3) * 3 + floor(c / 3) === id,
           }),
         ),
         caption(
-          '16 фрагментов (patches)',
+          '9 фрагментов (patches)',
           map(
-            matrix(4, 4, (i, j) => 4 * i + j),
+            matrix(3, 3, (i, j) => 3 * i + j),
             { title: 'Номер фрагмента', selected: id },
           ) + equation(`Патч ${id} → ${print(patches[id])}`),
         ),
-      ) + note('Увеличенный пример из 179. Читаем неперекрывающиеся квадраты 2 × 2 слева направо и сверху вниз.')
+      ) +
+      note('Увеличенный пример из 179. Читаем неперекрывающиеся квадраты 3 × 3 слева направо и сверху вниз.')
     )
   }
   study([258, 264], 'Карта памяти DeepSeek · 40 × 40', [25], dependencies)
@@ -2001,29 +1970,29 @@ const atlas = (() => {
 
   function hybrid([n]) {
     const values = [4, 6, 8]
-    const p = plane([0, 24], [0, 56], { x: 'токенов', y: 'храним чисел', ticksY: [0, 8, 16, 32, 44, 52] })
-    const size = (j) => 4 + 2 * j
+    const p = plane([0, 24], [0, 60], { x: 'токенов', y: 'храним чисел', ticksY: [0, 9, 18, 32, 44, 57] })
+    const size = (j) => 9 + 2 * j
     return (
       duo(
         caption(
           'Память на 24 шагах',
           p.graph(
-            'Два состояния по 2 числа и по два числа на токен, всего ' + size(n),
-            p.segment(0, 4, 24, 4, green, 3) +
+            'Три состояния по 3 числа и по два числа на токен, всего ' + size(n),
+            p.segment(0, 9, 24, 9, green, 3) +
               p.segment(0, 0, 24, 48, orange, 3) +
-              p.segment(0, 4, 24, 52, blue, 3) +
+              p.segment(0, 9, 24, 57, blue, 3) +
               p.pt(n, size(n), blue, 6),
           ) + legend([green, 'состояния'], [orange, 'история'], [blue, 'всего']),
         ),
         caption(
-          'Две строки фиксированы',
+          'Три строки фиксированы',
           slide(0, 'Токенов', n, 1, 24) +
             table(
               ['Шаг', 'Вход', 'Состояния', 'История', 'Всего'],
-              [...new Set([1, 2, 3, n])].map((j) => [j, values[j - 1] ?? '—', 4, 2 * j, size(j)]),
+              [...new Set([1, 2, 3, n])].map((j) => [j, values[j - 1] ?? '—', 9, 2 * j, size(j)]),
               min(n - 1, 3),
             ) +
-            equation(`2 × 2 + ${n} × 2 = ${size(n)}`),
+            equation(`3 × 3 + ${n} × 2 = ${size(n)}`),
         ),
       ) +
       note(
@@ -2323,7 +2292,7 @@ const atlas = (() => {
         `<div class="at-shape" role="img" aria-label="${esc(labels.map((label, j) => label + ' ' + print(r[j])).join('. '))}">${figures.specs.get(id).draw(inputs[k], r, id, run)}</div>`,
       )
     const compact = (v, changed) => ({
-      html: `<span ${changed ? 'class="at-changed"' : ''}>${esc(print(v))}</span>`,
+      html: `<span ${changed ? 'class="at-changed"' : ''}>${courseMath.text(print(v))}</span>`,
     })
     return (
       `<div class="at-given">${courseMath.inputs(id, given)}</div>` +

@@ -4,7 +4,7 @@
 use lesson_float_comparison::check_f64_eq_1e_minus_7;
 
 fn main() {
-    fn sum_of_product(left: &[Vec<f64>], right: &[Vec<f64>]) -> f64 {
+    fn sum_of_product(left: &[[f64; 3]], right: &[[f64; 3]]) -> f64 {
         assert!(!left.is_empty() && !right.is_empty());
         assert!(left.iter().all(|second_dimension_values| second_dimension_values.len() == right.len()));
         let second_dimension_length = right[0].len();
@@ -23,15 +23,15 @@ fn main() {
         }
         sum
     }
-    let left = vec![vec![1.0, 2.0], vec![3.0, 4.0]];
-    let right = vec![vec![5.0, 6.0], vec![7.0, 8.0]];
+    let left = [[1.0, 2.0, 2.0], [3.0, 4.0, 1.0], [2.0, 1.0, 3.0]];
+    let right = [[5.0, 6.0, 1.0], [7.0, 8.0, 2.0], [1.0, 2.0, 3.0]];
     let step_size = 1e-5;
     println!("Сумма всех элементов произведения={}", sum_of_product(&left, &right));
     for first_dimension_index in 0..left.len() {
         for second_dimension_index in 0..left[0].len() {
             let derivative = right[second_dimension_index].iter().sum::<f64>();
-            let mut plus = left.clone();
-            let mut minus = left.clone();
+            let mut plus = left;
+            let mut minus = left;
             plus[first_dimension_index][second_dimension_index] += step_size;
             minus[first_dimension_index][second_dimension_index] -= step_size;
             let numerical = (sum_of_product(&plus, &right) - sum_of_product(&minus, &right)) / (2.0 * step_size);
@@ -42,8 +42,8 @@ fn main() {
     for first_dimension_index in 0..right.len() {
         for second_dimension_index in 0..right[0].len() {
             let derivative = left.iter().map(|values| values[first_dimension_index]).sum::<f64>();
-            let mut plus = right.clone();
-            let mut minus = right.clone();
+            let mut plus = right;
+            let mut minus = right;
             plus[first_dimension_index][second_dimension_index] += step_size;
             minus[first_dimension_index][second_dimension_index] -= step_size;
             let numerical = (sum_of_product(&left, &plus) - sum_of_product(&left, &minus)) / (2.0 * step_size);

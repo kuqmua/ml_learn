@@ -5,13 +5,11 @@
 use l006_01_multiply_matching_coords_then_add_results_and_normalize_by_both_vec_lens::cosine_similarity;
 
 fn main() {
-    let query_vector: [f64; 2] = [1.0, 0.0];
-    let document_vector: [f64; 2] = [2.0, 0.0];
-    let same = cosine_similarity(&query_vector, &document_vector).unwrap();
-    let unrelated = cosine_similarity(&query_vector, &[0.0, 2.0]).unwrap();
-    println!("Совпадающее направление, другая длина={same}; перпендикулярное={unrelated}");
-    assert_eq!(same, 1.0);
-    assert_eq!(unrelated, 0.0);
+    let query_vector = [1., 0., 0.];
+    let documents = [[2., 0., 0.], [0., 2., 0.], [3., 0., 4.]];
+    let similarities = documents.map(|doc| cosine_similarity(&query_vector, &doc).unwrap());
+    println!("Косинусы с запросом: {similarities:?}");
+    assert_eq!(similarities, [1., 0., 0.6]);
 }
 
 // Чему учит этот урок:

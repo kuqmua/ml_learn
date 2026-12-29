@@ -37,7 +37,7 @@ pub fn attention_for_prefix<const DIMENSION: usize>(
 
 #[test]
 fn equal_keys_average_distinct_values() {
-    let (weights, context) = attention_for_prefix(&[1000.0], &[[1.0], [1.0]], &[[2.0], [6.0]]);
-    assert_eq!(weights, [0.5, 0.5]);
-    assert_eq!(context, [4.0]);
+    let (weights, context) = attention_for_prefix(&[1000.; 3], &[[1.; 3]; 3], &[[0., 3., 6.], [3., 6., 0.], [6., 0., 3.]]);
+    assert_eq!(weights, [1. / 3.; 3]);
+    assert_eq!(context, [3.; 3]);
 }

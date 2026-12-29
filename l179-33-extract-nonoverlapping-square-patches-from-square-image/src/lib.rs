@@ -26,11 +26,10 @@ mod tests {
     #[test]
     /// Проверяем, что квадратные участки изображения перечисляются строка за строкой.
     fn image_blocks_are_read_row_by_row() {
-        let image: [[f64; 2]; 2] = [[1.0, 2.0], [3.0, 4.0]];
-        assert_eq!(
-            super::extract_square_patches(&image, 1).unwrap(),
-            vec![vec![1.0], vec![2.0], vec![3.0], vec![4.0]]
-        );
-        assert_eq!(super::extract_square_patches(&image, 2).unwrap(), vec![vec![1.0, 2.0, 3.0, 4.0]]);
+        let image: [[f64; 6]; 6] = std::array::from_fn(|r| std::array::from_fn(|c| (6 * r + c + 1) as f64));
+        let patches = super::extract_square_patches(&image, 3).unwrap();
+        assert_eq!(patches.iter().map(|p| p[0]).collect::<Vec<_>>(), [1., 4., 19., 22.]);
+        assert_eq!(patches[3], [22., 23., 24., 28., 29., 30., 34., 35., 36.]);
+        assert_eq!(super::extract_square_patches(&image, 6).unwrap()[0], image.concat());
     }
 }

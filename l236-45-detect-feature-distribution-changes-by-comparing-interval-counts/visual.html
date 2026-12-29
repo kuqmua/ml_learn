@@ -1,8 +1,12 @@
 <!doctype html>
 <html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Гистограмма признака · ML на Rust</title>
-<link rel="stylesheet" href="../docs/visuals/style.css"><script defer src="../docs/visuals/ui.js"></script>
+<link rel="stylesheet" href="../docs/visuals/components/style.css">
+<script defer src="../docs/visuals/components/core.js"></script>
+<script defer src="../docs/visuals/components/math.js"></script>
+<script defer src="../docs/visuals/components/ui.js"></script>
 <body><main>
+
 <header><a href="../docs/visuals/index.html#part19">← Все уроки</a><span>Урок по порядку · 234 из 366</span></header>
 <progress max="366" value="234"></progress>
 <small>Урок 236 / Оценка, сохранение и запуск модели</small>
@@ -12,8 +16,8 @@
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
 </div>
-<div class="walk"><div class="stages"><section class="stage"><small>Вход</small><h2>Значения</h2><div class="matrix"><div class="row"><span class="cell" style="background:rgba(34,138,130,0.071)">0.1</span><span class="cell" style="background:rgba(34,138,130,0.096)">0.2</span><span class="cell" style="background:rgba(34,138,130,0.249)">0.8</span><span class="cell" style="background:rgba(34,138,130,0.275)">0.9</span></div></div></section><section class="stage"><small>Преобразование</small><h2>Граница 0.5</h2><div class="matrix"><div class="row"><span class="cell">лево</span><span class="cell">лево</span><span class="cell">право</span><span class="cell">право</span></div></div></section><section class="stage"><small>Результат</small><h2>Частоты</h2><div class="bars"><div><b>2</b><i style="height:100.000%"></i></div><div><b>2</b><i style="height:100.000%"></i></div></div></section></div>
-<ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>Разделим диапазон признака границей 0.5. Начинаем с двух пустых счётчиков.</p></li><li data-stage="0"><small>2 · Расчёт</small><p>0.1 и 0.2 меньше границы. Левый счётчик вырастает до 2.</p><div class="matrix"><div class="row"><span class="cell" style="background:rgba(34,138,130,0.057)">0.1</span><span class="cell" style="background:rgba(34,138,130,0.068)">0.2</span></div><div class="row"><span class="cell">лево</span><span class="focus">2</span></div></div></li><li data-stage="0"><small>3 · Расчёт</small><p>0.8 и 0.9 попадают вправо. Там тоже 2.</p></li><li data-stage="1"><small>4 · Проверь себя</small><p>Как убедиться, что ни одна запись не потерялась?</p></li><li data-stage="2"><small>5 · Объяснение</small><p>2 + 2 = 4, как во входе. Высоты показывают число наблюдений в интервалах.</p></li></ol></div>
+<div class="walk"><div class="stages"><section class="stage"><small>Вход</small><h2>Значения</h2><course-math class="matrix" data-grid><div class="row"><span class="cell">0.1</span><span class="cell">0.2</span><span class="cell">0.8</span><span class="cell">0.9</span></div></course-math></section><section class="stage"><small>Преобразование</small><h2>Граница 0.5</h2><course-math class="matrix" data-grid><div class="row"><span class="cell">лево</span><span class="cell">лево</span><span class="cell">право</span><span class="cell">право</span></div></course-math></section><section class="stage"><small>Результат</small><h2>Частоты</h2><div class="bars"><div><b>2</b><i style="height:100.000%"></i></div><div><b>2</b><i style="height:100.000%"></i></div></div></section></div>
+<ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>Разделим диапазон признака границей 0.5. Начинаем с двух пустых счётчиков.</p></li><li data-stage="0"><small>2 · Расчёт</small><p>0.1 и 0.2 меньше границы. Левый счётчик вырастает до 2.</p><course-math class="matrix" data-grid><div class="row"><span class="cell">0.1</span><span class="cell">0.2</span></div><div class="row"><span class="cell">лево</span><span class="focus">2</span></div></course-math></li><li data-stage="0"><small>3 · Расчёт</small><p>0.8 и 0.9 попадают вправо. Там тоже 2.</p></li><li data-stage="1"><small>4 · Проверь себя</small><p>Как убедиться, что ни одна запись не потерялась?</p></li><li data-stage="2"><small>5 · Объяснение</small><p>2 + 2 = 4, как во входе. Высоты показывают число наблюдений в интервалах.</p></li></ol></div>
 <aside>При сравнении двух выборок границы интервалов должны совпадать.</aside>
 </div>
 

@@ -1,8 +1,12 @@
 <!doctype html>
 <html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Деревья исправляют остатки · ML на Rust</title>
-<link rel="stylesheet" href="../docs/visuals/style.css"><script defer src="../docs/visuals/ui.js"></script>
+<link rel="stylesheet" href="../docs/visuals/components/style.css">
+<script defer src="../docs/visuals/components/core.js"></script>
+<script defer src="../docs/visuals/components/math.js"></script>
+<script defer src="../docs/visuals/components/ui.js"></script>
 <body><main>
+
 <header><a href="../docs/visuals/index.html#part8">← Все уроки</a><span>Урок по порядку · 90 из 366</span></header>
 <progress max="366" value="90"></progress>
 <small>Урок 090 / Деревья и ансамбли</small>
@@ -12,8 +16,8 @@
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
 </div>
-<div class="walk"><div class="stages"><section class="stage"><small>Вход</small><h2>Начальная MSE</h2><div class="matrix"><div class="row"><span class="cell" style="background:rgba(34,138,130,0.275)">216</span></div></div></section><section class="stage"><small>Преобразование</small><h2>Каждый раунд</h2><div class="matrix"><div class="row"><span class="cell">цель − прогноз</span></div><div class="row"><span class="cell">дерево на остатках</span></div><div class="row"><span class="cell">добавить поправку</span></div></div></section><section class="stage"><small>Результат</small><h2>MSE после деревьев</h2><div class="bars"><div><b>69</b><i style="height:100.000%"></i></div><div><b>32.25</b><i style="height:46.739%"></i></div><div><b>23.0625</b><i style="height:33.424%"></i></div></div></section></div>
-<ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>Следующее дерево учится исправлять то, что упустили предыдущие.</p></li><li data-stage="0"><small>2 · Расчёт</small><p>Для каждой строки вычитаем прогноз из цели. Например, при 8 и 5 нужен остаток +3.</p><div class="matrix"><div class="row"><span class="cell">цель</span><span class="cell">прогноз</span><span class="cell">остаток</span></div><div class="row"><span class="cell" style="background:rgba(34,138,130,0.275)">8</span><span class="cell" style="background:rgba(34,138,130,0.189)">5</span><span class="focus">+3</span></div></div></li><li data-stage="0"><small>3 · Расчёт</small><p>Учим дерево предсказывать остатки и добавляем его поправку к старому прогнозу.</p></li><li data-stage="0"><small>4 · Расчёт</small><p>Считаем средний квадрат новых ошибок. После первого дерева он равен 69.</p></li><li data-stage="1"><small>5 · Проверь себя</small><p>На чём будет учиться второе дерево?</p></li><li data-stage="2"><small>6 · Объяснение</small><p>На обновлённых остатках. Следующие ошибки 32.25 и 23.0625 показывают уменьшение промахов.</p></li></ol></div>
+<div class="walk"><div class="stages"><section class="stage"><small>Вход</small><h2>Начальная MSE</h2><course-math class="matrix" data-grid><div class="row"><span class="cell">216</span></div></course-math></section><section class="stage"><small>Преобразование</small><h2>Каждый раунд</h2><course-math class="matrix" data-grid><div class="row"><span class="cell">цель − прогноз</span></div><div class="row"><span class="cell">дерево на остатках</span></div><div class="row"><span class="cell">добавить поправку</span></div></course-math></section><section class="stage"><small>Результат</small><h2>MSE после деревьев</h2><div class="bars"><div><b>69</b><i style="height:100.000%"></i></div><div><b>32.25</b><i style="height:46.739%"></i></div><div><b>23.0625</b><i style="height:33.424%"></i></div></div></section></div>
+<ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>Следующее дерево учится исправлять то, что упустили предыдущие.</p></li><li data-stage="0"><small>2 · Расчёт</small><p>Для каждой строки вычитаем прогноз из цели. Например, при 8 и 5 нужен остаток +3.</p><course-math class="matrix" data-grid><div class="row"><span class="cell">цель</span><span class="cell">прогноз</span><span class="cell">остаток</span></div><div class="row"><span class="cell">8</span><span class="cell">5</span><span class="focus">+3</span></div></course-math></li><li data-stage="0"><small>3 · Расчёт</small><p>Учим дерево предсказывать остатки и добавляем его поправку к старому прогнозу.</p></li><li data-stage="0"><small>4 · Расчёт</small><p>Считаем средний квадрат новых ошибок. После первого дерева он равен 69.</p></li><li data-stage="1"><small>5 · Проверь себя</small><p>На чём будет учиться второе дерево?</p></li><li data-stage="2"><small>6 · Объяснение</small><p>На обновлённых остатках. Следующие ошибки 32.25 и 23.0625 показывают уменьшение промахов.</p></li></ol></div>
 <aside>Следующее дерево видит ошибки уже построенной суммы.</aside>
 </div>
 

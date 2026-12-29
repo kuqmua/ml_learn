@@ -342,10 +342,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     // остальные элементы и поля градиентов опущены. Веса иллюстративные.
     // {
     //   "model": {
-    //     "character_embeddings_parameters_row_prefixes": [[0.2, -0.1], [0.4, 0.3]],
-    //     "first_layer_weights_parameters_row_prefixes": [[0.5, -0.2], [0.1, 0.6]],
+    //     "character_embeddings_parameters_row_prefixes": [[0.2, -0.1, 0.3], [0.4, 0.3, 0.1], [-0.3, 0.2, 0.1]],
+    //     "first_layer_weights_parameters_row_prefixes": [[0.5, -0.2, 0.4], [0.1, 0.6, 0.2], [0.2, 0.3, -0.1]],
     //     "first_layer_biases_parameters_prefix": [0.1, -0.2],
-    //     "second_layer_weights_parameters_row_prefixes": [[0.4, -0.3], [0.2, 0.5]],
+    //     "second_layer_weights_parameters_row_prefixes": [[0.4, -0.3, 0.1], [0.2, 0.5, 0.3], [0.1, 0.3, -0.2]],
     //     "second_layer_biases_parameters_prefix": [0.05, -0.1]
     //   },
     //   "character_index_pairs": [

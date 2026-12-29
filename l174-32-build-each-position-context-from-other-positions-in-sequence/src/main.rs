@@ -4,17 +4,13 @@
 use lesson_float_comparison::check_f64_eq_1e_minus_12;
 
 fn main() {
-    let text_units: [f64; 2] = [1.0, 3.0];
-    let weights: [[f64; 2]; 2] = [[0.8, 0.2], [0.4, 0.6]];
-    let context: [f64; 2] = [
-        weights[0][0] * text_units[0] + weights[0][1] * text_units[1],
-        weights[1][0] * text_units[0] + weights[1][1] * text_units[1],
-    ];
-
+    let text_units = [1., 3., 5.];
+    let weights = [[0.8, 0.2, 0.], [0.4, 0.6, 0.], [0.2, 0.3, 0.5]];
+    let context = weights.map(|row| row.iter().zip(text_units).map(|(w, x)| w * x).sum::<f64>());
     println!("Входы={text_units:?}; строки весов={weights:?}; контексты={context:?}");
-    assert!(check_f64_eq_1e_minus_12(context[0], 1.4_f64));
-    assert!(check_f64_eq_1e_minus_12(context[1], 2.2_f64));
-    assert_ne!(context[0], context[1]);
+    for (actual, expected) in context.into_iter().zip([1.4, 2.2, 3.6]) {
+        assert!(check_f64_eq_1e_minus_12(actual, expected));
+    }
 }
 
 // Чему учит этот урок:

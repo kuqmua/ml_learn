@@ -9,17 +9,13 @@
 // Разные веса позволяют нейронам начать обучение с разных ответов.
 
 fn main() {
-    let input: [f64; 2] = [1.0, 2.0];
-    let cases: [(&str, [f64; 2], [f64; 2], bool); 2] = [
-        ("одинаковые веса", [0.2, -0.3], [0.2, -0.3], true),
-        ("разные веса", [0.2, -0.3], [-0.1, 0.4], false),
-    ];
-    for (description, neuron1, neuron2, should_match) in cases {
-        let neuron1_output: f64 = neuron1[0] * input[0] + neuron1[1] * input[1];
-        let neuron2_output: f64 = neuron2[0] * input[0] + neuron2[1] * input[1];
-        assert_eq!(neuron1_output == neuron2_output, should_match);
-
-        println!("{description} — выходы нейронов {neuron1_output} и {neuron2_output}");
+    let input = [1., 2., 1.];
+    let same = [[0.2, -0.3, 0.1]; 3];
+    let different = [same[0], [-0.1, 0.4, 0.1], [0.3, 0.1, -0.1]];
+    for (description, weights, should_match) in [("одинаковые веса", same, true), ("разные веса", different, false)] {
+        let outputs = weights.map(|row| row.iter().zip(input).map(|(w, x)| w * x).sum::<f64>());
+        assert_eq!(outputs.iter().all(|&y| y == outputs[0]), should_match);
+        println!("{description} — выходы нейронов {outputs:.2?}");
     }
 }
 

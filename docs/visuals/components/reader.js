@@ -140,6 +140,7 @@ function paint(state, keepControl = false) {
       if (visuals[j]) step.insertAdjacentHTML('beforeend', plates.layout(visuals[j]))
     }
   }
+  courseMath.decorate(chapter)
   if (keepControl) {
     const live = target.querySelector('.scrub')
     const form = target.querySelector('form')

@@ -2,14 +2,14 @@
 // Упрощения для ручного счёта — одна голова, единичные матрицы в FFN, без смещений.
 use l173_31_practice_query_key_matching_and_weighted_sums_of_values::attention_for_prefix;
 
-fn layer_norm(input: [f64; 2]) -> [f64; 2] {
-    let coordinate_average = (input[0] + input[1]) / 2.0;
+fn layer_norm(input: [f64; 3]) -> [f64; 3] {
+    let coordinate_average = input.iter().sum::<f64>() / 3.0;
     let centered = input.map(|coordinate| coordinate - coordinate_average);
-    let variance = centered.iter().map(|coordinate| coordinate.powi(2)).sum::<f64>() / 2.0;
+    let variance = centered.iter().map(|coordinate| coordinate.powi(2)).sum::<f64>() / 3.0;
     centered.map(|coordinate| coordinate / (variance + 1e-5).sqrt())
 }
 
-fn transformer_block(sequence: &[[f64; 2]]) -> Vec<[f64; 2]> {
+fn transformer_block(sequence: &[[f64; 3]]) -> Vec<[f64; 3]> {
     let mut outputs = Vec::new();
     for (position, query_vector) in sequence.iter().enumerate() {
         let visible_sequence = &sequence[..=position];
@@ -26,7 +26,7 @@ fn transformer_block(sequence: &[[f64; 2]]) -> Vec<[f64; 2]> {
 }
 
 fn main() {
-    let sequence = [[1.0, 0.0], [0.0, 1.0]];
+    let sequence = [[1., 0., 0.5], [0., 1., 0.5], [1., 1., 0.5]];
     let output = transformer_block(&sequence);
     assert_eq!(output.len(), sequence.len());
     assert_ne!(output[0], sequence[0]);
@@ -34,8 +34,8 @@ fn main() {
 
 #[test]
 fn future_cannot_change_first_output() {
-    let original = transformer_block(&[[1.0, 0.0], [0.0, 1.0]]);
-    let changed = transformer_block(&[[1.0, 0.0], [-10.0, 10.0]]);
+    let original = transformer_block(&[[1., 0., 0.5], [0., 1., 0.5], [1., 1., 0.5]]);
+    let changed = transformer_block(&[[1., 0., 0.5], [-10., 10., 0.5], [1., 1., 0.5]]);
     assert_eq!(original[0], changed[0]);
-    assert_eq!(layer_norm([4.0, 4.0]), [0.0, 0.0]);
+    assert_eq!(layer_norm([4.; 3]), [0.; 3]);
 }

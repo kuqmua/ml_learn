@@ -39,8 +39,8 @@ fn main() {
         }
     }
 
-    let left_matrix: Matrix = Matrix::create_matrix_from_elements_listed_row_by_row(2, 2, vec![1.0, 2.0, 3.0, 4.0]).unwrap();
-    let input_vector: [f64; 2] = [1.0, 1.0];
+    let left_matrix: Matrix = Matrix::create_matrix_from_elements_listed_row_by_row(3, 3, vec![1.0, 2.0, 2.0, 3.0, 4.0, 1.0, 2.0, 1.0, 3.0]).unwrap();
+    let input_vector: [f64; 3] = [1.0; 3];
     assert_eq!(left_matrix.second_dimension_length, input_vector.len(), "несовместимые формы");
     let mut output_vector: Vec<f64> = Vec::with_capacity(left_matrix.first_dimension_length);
     for first_dimension_index in 0..left_matrix.first_dimension_length {
@@ -89,39 +89,46 @@ fn main() {
         Matrix::create_matrix_from_elements_listed_row_by_row(transposed_matrix.first_dimension_length, left_matrix.second_dimension_length, result_elements)
             .unwrap();
 
-    assert_eq!(output_vector, vec![3.0, 7.0]);
-    assert_eq!(transposed_matrix.data, vec![1.0, 3.0, 2.0, 4.0]);
+    assert_eq!(output_vector, vec![5.0, 8.0, 6.0]);
+    assert_eq!(transposed_matrix.data, vec![1.0, 3.0, 2.0, 2.0, 4.0, 1.0, 2.0, 1.0, 3.0]);
     // Значения с фиксированным вторым индексом сравниваем с собой или с другим таким набором.
     // В результате A^T*A для каждой пары вторых индексов суммируем произведения по первому измерению.
-    println!("Исходная матрица: {:?}; умножение на [1,1]: {output_vector:?}", left_matrix.data);
+    println!("Исходная матрица: {:?}; умножение на [1,1,1]: {output_vector:?}", left_matrix.data);
     println!("Транспонированная: {:?}", transposed_matrix.data);
 
-    assert_eq!(result_matrix.data, vec![10.0, 14.0, 14.0, 20.0]);
+    assert_eq!(result_matrix.data, vec![14.0, 16.0, 11.0, 16.0, 21.0, 11.0, 11.0, 11.0, 14.0]);
     println!("Суммы произведений по первому измерению, A^T*A: {:?}", result_matrix.data);
-    // Обратная задача: известны результаты [5, 11], найдём вход [x, y].
-    // Строки матрицы задают x + 2*y = 5 и 3*x + 4*y = 11.
-    let right_hand_side = [5.0, 11.0];
-    let first_equation_first_coefficient = left_matrix.value_at_row_and_column(0, 0);
-    let first_equation_second_coefficient = left_matrix.value_at_row_and_column(0, 1);
-    let second_equation_first_coefficient = left_matrix.value_at_row_and_column(1, 0);
-    let second_equation_second_coefficient = left_matrix.value_at_row_and_column(1, 1);
-    // Как в уроке 012: умножаем коэффициенты уравнений и вычитаем, чтобы исключить y.
-    let first_coefficient =
-        first_equation_first_coefficient * second_equation_second_coefficient - second_equation_first_coefficient * first_equation_second_coefficient;
-    let right_without_second_unknown = right_hand_side[0] * second_equation_second_coefficient - right_hand_side[1] * first_equation_second_coefficient;
-    assert_ne!(first_coefficient, 0.0, "этот пример требует единственного решения");
-    let first_unknown = right_without_second_unknown / first_coefficient;
-    let second_unknown = (right_hand_side[0] - first_equation_first_coefficient * first_unknown) / first_equation_second_coefficient;
-    let solution = [first_unknown, second_unknown];
-    assert_eq!(solution, [1.0, 2.0]);
-    // Проверяем оба уравнения, а не только то, из которого получили y.
+    // Обратная задача: исключаем по одной неизвестной из остальных строк.
+    let right_hand_side = [11.0, 14.0, 13.0];
+    let mut coefficients = left_matrix.data.clone();
+    let mut solution = right_hand_side;
+    for pivot in 0..3 {
+        let divisor = coefficients[3 * pivot + pivot];
+        assert_ne!(divisor, 0.0, "для этого примера перестановка строк не требуется");
+        for col in 0..3 {
+            coefficients[3 * pivot + col] /= divisor;
+        }
+        solution[pivot] /= divisor;
+        for row in 0..3 {
+            if row == pivot {
+                continue;
+            }
+            let factor = coefficients[3 * row + pivot];
+            for col in 0..3 {
+                coefficients[3 * row + col] -= factor * coefficients[3 * pivot + col];
+            }
+            solution[row] -= factor * solution[pivot];
+        }
+    }
+    assert_eq!(solution, [1.0, 2.0, 3.0]);
+    // Проверяем все три уравнения.
     for first_dimension_index in 0..left_matrix.first_dimension_length {
         let start = first_dimension_index * left_matrix.second_dimension_length;
         let restored = dot_product(&left_matrix.data[start..start + left_matrix.second_dimension_length], &solution).unwrap();
         assert_eq!(restored, right_hand_side[first_dimension_index]);
         println!("Строка {first_dimension_index}: найденный вход {solution:?} даёт {restored}");
     }
-    assert!(Matrix::create_matrix_from_elements_listed_row_by_row(2, 3, vec![1.0; 4]).is_err());
+    assert!(Matrix::create_matrix_from_elements_listed_row_by_row(3, 4, vec![1.0; 9]).is_err());
 }
 
 // Чему учит этот урок:

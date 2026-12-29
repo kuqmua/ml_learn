@@ -1,8 +1,12 @@
 <!doctype html>
 <html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Устройство float32 · ML на Rust</title>
-<link rel="stylesheet" href="../docs/visuals/style.css"><script defer src="../docs/visuals/ui.js"></script>
+<link rel="stylesheet" href="../docs/visuals/components/style.css">
+<script defer src="../docs/visuals/components/core.js"></script>
+<script defer src="../docs/visuals/components/math.js"></script>
+<script defer src="../docs/visuals/components/ui.js"></script>
 <body><main>
+
 <header><a href="../docs/visuals/index.html#part11">← Все уроки</a><span>Урок по порядку · 138 из 366</span></header>
 <progress max="366" value="138"></progress>
 <small>Урок 250 / Обучение и численная точность</small>
@@ -12,8 +16,8 @@
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
 </div>
-<div class="walk"><div class="stages"><section class="stage"><small>Вход</small><h2>Биты числа −3.25</h2><div class="matrix"><div class="row"><span class="cell" style="background:rgba(34,138,130,0.045)">1</span><span class="cell" style="background:rgba(34,138,130,0.275)">10000000</span><span class="cell">101…</span></div></div></section><section class="stage"><small>Преобразование</small><h2>Знак и масштаб</h2><div class="matrix"><div class="row"><span class="cell">минус</span><span class="cell">2¹</span></div><div class="row"><span class="cell">значащая часть</span><span class="cell" style="background:rgba(34,138,130,0.275)">1.625</span></div></div></section><section class="stage"><small>Результат</small><h2>Число</h2><div class="matrix"><div class="row"><span class="cell">−1 × 2 × 1.625</span></div><div class="row"><span class="focus">−3.25</span></div></div></section></div>
-<ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>Разбираем обычное нормализованное число float32 на знак, восемь бит порядка и дробную часть.</p></li><li data-stage="0"><small>2 · Расчёт</small><p>Первый бит 1 задаёт минус. Биты 10000000 дают 128. Вычитаем смещение 127, получаем степень 1.</p><div class="matrix"><div class="row"><span class="cell">знак</span><span class="cell">порядок</span></div><div class="row"><span class="cell">минус</span><span class="cell">128 − 127</span></div></div></li><li data-stage="0"><small>3 · Расчёт</small><p>Возвращаем скрытую ведущую единицу. Двоичное 1.101 равно 1 + 1/2 + 1/8 = 1.625.</p></li><li data-stage="1"><small>4 · Проверь себя</small><p>Что даст применение знака и степени двойки?</p></li><li data-stage="2"><small>5 · Объяснение</small><p>−1 × 2¹ × 1.625 = −3.25. Для нулевого и максимального полей порядка действуют отдельные правила.</p></li></ol></div>
+<div class="walk"><div class="stages"><section class="stage"><small>Вход</small><h2>Биты числа −3.25</h2><course-math class="matrix" data-grid><div class="row"><span class="cell">1</span><span class="cell">10000000</span><span class="cell">101…</span></div></course-math></section><section class="stage"><small>Преобразование</small><h2>Знак и масштаб</h2><course-math class="matrix" data-grid><div class="row"><span class="cell">минус</span><span class="cell">2¹</span></div><div class="row"><span class="cell">значащая часть</span><span class="cell">1.625</span></div></course-math></section><section class="stage"><small>Результат</small><h2>Число</h2><course-math class="matrix" data-grid><div class="row"><span class="cell">−1 × 2 × 1.625</span></div><div class="row"><span class="focus">−3.25</span></div></course-math></section></div>
+<ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>Разбираем обычное нормализованное число float32 на знак, восемь бит порядка и дробную часть.</p></li><li data-stage="0"><small>2 · Расчёт</small><p>Первый бит 1 задаёт минус. Биты 10000000 дают 128. Вычитаем смещение 127, получаем степень 1.</p><course-math class="matrix" data-grid><div class="row"><span class="cell">знак</span><span class="cell">порядок</span></div><div class="row"><span class="cell">минус</span><span class="cell">128 − 127</span></div></course-math></li><li data-stage="0"><small>3 · Расчёт</small><p>Возвращаем скрытую ведущую единицу. Двоичное 1.101 равно 1 + 1/2 + 1/8 = 1.625.</p></li><li data-stage="1"><small>4 · Проверь себя</small><p>Что даст применение знака и степени двойки?</p></li><li data-stage="2"><small>5 · Объяснение</small><p>−1 × 2¹ × 1.625 = −3.25. Для нулевого и максимального полей порядка действуют отдельные правила.</p></li></ol></div>
 <aside>Первый бит задаёт знак, следующие восемь кодируют порядок со смещением 127.</aside>
 </div>
 

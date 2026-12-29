@@ -27,7 +27,7 @@ fn course_is_current_and_includes_shared_examples_once() {
 
 #[test]
 fn invalid_options_do_not_start_a_lesson() {
-    for args in [vec!["0"], vec!["--check", "--quiz"], vec!["199", "--visual", "--release"]] {
+    for args in [vec!["0"], vec!["--check", "--quiz"], vec!["199", "--quiz", "--release"]] {
         assert!(!tool().args(args).output().unwrap().status.success());
     }
 }

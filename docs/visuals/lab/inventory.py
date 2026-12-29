@@ -63,7 +63,7 @@ for p in packs:
             deps=[int(m[1]) for d in p['dependencies'] if (m:=re.match('l(\\d{3})-',d['name']))]
             links=sorted(set(concepts.get(i,[])+deps),key=order.index)
         else:
-            excluded[str(path)]={'lesson-cli':'командная оболочка','rebuild_fixture':'сборка эталона урока 252'}[t['name']]
+            excluded[str(path)]={'lesson-cli':'командная оболочка','lesson-web':'сервер визуального курса','rebuild_fixture':'сборка эталона урока 252'}[t['name']]
             continue
         src=read(path)
         assert 'fn main(' in src

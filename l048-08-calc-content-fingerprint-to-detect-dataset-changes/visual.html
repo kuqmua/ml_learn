@@ -1,8 +1,12 @@
 <!doctype html>
 <html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Отпечаток данных · ML на Rust</title>
-<link rel="stylesheet" href="../docs/visuals/style.css"><script defer src="../docs/visuals/ui.js"></script>
+<link rel="stylesheet" href="../docs/visuals/components/style.css">
+<script defer src="../docs/visuals/components/core.js"></script>
+<script defer src="../docs/visuals/components/math.js"></script>
+<script defer src="../docs/visuals/components/ui.js"></script>
 <body><main>
+
 <header><a href="../docs/visuals/index.html#part4">← Все уроки</a><span>Урок по порядку · 48 из 366</span></header>
 <progress max="366" value="48"></progress>
 <small>Урок 048 / Данные и воспроизводимость</small>
@@ -12,8 +16,8 @@
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
 </div>
-<div class="walk"><div class="stages"><section class="stage"><small>Вход</small><h2>Три набора</h2><div class="matrix"><div class="row"><span class="cell">A</span><span class="cell">B</span></div><div class="row"><span class="cell">A</span><span class="cell">B</span></div><div class="row"><span class="cell">A</span><span class="cell">C</span></div></div></section><section class="stage"><small>Преобразование</small><h2>Сравниваем содержимое</h2><div class="matrix"><div class="row"><span class="cell">1 = 2</span></div><div class="row"><span class="cell">2 ≠ 3</span></div></div></section><section class="stage"><small>Результат</small><h2>Отпечатки</h2><div class="matrix"><div class="row"><span class="cell">h₁</span><span class="cell">h₁</span><span class="focus">h₂</span></div></div></section></div>
-<ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>Хотим заметить изменение входного набора между запусками.</p></li><li data-stage="0"><small>2 · Расчёт</small><p>Обрабатываем A и B в одном порядке дважды. Получаем одинаковый отпечаток h₁.</p><div class="matrix"><div class="row"><span class="cell">A B</span><span class="cell">→</span><span class="cell">h₁</span></div><div class="row"><span class="cell">A B</span><span class="cell">→</span><span class="cell">h₁</span></div></div></li><li data-stage="0"><small>3 · Расчёт</small><p>В третьем наборе B заменили на C. В примере меняется и отпечаток.</p></li><li data-stage="1"><small>4 · Проверь себя</small><p>Какие два запуска стоит сопоставить первыми?</p></li><li data-stage="2"><small>5 · Объяснение</small><p>Первый и второй получили одинаковый отпечаток. Третий надо проверить отдельно.</p></li></ol></div>
+<div class="walk"><div class="stages"><section class="stage"><small>Вход</small><h2>Три набора</h2><course-math class="matrix" data-grid><div class="row"><span class="cell">A</span><span class="cell">B</span></div><div class="row"><span class="cell">A</span><span class="cell">B</span></div><div class="row"><span class="cell">A</span><span class="cell">C</span></div></course-math></section><section class="stage"><small>Преобразование</small><h2>Сравниваем содержимое</h2><course-math class="matrix" data-grid><div class="row"><span class="cell">1 = 2</span></div><div class="row"><span class="cell">2 ≠ 3</span></div></course-math></section><section class="stage"><small>Результат</small><h2>Отпечатки</h2><course-math class="matrix" data-grid><div class="row"><span class="cell">h₁</span><span class="cell">h₁</span><span class="focus">h₂</span></div></course-math></section></div>
+<ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>Хотим заметить изменение входного набора между запусками.</p></li><li data-stage="0"><small>2 · Расчёт</small><p>Обрабатываем A и B в одном порядке дважды. Получаем одинаковый отпечаток h₁.</p><course-math class="matrix" data-grid><div class="row"><span class="cell">A B</span><span class="cell">→</span><span class="cell">h₁</span></div><div class="row"><span class="cell">A B</span><span class="cell">→</span><span class="cell">h₁</span></div></course-math></li><li data-stage="0"><small>3 · Расчёт</small><p>В третьем наборе B заменили на C. В примере меняется и отпечаток.</p></li><li data-stage="1"><small>4 · Проверь себя</small><p>Какие два запуска стоит сопоставить первыми?</p></li><li data-stage="2"><small>5 · Объяснение</small><p>Первый и второй получили одинаковый отпечаток. Третий надо проверить отдельно.</p></li></ol></div>
 <aside>Изменение отпечатка сигнализирует о другом наборе данных.</aside>
 </div>
 

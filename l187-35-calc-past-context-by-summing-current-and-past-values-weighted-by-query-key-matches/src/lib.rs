@@ -56,9 +56,9 @@ mod tests {
     #[test]
     fn scale_depends_on_head_width() {
         // При четырёх координатах разность оценок 2 / √4 = 1.
-        let queries = [[1.0; 4]; 2];
-        let keys = [[0.0; 4], [0.5; 4]];
-        let values = [[0.0; 4], [1.0; 4]];
+        let queries = [[1.0; 4]; 3];
+        let keys = [[0.0; 4], [0.5; 4], [1.; 4]];
+        let values = [[0.0; 4], [1.0; 4], [2.; 4]];
         let output = attention(&queries, &keys, &values).unwrap();
         let expected = 1.0 / (1.0 + (-1.0_f64).exp());
         assert!((output[1][0] - expected).abs() < 1e-12);
@@ -66,14 +66,15 @@ mod tests {
 
     #[test]
     fn first_output_ignores_future_values() {
-        let query_vector: [[f64; 2]; 2] = [[1.0, 0.0], [0.0, 1.0]];
-        let key_vector: [[f64; 2]; 2] = query_vector;
-        let context_with_original_future: Vec<[f64; 2]> = super::causal_context(&query_vector, &key_vector, &[[2.0, 3.0], [4.0, 5.0]]).unwrap();
+        let query_vector: [[f64; 3]; 3] = [[1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0]];
+        let key_vector: [[f64; 3]; 3] = query_vector;
+        let context_with_original_future: Vec<[f64; 3]> =
+            super::causal_context(&query_vector, &key_vector, &[[1.0, 2.0, 2.0], [3.0, 4.0, 1.0], [2.0, 1.0, 3.0]]).unwrap();
 
         assert_eq!(
             context_with_original_future[0],
-            super::causal_context(&query_vector, &key_vector, &[[2.0, 3.0], [999.0, 999.0]],).unwrap()[0]
+            super::causal_context(&query_vector, &key_vector, &[[1., 2., 2.], [999.; 3], [999.; 3]],).unwrap()[0]
         );
-        assert_eq!(context_with_original_future[0], [2.0, 3.0]);
+        assert_eq!(context_with_original_future[0], [1., 2., 2.]);
     }
 }

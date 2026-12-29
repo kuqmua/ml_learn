@@ -2,18 +2,12 @@
 // Получаем общий контекст, в который каждая позиция вносит свою долю.
 
 fn main() {
-    let values: [[f64; 2]; 2] = [[1.0, 0.0], [0.0, 2.0]];
-    let weights: [f64; 2] = [0.25, 0.75];
-    let output: [f64; 2] = [
-        weights[0] * values[0][0] + weights[1] * values[1][0],
-        weights[0] * values[0][1] + weights[1] * values[1][1],
-    ];
-
+    let values = [[1., 0., 0.], [0., 2., 0.], [0., 0., 4.]];
+    let weights = [0.25, 0.5, 0.25];
+    let output: [f64; 3] = std::array::from_fn(|j| values.iter().zip(weights).map(|(v, w)| v[j] * w).sum());
     println!("Значения={values:?}; доли={weights:?}; смесь={output:?}");
-    assert_eq!(output, [0.25, 1.5]);
-    let only_first = [1.0 * values[0][0], 1.0 * values[0][1]];
-    println!("Если дать первому весь вес: {only_first:?}");
-    assert_ne!(output, only_first);
+    assert_eq!(output, [0.25, 1., 1.]);
+    assert_ne!(output, values[0]);
 }
 
 // Чему учит этот урок:

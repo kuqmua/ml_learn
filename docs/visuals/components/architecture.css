@@ -441,7 +441,6 @@
   margin-top: -6px;
 }
 .ds-note,
-.ds-eq,
 .ds-more,
 .ds-q {
   padding: 15px 19px;
@@ -454,14 +453,6 @@
 }
 .ds-home .ds-note {
   margin: 19px 0 0;
-}
-.ds-eq {
-  background: #222f5c;
-  color: white;
-  font: 600 15px/1.65 var(--mono);
-}
-.ds-eq a {
-  color: white;
 }
 .ds-more,
 .ds-q {
@@ -786,7 +777,6 @@
     gap: 1px;
   }
   .ds-note,
-  .ds-eq,
   .ds-more,
   .ds-q {
     padding: 12px;

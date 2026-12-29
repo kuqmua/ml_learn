@@ -699,6 +699,14 @@ meter {
 .row > * {
   min-width: 0;
 }
+@media (max-width: 480px) {
+  .row.attention-row {
+    grid-template-columns: 1fr 1fr;
+  }
+  .attention-row > :first-child {
+    grid-column: 1 / -1;
+  }
+}
 .row.head {
   display: grid;
 }
@@ -782,7 +790,7 @@ form input {
 }
 .plot {
   display: block;
-  width: min(100%, var(--lesson-chart));
+  width: 100%;
   margin: auto;
 }
 @media (max-width: 950px) {
@@ -1066,7 +1074,6 @@ form input {
   font-size: 17px;
 }
 .sensor {
-  max-width: 530px;
   text-align: center;
   margin: 15px auto;
 }
@@ -1360,7 +1367,7 @@ form input {
 .timebar > div {
   display: flex;
   margin-top: 3px;
-  width: min(400px, 100%);
+  width: 100%;
   background: #e2e7fb;
   border-radius: 8px;
 }
@@ -1385,7 +1392,7 @@ form input {
   width: 100%;
 }
 svg.figure {
-  max-width: var(--lesson-chart);
+  width: 100%;
   margin-inline: auto;
   min-width: 0;
 }
@@ -1427,7 +1434,6 @@ svg.figure {
 .deepview .board {
   min-height: 0;
   padding: 15px;
-  max-width: 660px;
 }
 .deepview .sheet {
   width: 100%;

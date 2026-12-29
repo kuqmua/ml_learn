@@ -1,8 +1,12 @@
 <!doctype html>
 <html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Начальные центры · ML на Rust</title>
-<link rel="stylesheet" href="../docs/visuals/style.css"><script defer src="../docs/visuals/ui.js"></script>
+<link rel="stylesheet" href="../docs/visuals/components/style.css">
+<script defer src="../docs/visuals/components/core.js"></script>
+<script defer src="../docs/visuals/components/math.js"></script>
+<script defer src="../docs/visuals/components/ui.js"></script>
 <body><main>
+
 <header><a href="../docs/visuals/index.html#part9">← Все уроки</a><span>Урок по порядку · 101 из 366</span></header>
 <progress max="366" value="101"></progress>
 <small>Урок 101 / Валидация, кластеры и PCA</small>
@@ -12,8 +16,8 @@
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
 </div>
-<div class="walk"><div class="stages"><section class="stage"><small>Вход</small><h2>Точки</h2><div class="matrix"><div class="row"><span class="cell" style="background:rgba(34,138,130,0.045)">0</span><span class="cell" style="background:rgba(34,138,130,0.083)">1</span><span class="cell" style="background:rgba(34,138,130,0.237)">5</span><span class="cell" style="background:rgba(34,138,130,0.275)">6</span></div></div></section><section class="stage"><small>Преобразование</small><h2>Два старта</h2><div class="matrix"><div class="row"><span class="cell" style="background:rgba(34,138,130,0.045)">0</span><span class="cell" style="background:rgba(34,138,130,0.091)">1</span></div><div class="row"><span class="cell" style="background:rgba(34,138,130,0.045)">0</span><span class="cell" style="background:rgba(34,138,130,0.275)">5</span></div></div></section><section class="stage"><small>Результат</small><h2>Ближайшие группы</h2><div class="matrix"><div class="row"><span class="cell" style="background:rgba(34,138,130,0.045)">0</span><span class="cell">1 5 6</span></div><div class="row"><span class="cell">0 1</span><span class="cell">5 6</span></div></div></section></div>
-<ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>Проверим, как стартовые центры влияют на первое назначение групп.</p></li><li data-stage="0"><small>2 · Расчёт</small><p>При центрах 0 и 1 точка 5 ближе к 1. Туда же попадёт 6.</p><div class="matrix"><div class="row"><span class="cell">5 − 0</span><span class="cell">5 − 1</span></div><div class="row"><span class="cell" style="background:rgba(34,138,130,0.275)">5</span><span class="focus">4</span></div></div></li><li data-stage="0"><small>3 · Расчёт</small><p>При центрах 0 и 5 точка 1 ближе к 0. Точки 5 и 6 идут вместе.</p></li><li data-stage="1"><small>4 · Проверь себя</small><p>Как изменились размеры групп?</p></li><li data-stage="2"><small>5 · Объяснение</small><p>Сначала 1 и 3, затем 2 и 2. Это только первое распределение до пересчёта центров.</p></li></ol></div>
+<div class="walk"><div class="stages"><section class="stage"><small>Вход</small><h2>Точки</h2><course-math class="matrix" data-grid><div class="row"><span class="cell">0</span><span class="cell">1</span><span class="cell">5</span><span class="cell">6</span></div></course-math></section><section class="stage"><small>Преобразование</small><h2>Два старта</h2><course-math class="matrix" data-grid><div class="row"><span class="cell">0</span><span class="cell">1</span></div><div class="row"><span class="cell">0</span><span class="cell">5</span></div></course-math></section><section class="stage"><small>Результат</small><h2>Ближайшие группы</h2><course-math class="matrix" data-grid><div class="row"><span class="cell">0</span><span class="cell">1 5 6</span></div><div class="row"><span class="cell">0 1</span><span class="cell">5 6</span></div></course-math></section></div>
+<ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>Проверим, как стартовые центры влияют на первое назначение групп.</p></li><li data-stage="0"><small>2 · Расчёт</small><p>При центрах 0 и 1 точка 5 ближе к 1. Туда же попадёт 6.</p><course-math class="matrix" data-grid><div class="row"><span class="cell">5 − 0</span><span class="cell">5 − 1</span></div><div class="row"><span class="cell">5</span><span class="focus">4</span></div></course-math></li><li data-stage="0"><small>3 · Расчёт</small><p>При центрах 0 и 5 точка 1 ближе к 0. Точки 5 и 6 идут вместе.</p></li><li data-stage="1"><small>4 · Проверь себя</small><p>Как изменились размеры групп?</p></li><li data-stage="2"><small>5 · Объяснение</small><p>Сначала 1 и 3, затем 2 и 2. Это только первое распределение до пересчёта центров.</p></li></ol></div>
 <aside>Старт в разных скоплениях сразу разделяет эту выборку.</aside>
 </div>
 

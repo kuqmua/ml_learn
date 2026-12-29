@@ -1,13 +1,13 @@
 //! Урок 182. Построение контекста текста по предыдущим и следующим позициям.
 
 /// Полное self-attention: каждая позиция видит обе стороны последовательности.
-/// Двунаправленное внимание: для каждого состояния считаем произведения координат с видимыми состояниями, делим на sqrt(2), применяем softmax и суммируем состояния с этими весами.
+/// Двунаправленное внимание: для каждого состояния считаем произведения координат с видимыми состояниями, делим на корень из ширины, применяем softmax и суммируем состояния с этими весами.
 
-pub fn visible_context<const POSITION_COUNT: usize>(
-    states: &[[f64; 2]; POSITION_COUNT],
+pub fn visible_context<const POSITION_COUNT: usize, const D: usize>(
+    states: &[[f64; D]; POSITION_COUNT],
     visible: &[bool; POSITION_COUNT],
-) -> Result<[[f64; 2]; POSITION_COUNT], &'static str> {
-    if POSITION_COUNT == 0 || !visible.iter().any(|&input_value| input_value) {
+) -> Result<[[f64; D]; POSITION_COUNT], &'static str> {
+    if D == 0 || POSITION_COUNT == 0 || !visible.iter().any(|&input_value| input_value) {
         return Err("нужна непустая последовательность хотя бы с одной видимой позицией");
     }
     Ok(std::array::from_fn(|query_index| {
@@ -16,18 +16,19 @@ pub fn visible_context<const POSITION_COUNT: usize>(
             .iter()
             .enumerate()
             .filter(|(item_index, _)| visible[*item_index])
-            .map(|(_, key_vector)| (query_vector[0] * key_vector[0] + query_vector[1] * key_vector[1]) / 2.0_f64.sqrt())
+            .map(|(_, key_vector)| query_vector.iter().zip(key_vector).map(|(q, k)| q * k).sum::<f64>() / (D as f64).sqrt())
             .collect();
         let maximum: f64 = attention_scores.iter().copied().fold(f64::NEG_INFINITY, f64::max);
         let exponential_values: Vec<f64> = attention_scores.iter().map(|&input_value| (input_value - maximum).exp()).collect();
         let sum_of_exponential_values: f64 = exponential_values.iter().sum();
-        let mut output: [f64; 2] = [0.0; 2];
+        let mut output: [f64; D] = [0.0; D];
         let mut index: usize = 0;
         for (position, value) in states.iter().enumerate() {
             if visible[position] {
                 let weight: f64 = exponential_values[index] / sum_of_exponential_values;
-                output[0] += weight * value[0];
-                output[1] += weight * value[1];
+                for j in 0..D {
+                    output[j] += weight * value[j];
+                }
                 index += 1;
             }
         }
@@ -39,9 +40,11 @@ mod tests {
 
     #[test]
     fn masked_padding_does_not_change_real_output() {
+        let states = [[1., 0., 0.], [0., 1., 0.], [0., 0., 1.]];
+        let padded = [states[0], states[1], states[2], [999.; 3]];
         assert_eq!(
-            super::visible_context(&[[1.0, 0.0]], &[true],).unwrap()[0],
-            super::visible_context(&[[1.0, 0.0], [999.0, 999.0]], &[true, false],).unwrap()[0]
+            super::visible_context(&states, &[true; 3]).unwrap(),
+            super::visible_context(&padded, &[true, true, true, false]).unwrap()[..3]
         );
     }
 }

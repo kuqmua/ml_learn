@@ -8,8 +8,7 @@ const plates = (() => {
     grid = '#d9e2ef'
   const { min, max, abs, round, exp, sqrt, sign } = Math
   const many = (n, fn) => Array.from({ length: n }, (_, i) => fn(i))
-  const esc = (v) =>
-    String(v).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;')
+  const { esc, svg: drawing, plates: panels } = courseUI
   const fmt = (v, n = 4) => {
     if (Array.isArray(v)) return '[' + v.map((t) => fmt(t, n)).join(', ') + ']'
     if (typeof v !== 'number') return String(v)
@@ -21,26 +20,15 @@ const plates = (() => {
     return (abs(+d - v) > 1e-10 ? '≈' : '') + d.replaceAll('-', '−')
   }
   const span = (lo, hi, n) => many(n + 1, (j) => lo + (j * (hi - lo)) / n)
-  const box = (x, y, w, h, fill, r = 2) =>
-    `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}"/>`
-  const line = (x, y, u, v, c = grid, w = 1, dash = '') =>
-    `<line x1="${x}" x2="${u}" y1="${y}" y2="${v}" stroke="${c}" stroke-width="${w}" stroke-dasharray="${dash}"/>`
-  const label = (x, y, t, c = gray, align = 'middle', width = 64, size = 14) => {
-    const fit =
-      String(t).length * size * 0.68 > width ? ` textLength="${width}" lengthAdjust="spacingAndGlyphs"` : ''
-    return `<text x="${x}" y="${y}" text-anchor="${align}" fill="${c}" font-size="${size}"${fit}>${esc(t)}</text>`
-  }
-  const circle = (x, y, c, r = 5) =>
-    `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" stroke="white" stroke-width="1.5"/>`
-  const svg = (w, h, description, content) =>
-    `<svg class="pl-svg" viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(description)}">${content}</svg>`
-  const panel = (name, body) =>
-    `<figure class="pl-panel">${name ? `<figcaption>${esc(name)}</figcaption>` : ''}${body}</figure>`
-  const pair = (a, b) => `<div class="pl-pair">${a}${b}</div>`
+  const box = (x, y, w, h, fill, r = 2) => drawing.rect(x, y, w, h, fill, r)
+  const line = (x, y, u, v, c = grid, w, dash) => drawing.line(x, y, u, v, c, w, dash)
+  const label = (x, y, t, c = gray, align = 'middle', width = 64, size = 14) =>
+    drawing.label(x, y, t, c, align, size, width)
+  const circle = (x, y, c, r = 5) => drawing.dot(x, y, c, r)
+  const svg = (w, h, description, content) => drawing.plot(w, h, content, 'pl-svg', description)
+  const { panel, pair, legend: key } = panels
   const layout = (body) => `<div class="pl-set">${body}</div>`
-  const key = (...items) =>
-    `<div class="pl-key">${items.map(([c, t]) => `<span><i style="background:${c}"></i>${esc(t)}</span>`).join('')}</div>`
-  const eq = (s) => `<div class="pl-eq">${esc(s)}</div>`
+  const eq = courseMath.calculation
   const colors = [blue, teal, rust, '#7548aa']
   const notes = (names, values) => names.map((n, j) => n + ' ' + fmt(values[j])).join(' · ')
   function table(titles, rows, { marked = -1, highlight = () => false, scale = [], compact = false } = {}) {
@@ -52,42 +40,25 @@ const plates = (() => {
         Number.isFinite(v) && scale.includes(j)
           ? ` style="--pct:${(abs(v) * 100) / ranges[j]}%;--tone:${v < 0 ? '#facda9' : '#c5d5ff'}"`
           : ''
-      const tag = j ? 'td' : 'th scope="row"'
-      return `<${tag} class="${band ? 'pl-band ' : ''}${highlight(i, j) ? 'pl-hot' : ''}"${band}>${esc(fmt(v))}</${j ? 'td' : 'th'}>`
+      return {
+        html: courseMath.text(fmt(v)),
+        className: `${band ? 'pl-band ' : ''}${highlight(i, j) ? 'pl-hot' : ''}`.trim(),
+        style: band,
+      }
     }
-    return `<div class="pl-over"><table class="pl-table${compact ? ' pl-small' : ''}"><thead><tr>${titles.map((t) => `<th scope="col">${esc(t)}</th>`).join('')}</tr></thead><tbody>${rows.map((row, i) => `<tr${i === marked ? ' class="pl-mark"' : ''}>${row.map((v, j) => cell(v, i, j)).join('')}</tr>`).join('')}</tbody></table></div>`
+    return panels.table(titles, rows, { active: marked, compact, cell })
   }
   function bars(names, values, { focus = -1, unit = '', limit = 0, paint, show = (v) => fmt(v, 3) } = {}) {
     const negative = min(...values) < 0,
       positive = max(...values) > 0
     const peak = max(...values.map(abs), limit) || 1
-    const start = 110,
-      zero = negative ? (positive ? 208 : 308) : start,
-      len = negative && positive ? 98 : 198
-    const rows = values
-      .map((v, i) => {
-        const y = 16 + i * 39,
-          w = (len * abs(v)) / peak
-        const color = paint?.(i, v) || (i === focus ? teal : v < 0 ? rust : blue)
-        return (
-          label(101, y + 18, names[i], ink, 'end', 96, 15) +
-          box(start, y, 198, 25, '#eff3fa', 4) +
-          box(zero + (v < 0 ? -w : 0), y, w, 25, color, 3) +
-          label(316, y + 18, show(v, i) + unit, color, 'start', 77, 15)
-        )
-      })
-      .join('')
-    const h = values.length * 39 + 12
-    return svg(
-      398,
-      h + 22,
-      names.map((name, j) => name + ' ' + show(values[j], j) + unit).join(' · '),
-      rows +
-        line(zero, 8, zero, h, gray) +
-        label(zero, h + 16, 0) +
-        (negative ? label(start, h + 16, fmt(-peak, 3), gray, 'middle', 82) : '') +
-        (positive ? label(308, h + 16, fmt(peak, 3), gray, 'middle', 82) : ''),
-    )
+    const labels = values.map((v, i) => show(v, i) + unit)
+    const { width, height, body } = drawing.bars(names, values, {
+      labels, low: negative ? -peak : 0, high: positive ? peak : 0,
+      color: (v, i) => paint?.(i, v) || (i === focus ? teal : v < 0 ? rust : blue),
+      ink, axis: gray, track: '#eff3fa', ticks: (v) => fmt(v, 3),
+    })
+    return svg(width, height, names.map((name, j) => name + ' ' + labels[j]).join(' · '), body)
   }
   // An array is a series only when the caller provides its x coordinates.
   function axes(
@@ -178,37 +149,43 @@ const plates = (() => {
   }
   function heat(
     values,
-    { rows, cols, active, showNumbers = true, name = 'Значения', scale, mark = () => false } = {},
+    { rows, cols, active, showNumbers = true, name = 'Значения', scale, mark = () => false, highlight = 'mx-left' } = {},
   ) {
     const m = values.length,
       n = values[0].length
+    const indices = (labels, count) => labels?.length === count && labels.every((v, i) => v === i)
+    if (showNumbers && !scale && indices(rows, m) && indices(cols, n))
+      return courseMath.array(values.map((row) => row.map((v) => v === null ? '×' : fmt(v, 2))), {
+        indexed: true,
+        label: name,
+        mark: (i, j) => active === i * n + j ? 'mx-out' : mark(i, j) ? highlight : '',
+      })
     const peak = scale || max(...values.flat().filter(Number.isFinite).map(abs), 1e-8)
-    const left = rows ? min(108, max(30, ...rows.map((l) => String(l).length * 10 + 16))) : 6
+    const left = rows ? min(108, max(34, ...rows.map((l) => String(l).length * 10 + 20))) : 8
     const top = cols ? 27 : 4,
-      width = (395 - left) / n,
+      width = (392 - left) / n,
       height = min(48, max(13, Math.min(width, 365 / m)))
     let body = cols
       ? cols.map((c, j) => label(left + (j + 0.5) * width, 18, c, gray, 'middle', width - 3)).join('')
       : ''
-    for (let i = 0; i < m; i++) {
-      const y = top + i * height
-      if (rows) body += label(left - 6, y + height / 2 + 5, rows[i], gray, 'end', left - 8)
-      for (let j = 0; j < n; j++) {
-        const x = left + j * width,
-          v = values[i][j],
-          on = mark(i, j) || active === i * n + j
+    body += courseMath.svgGrid(
+      values,
+      { left, top, width, height, frame: showNumbers && m > 1 && n > 1 },
+      (v, i, j, x, y) => {
+        let cell = rows && j === 0 ? label(left - 9, y + height / 2 + 5, rows[i], gray, 'end', left - 14) : ''
+        const on = mark(i, j) || active === i * n + j
         const t = Number.isFinite(v) ? min(1, abs(v) / peak) : 0
         const palette =
           v < 0
             ? ['#fff2e8', '#ffd5b5', '#ffa868', '#b84913', '#87300f']
             : ['#ecf1fa', '#d3e2ff', '#98bbff', '#325dc4', '#183786']
-        body += box(x + 1, y + 1, width - 2, height - 2, v === null ? '#e5e9ef' : palette[Math.round(4 * t)])
+        cell += box(x + 1, y + 1, width - 2, height - 2, v === null ? '#e5e9ef' : palette[Math.round(4 * t)])
         if (on)
-          body += `<rect x="${x + 1.5}" y="${y + 1.5}" width="${width - 3}" height="${height - 3}" stroke="${teal}" stroke-width="3" rx="3" fill="none"/>`
+          cell += `<rect x="${x + 1.5}" y="${y + 1.5}" width="${width - 3}" height="${height - 3}" stroke="${teal}" stroke-width="3" rx="3" fill="none"/>`
         if (active === i * n + j)
-          body += `<rect x="${x - 0.6}" y="${y - 0.6}" width="${width + 1.2}" height="${height + 1.2}" stroke="${ink}" stroke-width="2.5" rx="3" fill="none"/>`
+          cell += `<rect x="${x - 0.6}" y="${y - 0.6}" width="${width + 1.2}" height="${height + 1.2}" stroke="${ink}" stroke-width="2.5" rx="3" fill="none"/>`
         if (showNumbers || on)
-          body += label(
+          cell += label(
             x + width / 2,
             y + height / 2 + 5,
             v === null ? '×' : fmt(v, 2),
@@ -217,8 +194,9 @@ const plates = (() => {
             width - 7,
             min(16, height * 0.65),
           )
-      }
-    }
+        return cell
+      },
+    )
     return svg(400, top + m * height + 6, name + ' · ' + notes(rows || many(m, (j) => j), values), body)
   }
   const units = (items, focus = -1) =>
@@ -240,8 +218,7 @@ const plates = (() => {
       [151, '9 → 7'],
       [118, '7 → 6'],
     ]
-    const select = (slot, k, items) =>
-      `<div class="at-choices">${items.map(([j, t]) => `<button class="at-key" type="button" aria-pressed="${j === k}" data-at="${slot}" data-choice="${j}">${t}</button>`).join('')}</div>`
+    const select = courseUI.choices
     const values = span(-9, 9, 36)
     const axis = many(16, (j) => ([0, 3, 7, 9, 12, 15].includes(j) ? String(j) : ''))
     return layout(
@@ -261,7 +238,7 @@ const plates = (() => {
         ),
         panel(
           '2 · Вентиль (gate) по сходству',
-          `<label class="at-range">Сходство x<input type="range" min="-9" max="9" step="0.5" value="${x}" data-at="1" aria-label="Сходство x"><output>${fmt(x)}</output></label>` +
+          courseUI.range(1, 'Сходство x', x, -9, 9, 0.5, fmt(x)) +
             axes(values, [{ values: values.map(signedGate) }], {
               x: 'сходство x',
               y: 'доля записи',
@@ -537,33 +514,7 @@ const traces = (() => {
 // The three compact boards come from the lesson itself, not from an unrelated
 // run of the variable-x experiment. Keep IDs and source tokens categorical.
 const progression = (() => {
-  const {
-    many,
-    esc,
-    fmt,
-    bars,
-    axes,
-    table,
-    panel,
-    pair,
-    layout,
-    key,
-    heat,
-    units,
-    eq,
-    blue,
-    teal,
-    rust,
-    gray,
-    ink,
-    grid,
-    svg,
-    box,
-    line,
-    label,
-    circle,
-  } = plates
-  const indices = (n) => many(n, (j) => j)
+  const { bars, axes, table, panel, pair, layout, units } = plates
   const num = (t) =>
     Number(
       t
@@ -588,19 +539,16 @@ const progression = (() => {
   function picture(i, { title, rows }, s) {
     const data = rows.map((row) => row.map(num))
     const n = data[0].length
-    const mark = (r, c) => rows[r][c].startsWith('!')
     const values = data.flat()
     const fixed = data.every((row) => row.length === n)
     const flat = rows.flat()
     if (!categorical.test(title) && values.every(Number.isFinite) && fixed && values.length > 1) {
-      if (data.length === 1 || n === 1) {
-        return bars(
-          values.map((_, k) => '[' + k + ']'),
-          values,
-          { focus: flat.findIndex((t) => t.startsWith('!')) },
-        )
-      }
-      return heat(data, { rows: indices(rows.length), cols: indices(n), name: title, mark })
+      if (rows.length > 1 && n > 1) return courseMath.grid(rows, { indexed: true, label: title })
+      return bars(
+        values.map((_, k) => '[' + k + ']'),
+        values,
+        { focus: flat.findIndex((t) => t.startsWith('!')) },
+      )
     }
     const names = rows.map((row) => row[0].replace(/^!/, ''))
     if (
@@ -616,28 +564,7 @@ const progression = (() => {
         data.map((r) => r[1]),
         { focus: rows.findIndex((r) => r[1].startsWith('!')) },
       )
-    if (flat.length <= 8 && flat.every((t) => t.length <= 12)) {
-      const longest = Math.max(...flat.map((t) => t.length))
-      const columns = Math.min(4, Math.max(1, Math.floor(43 / (longest + 3))), n)
-      const w = 384 / columns
-      let body = '',
-        y = 8
-      for (const row of rows) {
-        row.forEach((v, j) => {
-          if (j && j % columns === 0) y += 53
-          const x = 8 + (j % columns) * w
-          const t = v.replace(/^!/, '')
-          const chosen = v.startsWith('!') || ['✓', 'да'].includes(t)
-          const no = ['×', 'нет', 'запрет'].includes(t)
-          const sign = /^(=|×|÷|≈|→|−|\+)$/.test(t)
-          if (!sign) body += box(x + 2, y, w - 5, 43, chosen ? '#d4f2e9' : no ? '#ffe5cf' : '#eaf0ff', 6)
-          body += label(x + w / 2, y + 27, t, chosen ? teal : no ? rust : ink, 'middle', w - 14, 17)
-        })
-        y += 53
-      }
-      return svg(400, y - 2, title + ' · ' + flat.map((t) => t.replace(/^!/, '')).join(', '), body)
-    }
-    return `<div class="pl-over"><table class="pl-table pl-small"><tbody>${rows.map((r, j) => `<tr>${r.map((v, k) => `<td class="${mark(j, k) ? 'pl-hot' : ''}">${esc(v.replace(/^!/, ''))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`
+    return courseMath.grid(rows)
   }
   function step(i, s, finish) {
     const scenes = parse(i)
@@ -811,25 +738,23 @@ const dependence = (() => {
     return m && Number(m[1]) === id ? [+m[2], +m[3]] : []
   }
   function correlationTable({ vars, matrix, names, a, b }) {
-    const headers = ['r', ...names].map((t) => `<th scope="col">${t}</th>`).join('')
-    const rows = matrix
-      .map((row, i) => {
-        const cells = row
-          .map((v, j) => {
-            const palette =
-              v < 0
-                ? ['#ecf1fa', '#ffdebe', '#ffb67f', '#ab400d', '#80300b']
-                : ['#ecf1fa', '#d3e2ff', '#98bbff', '#325dc4', '#183786']
-            const t = Math.round(4 * Math.abs(v))
-            const desc = `По горизонтали ${vars[i].label}, по вертикали ${vars[j].label}, r ${fmt(v, 4)}`
-            const num = String(+v.toFixed(2)).replace('-', '−')
-            return `<td><button type="button" aria-label="${esc(desc)}" title="${esc(desc)}" aria-pressed="${a === i && b === j}" style="color:${t >= 3 ? 'white' : ink};background:${palette[t]}" data-point="${i},${j}">${num}</button></td>`
-          })
-          .join('')
-        return `<tr><th scope="row">${names[i]}</th>${cells}</tr>`
-      })
-      .join('')
-    return `<table class="pl-r" aria-label="Выбери пару величин"><thead><tr>${headers}</tr></thead><tbody>${rows}</tbody></table>`
+    const rows = matrix.map((row, i) => [names[i], ...row])
+    return courseUI.table(['r', ...names], rows, {
+      className: 'pl-r', wrapper: '', label: 'Выбери пару величин',
+      cell(v, i, column) {
+        if (!column) return { html: esc(v) }
+        const j = column - 1
+        const palette = v < 0
+          ? ['#ecf1fa', '#ffdebe', '#ffb67f', '#ab400d', '#80300b']
+          : ['#ecf1fa', '#d3e2ff', '#98bbff', '#325dc4', '#183786']
+        const t = Math.round(4 * Math.abs(v))
+        const desc = esc(`По горизонтали ${vars[i].label}, по вертикали ${vars[j].label}, r ${fmt(v, 4)}`)
+        const num = String(+v.toFixed(2)).replace('-', '−')
+        return {
+          html: `<button type="button" aria-label="${desc}" title="${desc}" aria-pressed="${a === i && b === j}" style="color:${t >= 3 ? 'white' : ink};background:${palette[t]}" data-point="${i},${j}">${num}</button>`,
+        }
+      },
+    })
   }
   function related(data) {
     const { vars, matrix, names, a, b } = data
@@ -970,6 +895,7 @@ const dependence = (() => {
       history.replaceState(null, '', `#${i}/debug/0/2/pair/${index}`)
       const next = document.createElement('div')
       next.innerHTML = render(i)
+      courseMath.decorate(next)
       root.replaceWith(next.firstElementChild)
       document
         .querySelector(`[data-correlations="${i}"] button[data-point="${index}"]`)

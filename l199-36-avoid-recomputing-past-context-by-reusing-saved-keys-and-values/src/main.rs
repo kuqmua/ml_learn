@@ -8,9 +8,9 @@ use l187_35_calc_past_context_by_summing_current_and_past_values_weighted_by_que
 
 fn main() {
     // Здесь Q, K и V уже вычислены. Строка соответствует одной позиции.
-    let queries = [[1.0, 0.0], [0.0, 1.0], [1.0, 1.0]];
-    let keys = [[1.0, 0.0], [0.0, 1.0], [0.0, 0.0]];
-    let values = [[2.0, 0.0], [0.0, 4.0], [1.0, 2.0]];
+    let queries = [[1.0, 0.0, 0.5], [0.0, 1.0, 0.5], [1.0, 1.0, 0.5]];
+    let keys = [[1.0, 0.0, 0.5], [0.0, 1.0, 0.5], [0.0, 0.0, 0.0]];
+    let values = [[2.0, 0.0, 0.5], [0.0, 4.0, 0.5], [1.0, 2.0, 0.5]];
     check_cached_attention(&queries, &keys, &values);
 }
 
@@ -53,7 +53,7 @@ fn check_cached_attention<const DIMENSION: usize>(queries: &[[f64; DIMENSION]], 
 
 #[test]
 fn three_coordinates_and_two_positions() {
-    let states = [[1.0, 0.0, 2.0], [0.0, 1.0, -1.0]];
+    let states = [[1.0, 0.0, 2.0], [0.0, 1.0, -1.0], [1., 1., 1.]];
     check_cached_attention(&states, &states, &states);
 }
 

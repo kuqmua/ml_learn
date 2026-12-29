@@ -591,39 +591,3 @@ const lessonVideos = {
   902: ["kZGJmgFQhQo", "9JsODZINkic"],
   903: ["io_3ZEfGE_E", "MM4onsNaLlI"],
 }
-
-function showVideos(after, id) {
-  const section = document.createElement('section')
-  section.className = 'lesson-videos'
-  section.innerHTML = '<h3>Видео по теме</h3>'
-  if (location.protocol === 'file:') {
-    const note = document.createElement('p')
-    const command = id < 900 ? 'cargo lesson ' + id + ' --visual' : 'cargo lesson --serve'
-    note.textContent = 'Если YouTube показывает ошибку 153, открой урок через локальный сервер: '
-    const code = document.createElement('code')
-    code.textContent = command
-    note.append(code)
-    if (id >= 900) {
-      const link = document.createElement('a')
-      link.href = 'http://127.0.0.1:8765/docs/visuals/lab/index.html#' + id + '/example/0/0'
-      link.textContent = 'Перейти к уроку'
-      note.append(' · ', link)
-    }
-    section.append(note)
-  }
-  for (const key of lessonVideos[id]) {
-    const [title, channel, duration] = videoCatalog[key]
-    const figure = document.createElement('figure')
-    const frame = document.createElement('iframe')
-    frame.title = title
-    frame.loading = 'lazy'
-    frame.allow = 'encrypted-media; picture-in-picture; fullscreen'
-    frame.referrerPolicy = 'strict-origin-when-cross-origin'
-    frame.src = 'https://www.youtube-nocookie.com/embed/' + key + '?hl=ru&rel=0'
-    const caption = document.createElement('figcaption')
-    caption.textContent = channel + ' · ' + duration
-    figure.append(frame, caption)
-    section.append(figure)
-  }
-  after.after(section)
-}

@@ -1,7 +1,6 @@
 // Hand-checked, fixed data for the second worked examples in ui.js.
 // A leading * marks a comparable quantity. Unmarked columns are nominal.
-const workedExamples = (() => {
-  const dataset = `
+const workedDataset = `
 1 Ось|Левый|Правый|*Вклад;0|2|3|6;1|1|−6|-6;Σ|—|—|0
 2 Путь|Δx|Δy|*Длина;Вниз|3|−4|7;Вверх|3|4|7
 3 Путь|x²|y²|*Длина;С углом|9|16|5;Прямой|49|0|7
@@ -9,12 +8,12 @@ const workedExamples = (() => {
 5 Склад|Δx|Δy|*d²;А|3|4|25;Б|0|6|36
 6 Вектор|Длина|Проекция|*Косинус;[3,4]|5|3|0.6;[6,8]|10|6|0.6
 7 Сосед|Точка|*Расстояние|Косинус;А|[10,0]|9|1;Б|[1,1]|1|≈0.707
-8 Ширина|Строка|Столбец|Ячейка;3|1|1|д;2|2|0|д
-9 Индекс|До|После;0|A[0,1] = 2|B[1,0] = 2;1|A[1,1] = 5|B[1,1] = 5
-10 Строка|×0|×1|*Сумма;[3,7]|0|7|7;[5,9]|0|9|9
-11 Порядок|Столбец 0|Столбец 1;До|[1,0]|[0,2];Выход|2|6;После|[0,2]|[1,0];Выход|6|2
+8 Ширина|Строка|Столбец|Ячейка;3|1|1|5;4|1|0|5
+9 Строка|До|После;0|A[0,1] = 2|B[1,0] = 2;1|A[1,1] = 5|B[1,1] = 5;2|A[2,1] = 8|B[1,2] = 8;3|A[3,1] = 11|B[1,3] = 11
+10 Строка|×0|×1|×0|*Сумма;[1,2,2]|0|2|0|2;[3,4,1]|0|4|0|4;[2,1,3]|0|1|0|1
+11 Порядок|Столбец 0|Столбец 1|Столбец 2;До|[5,7,1]|[6,8,2]|[1,2,3];Выход|21|26|11;После|[6,8,2]|[5,7,1]|[1,2,3];Выход|26|21|11
 12 Уравнение|x|y|Справа;Первое|1|1|4;×2|2|2|8;Второе|2|2|8;Разность|0|0|0
-13 Столбцы|Вклад 0|Вклад 1|*Сумма;А · А|1|4|5;А · Б|2|−2|0;Б · А|2|−2|0;Б · Б|4|1|5
+13 Столбцы|Вклад 0|Вклад 1|Вклад 2|*Сумма;А · А|1|9|4|14;А · Б|2|12|2|16;Б · А|2|12|2|16;Б · Б|4|16|1|21
 14 Шаг|Δy|*Δy / шаг;0.1|0.01|0.1;0.01|0.0001|0.01
 15 Вариант|Ширина|Высота|*Площадь;Старт|2|5|10;Шире|3|5|15;Выше|2|6|12
 16 x|y = 3x|*z = 2y + 1;1|3|7;1.1|3.3|7.6
@@ -122,8 +121,8 @@ const workedExamples = (() => {
 118 Усреднить|Сумма|Делитель|*Градиент;Объекты|16|4|4;Партии|12|2|6
 119 Биты|h₁|h₂|XOR;00|0|0|0;01|0|1|1;10|1|0|1;11|0|0|0
 120 Путь|Через xy|Напрямую|*Градиент;x|3|1|4;y|2|0|2
-121 Матрица|Форма|Выбрано|*Длина;А|2 × 3|строка|3;Б|2 × 3|столбец|2
-122 Строка|Вход|Прибавка|Выход;0|[1,2]|[10,20]|[11,22];1|[3,4]|[10,20]|[13,24]
+121 Матрица|Форма|Выбрано|*Длина;А|3 × 4|строка|4;Б|3 × 4|столбец|3
+122 Строка|Вход|Прибавка|Выход;0|[1,2,2]|[10,20,30]|[11,22,32];1|[3,4,1]|[10,20,30]|[13,24,31];2|[2,1,3]|[10,20,30]|[12,21,33]
 123 Участок|Δy|Δx|*Наклон;Слева|0|0.01|0;Справа|0.01|0.01|1;Оба|0.01|0.02|0.5
 124 Вес|Вход|Сигнал|*Градиент;w₀|3|2|6;w₁|0|2|0
 125 Цели|Старт|Шаг 1|*Шаг 2;2 → 6|0|1|3.5;6 → 2|0|3|2.5
@@ -180,7 +179,7 @@ const workedExamples = (() => {
 176 Вход|Среднее|Сдвиг|Выход;[1,5]|3|[−2,2]|[−1,1];[11,15]|13|[−2,2]|[−1,1]
 177 Ось|Правило|*Выход;x|1 + 1|2;y|3 − 1|2
 178 Ось|Вход|Ветка|Сумма|Выход;x|0|2|2|0;y|2|0|2|0
-179 Блок|Строки|Столбцы|Позиция;↖|0–1|0–1|0;↗|0–1|2–3|1;↙|2–3|0–1|2;↘|2–3|2–3|3
+179 Блок|Строки|Столбцы|Позиция;↖|0–2|0–2|0;↗|0–2|3–5|1;↙|3–5|0–2|2;↘|3–5|3–5|3
 180 Кадр|Вклад 1|Вклад 2|*Сумма;Было|1|4|5;Темнее|1|0|1
 181 Схема|Доля третьего|*Выход;Среднее|⅓|3;Взвешенно|⅔|6
 182 Контекст|Слева|Справа|*Среднее;А|2|10|6;Б|2|0|1
@@ -372,256 +371,3 @@ const workedExamples = (() => {
 902 Модель|Спам найден|Ошибки|Верно;Константа|0 / 2|2|98;Фильтр|2 / 2|2|98
 903 Прогноз|Значение|Цель|*Промах;Прямая|8|5|3;Среднее|5|5|0
 `
-
-  const { panel, layout, table, pair, axes, bars, esc, fmt, teal, blue, rust, gray } = plates
-  const examples = new Map()
-  for (const entry of dataset.trim().split('\n')) {
-    const split = entry.indexOf(' '),
-      id = Number(entry.slice(0, split))
-    const [heads, ...rows] = entry
-      .slice(split + 1)
-      .split(';')
-      .map((r) => r.split('|'))
-    const col = heads.findIndex((t) => t.startsWith('*'))
-    const labels = heads.map((t) => t.replace(/^\*/, ''))
-    const values = col > 0 ? rows.map((r) => Number(r[col].replace('≈', ''))) : []
-    if (
-      !extraExamples.has(id) ||
-      examples.has(id) ||
-      rows.length < 2 ||
-      rows.some((r) => r.length !== heads.length) ||
-      !values.every(Number.isFinite)
-    )
-      throw Error('Данные примера ' + id)
-    examples.set(id, { labels, rows, values, col })
-  }
-  const graphDomain = new Set([14, 16, 18, 21, 24, 52, 58, 100, 130, 139, 212, 239, 291, 293, 329, 339])
-
-  // These examples are simple enough to see the whole counterfactual, from
-  // a step at the edge of a track to admitting the next token by mistake.
-  function illustration(id, rows) {
-    const { many, span, svg, label, line, box, circle, key, heat, ink, grid, units } = plates
-    const ix = (n) => many(n, (k) => k)
-    const xs = span(0, 1, 40)
-    const two = (title, xs, x, y, series, selected = []) =>
-      panel(title, axes(xs, series, { x, y, selected, join: true, dots: false }))
-    const mat = (title, a, rows, cols) =>
-      panel(title, heat(a, { rows, cols, name: title, scale: id === 215 ? 3 : 1 }))
-    if (id === 149) {
-      const ids = rows.flatMap(([n, part]) => [...part].map(() => n))
-      return mat(
-        'Из какого ID пришёл каждый символ?',
-        rows.map(([id]) => ids.map((v) => +(v === id))),
-        rows.map((v) => 'ID ' + v[0]),
-        [...rows.at(-1)[2]],
-      )
-    }
-    if (id === 173) {
-      const [a, b, z] = rows.map((r) => +r[1])
-      const values = span(0, z, 40)
-      return two(
-        'Если на третьей позиции менять V',
-        values,
-        'значение справа',
-        'выход второй позиции',
-        [
-          { name: 'с маской', values: values.map(() => (a + b) / 2) },
-          { name: 'утечка', values: values.map((t) => (a + b + t) / 3), color: rust },
-        ],
-        [z],
-      )
-    }
-    if (id === 207) {
-      const X = span(0.6, 0.9, 30).map((t) => +t.toFixed(2))
-      return panel(
-        'Зазор до границы отказа',
-        axes(X, [{ values: X.map((t) => +rows[0][1] - t) }], {
-          x: 'порог',
-          y: 'оценка минус порог',
-          ticks: [0.6, 0.7, 0.8, 0.9],
-          join: true,
-          selected: [0.7, 0.8],
-        }),
-      )
-    }
-    if (id === 208) {
-      return mat(
-        'Где действует фраза «по будням»?',
-        [
-          [1, 1, 1, 1, 1, 0, 0],
-          [0, 0, 0, 0, 0, 1, 1],
-        ],
-        ['Известно', 'Нет данных'],
-        ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'],
-      )
-    }
-    if (id === 215 || id === 216) {
-      const pos = ix(5),
-        left = (i) => Math.max(0, i - 1),
-        right = (i) => Math.min(4, i + 1)
-      if (id === 216)
-        return mat(
-          'Влево · из строки в столбец',
-          pos.map((i) => pos.map((j) => +(j === left(i)))),
-          pos,
-          pos,
-        )
-      return mat(
-        'Расстояние до цели после шага',
-        [
-          [0, left(2)],
-          [0, right(2)],
-          [4, left(2)],
-          [4, right(2)],
-        ].map(([goal, next]) => pos.map((j) => (j === next ? Math.abs(next - goal) : null))),
-        ['0 · ←', '0 · →', '4 · ←', '4 · →'],
-        pos,
-      )
-    }
-    if (id === 217 || id === 220) {
-      const later = id === 217
-      return two(
-        later ? 'При каком коэффициенте выгодно подождать?' : 'Когда учитываем будущее?',
-        xs,
-        'коэффициент для будущего',
-        later ? 'ценность сегодня' : 'цель',
-        [
-          { name: later ? 'сразу' : 'конец', values: xs.map(() => (later ? 5 : 2)) },
-          { name: later ? 'позже' : 'обычный', values: xs.map((t) => (later ? 8 * t : 2 + 6 * t)) },
-        ],
-        later ? [0.5, 0.625, 0.75] : [0.5],
-      )
-    }
-    if (id === 242 || id === 366) {
-      const stages = id === 242 ? ['Документ', 'Контекст', 'Ответ'] : ['Запрос', 'Цитата', 'Режим']
-      const lanes =
-        id === 242
-          ? [
-              ['5 %', 'нет цитаты', '?'],
-              ['5 %', '5 %', '15 %'],
-              ['5 %', '5 %', '5 %'],
-            ]
-          : [
-              ['перевести', 'перескажи', 'перевод'],
-              ['перевести', 'перескажи', 'пересказ'],
-            ]
-      return panel(
-        id === 242 ? 'Две ошибки и проверочный проход' : 'Два способа прочитать документ',
-        svg(
-          400,
-          55 + lanes.length * 74,
-          lanes.map((row) => row.join(' → ')).join('. '),
-          stages.map((t, j) => label(65 + j * 135, 25, t, ink, 'middle', 115)).join('') +
-            lanes
-              .map((row, i) =>
-                row
-                  .map((v, j) => {
-                    const x = 6 + 135 * j,
-                      y = 43 + i * 74
-                    const bad = id === 242 ? (i === 0 && j === 1) || (i === 1 && j === 2) : i === 1 && j === 2
-                    const ok = j === 2 && (id === 242 ? i === 2 : i === 0)
-                    return (
-                      box(x, y, 116, 54, bad ? '#ffe3ce' : ok ? '#d1f6eb' : '#eaf0fd', 6) +
-                      label(x + 58, y + 33, v, bad ? rust : ok ? teal : ink, 'middle', 101, 16) +
-                      (j < 2 ? label(x + 125, y + 33, '→') : '')
-                    )
-                  })
-                  .join(''),
-              )
-              .join(''),
-        ) + key([rust, 'первый сбой'], [teal, 'проверочный ответ']),
-      )
-    }
-    if (id === 258)
-      return mat(
-        'Номер выбранной ячейки',
-        [
-          [1, 0],
-          [0, 1],
-        ],
-        ['Чтение 1', 'Чтение 2'],
-        ['[0] = 3', '[1] = 9'],
-      )
-    if (id === 264)
-      return mat(
-        'Окно из трёх · кто кого читает?',
-        ix(5).map((i) => ix(5).map((j) => +(j <= i && i - j < 3))),
-        ix(5),
-        ix(5),
-      )
-    if (id === 345) {
-      const X = (t) => 68 + 39 * t
-      const times = [
-        [0, 3],
-        [3, 8],
-        [0, 3],
-        [0, 5],
-      ]
-      const tracks = times
-        .map(([a, b], j) => {
-          const y = 20 + j * 44 + (j >= 2 ? 28 : 0)
-          return (
-            label(58, y + 21, j % 2 ? 'Счёт' : 'Связь', ink, 'end', 48) +
-            box(X(a), y, X(b) - X(a), 32, j % 2 ? teal : blue, 4) +
-            label(X((a + b) / 2), y + 21, b - a + ' мс', 'white')
-          )
-        })
-        .join('')
-      return panel(
-        'Сначала подряд, затем одновременно',
-        svg(
-          400,
-          271,
-          'Передача 0–3. Расчёт 3–8 или 0–5 мс',
-          ix(9)
-            .map((t) => line(X(t), 7, X(t), 235, grid) + label(X(t), 256, t))
-            .join('') +
-            tracks +
-            line(X(5), 226, X(8), 226, rust, 3) +
-            label(X(6.5), 219, '−3 мс', rust),
-        ),
-      )
-    }
-    if (id === 365)
-      return mat(
-        'Пять запросов · единица означает «да»',
-        [
-          [0, 0, 1, 1, 1],
-          [1, 1, 1, 1, 0],
-          [0, 0, 1, 1, 0],
-        ],
-        ['Данные', 'Отказ', 'Потеря'],
-        ix(5),
-      )
-    return ''
-  }
-
-  function draw(id) {
-    const { labels, rows, col, values } = examples.get(id)
-    const display = table(labels, rows, {
-      highlight: (i, j) =>
-        rows[i][j] === '✓' ||
-        (j > 0 && j !== col && rows[i][j] !== rows[0][j] && i > 0 && rows.length === 2 && col < 0),
-    })
-    const plot = illustration(id, rows)
-    if (plot) return layout(pair(plot, panel('', display)))
-    if (col < 0) return layout(display)
-    const xs = rows.map((r) => Number(r[0].replace('−', '-')))
-    const names = rows.map((r) => r[0])
-    const chart =
-      graphDomain.has(id) && xs.every(Number.isFinite) && xs.length > 2
-        ? axes(xs, [{ values }], {
-            x: labels[0],
-            y: labels[col],
-            join: id !== 239,
-            selected: [],
-            ticks:
-              xs.length < 6 && xs.every((v, j) => !j || v - xs[j - 1] >= (xs.at(-1) - xs[0]) * 0.23)
-                ? xs
-                : undefined,
-          })
-        : bars(names, values, { show: (v, j) => rows[j][col].replace(/^-/, '−') })
-    return layout(pair(panel(labels[col], chart), panel('', display)))
-  }
-  return { draw, examples }
-})()

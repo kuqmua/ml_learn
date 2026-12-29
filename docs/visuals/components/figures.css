@@ -99,7 +99,6 @@
 .viz-drawing svg {
   display: block;
   width: 100%;
-  max-width: var(--lesson-chart);
   height: auto;
   font-family: 'Segoe UI', Arial, sans-serif;
 }

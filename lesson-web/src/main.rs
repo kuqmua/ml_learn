@@ -1,30 +1,16 @@
-use anyhow::Result;
 use std::{
-    env, fs,
+    env,
+    error::Error,
+    fs,
     io::Write,
-    path::{Path, PathBuf},
+    path::Path,
     process::{Command, Stdio},
 };
 use tiny_http::{Header, Method, Response, Server};
 
-fn page(root: &Path, file: &str) -> PathBuf {
-    let directory = file.split(['/', '\\']).next().unwrap_or_default();
-    if super::lesson_number(directory).is_some() {
-        let path = root.join(directory).join("visual.html");
-        if path.is_file() {
-            return path;
-        }
-    }
-    root.join("docs/visuals/index.html")
-}
+const ADDRESS: &str = "127.0.0.1:8765";
 
-pub fn open(file: &str) -> Result<()> {
-    // YouTube embeds require a real HTTP referrer. Use a private port so
-    // opening another lesson does not conflict with an existing preview.
-    let server = Server::http("127.0.0.1:0").map_err(anyhow::Error::from_boxed)?;
-    let path = page(Path::new(""), file);
-    let url = format!("http://{}/{}", server.server_addr(), path.display().to_string().replace('\\', "/"));
-    println!("{url}\nОстановить просмотр: Ctrl+C");
+fn open_browser(url: String) -> std::io::Result<()> {
     let mut browser = if let Some(program) = env::var_os("BROWSER").filter(|value| !value.is_empty()) {
         Command::new(program).arg(&url).spawn()?
     } else if env::var_os("WSL_DISTRO_NAME").is_some() || cfg!(windows) {
@@ -47,15 +33,15 @@ pub fn open(file: &str) -> Result<()> {
             eprintln!("Открой в браузере: {url}");
         }
     });
-    serve_pages(server)
+    Ok(())
 }
 
 fn allowed(path: &str) -> bool {
     if matches!(
         path,
         "docs/visuals/index.html"
-            | "docs/visuals/style.css"
-            | "docs/visuals/ui.js"
+            | "docs/visuals/lab/index.html"
+            | "docs/visuals/lab/library.html"
             | "docs/visuals/rust-sources.js"
             | "docs/visuals/videos.js"
             | "docs/attention.md"
@@ -65,14 +51,13 @@ fn allowed(path: &str) -> bool {
     ) {
         return true;
     }
-    if let Some(asset) = path.strip_prefix("docs/visuals/lab/") {
-        return matches!(asset, "index.html" | "library.html")
-            || asset
-                .split_once('.')
-                .is_some_and(|(name, ext)| !name.is_empty() && name.bytes().all(|c| c.is_ascii_lowercase()) && matches!(ext, "css" | "js"));
+    if let Some(asset) = path.strip_prefix("docs/visuals/lab/").or_else(|| path.strip_prefix("docs/visuals/components/")) {
+        return asset
+            .split_once('.')
+            .is_some_and(|(name, ext)| !name.is_empty() && name.bytes().all(|c| c.is_ascii_lowercase()) && matches!(ext, "css" | "js"));
     }
     let Some((directory, file)) = path.split_once('/') else { return false };
-    super::lesson_number(directory).is_some()
+    matches!(directory.as_bytes(), [b'l', b'0'..=b'9', b'0'..=b'9', b'0'..=b'9', b'-', ..])
         && directory.bytes().all(|byte| byte.is_ascii_alphanumeric() || matches!(byte, b'-' | b'_'))
         && (matches!(file, "visual.html" | "README.md")
             || file
@@ -81,22 +66,34 @@ fn allowed(path: &str) -> bool {
                 .is_some_and(|stem| !stem.is_empty() && stem.bytes().all(|byte| byte.is_ascii_alphanumeric() || byte == b'_')))
 }
 
-pub fn serve() -> Result<()> {
+fn main() -> Result<(), Box<dyn Error + Send + Sync>> {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).parent().unwrap().canonicalize()?;
     println!("ML Learn starting");
-    let server = Server::http("127.0.0.1:8765").map_err(anyhow::Error::from_boxed)?;
-    println!("ML Learn ready http://127.0.0.1:8765/");
-    serve_pages(server)
+    let server = Server::http(ADDRESS)?;
+    let url = format!("http://{ADDRESS}/");
+    println!("ML Learn ready {url}\nОстановить сервер: Ctrl+C");
+    // VS Code opens its own integrated browser after the ready message.
+    if env::var_os("ML_LEARN_NO_BROWSER").is_none()
+        && let Err(error) = open_browser(url)
+    {
+        eprintln!("Открой http://{ADDRESS}/ в браузере ({error})");
+    }
+    // The browser can pause a large source bundle while it waits for CSS.
+    // Serve those parallel asset requests independently.
+    std::thread::scope(|scope| {
+        for _ in 0..6 {
+            scope.spawn(|| serve(&server, &root));
+        }
+    });
+    Ok(())
 }
 
-fn serve_pages(server: Server) -> Result<()> {
-    let root = env::current_dir()?.canonicalize()?;
-    let address = server.server_addr().to_ip().unwrap();
-    let hosts = [address.to_string(), format!("localhost:{}", address.port())];
+fn serve(server: &Server, root: &Path) {
     for request in server.incoming_requests() {
         let valid_host = request
             .headers()
             .iter()
-            .any(|header| header.field.equiv("Host") && hosts.iter().any(|host| host == header.value.as_str()));
+            .any(|header| header.field.equiv("Host") && matches!(header.value.as_str(), ADDRESS | "localhost:8765"));
         let url = request.url().split('?').next().unwrap_or_default();
         let path = url.strip_prefix('/').unwrap_or_default();
         let file = root.join(path);
@@ -127,14 +124,15 @@ fn serve_pages(server: Server) -> Result<()> {
             eprintln!("{error}");
         }
     }
-    Ok(())
 }
 
 #[test]
 fn preview_routes() {
     assert!(allowed("docs/visuals/videos.js"));
     assert!(allowed("docs/visuals/lab/index.html"));
-    assert!(allowed("docs/visuals/lab/reader.js"));
+    assert!(allowed("docs/visuals/components/reader.js"));
+    assert!(allowed("docs/visuals/components/style.css"));
+    assert!(!allowed("docs/visuals/components/../other.js"));
     assert!(!allowed("docs/visuals/lab/../other.js"));
     assert!(!allowed("docs/visuals/lab/browser.cjs"));
     assert!(allowed("docs/visuals/rust-sources.js"));
@@ -143,15 +141,5 @@ fn preview_routes() {
     assert!(allowed("l001-example/visual.html"));
     assert!(!allowed("l001-example/../Cargo.toml"));
     assert!(!allowed(".git/config"));
-    let root = Path::new("..");
-    assert_eq!(page(root, "README.md"), root.join("docs/visuals/index.html"));
-}
-
-#[test]
-fn editor_routes_both_path_formats_to_the_same_lesson() {
-    let root = Path::new("..");
-    let directory = "l001-01-multiply-matching-coords-then-add-results";
-    for file in [format!("{directory}/src/main.rs"), format!("{directory}\\src\\main.rs")] {
-        assert_eq!(page(root, &file), root.join(directory).join("visual.html"));
-    }
+    assert!(!allowed("other/visual.html"));
 }

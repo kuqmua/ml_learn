@@ -1,13 +1,18 @@
 <!doctype html>
 <html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Все уроки · ML на Rust</title>
-<link rel="stylesheet" href="style.css"><script defer src="ui.js"></script>
+<link rel="stylesheet" href="components/style.css">
+<script defer src="components/core.js"></script>
+<script defer src="components/math.js"></script>
+<script defer src="components/ui.js"></script>
 <body><main>
+
 <header><strong>ML / RUST</strong><span>366 уроков</span></header>
 <h1>От вектора до DeepSeek</h1>
 <p>Выбери тему или пройди курс подряд. Номер рядом с названием совпадает с номером пакета Rust.</p>
 <label>Поиск по курсу <input type="search" id="search" placeholder="Например, 199 или RoPE"></label>
 <p id="noresults" hidden>Ничего не найдено. Попробуй номер урока или другое слово.</p>
+
 <section class="group" id="part1"><h2>01 / Векторы и матрицы</h2><div class="links">
 <a href="../../l001-01-multiply-matching-coords-then-add-results/visual.html"><b>001</b>Скалярное произведение</a>
 <a href="../../l002-01-calc-sum-of-absolute-vec-coords/visual.html"><b>002</b>Длина вдоль осей</a>
@@ -140,7 +145,7 @@
 <a href="../../l111-20-calc-input-influence-by-passing-output-slopes-back-through-operations/visual.html"><b>111</b>Обратный проход</a>
 <a href="../../l112-20-calc-total-input-influence-by-adding-all-path-contributions/visual.html"><b>112</b>Вклад каждой ветви</a>
 <a href="../../l113-20-practice-forward-values-and-backward-rates-of-change/visual.html"><b>113</b>Градиент через tanh</a>
-<a href="../../l114-21-calc-layer-output-by-summing-weighted-inputs-and-adding-constant-weights/visual.html"><b>114</b>Два нейрона</a>
+<a href="../../l114-21-calc-layer-output-by-summing-weighted-inputs-and-adding-constant-weights/visual.html"><b>114</b>Три нейрона</a>
 <a href="../../l115-21-identify-adjustable-input-and-constant-weights-in-network/visual.html"><b>115</b>Роль веса и смещения</a>
 <a href="../../l116-21-calc-rectified-activation-by-replacing-neg-outputs-with-zero/visual.html"><b>116</b>ReLU</a>
 <a href="../../l117-21-break-neuron-symmetry-by-choosing-different-starting-weights/visual.html"><b>117</b>Симметрия нейронов</a>
@@ -290,7 +295,7 @@
 </div></section>
 <section class="group" id="part20"><h2>20 / Внимание и выбор токенов</h2><div class="links">
 <a href="../../l167-31-transform-position-coords-into-search-query-vec/visual.html"><b>167</b>Проекция запроса</a>
-<a href="../../l168-31-compare-query-with-position-key-by-multiplying-coords/visual.html"><b>168</b>Оценка ключа</a>
+<a href="../../l168-31-compare-query-with-position-key-by-multiplying-coords/visual.html"><b>168</b>Совпадение запроса и ключа</a>
 <a href="../../l169-31-calc-context-by-combining-value-vecs-with-weights/visual.html"><b>169</b>Смесь значений</a>
 <a href="../../l170-31-calc-scaled-match-score-by-multiplying-query-and-key-then-dividing-sum/visual.html"><b>170</b>Масштабирование внимания</a>
 <a href="../../l171-31-calc-probability-weights-by-exponentiating-scores-and-dividing-by-sum/visual.html"><b>171</b>Softmax</a>
@@ -348,8 +353,8 @@
 <a href="../../l197-36-scale-query-and-key-vecs-by-their-root-mean-square/visual.html"><b>197</b>Нормализация запроса и ключа</a>
 <a href="../../l198-36-calc-gated-layer-output-as-silu-gate-times-up-value/visual.html"><b>198</b>Вентиль SwiGLU</a>
 <a href="../../l336-75-gated-attention/visual.html"><b>336</b>Вентиль после внимания · Gated attention</a>
-<a href="../../l199-36-avoid-recomputing-past-context-by-reusing-saved-keys-and-values/visual.html"><b>199</b>KV-cache на втором шаге</a>
-<a href="../../l338-75-linear-attention/visual.html"><b>338</b>Исправляем память по ключу · Linear attention / delta rule</a>
+<a href="../../l199-36-avoid-recomputing-past-context-by-reusing-saved-keys-and-values/visual.html"><b>199</b>KV-cache</a>
+<a href="../../l338-75-linear-attention/visual.html"><b>338</b>Исправляем память по ключу</a>
 <a href="../../l200-36-calc-selected-branch-output-by-combining-two-chosen-branches/visual.html"><b>200</b>Выбор двух экспертов · Mixture of Experts (MoE)</a>
 <a href="../../l295-77-dense-model/visual.html"><b>295</b>Плотный слой и выбор ветви · Dense model</a>
 <a href="../../l201-36-calc-sequence-block-output-by-normalizing-rotating-and-mixing-past-values-and-gated-features/visual.html"><b>201</b>Сборка современного блока</a>

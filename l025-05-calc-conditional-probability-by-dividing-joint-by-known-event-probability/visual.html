@@ -1,8 +1,12 @@
 <!doctype html>
 <html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Условная вероятность · ML на Rust</title>
-<link rel="stylesheet" href="../docs/visuals/style.css"><script defer src="../docs/visuals/ui.js"></script>
+<link rel="stylesheet" href="../docs/visuals/components/style.css">
+<script defer src="../docs/visuals/components/core.js"></script>
+<script defer src="../docs/visuals/components/math.js"></script>
+<script defer src="../docs/visuals/components/ui.js"></script>
 <body><main>
+
 <header><a href="../docs/visuals/index.html#part3">← Все уроки</a><span>Урок по порядку · 25 из 366</span></header>
 <progress max="366" value="25"></progress>
 <small>Урок 025 / Вероятность и статистика</small>
@@ -12,8 +16,8 @@
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
 </div>
-<div class="walk"><div class="stages"><section class="stage"><small>Вход</small><h2>Положительных тестов</h2><div class="matrix"><div class="row"><span class="focus">4 верных</span><span class="cell">6 ложных</span></div></div></section><section class="stage"><small>Преобразование</small><h2>Оставляем только плюсы</h2><div class="matrix"><div class="row"><span class="cell" style="background:rgba(34,138,130,0.137)">4</span><span class="cell">÷</span><span class="cell" style="background:rgba(34,138,130,0.275)">10</span></div></div></section><section class="stage"><small>Результат</small><h2>Доля верных</h2><div class="matrix"><div class="row"><span class="focus">40%</span></div></div></section></div>
-<ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>Известно, что тест положительный. Ищем долю верных срабатываний.</p></li><li data-stage="0"><small>2 · Расчёт</small><p>Отбрасываем все отрицательные тесты.</p><div class="matrix"><div class="row"><span class="cell">+</span><span class="cell">+</span><span class="cell">+</span><span class="cell">+</span><span class="cell">+</span></div><div class="row"><span class="cell">+</span><span class="cell">+</span><span class="cell">+</span><span class="cell">+</span><span class="cell">+</span></div></div></li><li data-stage="0"><small>3 · Расчёт</small><p>Среди оставшихся 4 верных и 6 ложных, всего 10.</p></li><li data-stage="1"><small>4 · Проверь себя</small><p>Какую долю из десяти составляют четыре?</p></li><li data-stage="2"><small>5 · Объяснение</small><p>4 ÷ 10 = 0.4. Умножаем на 100 и получаем 40%.</p></li></ol></div>
+<div class="walk"><div class="stages"><section class="stage"><small>Вход</small><h2>Положительных тестов</h2><course-math class="matrix" data-grid><div class="row"><span class="focus">4 верных</span><span class="cell">6 ложных</span></div></course-math></section><section class="stage"><small>Преобразование</small><h2>Оставляем только плюсы</h2><course-math class="matrix" data-grid><div class="row"><span class="cell">4</span><span class="cell">÷</span><span class="cell">10</span></div></course-math></section><section class="stage"><small>Результат</small><h2>Доля верных</h2><course-math class="matrix" data-grid><div class="row"><span class="focus">40%</span></div></course-math></section></div>
+<ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>Известно, что тест положительный. Ищем долю верных срабатываний.</p></li><li data-stage="0"><small>2 · Расчёт</small><p>Отбрасываем все отрицательные тесты.</p><course-math class="matrix" data-grid><div class="row"><span class="cell">+</span><span class="cell">+</span><span class="cell">+</span><span class="cell">+</span><span class="cell">+</span></div><div class="row"><span class="cell">+</span><span class="cell">+</span><span class="cell">+</span><span class="cell">+</span><span class="cell">+</span></div></course-math></li><li data-stage="0"><small>3 · Расчёт</small><p>Среди оставшихся 4 верных и 6 ложных, всего 10.</p></li><li data-stage="1"><small>4 · Проверь себя</small><p>Какую долю из десяти составляют четыре?</p></li><li data-stage="2"><small>5 · Объяснение</small><p>4 ÷ 10 = 0.4. Умножаем на 100 и получаем 40%.</p></li></ol></div>
 <aside>В знаменателе только положительные тесты. Это учебные числа.</aside>
 </div>
 

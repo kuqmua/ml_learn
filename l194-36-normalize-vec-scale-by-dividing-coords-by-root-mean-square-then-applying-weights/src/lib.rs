@@ -2,9 +2,12 @@
 
 /// RMSNorm без вычитания среднего; coordinate_weights задаётся отдельно для каждой координаты.
 /// RMSNorm: делим координаты на sqrt(среднее квадратов + epsilon), затем умножаем каждую на её вес coordinate_weights.
-/// В учебном блоке вход, веса и результат имеют по две координаты.
+/// В учебном блоке вход, веса и результат имеют одинаковое число координат.
 
-pub fn root_mean_square_normalization(input_vector: &[f64; 2], coordinate_weights: &[f64; 2], epsilon: f64) -> Result<[f64; 2], &'static str> {
+pub fn root_mean_square_normalization<const N: usize>(input_vector: &[f64; N], coordinate_weights: &[f64; N], epsilon: f64) -> Result<[f64; N], &'static str> {
+    if N == 0 {
+        return Err("нужна хотя бы одна координата");
+    }
     if epsilon <= 0.0 {
         return Err("epsilon должен быть положительным");
     }

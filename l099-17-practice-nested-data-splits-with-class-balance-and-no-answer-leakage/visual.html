@@ -1,8 +1,12 @@
 <!doctype html>
 <html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Честный выбор соседей · ML на Rust</title>
-<link rel="stylesheet" href="../docs/visuals/style.css"><script defer src="../docs/visuals/ui.js"></script>
+<link rel="stylesheet" href="../docs/visuals/components/style.css">
+<script defer src="../docs/visuals/components/core.js"></script>
+<script defer src="../docs/visuals/components/math.js"></script>
+<script defer src="../docs/visuals/components/ui.js"></script>
 <body><main>
+
 <header><a href="../docs/visuals/index.html#part9">← Все уроки</a><span>Урок по порядку · 99 из 366</span></header>
 <progress max="366" value="99"></progress>
 <small>Урок 099 / Валидация, кластеры и PCA</small>
@@ -12,8 +16,8 @@
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
 </div>
-<div class="walk"><div class="stages"><section class="stage"><small>Вход</small><h2>Внешние части</h2><div class="matrix"><div class="row"><span class="cell">A</span><span class="cell">B</span><span class="cell">C</span></div></div></section><section class="stage"><small>Преобразование</small><h2>Внутри A и B</h2><div class="matrix"><div class="row"><span class="cell">масштаб</span><span class="cell">→</span><span class="cell">k</span></div><div class="row"><span class="cell">повторное обучение</span></div></div></section><section class="stage"><small>Результат</small><h2>Одна оценка</h2><div class="matrix"><div class="row"><span class="focus">C</span></div></div></section></div>
-<ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>Хотим выбрать число соседей k и оценить качество выбора.</p></li><li data-stage="0"><small>2 · Расчёт</small><p>Откладываем C. На внутренних разбиениях A и B подбираем k, обучая масштабирование внутри каждой попытки.</p><div class="matrix"><div class="row"><span class="cell">A и B</span><span class="cell">подбор</span></div><div class="row"><span class="cell">C</span><span class="focus">отложено</span></div></div></li><li data-stage="0"><small>3 · Расчёт</small><p>С лучшим k заново готовим данные A и B вместе.</p></li><li data-stage="1"><small>4 · Проверь себя</small><p>Можно ли изменить k после просмотра ошибки на C?</p></li><li data-stage="2"><small>5 · Объяснение</small><p>Тогда C тоже участвовала бы в выборе. Для честной оценки фиксируем k до обращения к C.</p></li></ol></div>
+<div class="walk"><div class="stages"><section class="stage"><small>Вход</small><h2>Внешние части</h2><course-math class="matrix" data-grid><div class="row"><span class="cell">A</span><span class="cell">B</span><span class="cell">C</span></div></course-math></section><section class="stage"><small>Преобразование</small><h2>Внутри A и B</h2><course-math class="matrix" data-grid><div class="row"><span class="cell">масштаб</span><span class="cell">→</span><span class="cell">k</span></div><div class="row"><span class="cell">повторное обучение</span></div></course-math></section><section class="stage"><small>Результат</small><h2>Одна оценка</h2><course-math class="matrix" data-grid><div class="row"><span class="focus">C</span></div></course-math></section></div>
+<ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>Хотим выбрать число соседей k и оценить качество выбора.</p></li><li data-stage="0"><small>2 · Расчёт</small><p>Откладываем C. На внутренних разбиениях A и B подбираем k, обучая масштабирование внутри каждой попытки.</p><course-math class="matrix" data-grid><div class="row"><span class="cell">A и B</span><span class="cell">подбор</span></div><div class="row"><span class="cell">C</span><span class="focus">отложено</span></div></course-math></li><li data-stage="0"><small>3 · Расчёт</small><p>С лучшим k заново готовим данные A и B вместе.</p></li><li data-stage="1"><small>4 · Проверь себя</small><p>Можно ли изменить k после просмотра ошибки на C?</p></li><li data-stage="2"><small>5 · Объяснение</small><p>Тогда C тоже участвовала бы в выборе. Для честной оценки фиксируем k до обращения к C.</p></li></ol></div>
 <aside>Повтори, меняя внешнюю часть, и сравни полученные оценки.</aside>
 </div>
 

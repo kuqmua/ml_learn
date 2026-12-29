@@ -178,12 +178,17 @@ const ds = (() => {
   }
   // Fixed draws demonstrate the exponential-race sampler in model.sample.
   function choose(opt) {
-    const z = [2, 1, 0],
+    const weights = [
+        [1, 0, 1],
+        [1, 1, -1],
+        [-1, 0, 1],
+      ],
+      z = weights.map((row) => row.reduce((sum, w) => sum + w, 0)),
       temp = [0, 1, 1, 2][opt],
       draw = opt === 2 ? [1, 0.2, 1] : [1, 0.5, 1]
     const prob = temp ? soft(scale(z, 1 / temp)) : null,
       metric = prob ? prob.map((p, j) => p / draw[j]) : z
-    return { z, temp, draw, prob, metric, winner: metric.indexOf(max(...metric)) }
+    return { weights, z, temp, draw, prob, metric, winner: metric.indexOf(max(...metric)) }
   }
   function verify(opt) {
     const drafts = [3, 4, 5, 6, 7],

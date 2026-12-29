@@ -192,17 +192,17 @@ const routePlots = (() => {
       span = 220,
       high = Math.max(1, ...values.flat().map(Math.abs))
     const path = values
-      .map(([x, y], j) => {
-        const h = 35 + j * 66
+      .map((row, j) => {
+        const h = 42 + j * 84
         return (
           label(86, h + 5, sources[j], ink, 'end', 82) +
-          [x, y]
+          row
             .map((v, q) => {
-              const u = h - 20 + 24 * q
+              const u = h - 33 + 24 * q
               return (
                 box(base, u, span, 18, '#eaf0fb') +
-                box(base, u, (v * span) / high, 18, q ? teal : blue) +
-                label(105, u + 14, q ? 'y' : 'x') +
+                box(base, u, (v * span) / high, 18, [blue, teal, rust][q]) +
+                label(105, u + 14, 'xyz'[q]) +
                 label(378, u + 14, fmt(v, 2), ink, 'middle', 37, 12)
               )
             })
@@ -210,12 +210,12 @@ const routePlots = (() => {
         )
       })
       .join('')
-    return svg(400, 66 * values.length + 8, sources.map((t, j) => t + ' ' + fmt(values[j])).join(' · '), path)
+    return svg(400, 84 * values.length + 8, sources.map((t, j) => t + ' ' + fmt(values[j])).join(' · '), path)
   }
   linked([169, 172, 173, 175, 177, 178, 275, 192], (k) => {
     const t = cat(k),
       names = ['Кот', 'спит', 'тихо'].slice(0, t.w.length)
-    const common = ['x', 'y']
+    const common = ['x', 'y', 'z']
     const z = [...new Set([...span(-4, 4, 32), t.z])].sort((a, b) => a - b)
     return {
       1: pair(
@@ -231,9 +231,13 @@ const routePlots = (() => {
         pair(
           mat(
             'Сдвиг и экспонента',
-            t.e.map((v, j) => [Number.isFinite(t.shift[j]) ? t.shift[j] : null, v]),
+            t.e.map((v, j) => [
+              t.r[j] === -Infinity ? null : t.r[j],
+              Number.isFinite(t.shift[j]) ? t.shift[j] : null,
+              v,
+            ]),
             names,
-            ['сдвиг', 'exp'],
+            ['оценка', 'сдвиг', 'exp'],
           ),
           bar('Масса до деления', names, t.e),
         ) + access(k),
@@ -243,7 +247,7 @@ const routePlots = (() => {
         { scale: [3] },
       ),
       4: panel('Кто изменил каждую координату?', stack([...names, 'Сумма'], [...t.parts, t.context])),
-      5: panel('Путь позиции Б', stack(['Вход Б', 'Контекст', 'Сумма'], [[0, 2], t.context, t.a])),
+      5: panel('Путь позиции Б', stack(['Вход Б', 'Контекст', 'Сумма'], [[0, 2, 0], t.context, t.a])),
       6: pair(
         panel(
           'Нейрон до и после ReLU',
@@ -255,34 +259,43 @@ const routePlots = (() => {
             selected: [t.z],
           }),
         ),
-        bar('Выход сети', ['x', 'y'], [t.h, 0]),
+        bar('Выход сети', ['x', 'y', 'z'], [t.h, 0, 0]),
       ),
       7: pair(
         mat(
           'Состояние по этапам',
-          [[0, 2], t.context, t.a, [t.h, 0], t.out],
+          [[0, 2, 0], t.context, t.a, [t.h, 0, 0], t.out],
           ['Вход', 'Внимание', 'Сумма 1', 'MLP', 'Сумма 2'],
           common,
         ),
-        mat('Базовый и новый выход', [cat(0).out, t.out], ['База', 'Опыт'], common),
+        mat(
+          'Сравнение выходов',
+          [cat(0).out, t.out, t.out.map((x, j) => x - cat(0).out[j])],
+          ['База', 'Опыт', 'Разность'],
+          common,
+        ),
       ),
     }
   })
   linked([1, 10, 11, 13, 124, 316], (k) => {
-    const { A, B, C } = matrices(Math.floor(k / 4)),
-      r = Math.floor((k % 4) / 2),
-      c = k % 2
+    const { mode, r, c } = matrixSelection(k)
+    const { A, B, C } = matrices(mode)
+    const indices = A.map((_, j) => j)
     const base = matrices(0).C
     const a = A[r],
       b = B.map((row) => row[c]),
       v = a.map((t, j) => t * b[j])
     return {
       1: pair(
-        mat('Строка ' + r, A, [0, 1], [0, 1], { mark: (j) => j === r }),
-        mat('Столбец ' + c, B, [0, 1], [0, 1], { mark: (i, j) => j === c }),
+        mat('Строка ' + r, A, indices, indices, { mark: (j) => j === r }),
+        mat('Столбец ' + c, B, indices, indices, { mark: (i, j) => j === c, highlight: 'mx-right' }),
       ),
       2: pair(
-        bar('Два слагаемых', ['k = 0', 'k = 1'], v),
+        bar(
+          'Три слагаемых',
+          indices.map((j) => 'k = ' + j),
+          v,
+        ),
         table(
           ['k', 'A', 'B', 'Вклад'],
           v.map((t, j) => [j, a[j], b[j], t]),
@@ -290,12 +303,12 @@ const routePlots = (() => {
         ),
       ),
       3: pair(
-        mat('Выбрано C[' + r + ', ' + c + ']', C, [0, 1], [0, 1], { active: 2 * r + c }),
+        mat('Выбрано C[' + r + ', ' + c + ']', C, indices, indices, { active: C[0].length * r + c }),
         mat(
           'Разность с исходным AB',
           C.map((row, i) => row.map((v, j) => v - base[i][j])),
-          [0, 1],
-          [0, 1],
+          indices,
+          indices,
         ),
       ),
     }
@@ -444,8 +457,8 @@ const routePlots = (() => {
       n = idx(j + 1)
     return {
       1: pair(
-        mat('Ключи', keys.slice(0, j + 1), n, ['x', 'y']),
-        mat('Значения', values.slice(0, j + 1), n, ['x', 'y']),
+        mat('Ключи', keys.slice(0, j + 1), n, ['x', 'y', 'z']),
+        mat('Значения', values.slice(0, j + 1), n, ['x', 'y', 'z']),
       ),
       2: bar('Доля внимания', n, a[2], { limit: 1 }),
       3: bar('Сколько строк K/V построили с начала', ['Заново', 'С кэшем'], [((j + 1) * (j + 2)) / 2, j + 1]),
@@ -543,35 +556,39 @@ const routePlots = (() => {
   })
   linked([190, 191, 193, 253], (k) => {
     const { predictions: r, g, weights, after } = decoder(k)
-    const names = ['а', 'б']
+    const names = ['а', 'б', 'в'],
+      positions = idx(r.length)
     return {
       1: mat(
         'Разрешённые доли внимания',
-        r.map((t) => [t.att[2][0], t.att[2][1] ?? null]),
-        [0, 1],
-        [0, 1],
+        r.map((t) => positions.map((j) => t.att[2][j] ?? null)),
+        positions,
+        positions,
       ),
       2: mat(
         'Состояния',
         r.map((t) => t.h),
-        [0, 1],
-        ['x', 'y'],
+        positions,
+        ['x', 'y', 'z'],
       ),
       3: bar(
         'Потери по позициям',
-        [0, 1],
+        positions,
         r.map((t) => t.loss),
       ),
-      4: pair(mat('Градиенты', g, names, ['x', 'y']), mat('Новые веса', weights, names, ['x', 'y'])),
+      4: pair(
+        mat('Градиенты', g, names, ['x', 'y', 'z']),
+        mat('Новые веса', weights, names, ['x', 'y', 'z']),
+      ),
       5: pair(
         mat(
           'Шансы до',
           r.map((t) => t.p),
-          [0, 1],
+          positions,
           names,
           { scale: 1 },
         ),
-        mat('Шансы после', after, [0, 1], names, { scale: 1 }),
+        mat('Шансы после', after, positions, names, { scale: 1 }),
       ),
     }
   })
@@ -711,10 +728,20 @@ const routePlots = (() => {
     const x = JSON.parse(normCases[k]),
       c = x.map((t) => t - mean(x))
     return {
-      1: bar('Два входа', ['x', 'y'], x),
-      2: mat('Квадраты', [c.map(sq), x.map(sq)], ['С центром', 'Без'], ['x', 'y']),
+      1: bar('Три входа', ['x', 'y', 'z'], x),
+      2: mat(
+        'Квадраты и их разность',
+        [c.map(sq), x.map(sq), c.map((v, j) => sq(v) - sq(x[j]))],
+        ['С центром', 'Без', 'Разность'],
+        ['x', 'y', 'z'],
+      ),
       3: bar('Делители', ['LayerNorm', 'RMSNorm'], [rms(c), rms(x)]),
-      4: mat('Выходы', [ln(x), scale(x, 1 / rms(x))], ['LayerNorm', 'RMSNorm'], ['x', 'y']),
+      4: mat(
+        'Вход и выходы',
+        [x, ln(x), scale(x, 1 / rms(x))],
+        ['Вход', 'LayerNorm', 'RMSNorm'],
+        ['x', 'y', 'z'],
+      ),
     }
   })
   linked([132, 133, 134, 135, 136, 137], (k) => {
@@ -753,14 +780,14 @@ const routePlots = (() => {
         { mark: (i) => i === p },
       ),
       2: panel(
-        'Два потока выбранной позиции',
+        'Три потока выбранной позиции',
         axes(
           t,
-          [0, 1].map((j) => ({ name: 'поток ' + j, values: row.map((v) => v[j]) })),
+          idx(3).map((j) => ({ name: 'поток ' + j, values: row.map((v) => v[j]) })),
           { x: 'слой', y: 'значение', ticks: [0, 10, 20, 30, 39], selected: [l], join: true, dots: false },
         ),
       ),
-      3: bar('Значения после слоя ' + l, ['Поток 0', 'Поток 1'], row[l]),
+      3: bar('Значения после слоя ' + l, ['Поток 0', 'Поток 1', 'Поток 2'], row[l]),
       4: mat(
         'Выключатели экспертов · логиты',
         total.layers[l].map((a) => a.z),
@@ -1220,8 +1247,8 @@ const modelPlots = (() => {
     }
     if (s === 15) {
       const a = deep(seq)
-      return pair(
-        ...[0, 1].map((j) =>
+      return idx(3)
+        .map((j) =>
           panel(
             'Поток ' + j + ' · все позиции макета',
             axes(
@@ -1234,22 +1261,12 @@ const modelPlots = (() => {
               { x: 'слой', y: 'координата', join: true, dots: false, ticks: [0, 10, 20, 30, 39], selected: [l] },
             ),
           ),
-        ),
-      )
+        )
+        .join('')
     }
     if (s === 16)
       return pair(
-        mat(
-          'Учебные строки W',
-          [
-            [1, 1],
-            [0, 1],
-            [-1, 1],
-          ],
-          vocab,
-          ['x', 'y'],
-          { mark: (j) => j === o },
-        ),
+        mat('Учебные строки W', ds.choose(0).weights, vocab, ['x', 'y', 'z'], { mark: (j) => j === o }),
         bar('Логиты', vocab, ds.choose(0).z, { focus: o }),
       )
     if (s === 17) {

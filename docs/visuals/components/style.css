@@ -5,7 +5,6 @@
   --lesson-subhead: 1.125rem;
   --lesson-body: 1rem;
   --lesson-math: 1.0625rem;
-  --lesson-chart: 420px;
 }
 
 /* Generated pages, including the built-in Rust preview. */
@@ -552,6 +551,36 @@ main.book {
 .book :is(h1, h2, h3) {
   text-wrap: balance;
 }
+/* Size diagrams against the actual lesson column, including inset boards. */
+.book :is(.pl-svg, .pl-check svg, .at-plot, .at-shape svg, .viz-drawing svg, svg.figure, svg.plot) {
+  display: block;
+  width: 100%;
+  height: auto;
+  min-width: 0;
+}
+/* The drawings use a 400-unit viewBox. Let the plot grow without doubling
+   the label size. Scale about the text anchor, including fitted SVG labels. */
+.book :is(.pl-set, .atlas, .viz-drawing, .sheet, .result, .pl-check) {
+  container-type: inline-size;
+}
+@container (min-width: 540px) {
+  .book :is(.pl-svg, .pl-check svg, .at-plot, .at-shape svg, .viz-drawing svg, svg.figure, svg.plot) text {
+    transform-box: fill-box;
+    transform-origin: left center;
+    scale: 0.82;
+    &[text-anchor="middle"] {
+      transform-origin: center;
+    }
+    &[text-anchor="end"] {
+      transform-origin: right center;
+    }
+  }
+}
+@container (min-width: 700px) {
+  .book :is(.pl-svg, .pl-check svg, .at-plot, .at-shape svg, .viz-drawing svg, svg.figure, svg.plot) text {
+    scale: 0.65;
+  }
+}
 .book h2 {
   font-size: var(--lesson-section);
   line-height: 1.28;
@@ -632,8 +661,161 @@ main.book {
   }
 }
 
+/* CourseMath: one visual vocabulary for prose, worked steps and plots. */
+course-math,
+.mx-plot {
+  font-variant-numeric: lining-nums tabular-nums;
+}
+:root {
+  --math-paper: #f3f6fc;
+  --math-ink: #1b3052;
+  --math-rule: #dbe4f3;
+  --math-frame: #435675;
+  --math-row: #1e50ae;
+  --math-row-bg: #dfebff;
+  --math-column: #006458;
+  --math-column-bg: #ccf2e7;
+  --math-result: #8c3904;
+  --math-result-bg: #ffe5c4;
+  --math-font: system-ui, sans-serif;
+}
+course-math {
+  color: var(--math-ink);
+  box-sizing: border-box;
+  max-width: 100%;
+  min-width: 0;
+}
+.mx-expression,
+.mx-compact,
+.mx-scalar {
+  font-family: var(--math-font);
+  font-size: 1em;
+  font-weight: 550;
+  line-height: 1.65;
+  background: var(--math-paper);
+  padding: 0.08em 0.28em;
+  border-radius: 0.32em;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  overflow-wrap: anywhere;
+}
+.mx-expression .mx-compact {
+  font-size: inherit;
+}
+.mx-expression:not(.mx-work),
+.mx-compact {
+  display: inline-block;
+  vertical-align: baseline;
+  text-wrap: balance;
+}
+.mx-compact {
+  position: relative;
+  padding: 0 0.5em;
+  border-radius: 4px;
+}
+.mx-delimiter {
+  font-size: 0;
+}
+.mx-work {
+  white-space: pre-line;
+}
+.mx-steps {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: baseline;
+  gap: 0.4em;
+  margin: 0.45em auto;
+}
+.mx-steps > .mx-expression.mx-work {
+  margin: 0;
+  padding: 0.32em 0.55em;
+}
+.mx-compact .mx-unit {
+  color: var(--math-ink);
+}
+.mx-expression.mx-work,
+.mx-scalar {
+  display: block;
+  width: fit-content;
+  margin: 0.35em auto;
+  padding: 0.48em 0.8em;
+  border: 1px solid var(--math-rule);
+  border-radius: 0.55em;
+  font-size: 1em;
+  text-align: center;
+  text-wrap: pretty;
+}
+.mx-scalar,
+.mx-expression .mx-answer {
+  color: var(--math-result);
+  background: var(--math-result-bg);
+  font-weight: 750;
+}
+.mx-expression .mx-answer {
+  border-radius: 0.25em;
+  padding-inline: 0.15em;
+}
+course-math .mx-op {
+  color: #365ab4;
+  font-weight: 700;
+  padding-inline: 0.06em;
+}
+.reader .trace-step .equation:has(> .mx-work),
+.reader .sheet .equation:has(> .mx-work) {
+  background: transparent;
+  border: 0;
+  padding: 0;
+}
+.reader .trace-step .mx-work {
+  margin-inline: 0;
+}
+.mx-expression .mx-op,
+.mx-window .mx-op {
+  white-space: normal;
+}
+.mx-window .mx-array {
+  background: var(--math-paper);
+  border-radius: 4px;
+}
+.mx-window .mx-cell {
+  border-radius: 4px;
+}
+.mx-records {
+  display: block;
+  width: fit-content;
+  margin: 0.6em auto;
+  overflow: auto;
+  background: var(--math-paper);
+  border-radius: 4px;
+}
+.book .mx-records table {
+  width: auto;
+  margin: 0;
+  border-collapse: separate;
+  border-spacing: 2px;
+}
+.book .mx-records table td {
+  min-width: 0;
+  font: 550 1rem/1.45 var(--math-font);
+  font-variant-numeric: tabular-nums;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  padding: 0.32em 0.54em;
+  border: 0;
+  border-radius: 4px;
+  text-align: center;
+  background: var(--math-paper);
+  color: var(--math-ink);
+}
+.mx-compact .value {
+  font: inherit;
+  padding: 0;
+  min-width: 0;
+}
 /* Arrays use square brackets. Only result cells that navigate have a border. */
 .mx-display {
+  display: block;
   text-align: center;
   margin: 14px 0;
 }
@@ -643,38 +825,76 @@ main.book {
   vertical-align: middle;
   overflow-x: auto;
   scrollbar-width: thin;
-  color: #152542;
-  font:
-    500 var(--lesson-math)/1.45 system-ui,
-    sans-serif;
+  color: var(--math-ink);
+  font: 550 var(--lesson-math)/1.45 var(--math-font);
   font-variant-numeric: tabular-nums;
-  --mx-size: 2.4em;
-  --mx-pad: 0.23em;
+  --mx-size: 2.25em;
+  --mx-pad: 0.26em;
+}
+.mx-matrix.mx-wide {
+  --mx-size: 1.94em;
+}
+.mx-matrix.mx-wide .mx-array {
+  grid-template-columns: repeat(var(--mx-cols), minmax(var(--mx-size), max-content));
+}
+@media (max-width: 480px) {
+  .mx-matrix.mx-wide:not(.mx-inline) .mx-cell {
+    padding-inline: 0.13em;
+    font-size: 14px;
+  }
 }
 .mx-array {
   display: grid;
   position: relative;
   grid-template-columns: repeat(var(--mx-cols), minmax(var(--mx-size), 1fr));
-  padding: 0.23em 0.42em;
+  gap: 2px;
+  padding: 0.32em 0.48em;
   width: max-content;
   margin: 0 auto;
 }
-.mx-array::before,
-.mx-array::after {
+:is(.mx-array, .mx-compact, .at-map)::before,
+:is(.mx-array, .mx-compact, .at-map)::after {
   content: '';
   position: absolute;
   top: 0;
   bottom: 0;
   width: 0.34em;
-  border: solid currentColor;
+  border: solid var(--math-frame);
+  border-radius: 3px 0 0 3px;
+  pointer-events: none;
   border-width: 1.8px 0 1.8px 1.8px;
 }
-.mx-array::before {
+:is(.mx-array, .mx-compact, .at-map)::before {
   left: 0;
 }
-.mx-array::after {
+:is(.mx-array, .mx-compact, .at-map)::after {
   right: 0;
   transform: rotate(180deg);
+}
+.mx-window.mx-indexed {
+  display: block;
+  width: fit-content;
+  margin: 0.5em auto;
+  padding: 1.4em 0.15em 0.15em 1.5em;
+}
+.mx-indexed .mx-cell {
+  position: relative;
+}
+.mx-indexed .mx-cell small {
+  position: absolute;
+  color: #536680;
+  font: 500 13px/1 var(--math-font);
+  margin: 0;
+}
+.mx-col {
+  bottom: calc(100% + 0.9em);
+  left: 50%;
+  transform: translateX(-50%);
+}
+.mx-row {
+  right: calc(100% + 1em);
+  top: 50%;
+  transform: translateY(-50%);
 }
 .mx-cell {
   white-space: nowrap;
@@ -694,20 +914,21 @@ main.book {
 .mx-inline .mx-array {
   padding: 0.1em 0.33em;
 }
+.book .mx-records table td.mx-left,
 .mx-left {
-  color: #1e50ae;
-  background: #dfebff;
+  color: var(--math-row);
+  background: var(--math-row-bg);
   font-weight: 700;
 }
 .mx-right {
-  color: #006458;
-  background: #ccf2e7;
+  color: var(--math-column);
+  background: var(--math-column-bg);
   font-weight: 700;
 }
 .mx-out,
 .mx-new {
-  color: #8c3904;
-  background: #ffe5c4;
+  color: var(--math-result);
+  background: var(--math-result-bg);
   font-weight: 750;
 }
 .mx-new {
@@ -752,15 +973,8 @@ main.book {
   --mx-pad: 0.3em;
 }
 .mx-name {
-  font:
-    italic 600 var(--lesson-subhead)/1.3 Georgia,
-    serif;
+  font: 600 15px/1.4 var(--math-font);
   color: var(--ink);
-}
-.mx-name:not(:is(.mx-product *)) {
-  font:
-    600 15px/1.4 system-ui,
-    sans-serif;
 }
 .mx-shape {
   font-size: 14px;
@@ -779,8 +993,8 @@ main.book {
   font-weight: 650;
 }
 .mx-array a.mx-cell.mx-out {
-  color: #8c3904;
-  background: #ffe5c4;
+  color: var(--math-result);
+  background: var(--math-result-bg);
   border: 2px solid #d87c2a;
 }
 .mx-array a.mx-cell:is(:hover, :focus-visible) {
@@ -810,7 +1024,7 @@ main.book {
 }
 .mx-memory {
   display: grid;
-  grid-template-columns: auto repeat(6, minmax(0, 1fr));
+  grid-template-columns: auto repeat(9, minmax(0, 1fr));
   max-width: 450px;
   align-items: center;
   margin: 15px auto 0;
@@ -853,6 +1067,17 @@ main.book {
   .mx-array a.mx-cell {
     margin: 1px;
     padding-inline: 0.13em;
+  }
+}
+@container (max-width: 455px) {
+  .matrices:has(.mx-part:nth-child(3) .mx-matrix) {
+    display: grid;
+    grid-template-columns: max-content auto max-content;
+    column-gap: 12px;
+    justify-items: center;
+  }
+  .matrices:has(.mx-part:nth-child(3) .mx-matrix) > :nth-child(n + 4) {
+    grid-column: 1 / -1;
   }
 }
 @container (max-width:365px) {
@@ -982,7 +1207,6 @@ main.book {
     font-weight: 700;
   }
   & .bars {
-    max-width: 440px;
     margin: 10px auto;
     width: 100%;
   }
@@ -997,9 +1221,6 @@ main.book {
     border-radius: 8px;
     padding: 18px 6px;
     margin: 16px 0 22px;
-  }
-  & .matrix-demo + .guide {
-    max-width: 690px;
   }
   & aside {
     background: #f6f8fc;

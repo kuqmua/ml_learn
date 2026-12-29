@@ -5,8 +5,8 @@
 use l001_01_multiply_matching_coords_then_add_results::dot_product;
 
 fn main() {
-    let word_first_vector: [f64; 2] = [0.8, 0.2];
-    let word_second_vector: [f64; 2] = [0.7, 0.3];
+    let word_first_vector: [f64; 3] = [0.8, 0.2, 0.1];
+    let word_second_vector: [f64; 3] = [0.7, 0.3, 0.4];
     let same = dot_product(&word_first_vector, &word_first_vector).unwrap();
     let opposite = dot_product(&word_first_vector, &word_first_vector.map(|coordinate| -coordinate)).unwrap();
     let similar = dot_product(&word_first_vector, &word_second_vector).unwrap();

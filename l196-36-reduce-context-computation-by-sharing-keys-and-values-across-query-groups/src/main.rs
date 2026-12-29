@@ -8,24 +8,24 @@
 use l186_35_calc_softmax_probability_weights_by_exponentiating_shifted_scores_then_dividing_by_sum::softmax_probabilities;
 
 fn main() {
-    let queries: [[f64; 2]; 4] = [[1.0, 0.0], [0.0, 1.0], [1.0, 1.0], [-1.0, 1.0]];
-    let keys: [[[f64; 2]; 2]; 2] = [[[1.0, 0.0], [0.0, 1.0]], [[0.0, 1.0], [1.0, 0.0]]];
-    let values: [[[f64; 2]; 2]; 2] = [[[1.0, 0.0], [0.0, 1.0]], [[0.2, 0.8], [0.8, 0.2]]];
+    let queries = [[1., 0., 0.], [0., 1., 0.], [1., 1., 1.], [-1., 1., 0.]];
+    let keys = [[[1., 0., 0.], [0., 1., 0.], [0., 0., 1.]], [[0., 1., 0.], [1., 0., 0.], [0., 0., 1.]]];
+    let values = [keys[0], [[0.2, 0.8, 0.], [0.8, 0.2, 0.], [0., 0., 1.]]];
     let heads_per_group = queries.len() / keys.len();
     assert_eq!(queries.len() % keys.len(), 0);
     let attention_score_divisor = (keys[0][0].len() as f64).sqrt();
     for (head, query_vector) in queries.iter().enumerate() {
         let group = head / heads_per_group;
-        let attention_scores = keys[group].map(|key_vector| (query_vector[0] * key_vector[0] + query_vector[1] * key_vector[1]) / attention_score_divisor);
+        let attention_scores = keys[group].map(|key_vector| query_vector.iter().zip(key_vector).map(|(q, k)| q * k).sum::<f64>() / attention_score_divisor);
         let weights = softmax_probabilities(&attention_scores);
-        let context: [f64; 2] = std::array::from_fn(|coordinate| weights[0] * values[group][0][coordinate] + weights[1] * values[group][1][coordinate]);
+        let context: [f64; 3] = std::array::from_fn(|coordinate| weights.iter().zip(values[group]).map(|(w, v)| w * v[coordinate]).sum());
         println!("Голова {head}, группа K/V {group}, веса {weights:.4?}, контекст {context:.4?}");
-        // У третьего запроса обе оценки равны, значит получаем среднее двух V.
+        // У третьего запроса три оценки равны, значит получаем среднее трёх V.
         if head == 2 {
-            assert_eq!(context, [0.5, 0.5]);
+            assert_eq!(context, [1. / 3.; 3]);
         }
         if head == 0 {
-            assert!((context[0] - 0.6697615493266569).abs() < 1e-12);
+            assert!((context[0] - 1. / (1. + 2. * (-1. / attention_score_divisor).exp())).abs() < 1e-12);
         }
     }
 
@@ -33,6 +33,6 @@ fn main() {
     let numbers_per_group = 2 * keys[0].len() * keys[0][0].len();
     let separate = queries.len() * numbers_per_group;
     let shared = keys.len() * numbers_per_group;
-    println!("Чисел в кэше K/V для тех же двух позиций при MHA {separate}, при GQA {shared}");
+    println!("Чисел в кэше K/V для тех же трёх позиций при MHA {separate}, при GQA {shared}");
     assert_eq!(separate, 2 * shared);
 }

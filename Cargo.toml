@@ -1,5 +1,7 @@
 [workspace]
+default-members = ["lesson-web"]
 members = [
+    "lesson-web",
     "lesson-cli",
     "lesson-float-comparison",
     "lesson-structure",
@@ -376,6 +378,7 @@ resolver = "3"
 
 # Версии, пути и настройки зависимостей объявляются только здесь.
 [workspace.dependencies]
+tiny_http = "0.12"
 l338_75_linear_attention = { package = "l338-75-linear-attention", path = "l338-75-linear-attention" }
 l347_76_normalfloat_4 = { package = "l347-76-normalfloat-4", path = "l347-76-normalfloat-4" }
 l354_79_process_outcome_supervision = { package = "l354-79-process-outcome-supervision", path = "l354-79-process-outcome-supervision" }

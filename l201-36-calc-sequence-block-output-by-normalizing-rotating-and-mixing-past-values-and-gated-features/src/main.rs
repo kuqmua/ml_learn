@@ -14,52 +14,38 @@ use l194_36_normalize_vec_scale_by_dividing_coords_by_root_mean_square_then_appl
 use l195_36_rotate_vec_coord_pair_by_token_position::rotate_coordinate_pair;
 use l198_36_calc_gated_layer_output_as_silu_gate_times_up_value::gated_layer_output;
 
-fn sequence_block_output<const POSITIONS: usize>(states: &[[f64; 2]; POSITIONS]) -> [[f64; 2]; POSITIONS] {
-    let coordinate_scales: [f64; 2] = [1.0, 1.0];
-    let scaled_states: [[f64; 2]; POSITIONS] = std::array::from_fn(|index| {
-        let input_value = &states[index];
-        let input2_value: [f64; 2] = root_mean_square_normalization(input_value, &coordinate_scales, 1e-6).unwrap();
-        [input2_value[0], input2_value[1]]
-    });
-    let keys: [[f64; 2]; POSITIONS] = std::array::from_fn(|position| {
-        let input_value = &scaled_states[position];
-        let key_vector: [f64; 2] = root_mean_square_normalization(input_value, &coordinate_scales, 1e-6).unwrap();
-        rotate_coordinate_pair([key_vector[0], key_vector[1]], position, 0.1)
-    });
+// Для RoPE поворачиваем каждую пару координат, не смешивая соседние пары.
+fn rotate(input: [f64; 4], position: usize) -> [f64; 4] {
+    let [a, b] = rotate_coordinate_pair([input[0], input[1]], position, 0.1);
+    let [c, d] = rotate_coordinate_pair([input[2], input[3]], position, 0.01);
+    [a, b, c, d]
+}
+fn sequence_block_output<const POSITIONS: usize>(states: &[[f64; 4]; POSITIONS]) -> [[f64; 4]; POSITIONS] {
+    let normalize = |row: &[f64; 4]| root_mean_square_normalization(row, &[1.; 4], 1e-6).unwrap();
+    let scaled_states = states.map(|row| normalize(&row));
+    let keys: [[f64; 4]; POSITIONS] = std::array::from_fn(|j| rotate(normalize(&scaled_states[j]), j));
     std::array::from_fn(|index| {
-        let mut context: [f64; 2] = [0.0; 2];
-        for heads_index in 0..2 {
-            let raw_query: [f64; 2] = if heads_index == 0 {
-                scaled_states[index]
-            } else {
-                [scaled_states[index][1], -scaled_states[index][0]]
-            };
-            let query_vector: [f64; 2] = root_mean_square_normalization(&raw_query, &coordinate_scales, 1e-6).unwrap();
-            let query_vector: [f64; 2] = rotate_coordinate_pair([query_vector[0], query_vector[1]], index, 0.1);
-
-            for (past, weight) in softmax_probabilities(
-                &(0..=index)
-                    .map(|past| (query_vector[0] * keys[past][0] + query_vector[1] * keys[past][1]) / 2.0_f64.sqrt())
-                    .collect::<Vec<_>>(),
-            )
-            .into_iter()
-            .enumerate()
-            {
-                context[0] += 0.5 * weight * scaled_states[past][0];
-                context[1] += 0.5 * weight * scaled_states[past][1];
+        let mut context = [0.; 4];
+        let [a, b, c, d] = scaled_states[index];
+        for raw_query in [[a, b, c, d], [b, -a, d, -c]] {
+            let query = rotate(normalize(&raw_query), index);
+            let scores: Vec<_> = keys[..=index]
+                .iter()
+                .map(|key| query.iter().zip(key).map(|(q, k)| q * k).sum::<f64>() / 4.0_f64.sqrt())
+                .collect();
+            for (past, weight) in softmax_probabilities(&scores).into_iter().enumerate() {
+                for j in 0..4 {
+                    context[j] += 0.5 * weight * scaled_states[past][j];
+                }
             }
         }
-        let input_plus_transformed_value: [f64; 2] = [states[index][0] + context[0], states[index][1] + context[1]];
-        let feed_forward_input: [f64; 2] = root_mean_square_normalization(&input_plus_transformed_value, &coordinate_scales, 1e-6).unwrap();
-        [
-            input_plus_transformed_value[0] + 0.1 * gated_layer_output(feed_forward_input[0], feed_forward_input[1]),
-            input_plus_transformed_value[1] + 0.1 * gated_layer_output(feed_forward_input[1], feed_forward_input[0]),
-        ]
+        let residual = std::array::from_fn(|j| states[index][j] + context[j]);
+        let input = normalize(&residual);
+        std::array::from_fn(|j| residual[j] + 0.1 * gated_layer_output(input[j], input[j ^ 1]))
     })
 }
 fn main() {
-    let states: [[f64; 2]; 3] = [[1.0, 0.0], [0.0, 1.0], [1.0, 1.0]];
-
+    let states = [[1., 0., 0., 1.], [0., 1., 1., 0.], [1., 1., 0., 1.]];
     let outputs = sequence_block_output(&states);
     println!("Контекстные представления всех позиций {outputs:.4?}");
     let first = sequence_block_output(&[states[0]]);

@@ -1,8 +1,12 @@
 <!doctype html>
 <html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Частота класса · ML на Rust</title>
-<link rel="stylesheet" href="../docs/visuals/style.css"><script defer src="../docs/visuals/ui.js"></script>
+<link rel="stylesheet" href="../docs/visuals/components/style.css">
+<script defer src="../docs/visuals/components/core.js"></script>
+<script defer src="../docs/visuals/components/math.js"></script>
+<script defer src="../docs/visuals/components/ui.js"></script>
 <body><main>
+
 <header><a href="../docs/visuals/index.html#part7">← Все уроки</a><span>Урок по порядку · 77 из 366</span></header>
 <progress max="366" value="77"></progress>
 <small>Урок 077 / Соседи и наивный Байес</small>
@@ -12,8 +16,8 @@
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
 </div>
-<div class="walk"><div class="stages"><section class="stage"><small>Вход</small><h2>Метки</h2><div class="matrix"><div class="row"><span class="cell">код</span><span class="cell">код</span><span class="cell">код</span><span class="cell">ML</span></div></div></section><section class="stage"><small>Преобразование</small><h2>Счётчики</h2><div class="matrix"><div class="row"><span class="cell">код</span><span class="cell" style="background:rgba(34,138,130,0.275)">3</span></div><div class="row"><span class="cell">ML</span><span class="cell" style="background:rgba(34,138,130,0.122)">1</span></div></div></section><section class="stage"><small>Результат</small><h2>Доли классов до чтения слов</h2><div class="bars"><div><b>0.75</b><i style="height:100.000%"></i></div><div><b>0.25</b><i style="height:33.333%"></i></div></div></section></div>
-<ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>Оцениваем частоту классов до знакомства с новым текстом.</p></li><li data-stage="0"><small>2 · Расчёт</small><p>Из четырёх меток три относятся к коду.</p><div class="matrix"><div class="row"><span class="cell">код</span><span class="cell">код</span><span class="cell">код</span><span class="cell">ML</span></div><div class="row"><span class="cell" style="background:rgba(34,138,130,0.122)">1</span><span class="cell" style="background:rgba(34,138,130,0.198)">2</span><span class="focus">3</span><span class="cell">—</span></div></div></li><li data-stage="0"><small>3 · Расчёт</small><p>Оставшаяся одна относится к ML. Делим каждый счётчик на четыре.</p></li><li data-stage="1"><small>4 · Проверь себя</small><p>Сходятся ли доли в единицу?</p></li><li data-stage="2"><small>5 · Объяснение</small><p>3/4 + 1/4 = 1. До чтения текста код втрое вероятнее.</p></li></ol></div>
+<div class="walk"><div class="stages"><section class="stage"><small>Вход</small><h2>Метки</h2><course-math class="matrix" data-grid><div class="row"><span class="cell">код</span><span class="cell">код</span><span class="cell">код</span><span class="cell">ML</span></div></course-math></section><section class="stage"><small>Преобразование</small><h2>Счётчики</h2><course-math class="matrix" data-grid><div class="row"><span class="cell">код</span><span class="cell">3</span></div><div class="row"><span class="cell">ML</span><span class="cell">1</span></div></course-math></section><section class="stage"><small>Результат</small><h2>Доли классов до чтения слов</h2><div class="bars"><div><b>0.75</b><i style="height:100.000%"></i></div><div><b>0.25</b><i style="height:33.333%"></i></div></div></section></div>
+<ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>Оцениваем частоту классов до знакомства с новым текстом.</p></li><li data-stage="0"><small>2 · Расчёт</small><p>Из четырёх меток три относятся к коду.</p><course-math class="matrix" data-grid><div class="row"><span class="cell">код</span><span class="cell">код</span><span class="cell">код</span><span class="cell">ML</span></div><div class="row"><span class="cell">1</span><span class="cell">2</span><span class="focus">3</span><span class="cell">—</span></div></course-math></li><li data-stage="0"><small>3 · Расчёт</small><p>Оставшаяся одна относится к ML. Делим каждый счётчик на четыре.</p></li><li data-stage="1"><small>4 · Проверь себя</small><p>Сходятся ли доли в единицу?</p></li><li data-stage="2"><small>5 · Объяснение</small><p>3/4 + 1/4 = 1. До чтения текста код втрое вероятнее.</p></li></ol></div>
 <aside>Эти доли используются до чтения слов нового текста.</aside>
 </div>
 

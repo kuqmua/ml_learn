@@ -14,26 +14,27 @@ fn sigmoid(input_value: f64) -> f64 {
     1.0 / (1.0 + (-input_value).exp())
 }
 /// Бинарная перекрёстная энтропия: из последнего контекстного вектора получаем вероятность p и считаем −y·ln(p)−(1−y)·ln(1−p).
-fn binary_prediction_loss(weight: &[f64; 2], sample: (&[usize], f64)) -> f64 {
-    let final_hidden_state: [f64; 2] = *text_context_vectors(sample.0).last().unwrap();
-    let raw_model_score: f64 = weight[0] * final_hidden_state[0] + weight[1] * final_hidden_state[1];
+fn binary_prediction_loss(weight: &[f64; 3], sample: (&[usize], f64)) -> f64 {
+    let final_hidden_state: [f64; 3] = *text_context_vectors(sample.0).last().unwrap();
+    let raw_model_score: f64 = weight.iter().zip(final_hidden_state).map(|(w, h)| w * h).sum();
     let probability: f64 = sigmoid(raw_model_score).clamp(1e-12, 1.0 - 1e-12);
     -sample.1 * probability.ln() - (1.0 - sample.1) * (1.0 - probability).ln()
 }
 fn main() {
     let validation: [(&[usize], f64); 2] = [(&[0, 0][..], 1.0), (&[1, 1][..], 0.0)];
-    let mut weight: [f64; 2] = [0.0; 2];
+    let mut weight: [f64; 3] = [0.0; 3];
     let initial_validation_loss: f64 = validation.iter().map(|&sample| binary_prediction_loss(&weight, sample)).sum::<f64>() / validation.len() as f64;
     let training_data: [(&[usize], f64); 2] = [(&[0][..], 1.0), (&[1][..], 0.0)];
     for _ in 0..100 {
-        let mut rate_of_change: [f64; 2] = [0.0; 2];
+        let mut rate_of_change: [f64; 3] = [0.0; 3];
         for &(text_unit_identifiers, target) in &training_data {
-            let final_hidden_state: [f64; 2] = *text_context_vectors(text_unit_identifiers).last().unwrap();
-            let error: f64 = sigmoid(weight[0] * final_hidden_state[0] + weight[1] * final_hidden_state[1]) - target;
-            rate_of_change[0] += error * final_hidden_state[0];
-            rate_of_change[1] += error * final_hidden_state[1];
+            let final_hidden_state: [f64; 3] = *text_context_vectors(text_unit_identifiers).last().unwrap();
+            let error: f64 = sigmoid(weight.iter().zip(final_hidden_state).map(|(w, h)| w * h).sum()) - target;
+            for j in 0..3 {
+                rate_of_change[j] += error * final_hidden_state[j];
+            }
         }
-        for step_index in 0..2 {
+        for step_index in 0..3 {
             weight[step_index] -= 0.2 * rate_of_change[step_index] / training_data.len() as f64;
         }
     }

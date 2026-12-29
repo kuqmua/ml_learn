@@ -1,6 +1,5 @@
 'use strict'
-// The two visual readers share this vocabulary through ui.js, including the
-// Rust preview which serves only index.html, style.css and this script.
+// The two visual readers share this vocabulary through ui.js.
 // Each row identifies a concept, not a translation of the lesson's question.
 const courseTerms = (() => {
   const topics = new Map()
@@ -972,12 +971,12 @@ const extraExamples = new Map(
 5 Как выбрать ближайший склад без извлечения корня?|От дома до А смещения [3, 4], до Б [0, 6]. Суммы квадратов равны 25 и 36. Длины равны 5 и 6.|Корень сохраняет порядок. Для выбора склада можно остановиться на 25 и 36, а для расчёта стоимости проезда нужны сами длины.
 6 Удвоим все признаки документа. Станет ли он ближе к запросу [1, 0]?|Для [3, 4] получаем 3 / (1 × 5) = 0,6. Для [6, 8] получаем 6 / (1 × 10) = 0,6.|Числитель удвоился вместе с длиной. Деление убрало масштаб, направление осталось тем же.
 7 Какой сосед лучше для [1, 0] — А [10, 0] или Б [1, 1]?|Расстояния равны 9 и 1. Косинусы равны 1 и 1/√2 ≈ 0,707.|По близости координат выигрывает Б. Если важны только пропорции, А в точности воспроизводит направление.
-8 Почему индекс 4 ведёт в разные ячейки одного массива?|Уложим [а, б, в, г, д, е] по три в ряд. Тогда 4 = 1 × 3 + 1. По два в ряд получим 4 = 2 × 2 + 0.|Элемент «д» остался на месте. Изменилось число элементов, которое нужно пропустить, чтобы попасть в начало следующей строки.
-9 Как одна строка превращается в столбец?|Для [[1, 2, 3], [4, 5, 6]] берём элементы с индексом 1 каждой строки → [2, 5]. Это новая строка 1.|Индексы поменялись ролями. Элемент 5 сохранил оба индекса 1, потому что лежал на диагонали.
-10 Что вернёт таблица [[3, 7], [5, 9]] для входа [0, 1]?|3 × 0 + 7 × 1 = 7. Затем 5 × 0 + 9 × 1 = 9.|Вход обнулил вклад первого столбца. Так можно проверить, что программа читает именно столбец 1.
-11 В правой матрице поменяли местами два столбца. Какие выходы изменятся?|Строку [2, 3] соединяем по очереди с [1, 0] и [0, 2]. Получаем 2 и 6. В обратном порядке получим [6, 2].|Каждый столбец задаёт отдельный выход. Перестановка меняет адрес, в который попадает сумма, сохраняя пары множителей.
+8 Почему индекс 4 ведёт в разные ячейки одного массива?|Уложим числа от 1 до 12 по три в ряд. Тогда 4 = 1 × 3 + 1. По четыре в ряд получим 4 = 1 × 4 + 0.|Число 5 осталось на месте в памяти, но номер столбца изменился.
+9 Как столбец превращается в строку?|Возьмём числа от 1 до 12 по три в ряд. Столбец 1 содержит [2, 5, 8, 11]. Это новая строка 1.|Индексы поменялись ролями. Элемент 5 сохранил оба индекса 1, потому что лежал на диагонали.
+10 Что вернёт матрица A для входа [0, 1, 0]?|Из строк [1, 2, 2], [3, 4, 1], [2, 1, 3] остаются вторые элементы: [2, 4, 1].|Вход обнулил вклад крайних столбцов. Так можно проверить чтение столбца 1.
+11 Поменяем местами первые два столбца B. Что изменится?|Строка [1, 2, 2] даёт [21, 26, 11]. После перестановки получим [26, 21, 11].|Каждый столбец задаёт отдельный выход. Перестановка меняет адрес суммы, сохраняя пары множителей.
 12 Почему иногда исключение неизвестного оставляет только нули?|Дано x + y = 4 и 2x + 2y = 8. Вычитаем удвоенное первое уравнение из второго → 0 = 0.|Вторая строка повторяет первое условие. Подходят и [1, 3], и [2, 2]. Если справа поставить 9, останется противоречие 0 = 1.
-13 Как собрать попарные совпадения двух столбцов?|Столбцы [1, 2] и [2, −1] дают 1 × 2 + 2 × (−1) = 0. Сами с собой они дают 5 и 5.|В произведении AᵀA строками слева стали исходные столбцы. Поэтому на диагонали стоят суммы квадратов, а за ней в этом случае нули.
+13 Как собрать попарные совпадения столбцов?|Первые два столбца A дают 1 × 2 + 3 × 4 + 2 × 1 = 16. Сами с собой они дают 14 и 21.|В произведении AᵀA строками слева стали исходные столбцы. На диагонали стоят суммы квадратов.
 14 У квадрата в точке ноль наклон нулевой. Почему значение всё же меняется?|При x = 0,1 прирост равен 0,01, отношение к шагу равно 0,1. При x = 0,01 получаем 0,0001 / 0,01 = 0,01.|Отношение стремится к нулю вместе с шагом. Производная описывает локальный наклон, а при конечном шаге остаётся квадрат шага.
 15 Как влияют стороны прямоугольника на площадь?|Было 2 × 5 = 10. Увеличим только ширину на 1 → 3 × 5 = 15. Вернём её и увеличим высоту → 2 × 6 = 12.|Каждая единица ширины добавляет целую полосу высотой 5. Поэтому две частные производные различны — 5 и 2.
 16 Что станет с малым возмущением после двух функций?|Сначала y = 3x, потом z = 2y + 1. Для x = 1 путь 1 → 3 → 7. Для 1,1 путь 1,1 → 3,3 → 7,6.|Первый участок утроил изменение, второй удвоил его. Общий множитель равен 3 × 2 = 6. Постоянная единица сократилась при сравнении.
@@ -1085,8 +1084,8 @@ const extraExamples = new Map(
 118 Почему две партии нельзя всегда усреднять поровну?|Первая содержит три градиента по 2, последняя один градиент 10. По объектам среднее (6 + 10) / 4 = 4. По двум партиям (2 + 10) / 2 = 6.|При равном весе партий единственный последний объект получил половину влияния.
 119 Как собрать XOR из двух выпрямителей?|Для битов x и y сложим max(0, x − y) и max(0, y − x). У [1, 0] получаем 1 + 0. У [1, 1] получаем 0 + 0.|Каждая ветвь замечает свой порядок разных битов. У равных битов обе разности нулевые.
 120 Сколько путей ведут от x к x × y + x?|При x = 2, y = 3 выход 8. По первой ветви к x приходит 3, по прямой 1. Итого 4. К y приходит 2.|В обратном проходе общая переменная собирает оба вклада. Для проверки увеличь x на 1 — выход станет 12.
-121 Достаточно ли совпадения числа элементов для умножения?|У двух матриц формы [2, 3] по шесть элементов. В строке первой три числа, в столбце второй только два.|Пар для умножения не хватает. После транспонирования второй получим [2, 3] × [3, 2] и четыре выхода.
-122 Куда прибавляется смещение [10, 20]?|Строки [1, 2] и [3, 4] превращаются в [11, 22] и [13, 24].|Каждый столбец получил своё число во всех строках. Если дать столбец смещений, по одному числу получит целая строка.
+121 Достаточно ли совпадения числа элементов для умножения?|У двух матриц формы [3, 4] по двенадцать элементов. В строке первой четыре числа, в столбце второй только три.|После транспонирования второй получим [3, 4] × [4, 3] и девять выходов.
+122 Куда прибавляется смещение [10, 20, 30]?|Для строк матрицы A получаем [11, 22, 32], [13, 24, 31] и [12, 21, 33].|Каждый столбец получил своё число во всех строках. Если дать столбец смещений, по одному числу получит целая строка.
 123 Почему численная проверка может спорить с ReLU в нуле?|По обе стороны берём ±0,01. Получаем (0,01 − 0) / 0,02 = ½. Слева наклон 0, справа 1.|В точке излома нет единственной производной. Сравни реализацию в соседней гладкой точке, например при x = 1.
 124 Какой вес не получит поправки?|Вход [3, 0], обратный сигнал выхода 2. Производные по двум весам [2 × 3, 2 × 0] = [6, 0].|Второй вес умножался на ноль. Даже большой внешний сигнал не даёт ему вклада от этой строки.
 125 Важен ли порядок двух одиночных обновлений?|Начнём с w = 0. На каждом объекте идём на полпути к цели. Цели 2, 6 дают 0 → 1 → 3,5. Порядок 6, 2 даёт 0 → 3 → 2,5.|Второй градиент считается уже в изменённой точке. Поэтому перестановка объектов изменила итог.
@@ -1143,7 +1142,7 @@ const extraExamples = new Map(
 176 Какие две разные строки после нормализации станут одинаковыми?|[1, 5] имеет среднее 3, [11, 15] — 13. Обе центрируются в [−2, 2]. Средний квадрат равен 4, делим на √4 и получаем [−1, 1].|Общий сдвиг исчез до деления. Вручную опустили малую добавку и взяли единичные коэффициенты.
 177 Зачем возвращать ширину после скрытого слоя?|Из [1, 3] получаем три скрытых числа [1, 3, 3 − 2] = [1, 3, 1]. ReLU их сохраняет. Проекция [a + c, b − c] даёт [2, 2].|Три числа нельзя поэлементно прибавить к двум. После проекции можно вернуть исходный вход и получить [3, 5].
 178 Что изменит перестановка сложения и нормализации?|Вход [0, 2], ветвь [2, 0]. При сложении перед нормализацией получаем [2, 2]. Среднее 2, отклонения [0, 0], делим на √ε → [0, 0].|Равные координаты теряют общий уровень. Если нормировать только ветвь до сложения, её выход будет примерно [1, −1] и после сложения останется примерно [1, 1].
-179 Сколько строк дадут четыре квадрата изображения?|У изображения 4 × 4 берём непересекающиеся квадраты 2 × 2. По две позиции вдоль каждой оси → 4 строки по 4 яркости.|Всего осталось 16 чисел. Изменился адрес пикселя — теперь это номер участка и место внутри участка.
+179 Сколько строк дадут четыре квадрата изображения?|У изображения 6 × 6 берём непересекающиеся квадраты 3 × 3. По две позиции вдоль каждой оси → 4 строки по 9 яркостей.|Всего осталось 36 чисел. Теперь адрес пикселя — номер участка и место внутри участка.
 180 Как далёкий участок меняет признак текущего?|Для двух участков оценки равны, значит доли по ½. При значениях 2 и 8 получаем 5. Затем второй участок потемнел, и его значение стало 0 → результат 1.|В опыте запросы и ключи фиксированы. Изменилось содержимое второй строки и через него ответ первой.
 181 Чем обучаемое объединение отличается от обычного среднего?|Участки дали 0, 0 и 9. Среднее 3. Для долей [⅙, ⅙, ⅔] взвешенная сумма равна 6.|У последнего участка стало вдвое больше влияния по сравнению с равными долями. В опыте доли заданы вручную.
 182 Почему левое слово может зависеть от правого?|Для первой позиции два разрешённых значения 2 и 10 при равных оценках дают 6. Заменим правое на 0 → получим 1.|Двунаправленное чтение допустило соседа справа. При причинном чтении первая строка оба раза вернула бы 2.
@@ -1345,240 +1344,39 @@ const extraExamples = new Map(
 function secondExample(i) {
   const example = extraExamples.get(i)
   if (!example) return ''
-  const [question, work, why] = example.map((text) =>
-    text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;'),
-  )
+  const [question, work, why] = example.map(courseMath.text)
   return `<div class="second-case"><small class="eyebrow">Другой пример · данные для ручного счёта</small><h2>${question}</h2><div class="case-work">${work}</div>${typeof workedExamples === 'undefined' ? '' : workedExamples.draw(i)}<p>${why}</p></div>`
 }
 
-// Common notation for generated lessons and the interactive workbook.
-const courseMath = (() => {
-  const escape = (v) =>
-    String(v).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;')
-  const numeric = (rows) =>
-    rows.length > 0 &&
-    rows.every(
-      (r) =>
-        Array.isArray(r) &&
-        r.length &&
-        r.length === rows[0].length &&
-        r.every((v) => /^[!≈]?[-+−]?(?:\d+(?:\.\d+)?(?:e[+-]?\d+)?|∞|\?)$/i.test(String(v))),
-    )
-  function array(rows, { mark = () => '', link, label = '', inline = false } = {}) {
-    const cols = rows[0].length
-    const name = label || (rows.length === 1 ? 'Вектор' : 'Матрица')
-    const body = rows
-      .map((row, r) =>
-        row
-          .map((v, c) => {
-            const state = mark(r, c)
-            const content = escape(v)
-            const tag = link
-              ? `a href="${escape(link(r, c))}" aria-label="Ячейка ${r}, ${c} · ${content}"`
-              : 'span'
-            return `<${tag} class="mx-cell ${state || ''}">${content}</${link ? 'a' : 'span'}>`
-          })
-          .join(''),
-      )
-      .join('')
-    const wide = rows.some((row) => row.join('').length > 12 || row.length >= 5)
-    const multiline = rows.length === 1 && wide
-    return `<span class="mx-window${wide ? ' mx-wide' : ''}${multiline ? ' mx-sequence' : ''}${inline ? ' mx-inline' : ''}"><span class="mx-array" style="--mx-cols:${cols}" role="group" aria-label="${escape(name)}, ${rows.length} на ${cols}">${body}</span></span>`
+function showVideos(after, id) {
+  const section = document.createElement('section')
+  section.className = 'lesson-videos'
+  section.innerHTML = '<h3>Видео по теме</h3>'
+  if (location.protocol === 'file:') {
+    const note = document.createElement('p')
+    note.innerHTML = 'Для просмотра видео выполни <code>cargo run</code> в корне проекта и <a>открой урок</a>.'
+    const path = location.pathname.endsWith('/visual.html')
+      ? location.pathname.split('/').slice(-2).join('/')
+      : 'docs/visuals/lab/index.html#' + id + '/example/0/0'
+    note.querySelector('a').href = 'http://127.0.0.1:8765/' + path
+    section.append(note)
   }
-  function value(data, format, prior, compare = false) {
-    if (!Array.isArray(data) || !data.length) return ''
-    const flat = !Array.isArray(data[0])
-    const rows = flat ? [data] : data
-    if (!numeric(rows)) return ''
-    return array(
-      rows.map((row) => row.map(format)),
-      {
-        inline: true,
-        mark: (r, c) =>
-          compare && format(rows[r][c]) !== format(flat ? prior?.[c] : prior?.[r]?.[c]) ? 'mx-new' : '',
-      },
-    )
+  for (const key of lessonVideos[id]) {
+    const [title, channel, duration] = videoCatalog[key]
+    const figure = document.createElement('figure')
+    const frame = document.createElement('iframe')
+    frame.title = title
+    frame.loading = 'lazy'
+    frame.allow = 'encrypted-media; picture-in-picture; fullscreen'
+    frame.referrerPolicy = 'strict-origin-when-cross-origin'
+    frame.src = 'https://www.youtube-nocookie.com/embed/' + key + '?hl=ru&rel=0'
+    const caption = document.createElement('figcaption')
+    caption.textContent = channel + ' · ' + duration
+    figure.append(frame, caption)
+    section.append(figure)
   }
-  function operand(name, rows, opts) {
-    return `<span class="mx-part"><span class="mx-name">${name}</span>${array(rows, { label: name, ...opts })}<span class="mx-shape">${rows.length} × ${rows[0].length}</span></span>`
-  }
-  function product(A, B, index, { link, visible = Infinity, trace = true, short = false } = {}) {
-    const n = B[0].length,
-      r = Math.floor(index / n),
-      c = index % n
-    const products = A[r].map((x, j) => x * B[j][c])
-    const sum = products.reduce((a, b) => a + b, 0)
-    const C = A.map((row, i) =>
-      B[0].map((_, k) => (i * n + k < visible ? row.reduce((total, x, j) => total + x * B[j][k], 0) : '?')),
-    )
-    const known = index < visible
-    const pair = (a, b) => `<span class="mx-left">${a}</span> × <span class="mx-right">${b}</span>`
-    const chosen = `<span class="mx-left">Строка ${r}</span> и <span class="mx-right">столбец ${c}</span>`
-    const caption = `${chosen} <span aria-hidden="true">→</span> <span class="mx-out">${n === 1 ? 'y' : 'C'}[${n === 1 ? r : r + ', ' + c}]</span>`
-    const equation =
-      A[r].map((x, j) => pair(x, B[j][c])).join(' + ') +
-      ' = ' +
-      `<strong class="mx-out">${known ? sum : '?'}</strong>`
-    const expanded = products.map((p, j) => `<span>${pair(A[r][j], B[j][c])} = <b>${p}</b></span>`).join('')
-    return `<div class="mx-product"><div class="mx-caption">${caption}</div>
-    ${
-      short
-        ? ''
-        : `<div class="matrices mx-line">
-    ${operand('A', A, { mark: (i) => (i === r ? 'mx-left' : '') })}
-    <span>×</span>
-    ${operand(n === 1 ? 'x' : 'B', B, { mark: (_, j) => (j === c ? 'mx-right' : '') })}
-    <span>=</span>
-    ${operand(n === 1 ? 'y' : 'C', C, { mark: (i, j) => (i === r && j === c ? 'mx-out' : ''), link })}
-    </div>`
-    }
-    ${
-      trace
-        ? `<div class="mx-trace" aria-live="polite">
-    ${known ? `<div class="mx-pairs">${expanded}</div>` : ''}
-    <div class="mx-sum">${equation}</div></div>`
-        : ''
-    }</div>`
-  }
-  const sample = (id, index, options) =>
-    product(
-      [
-        [1, 2],
-        [3, 4],
-      ],
-      id === 10
-        ? [[5], [6]]
-        : [
-            [5, 6],
-            [7, 8],
-          ],
-      index,
-      options,
-    )
-  // A single number in the plain-text walkthrough is a scalar. Explicit
-  // one-element vectors in the experiment data still retain their brackets.
-  function scalar(text) {
-    return `<strong class="mx-scalar">${escape(text.replace(/^!/, ''))}</strong>`
-  }
-  function illustration(element) {
-    const rows = [...element.querySelectorAll('.row')].map((row) => [...row.children])
-    if (!rows[0]?.length || rows.some((row) => row.length !== rows[0].length)) return
-    const data = rows.map((row) => row.map((el) => el.textContent))
-    if (!numeric(data)) return
-    element.className = 'mx-display'
-    element.innerHTML =
-      rows.length === 1 && rows[0].length === 1
-        ? scalar(data[0][0])
-        : array(data, { mark: (i, j) => (rows[i][j].classList.contains('focus') ? 'mx-left' : '') })
-  }
-
-  function pairs(selection, { route, visible = 2, total = true }) {
-    const qty = [1, 2],
-      price = [2, 4]
-    const products = qty.map((q, j) => q * price[j])
-    const bar = (label, values, color) =>
-      `<span class="mx-label">${label}</span>${array([values], { label, mark: (_, j) => (j === selection || selection === 2 ? color : '') })}`
-    const terms = qty.map(
-      (q, j) =>
-        `<span class="${selection === j ? 'mx-out' : ''}">${q} × ${price[j]} = ${visible > j ? products[j] : '?'}</span>`,
-    )
-    const link = (name, j) => `<a href="${route(j)}"${j === selection ? ' aria-current="true"' : ''}>${name}</a>`
-    return `<div class="mx-dot">
-    <div class="mx-pair-grid">
-      <span></span><div class="mx-head">${link('Яблоки', 0)}${link('Груши', 1)}</div>
-      ${bar('Количество', qty, 'mx-left')}
-      ${bar('Цена', price, 'mx-right')}
-      ${bar(
-        'Стоимость',
-        products.map((p, j) => (j < visible ? p : '?')),
-        'mx-out',
-      )}
-    </div>
-    <div class="mx-pairs">${terms.join('')}</div>
-    ${visible === 2 ? `<div class="mx-sum">${products.join(' + ')} = <strong class="mx-out">${total ? products[0] + products[1] : '?'}</strong> монет</div>` : ''}</div>`
-  }
-  function inputs(i, source) {
-    const vector = (row) => array([row], { inline: true, mark: (_, c) => (row[c] === 'x' ? 'mx-left' : '') })
-    const matrix = (rows, label) =>
-      array(rows, { inline: true, label, mark: (r, c) => (rows[r][c] === 'x' ? 'mx-left' : '') })
-    switch (i) {
-      case 8:
-        return `${matrix(
-          [
-            [1, 2, 3],
-            [4, 5, 6],
-          ],
-          'A',
-        )} Столбец x строки 1, отсчёт с нуля.`
-      case 9:
-        return `${matrix(
-          [
-            [1, 2, 3],
-            [4, 5, 6],
-          ],
-          'A',
-        )} Следим за элементом [1, x].`
-      case 114:
-        return `Признаки ${vector([1, 'x'])}. Веса ${matrix(
-          [
-            [1, 2],
-            [-1, 1],
-          ],
-          'Веса',
-        )}.`
-      case 167:
-        return `Вход ${vector([1, 'x'])}. Веса ${matrix(
-          [
-            [1, 0],
-            [0, 0.5],
-          ],
-          'Веса',
-        )}.`
-      case 11:
-        return `A = ${matrix(
-          [
-            ['x', 2],
-            [3, 4],
-          ],
-          'A',
-        )} &nbsp; B = ${matrix(
-          [
-            [5, 6],
-            [7, 8],
-          ],
-          'B',
-        )}`
-      case 10:
-        return `Строки ${matrix(
-          [
-            [1, 2],
-            [3, 4],
-          ],
-          'Матрица весов',
-        )}. Вход ${matrix([['x'], [6]], 'Вход')}.`
-      case 13:
-        return `${matrix(
-          [
-            [1, 'x'],
-            [3, 4],
-          ],
-          'A',
-        )} умножаем на ${matrix([[1], [1]], 'Столбец единиц')}.`
-      case 124:
-        return `${vector(['a', 2])} × ${matrix(
-          [
-            ['x', 6],
-            [7, 8],
-          ],
-          'B',
-        )}. Дифференцируем сумму при a = 1.`
-      default:
-        return escape(source)
-    }
-  }
-
-  return { numeric, array, value, product, sample, illustration, scalar, pairs, inputs }
-})()
+  after.after(section)
+}
 
 // Colour the source without changing its text. Line numbers are CSS counters
 // so selecting or copying the code never includes the gutter.
@@ -1716,7 +1514,6 @@ function prerequisiteLinks(block) {
 
 function setupReading(main, id, walk, cards, steps) {
   main.classList.add('book')
-  for (const matrix of main.querySelectorAll('.matrix')) courseMath.illustration(matrix)
   function setAnchor(selector, anchor) {
     const node = main.querySelector(selector)
     if (node) node.id = anchor
@@ -1731,36 +1528,24 @@ function setupReading(main, id, walk, cards, steps) {
         : id === 11
           ? 'Какие числа определяют одну ячейку?'
           : id === 10
-            ? 'Почему из двух строк получаются два числа?'
+            ? 'Почему из трёх строк получаются три числа?'
             : 'Как из признаков позиции получить запрос?'
     const note = document.createElement('p')
     note.textContent =
       id === 1
         ? 'В первой строке указаны штуки, во второй — монеты за штуку. Выбери яблоки или груши и проследи, как их стоимость входит в сумму.'
-        : `Выбери число в ${id === 11 ? 'матрице C' : 'столбце y'} справа. Найди строку и столбец с теми же индексами. Индексы начинаются с нуля.`
+        : `Выбери число в ${id === 11 ? 'матрице C' : 'столбце y'}. Найди строку и столбец с теми же индексами. Индексы начинаются с нуля.`
     const view = document.createElement('div')
     demo.append(title, note, view)
     function update() {
       if (view.children.length && !location.hash.startsWith('#cell-') && location.hash) return
       const selected = Number(location.hash.match(/^#cell-(\d+)$/)?.[1]) || 0
-      const n = id === 11 ? 2 : 1
+      const n = id === 11 ? 3 : 1
       const opts = { link: (r, c) => '#cell-' + (r * n + c) }
-      const k = selected < 2 * n ? selected : 0
+      const k = selected < (id === 1 ? 2 : 3 * n) ? selected : 0
       const focus = view.contains(document.activeElement)
       view.innerHTML =
-        id === 1
-          ? courseMath.pairs(k, { route: (j) => '#cell-' + j })
-          : id === 167
-            ? courseMath.product(
-                [
-                  [1, 0],
-                  [0, 0.5],
-                ],
-                [[1], [2]],
-                k,
-                opts,
-              )
-            : courseMath.sample(id, k, opts)
+        id === 1 ? courseMath.pairs(k, { route: (j) => '#cell-' + j }) : courseMath.sample(id, k, opts)
       const active = view.querySelectorAll('a')[k]
       active.setAttribute('aria-current', 'true')
       if (focus) active.focus({ preventScroll: true })
@@ -1787,6 +1572,7 @@ function setupReading(main, id, walk, cards, steps) {
 }
 
 if (typeof document !== 'undefined' && !document.querySelector('#app')) {
+  const visualsRoot = new URL('../', document.currentScript.src)
   const find = (selector) => document.querySelector(selector)
   const currentId = Number(location.pathname.match(/\/l(\d{3})-/)?.[1])
   const title = find('main > h1')
@@ -1805,10 +1591,13 @@ if (typeof document !== 'undefined' && !document.querySelector('#app')) {
   }
   const search = find('#search')
   if (search) {
+    const lab = document.createElement('a')
+    lab.href = new URL('lab/index.html', visualsRoot)
+    lab.textContent = 'Интерактивная лаборатория →'
     const reading = document.createElement('a')
-    reading.href = new URL('lab/library.html', document.currentScript.src)
+    reading.href = new URL('lab/library.html', visualsRoot)
     reading.textContent = 'Источники по урокам →'
-    find('main > h1 + p').append(' ', reading)
+    find('main > h1 + p').append(' ', lab, ' · ', reading)
     // VS Code передаёт путь активного файла относительно корня проекта.
     const path = new URLSearchParams(location.search).get('lesson') || ''
     const folder = path.replaceAll('\\', '/').split('/')[0]
@@ -1890,9 +1679,10 @@ if (typeof document !== 'undefined' && !document.querySelector('#app')) {
     fold.replaceWith(section)
   }
   if (currentId) {
+    courseMath.decorate(find('main'))
     const sources = document.createElement('script')
     sources.async = false
-    sources.src = new URL('rust-sources.js', document.currentScript.src)
+    sources.src = new URL('rust-sources.js', visualsRoot)
     sources.onload = () => {
       const directory = location.pathname.split('/').at(-2)
       showRust(find('main > .example aside'), directory + '/src/main.rs', '../')
@@ -1900,40 +1690,35 @@ if (typeof document !== 'undefined' && !document.querySelector('#app')) {
     document.head.append(sources)
 
     const videos = document.createElement('script')
-    videos.src = new URL('videos.js', document.currentScript.src)
+    videos.src = new URL('videos.js', visualsRoot)
     videos.onload = () => showVideos(find('main > .example .second-case'), currentId)
     document.head.append(videos)
-    const lab = new URL('lab/', document.currentScript.src)
-    const css = document.createElement('link')
-    css.rel = 'stylesheet'
-    css.href = new URL('figures.css', lab)
-    document.head.append(css)
-    const charts = css.cloneNode()
-    charts.href = new URL('atlas.css', lab)
-    document.head.append(charts)
-    const plateStyle = css.cloneNode()
-    plateStyle.href = new URL('plates.css', lab)
-    document.head.append(plateStyle)
-    const guideStyle = css.cloneNode()
-    guideStyle.href = new URL('guidebook.css', lab)
-    document.head.append(guideStyle)
+    const lab = new URL('lab/', visualsRoot)
+    const components = new URL('components/', visualsRoot)
+    for (const name of ['figures', 'atlas', 'plates', 'guidebook']) {
+      const style = document.createElement('link')
+      style.rel = 'stylesheet'
+      style.href = new URL(name + '.css', components)
+      document.head.append(style)
+    }
     for (const name of [
-      'questions',
-      'map',
-      'experiments',
-      'sources',
-      'figures',
-      'atlas',
-      'plates',
-      'examples',
-      'readings',
-      'notes',
-      'guidebook',
+      'lab/questions',
+      'lab/map',
+      'lab/experiments',
+      'lab/sources',
+      'components/figures',
+      'components/atlas',
+      'components/plates',
+      'lab/examples',
+      'components/worked',
+      'lab/readings',
+      'lab/notes',
+      'components/guidebook',
     ]) {
       const script = document.createElement('script')
       script.async = false
-      script.src = new URL(name + '.js', lab)
-      if (name === 'questions')
+      script.src = new URL(name + '.js', visualsRoot)
+      if (name === 'lab/questions')
         script.onload = () => {
           if (find('.matrix-demo')) return
           const introduction = document.createElement('div')
@@ -1943,7 +1728,7 @@ if (typeof document !== 'undefined' && !document.querySelector('#app')) {
           introduction.append(question)
           find('.walk').before(introduction)
         }
-      if (name === 'guidebook')
+      if (name === 'components/guidebook')
         script.onload = () => {
           figures.attach(find('.viz-legacy'), currentId, new URL('index.html', lab).href)
           const items = [...document.querySelectorAll('main > .example .guide li')]
@@ -1960,6 +1745,7 @@ if (typeof document !== 'undefined' && !document.querySelector('#app')) {
           example.querySelector('aside').insertAdjacentHTML('afterend', guidebook.recap(currentId))
           example.querySelector('.second-case').insertAdjacentHTML('beforebegin', guidebook.model(currentId))
           example.insertAdjacentHTML('beforeend', guidebook.references(currentId, lab.href))
+          courseMath.decorate(example)
           if (atlas.read(currentId).length) example.querySelector('.atlas').scrollIntoView()
         }
       document.head.append(script)
@@ -1968,7 +1754,7 @@ if (typeof document !== 'undefined' && !document.querySelector('#app')) {
     const link = document.createElement('a')
     link.href = new URL(
       'lab/index.html#' + currentId + (currentId === 264 ? '/story/0/145' : '/compare/0/1'),
-      document.currentScript.src,
+      visualsRoot,
     )
     link.textContent =
       currentId === 264 ? 'Сверить численный макет · позиция 3 →' : 'Изменить данные и сравнить расчёты →'
@@ -2005,7 +1791,7 @@ if (typeof document !== 'undefined' && !document.querySelector('#app')) {
 
   // Keep the generated lesson and its original layer selector intact.
   if (layers.length && location.pathname.includes('/l264-60-trace-deepseek-v41-flash/')) {
-    const lab = new URL('lab/index.html', document.currentScript.src)
+    const lab = new URL('lab/index.html', visualsRoot)
     const nav = document.createElement('nav')
     nav.setAttribute('aria-label', 'Полная архитектура DeepSeek')
     nav.style.marginBlock = '16px'

@@ -5,14 +5,14 @@ fn main() {
     for word in ["кот", "спит", "пёс"] {
         vocabulary.insert(word, vocabulary.len());
     }
-    let mut embeddings = vec![[0.0_f64; 2]; vocabulary.len()];
+    let mut embeddings = vec![[0.0_f64; 3]; vocabulary.len()];
     let training = [("кот", 1.0), ("пёс", 1.0), ("спит", 0.0)];
-    let classification_weights = [0.7, -0.4];
-    let probability = |row: [f64; 2]| {
-        let class_score = row[0] * classification_weights[0] + row[1] * classification_weights[1];
+    let classification_weights = [0.7, -0.4, 0.2];
+    let probability = |row: [f64; 3]| {
+        let class_score = row.iter().zip(classification_weights).map(|(x, w)| x * w).sum::<f64>();
         1.0 / (1.0 + (-class_score).exp())
     };
-    let prediction_loss = |table: &[[f64; 2]]| {
+    let prediction_loss = |table: &[[f64; 3]]| {
         training
             .iter()
             .map(|&(word, expected_output)| {
@@ -27,8 +27,8 @@ fn main() {
         for (word, expected_output) in training {
             let word_index = vocabulary[word];
             let derivative_by_score = probability(embeddings[word_index]) - expected_output;
-            // Обновляется только строка текущего слова. Оба её числа — параметры модели.
-            for coordinate_index in 0..2 {
+            // Обновляется только строка текущего слова. Все три числа — параметры модели.
+            for coordinate_index in 0..3 {
                 embeddings[word_index][coordinate_index] -= 0.2 * derivative_by_score * classification_weights[coordinate_index];
             }
         }
@@ -51,7 +51,7 @@ fn main() {
         .collect();
     assert_eq!(word_indices[0], word_indices[2]);
     assert_eq!(word_indices[1], 0);
-    assert_eq!(embeddings[0], [0.0, 0.0]);
+    assert_eq!(embeddings[0], [0.0; 3]);
     println!("Новые слова: word_indices={word_indices:?}; неизвестное слово использует неизменённую строку 0");
     // Совпадение ответов на трёх обучающих словах не доказывает качество на новых словах.
 }

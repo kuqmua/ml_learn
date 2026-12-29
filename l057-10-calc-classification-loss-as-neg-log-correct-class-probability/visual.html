@@ -1,8 +1,12 @@
 <!doctype html>
 <html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Цена уверенной ошибки · ML на Rust</title>
-<link rel="stylesheet" href="../docs/visuals/style.css"><script defer src="../docs/visuals/ui.js"></script>
+<link rel="stylesheet" href="../docs/visuals/components/style.css">
+<script defer src="../docs/visuals/components/core.js"></script>
+<script defer src="../docs/visuals/components/math.js"></script>
+<script defer src="../docs/visuals/components/ui.js"></script>
 <body><main>
+
 <header><a href="../docs/visuals/index.html#part5">← Все уроки</a><span>Урок по порядку · 57 из 366</span></header>
 <progress max="366" value="57"></progress>
 <small>Урок 057 / Регрессия и классификация</small>
@@ -12,8 +16,8 @@
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
 </div>
-<div class="walk"><div class="stages"><section class="stage"><small>Вход</small><h2>Вероятность цели</h2><div class="matrix"><div class="row"><span class="cell" style="background:rgba(34,138,130,0.275)">0.9</span><span class="cell" style="background:rgba(34,138,130,0.173)">0.5</span><span class="cell" style="background:rgba(34,138,130,0.071)">0.1</span></div></div></section><section class="stage"><small>Преобразование</small><h2>Берём −ln</h2><div class="matrix"><div class="row"><span class="cell">−ln 0.9</span><span class="cell">−ln 0.5</span><span class="cell">−ln 0.1</span></div></div></section><section class="stage"><small>Результат</small><h2>Потери</h2><div class="bars"><div><b>0.105</b><i style="height:4.559%"></i></div><div><b>0.693</b><i style="height:30.091%"></i></div><div><b>2.303</b><i style="height:100.000%"></i></div></div></section></div>
-<ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>Смотрим вероятность именно правильного ответа. Чем она ниже, тем сильнее штраф.</p></li><li data-stage="0"><small>2 · Расчёт</small><p>Берём натуральный логарифм. Для 0.9 он близок к −0.105. Меняем знак.</p><div class="matrix"><div class="row"><span class="cell" style="background:rgba(34,138,130,0.275)">0.9</span><span class="cell">→</span><span class="cell">ln</span></div><div class="row"><span class="cell">−0.105</span><span class="cell">× −1</span><span class="focus">0.105</span></div></div></li><li data-stage="0"><small>3 · Расчёт</small><p>При 0.5 получаем 0.693.</p></li><li data-stage="1"><small>4 · Проверь себя</small><p>Что сильнее накажет модель, 0.5 или 0.1?</p></li><li data-stage="2"><small>5 · Объяснение</small><p>При 0.1 потеря равна 2.303. Уверенный неверный ответ обходится дороже.</p></li></ol></div>
+<div class="walk"><div class="stages"><section class="stage"><small>Вход</small><h2>Вероятность цели</h2><course-math class="matrix" data-grid><div class="row"><span class="cell">0.9</span><span class="cell">0.5</span><span class="cell">0.1</span></div></course-math></section><section class="stage"><small>Преобразование</small><h2>Берём −ln</h2><course-math class="matrix" data-grid><div class="row"><span class="cell">−ln 0.9</span><span class="cell">−ln 0.5</span><span class="cell">−ln 0.1</span></div></course-math></section><section class="stage"><small>Результат</small><h2>Потери</h2><div class="bars"><div><b>0.105</b><i style="height:4.559%"></i></div><div><b>0.693</b><i style="height:30.091%"></i></div><div><b>2.303</b><i style="height:100.000%"></i></div></div></section></div>
+<ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>Смотрим вероятность именно правильного ответа. Чем она ниже, тем сильнее штраф.</p></li><li data-stage="0"><small>2 · Расчёт</small><p>Берём натуральный логарифм. Для 0.9 он близок к −0.105. Меняем знак.</p><course-math class="matrix" data-grid><div class="row"><span class="cell">0.9</span><span class="cell">→</span><span class="cell">ln</span></div><div class="row"><span class="cell">−0.105</span><span class="cell">× −1</span><span class="focus">0.105</span></div></course-math></li><li data-stage="0"><small>3 · Расчёт</small><p>При 0.5 получаем 0.693.</p></li><li data-stage="1"><small>4 · Проверь себя</small><p>Что сильнее накажет модель, 0.5 или 0.1?</p></li><li data-stage="2"><small>5 · Объяснение</small><p>При 0.1 потеря равна 2.303. Уверенный неверный ответ обходится дороже.</p></li></ol></div>
 <aside>Чем меньше вероятность правильного ответа, тем больше потеря.</aside>
 </div>
 

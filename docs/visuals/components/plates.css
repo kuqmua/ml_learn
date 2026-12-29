@@ -39,7 +39,6 @@
 }
 .book .pl-svg {
   display: block;
-  max-width: var(--lesson-chart);
   width: 100%;
   height: auto;
   margin: auto;
@@ -121,19 +120,6 @@
   margin-right: 6px;
   border-radius: 2px;
   vertical-align: 0;
-}
-.book .pl-eq {
-  white-space: pre-line;
-  background: #eff4ff;
-  font:
-    600 14px/1.6 ui-monospace,
-    monospace;
-  text-align: center;
-  border-radius: 6px;
-  margin-top: 8px;
-  padding: 9px;
-  overflow-wrap: anywhere;
-  color: #193e82;
 }
 .book .pl-route {
   display: flex;
@@ -226,8 +212,6 @@
   display: block;
   width: 100%;
   height: auto;
-  max-height: 300px;
-  max-width: var(--lesson-chart);
   margin-inline: auto;
   overflow: visible;
 }

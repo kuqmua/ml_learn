@@ -103,6 +103,25 @@ async function checkInlineCharts(p) {
   assert.equal(await chart.getAttribute('data-settings'), '0,4')
   for (const width of [1250, 350]) {
     await p.setViewportSize({ width, height: 800 })
+    for (const id of [3, 223]) {
+      await p.goto(url + `#${id}/guide/0/0`)
+      await p.waitForSelector(`[data-lesson="${id}"] .atlas`)
+      const sizes = await p.evaluate(() => {
+        const column = document.querySelector('main.book').clientWidth
+        return [...document.querySelectorAll('.at-duo svg, .viz-drawing svg, .pl-svg, .sheet svg.figure')].map(
+          (svg) => {
+            const { width, height } = svg.getBoundingClientRect()
+            const box = svg.viewBox.baseVal
+            return { width, column, error: Math.abs(height - width * box.height / box.width) }
+          },
+        )
+      })
+      assert.ok(sizes.length >= 3)
+      for (const { width: w, column, error } of sizes) {
+        assert.ok(w >= column - 32 && w <= column + 1, `Chart width in ${id}: ${w}/${column}`)
+        assert.ok(error < 1, `Distorted chart in ${id}`)
+      }
+    }
     const [checked, issues] = await p.evaluate(() => {
       const issues = {},
         report = (k, v) => (issues[k] ??= []).push(v)
@@ -309,9 +328,31 @@ async function checkInlineCharts(p) {
     await p.waitForURL('**#264/figure/0/v0')
     assert.match(await p.locator('.viz-drawing').textContent(), /локальное окно/)
     await p.goto(url + '#11/guide/0/0')
+    await p.waitForSelector('.guide course-math.matrices')
+    const palettes = await p.evaluate(() => {
+      const palette = (selector) => {
+        const style = getComputedStyle(document.querySelector(selector))
+        return [style.color, style.backgroundColor, style.fontFamily, style.borderRadius]
+      }
+      return [
+        ['.guide .matrices .mx-left', '.story .mx-indexed .mx-left', '.at-ops > :first-child .at-on'],
+        ['.guide .matrices .mx-right', '.story .mx-indexed .mx-right', '.at-ops > :nth-child(3) .at-on'],
+      ].map((selectors) => selectors.map(palette))
+    })
+    for (const [guide, story, plot] of palettes) {
+      assert.deepEqual(story, guide)
+      assert.deepEqual(plot, guide)
+    }
+    assert.equal(
+      await p.locator('.compare .result course-math.matrices .mx-part:last-child .mx-cell').count(),
+      9,
+    )
     await p.locator('.matrices a').nth(2).click()
     await p.waitForURL('**#11/guide/3/0')
-    assert.match(await p.locator('.reading-step[data-step="3"] .board').innerText(), /3 × 5 \+ 4 × 7 = 43/)
+    assert.match(
+      await p.locator('.reading-step[data-step="3"] .board').innerText(),
+      /1 × 1 \+ 2 × 2 \+ 2 × 3 = 11/,
+    )
     await p.goto(url + '#55/guide/2/0')
     await p.locator('.trainer a').filter({ hasText: 'Сделать одно' }).click()
     await p.waitForURL('**#55/guide/2/1')
@@ -405,16 +446,16 @@ async function checkInlineCharts(p) {
     const original = (n) => legacy.find(([page]) => page.includes('/l' + String(n).padStart(3, '0') + '-'))[0]
     await p.goto(original(11))
     const result = p.locator('.matrix-demo .mx-array a')
-    assert.deepEqual(await result.allTextContents(), ['19', '22', '43', '50'])
-    await result.nth(2).focus()
+    assert.deepEqual(await result.allTextContents(), ['21', '26', '11', '44', '52', '14', '20', '26', '13'])
+    await result.nth(7).focus()
     await p.keyboard.press('Enter')
-    await p.waitForURL('**#cell-2')
-    await p.waitForSelector('.matrix-demo a[aria-current][href="#cell-2"]')
-    assert.deepEqual(await p.locator('.matrix-demo .mx-cell.mx-left').allTextContents(), ['3', '4'])
-    assert.deepEqual(await p.locator('.matrix-demo .mx-cell.mx-right').allTextContents(), ['5', '7'])
-    assert.equal(await p.locator('.matrix-demo .mx-sum').innerText(), '3 × 5 + 4 × 7 = 43')
+    await p.waitForURL('**#cell-7')
+    await p.waitForSelector('.matrix-demo a[aria-current][href="#cell-7"]')
+    assert.deepEqual(await p.locator('.matrix-demo .mx-cell.mx-left').allTextContents(), ['2', '1', '3'])
+    assert.deepEqual(await p.locator('.matrix-demo .mx-cell.mx-right').allTextContents(), ['6', '8', '2'])
+    assert.equal(await p.locator('.matrix-demo .mx-sum').innerText(), '2 × 6 + 1 × 8 + 3 × 2 = 26')
     await p.reload()
-    assert.equal(await p.locator('.matrix-demo .mx-cell.mx-out').innerText(), '43')
+    assert.equal(await p.locator('.matrix-demo .mx-cell.mx-out').innerText(), '26')
     await p.goto(original(1) + '#cell-1')
     assert.deepEqual(await p.locator('.mx-pair-grid .mx-out').allTextContents(), ['8'])
     assert.equal(await p.locator('.mx-dot .mx-sum').innerText(), '2 + 8 = 10 монет')
@@ -429,6 +470,8 @@ async function checkInlineCharts(p) {
         const example = document.querySelector('main > .example')
         const rows = [...example.querySelectorAll('.guide li')]
         if (
+          example.querySelector('course-math[data-grid],.walk .matrix') ||
+          !example.querySelector('.walk course-math[data-kind],.walk .bars') ||
           document.querySelector('main > h1 .term-en')?.textContent !== term ||
           !rows.length ||
           document.querySelector('details,.tools,.history :is(.example,.source,.review,pre,p,li)') ||
@@ -687,7 +730,11 @@ async function checkInlineCharts(p) {
               app.innerHTML.includes('undefined')
             )
               throw Error('missing or hidden section ' + h)
-            if (app.querySelector(':is(svg, .board, .equation, .quiz, td, button, .ds-eq) .term-translation'))
+            if (
+              app.querySelector(
+                ':is(svg, .board, .equation, .quiz, td, button, course-math) .term-translation',
+              )
+            )
               throw Error('diagram ' + h)
             if (
               !originalExplanation().includes(prompts[i].idea) ||

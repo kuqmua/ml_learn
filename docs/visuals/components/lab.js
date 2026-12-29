@@ -2,8 +2,7 @@ const { course, groups } = inventory,
   order = groups.flatMap((g) => g[1]),
   app = document.querySelector('#app')
 const num = (i) => (i > 900 ? ['Iris', 'SMS', 'Wine'][i - 901] : String(i).padStart(3, '0'))
-const esc = (v) =>
-  String(v).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;')
+const { esc, quiz } = courseUI
 function val(v) {
   if (Array.isArray(v)) return '[' + v.map(val).join(', ') + ']'
   if (typeof v !== 'number') return String(v)
@@ -12,7 +11,10 @@ function val(v) {
   if (v !== 0 && abs(v) < 0.00001) return '≈' + v.toExponential(3)
   return (abs(v - rounded) > 1e-12 ? '≈' : '') + String(rounded)
 }
-const cell = (v) => courseMath.value(v, val) || `<span class="value">${esc(val(v))}</span>`
+const cell = (v) =>
+  Array.isArray(v)
+    ? courseMath.value(v, val) || courseMath.collection(v.map(cell))
+    : `<span class="value">${courseMath.text(val(v))}</span>`
 const entryMode = 'guide'
 const href = (i, m = entryMode, s = 0, k = m === 'architecture' ? 25 : 0) => `#${i}/${m}/${s}/${k}`
 const name = (i) => `${num(i)} · ${esc(course[i].title)}`
@@ -128,15 +130,17 @@ function grid(str) {
       .replace(/^#/, '')
       .split(';')
       .map((r) => r.split(','))
-  if (!bars && rows.length === 1 && rows[0].length === 1 && courseMath.numeric(rows))
-    return courseMath.scalar(rows[0][0])
-  if (!bars && courseMath.numeric(rows))
-    return courseMath.array(
-      rows.map((row) => row.map((v) => v.replace(/^!/, ''))),
-      { mark: (r, c) => (rows[r][c].startsWith('!') ? 'mx-left' : '') },
-    )
-  let top = max(...rows.flat().map((n) => Number(n.replace(/^!/, '')) || 0), 0.000001)
-  return `<div class="scroll"><table>${rows.map((r) => `<tr>${r.map((n) => `<td class="${n.startsWith('!') ? 'marked' : ''}">${esc(n.replace(/^!/, ''))}${bars ? `<meter aria-label="Относительная величина" value="${Number(n.replace(/^!/, '')) || 0}" max="${top}"></meter>` : ''}</td>`).join('')}</tr>`).join('')}</table></div>`
+  if (!bars) return courseMath.grid(rows)
+  const top = max(...rows.flat().map((n) => Number(n.replace(/^!/, '')) || 0), 0.000001)
+  return courseUI.table([], rows, {
+    rowHeader: false,
+    cell: (n) => {
+      const label = n.replace(/^!/, '')
+      return {
+        html: `${esc(label)}<meter aria-label="Относительная величина" value="${Number(label) || 0}" max="${top}"></meter>`,
+      }
+    },
+  })
 }
 function guide(i, s, k) {
   const {
@@ -175,10 +179,17 @@ function changeCell(actual, prior) {
   }
   return (
     courseMath.value(actual, val, prior, true) ||
-    `<div class="array">${actual.length ? actual.map((v, j) => changeCell(v, prior?.[j])).join('') : '[ ]'}</div>`
+    courseMath.collection(actual.map((v, j) => changeCell(v, prior?.[j])))
   )
 }
 function dataPath(i, x, r, j) {
+  if (i === 11) {
+    const [a, b] = courseMath.operands(i, x)
+    if (j === 3) return ''
+    const terms = (c) => a[0].map((v, k) => `${val(v)} × ${b[k][c]}`)
+    if (j < 2) return formula(`[${terms(j).join(', ')}] → ${val(r[j])}`)
+    return b[0].map((_, c) => formula(`${terms(c).join(' + ')} = ${val(r[j][c])}`)).join('')
+  }
   const v = val(x),
     before = j ? r[j - 1] : x
   const line = {
@@ -187,12 +198,6 @@ function dataPath(i, x, r, j) {
     3: [`3 + |${v}|`, `[3², (${v})²]`, `9 + ${val(x * x)}`, `√${val(r[2])}`],
     4: [`[4 − 1, ${v} − 2]`, `[3², (${val(x - 2)})²]`, `9 + ${val(sq(x - 2))}`],
     5: [`[3², (${val(x - 2)})²]`, `9 + ${val(sq(x - 2))}`, `√${val(r[1])}`],
-    11: [
-      `[${v} × 5, 2 × 7]`,
-      `[${v} × 6, 2 × 8]`,
-      `[${val(5 * x)} + 14, ${val(6 * x)} + 16]`,
-      '[3 × 5 + 4 × 7, 3 × 6 + 4 × 8]',
-    ],
     14: [`(3 + ${v})²`, `${val(r[0])} − 9`, `${val(r[1])} / ${v}`],
     55: [
       `3 × (${v}) + 1`,
@@ -228,8 +233,11 @@ function finalView(i, x, r) {
     return (
       badge('Из долей в координаты') +
       bars(['0', '1', '2'], w) +
-      [0, 1]
-        .map((c) => formula(w.map((v, j) => val(v) + ' × ' + rows[j][c]).join(' + ') + ' → ' + val(r.at(-1)[c])))
+      r
+        .at(-1)
+        .map((value, c) =>
+          formula(w.map((v, j) => val(v) + ' × ' + rows[j][c]).join(' + ') + ' → ' + val(value)),
+        )
         .join('')
     )
   }
@@ -238,20 +246,7 @@ function finalView(i, x, r) {
       r.at(-1).map((_, j) => 'ID ' + j),
       r.at(-1),
     )
-  if (i === 11)
-    return `<div class="mat">${tableOf(
-      [
-        [x, 2],
-        [3, 4],
-      ],
-      (a, b) => a === 0 && b === 0,
-    )} × ${tableOf([
-      [5, 6],
-      [7, 8],
-    ])} → ${tableOf(
-      r.slice(2).map((row) => row.map(val)),
-      (a) => a === 0,
-    )}</div>`
+  if (i === 11) return courseMath.product(...courseMath.operands(i, x), 0, { trace: false })
   if (i === 149) return graphFlow(['Строка', 'Блоки', 'ID'], ['«' + x + '»', val(r[0]), val(r[1])])
   if (i === 264 || i === 258)
     return i === 264 ? graphFlow(['Записи KV', 'Адреса', 'Чтение'], [r[0][0], r[0][1], 'слой ' + x], 2) : ''
@@ -359,18 +354,9 @@ function experiment(i, m, k) {
    ${debug ? traces.trial(i, x) + dependence.render(i) : traces.charts(i, x) + traces.lesson(i, x)}</div>`
   )
 }
-function quiz(answers, correct, hint, why, success) {
-  return `<div class="quiz">${answers.map((a, j) => `<button data-right="${j === correct}" data-feedback="${esc(j === correct ? success || a : Array.isArray(why) ? why[j] : why)}" type="button">${esc(a)}</button>`).join('')}<p role="status"></p><p class="hint"><b>Подсказка</b> · ${esc(hint)}</p></div>`
-}
-
 app.onclick = (e) => {
-  let b = e.target.closest('[data-right]')
-  if (!b) return
-  let p = b.parentNode.querySelector('[role=status]')
-  b.parentNode.querySelectorAll('button').forEach((t) => t.setAttribute('aria-pressed', String(t === b)))
-  p.dataset.mistake = b.dataset.right === 'false'
-  p.textContent =
-    b.dataset.right === 'true' ? 'Верно. ' + b.dataset.feedback : b.dataset.feedback + ' Попробуй ещё раз.'
+  const button = e.target.closest('.quiz [data-right]')
+  if (button) courseUI.answer(button)
 }
 function reviewTask(d) {
   if (d.quiz) {
@@ -384,14 +370,7 @@ function reviewTask(d) {
 
 function custom(i, x, s) {
   if (!ranges[i]) return { form: '', slider: '' }
-  const [lo, hi, step] = ranges[i],
-    rule = `step="${step}" min="${lo}" max="${hi}" value="${x}"`
-  return {
-    form: `<form data-unit="${i}" data-step="${s}"><label>Своё x от ${lo} до ${hi} <input aria-label="Своё значение x" name="number" type="number" ${rule} required></label> <button>Сравнить</button></form>`,
-    slider: s
-      ? `<div class="scrub"><label for="slider">Меняй x</label><input id="slider" type="range" ${rule} data-id="${i}" data-step="${s}"><output for="slider">${x}</output></div>`
-      : '',
-  }
+  return courseUI.experimentInput(i, s, x, ranges[i])
 }
 function transfer(i) {
   const task = checkpoints[i]

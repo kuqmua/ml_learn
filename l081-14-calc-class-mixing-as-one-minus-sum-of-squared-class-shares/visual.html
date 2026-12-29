@@ -1,8 +1,12 @@
 <!doctype html>
 <html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Смешанность Джини · ML на Rust</title>
-<link rel="stylesheet" href="../docs/visuals/style.css"><script defer src="../docs/visuals/ui.js"></script>
+<link rel="stylesheet" href="../docs/visuals/components/style.css">
+<script defer src="../docs/visuals/components/core.js"></script>
+<script defer src="../docs/visuals/components/math.js"></script>
+<script defer src="../docs/visuals/components/ui.js"></script>
 <body><main>
+
 <header><a href="../docs/visuals/index.html#part8">← Все уроки</a><span>Урок по порядку · 81 из 366</span></header>
 <progress max="366" value="81"></progress>
 <small>Урок 081 / Деревья и ансамбли</small>
@@ -12,8 +16,8 @@
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
 </div>
-<div class="walk"><div class="stages"><section class="stage"><small>Вход</small><h2>Доля плюсов</h2><div class="matrix"><div class="row"><span class="cell" style="background:rgba(34,138,130,0.045)">0</span><span class="cell" style="background:rgba(34,138,130,0.160)">0.25</span><span class="cell" style="background:rgba(34,138,130,0.275)">0.5</span></div></div></section><section class="stage"><small>Преобразование</small><h2>Формула</h2><div class="matrix"><div class="row"><span class="cell">1 − p² − (1−p)²</span></div></div></section><section class="stage"><small>Результат</small><h2>Индекс Джини</h2><div class="bars"><div><b>0</b><i style="height:0.000%"></i></div><div><b>0.375</b><i style="height:75.000%"></i></div><div><b>0.5</b><i style="height:100.000%"></i></div></div></section></div>
-<ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>Представь два независимых выбора из группы. Джини измеряет шанс разных классов.</p></li><li data-stage="0"><small>2 · Расчёт</small><p>При p = 0.25 шанс совпадения равен 0.25² + 0.75² = 0.625.</p><div class="matrix"><div class="row"><span class="cell">0.25²</span><span class="cell">0.75²</span></div><div class="row"><span class="cell" style="background:rgba(34,138,130,0.071)">0.0625</span><span class="cell" style="background:rgba(34,138,130,0.275)">0.5625</span></div></div></li><li data-stage="0"><small>3 · Расчёт</small><p>Вычитаем из 1. Получаем 0.375.</p></li><li data-stage="1"><small>4 · Проверь себя</small><p>Каков шанс различия при равных долях?</p></li><li data-stage="2"><small>5 · Объяснение</small><p>1 − 0.25 − 0.25 = 0.5. При единственном классе он равен нулю.</p></li></ol></div>
+<div class="walk"><div class="stages"><section class="stage"><small>Вход</small><h2>Доля плюсов</h2><course-math class="matrix" data-grid><div class="row"><span class="cell">0</span><span class="cell">0.25</span><span class="cell">0.5</span></div></course-math></section><section class="stage"><small>Преобразование</small><h2>Формула</h2><course-math class="matrix" data-grid><div class="row"><span class="cell">1 − p² − (1−p)²</span></div></course-math></section><section class="stage"><small>Результат</small><h2>Индекс Джини</h2><div class="bars"><div><b>0</b><i style="height:0.000%"></i></div><div><b>0.375</b><i style="height:75.000%"></i></div><div><b>0.5</b><i style="height:100.000%"></i></div></div></section></div>
+<ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>Представь два независимых выбора из группы. Джини измеряет шанс разных классов.</p></li><li data-stage="0"><small>2 · Расчёт</small><p>При p = 0.25 шанс совпадения равен 0.25² + 0.75² = 0.625.</p><course-math class="matrix" data-grid><div class="row"><span class="cell">0.25²</span><span class="cell">0.75²</span></div><div class="row"><span class="cell">0.0625</span><span class="cell">0.5625</span></div></course-math></li><li data-stage="0"><small>3 · Расчёт</small><p>Вычитаем из 1. Получаем 0.375.</p></li><li data-stage="1"><small>4 · Проверь себя</small><p>Каков шанс различия при равных долях?</p></li><li data-stage="2"><small>5 · Объяснение</small><p>1 − 0.25 − 0.25 = 0.5. При единственном классе он равен нулю.</p></li></ol></div>
 <aside>Чистая группа имеет нулевую смешанность.</aside>
 </div>
 

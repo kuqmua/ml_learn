@@ -87,7 +87,7 @@ fn describe(model: &Architecture) {
 // Учебная замена матриц, нормировок и нескольких голов одним числом на поток.
 // Обрабатываем все позиции одного слоя до перехода к следующему.
 fn toy_forward(model: &Architecture, tokens: &[usize]) -> Vec<[f64; 3]> {
-    let mut states: Vec<_> = tokens.iter().map(|&token| [token as f64 / 10.; 2]).collect();
+    let mut states: Vec<_> = tokens.iter().map(|&token| [token as f64 / 10.; 3]).collect();
     let mut global = Vec::new();
     let mut selected = vec![Vec::new(); tokens.len()];
     for layer in 0..model.layer_count {
@@ -99,7 +99,7 @@ fn toy_forward(model: &Architecture, tokens: &[usize]) -> Vec<[f64; 3]> {
                     *value += extra;
                 }
             }
-            inputs.push(((streams[0] + streams[1]) * 0.5).tanh());
+            inputs.push((streams.iter().sum::<f64>() / 3.).tanh());
         }
         // На границе 20 глобальные KV получаются из выхода энкодера.
         // Последующие слои декодера могут менять выбор адресов, сохраняя эту память.
@@ -124,20 +124,20 @@ fn toy_forward(model: &Architecture, tokens: &[usize]) -> Vec<[f64; 3]> {
             let local = &inputs[visible_window(position, 3)];
             let retrieved: f64 = selected[position].iter().map(|&index| global[index]).sum();
             let context = (local.iter().sum::<f64>() + retrieved) / (local.len() + selected[position].len()) as f64;
-            let mixing = [[0.75, 0.25], [0.25, 0.75]];
-            *streams = mix_streams(*streams, mixing, context * 0.01, [1., 0.5]);
-            let combined_hidden_state = ((streams[0] + streams[1]) * 0.5).tanh();
+            let mixing = [[0.5, 0.25, 0.25], [0.25, 0.5, 0.25], [0.25, 0.25, 0.5]];
+            *streams = mix_streams(*streams, mixing, context * 0.01, [1., 0.5, 0.25]);
+            let combined_hidden_state = (streams.iter().sum::<f64>() / 3.).tanh();
             let experts = route(&[combined_hidden_state, -combined_hidden_state, 0.], &[0.; 3], 2);
             let outputs = [combined_hidden_state, -combined_hidden_state, combined_hidden_state * 0.5];
             let shared = combined_hidden_state * 0.1;
             let update = shared + experts.iter().map(|&(index, weight)| outputs[index] * weight).sum::<f64>();
-            *streams = mix_streams(*streams, mixing, update * 0.01, [0.5, 1.]);
+            *streams = mix_streams(*streams, mixing, update * 0.01, [0.5, 1., 0.25]);
         }
     }
     states
         .iter()
         .map(|streams| {
-            let combined_hidden_state = (streams[0] + streams[1]) * 0.5;
+            let combined_hidden_state = streams.iter().sum::<f64>() / 3.;
             [combined_hidden_state, -combined_hidden_state, 0.25]
         })
         .collect()

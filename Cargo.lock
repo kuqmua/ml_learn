@@ -3228,7 +3228,6 @@ dependencies = [
  "serde_json",
  "sha2",
  "tempfile",
- "tiny_http",
  "ureq",
  "wait-timeout",
  "zip",
@@ -3256,6 +3255,13 @@ name = "lesson-structure"
 version = "0.1.0"
 dependencies = [
  "syn 2.0.119",
+]
+
+[[package]]
+name = "lesson-web"
+version = "0.1.0"
+dependencies = [
+ "tiny_http",
 ]
 
 [[package]]

@@ -5,9 +5,36 @@ const ctx = vm.createContext({ TextEncoder, TextDecoder })
 function run(code) {
   return vm.runInContext(code, ctx)
 }
-for (let name of ['../ui', 'map', 'experiments', 'stories'])
+function load(name) {
   run(fs.readFileSync(__dirname + '/' + name + '.js', 'utf8'))
+}
+for (const name of [
+  '../components/core', '../components/math', '../components/ui',
+  'map', 'experiments', '../components/stories',
+]) load(name)
 const { labs, inventory } = run('({labs,inventory})')
+// Lesson data must be usable without a renderer; presentation belongs to components/.
+for (const file of [...fs.readdirSync(__dirname).filter((name) => name.endsWith('.js')), '../videos.js']) {
+  const source = fs.readFileSync(__dirname + '/' + file, 'utf8')
+  assert.doesNotMatch(source, /\bdocument\.|\.innerHTML\b|<(?:svg|table|button|input|div|style|script|section)\b/i, file)
+}
+const ui = run('courseUI')
+assert.doesNotMatch(ui.table(['<img>'], [['<button>']]), /<(?:img|button)>/)
+assert.match(ui.table(['x', 'y'], [[1, '2 + 3 = 5']]), /class="mx-answer"/)
+assert.match(ui.choices(1, 4, [[2, 'A'], [4, 'Б']]), /data-choice="4" aria-pressed="true"/)
+assert.doesNotMatch(ui.quiz(['<img>', 'B'], 0, 'A', 'B'), /<img>/)
+const componentAssets = ['style.css', 'core.js', 'math.js', 'ui.js']
+const reader = fs.readFileSync(__dirname + '/index.html', 'utf8')
+for (const asset of componentAssets) assert.ok(reader.includes(`"../components/${asset}"`), asset)
+for (const [id, lesson] of Object.entries(inventory.course)) {
+  if (+id > 900) continue
+  const dir = __dirname + '/../../../' + lesson.path.split('/')[0]
+  const page = fs.readFileSync(dir + '/visual.html', 'utf8')
+  const assets = [...page.matchAll(/<(?:script|link)\b[^>]*?(?:src|href)="([^"]+)"/g)].map((m) => m[1])
+  assert.deepEqual(assets, componentAssets.map((file) => '../docs/visuals/components/' + file), id)
+  assert.doesNotMatch(page, /<style\b|<script\b[^>]*>\s*[^<\s]|\son(?:click|input|change)=/i, id)
+}
+console.log('Shared UI assets, controls and lesson data boundaries OK')
 const terms = run('courseTerms')
 assert.equal(terms.topics.size, Object.keys(inventory.course).length)
 assert.equal(terms.sections.length, inventory.groups.length)
@@ -90,20 +117,24 @@ if (!process.argv.includes('--partial')) {
     assert.ok(same(actual, num), expr + ' → ' + fmt(actual))
   }
   expect('matrices(0).C', [
-    [19, 22],
-    [43, 50],
+    [21, 26, 11],
+    [44, 52, 14],
+    [20, 26, 13],
   ])
   expect('matrices(1).C', [
-    [24, 28],
-    [43, 50],
+    [26, 32, 12],
+    [44, 52, 14],
+    [20, 26, 13],
   ])
   expect('matrices(2).C', [
-    [23, 34],
-    [31, 46],
+    [25, 35, 19],
+    [35, 48, 28],
+    [13, 13, 13],
   ])
   expect('matrices(3).C', [
-    [1, 2],
-    [3, 4],
+    [1, 2, 2],
+    [3, 4, 1],
+    [2, 1, 3],
   ])
   expect('learning(0).g', [4, 2])
   expect('[learning(0).n,learning(0).p,learning(0).after]', [[2.6, 0.8], 6, 0.5])
@@ -118,32 +149,33 @@ if (!process.argv.includes('--partial')) {
     expect(`soft([${n + 100},103])`, run(`soft([${n},3])`))
   }
   expect('add([2,3],[0,0])', [2, 3])
-  expect('cat(0).w', [0.5, 0.5])
+  expect('cat(0).w', [0.5, 0.5, 0])
   expect('cat(0).parts', [
-    [1, 0],
-    [0, 1],
+    [1, 0, 0],
+    [0, 1, 0],
+    [0, 0, 0],
   ])
-  expect('cat(0).context', [1, 1])
-  expect('cat(0).a', [1, 3])
-  expect('cat(0).out', [2, 3])
-  expect('cat(1).w', [0.5, 0.5])
-  expect('[cat(1).context,cat(1).a,cat(1).z,cat(1).out]', [[2, 1], [2, 3], -1, [2, 3]])
-  expect('cat(2).parts[2]', [0, 0])
-  expect('cat(2).context', [1, 1])
-  expect('cat(3).context', [4 / 3, 2 / 3])
+  expect('cat(0).context', [1, 1, 0])
+  expect('cat(0).a', [1, 3, 0])
+  expect('cat(0).out', [2, 3, 0])
+  expect('cat(1).w', [0.5, 0.5, 0])
+  expect('[cat(1).context,cat(1).a,cat(1).z,cat(1).out]', [[2, 1, 0], [2, 3, 0], -1, [2, 3, 0]])
+  expect('cat(2).parts[2]', [0, 0, 0])
+  expect('cat(2).context', [1, 1, 0])
+  expect('cat(3).context', [4 / 3, 2 / 3, 1 / 3])
   expect('cat(4).w[2]', 0.1553624, 1e-7)
   expect('[cat(5).context,cat(5).a,cat(5).out]', [
-    [1, 3],
-    [1, 5],
-    [4, 5],
+    [1, 3, 0],
+    [1, 5, 0],
+    [4, 5, 0],
   ])
-  expect('causal(1)[2]', [0.3302, 0.6698], 0.00005)
+  expect('causal(1)[2]', [0.3595, 0.6405], 0.00005)
   expect(
     'cached(2).map(row=>row[3])',
     [
-      [2, 0],
-      [0.6605, 2.679],
-      [1, 2],
+      [2, 0, 0.5],
+      [0.7191, 2.5618, 0.5],
+      [1, 2, 0.5],
     ],
     0.00005,
   )
@@ -154,13 +186,13 @@ if (!process.argv.includes('--partial')) {
   expect('perplexity(["пёс ест"])', 4.16, 0.0005)
   expect('perplexity(train)', 2.953, 0.0005)
   expect('perplexity(["пёс играет"])', null)
-  expect('decoder(0).predictions[0].h', [2, 0])
+  expect('decoder(0).predictions[0].h', [2, 0, 1])
   expect('decoder(1).predictions[1].h', run('decoder(0).predictions[1].h'))
-  expect('decoder(0).g[0][0]+decoder(0).g[1][0]', 0)
+  expect('decoder(0).g[0][0]+decoder(0).g[1][0]+decoder(0).g[2][0]', 0)
   expect('origin(19)', [14, 14, 'Reuse'])
   expect('origin(24)', [20, 24, 'Reindex'])
   expect('origin(25)', [20, 24, 'Reuse'])
-  expect('deep(seq).logits.at(-1)', [0.5889, -0.5889, 0.25], 0.00005)
+  expect('deep(seq).logits.at(-1)', [0.5116, -0.5116, 0.25], 0.00005)
   for (let p = 1; p <= 5; p++) expect(`deep(seq.slice(0,${p})).logits`, run(`deep(seq).logits.slice(0,${p})`))
   console.log('Domains, course links, invariants, prefix causality and reference traces OK')
 }
@@ -172,8 +204,8 @@ if (!process.argv.includes('--partial')) {
     pred = [1, 1, 0, 0],
     common = ['А · Книги выдают на 30 дней.']
   const rows = {
-    1: [2, 3, 7, [3, 4], [9, 16], 2, 25, yes, 4, [5, 12]],
-    11: [[5, 14], 4, [3, 7], 16, 7, 7, [-2, 1], 9.61, [12, 4], -6],
+    1: [2, 3, 7, [3, 4], [9, 16], 2, 25, yes, 4, [5, 12, 4]],
+    11: [[5, 14, 2], 4, [5, 8, 6], 16, 7, 7, [-2, 1], 9.61, [12, 4], -6],
     21: [0.6, -1.5, [-2, -4], 0.6, 0.1, 0.2, 9, 2, [1, 1, 0, 0], 12],
     31: [[2, 4, 6], 4, 2, 0.2, [2, 4, 6], 4, ['feature', 'target'], ['3.5', 'red'], yes, [1, 3, 8, 9]],
     41: [yes, 2, 3, 4, 3, yes, 9, 65, -6, [1, 4]],
@@ -183,14 +215,51 @@ if (!process.argv.includes('--partial')) {
     81: [[0.25, 0.25], ['00', '11'], 0.3, -1, ['A', 'B', 'C'], [0, 0, 1], 3, 4, [1, 0, 0], [2, 4]],
     91: [[0, 0], 1.5, 1, 5 / 6, [0, 3], 2, 1, 3, [2, 3], [4, 6]],
     101: [[1, 25], [-1, 1], 1, [2, 8], 2, [2, 0, 2], 8, 5, [2, 2], 4],
-    111: [4, 4, 8, [1, 4], 7, [3, 5, 8], [2, 2], 6, [1, -1], 8],
-    121: [[3, 3], [2, 1], [1, 9], [19, 22], -2, 1.8, [0.2, 0.004], 20, 4, 3],
-    131: [-2, [1, -2, 3, -4], 2, 4, [4, 3], 1, [0, 1, 2, 3, 0], 0.761594, [0, 0], 0.5],
+    111: [4, 4, 8, [1, 4, 1], 7, [3, 5, 8], [2, 2], 6, [1, -1], 8],
+    121: [[4, 4], [2, 1, 4], [1, 9], [21, 26, 11], -2, 1.8, [0.2, 0.004], 20, 4, 3],
+    131: [
+      -2,
+      [
+        [1, 0, -3],
+        [4, 0, -6],
+        [7, 0, -9],
+      ],
+      2,
+      5,
+      [4, 3, 3],
+      1,
+      [0, 1, 2, 3, 0],
+      0.761594,
+      [0, 0],
+      0.5,
+    ],
     141: [0.5, 2, [0, 1, 2], 0.761594, 1, [1, 1], ['а'], ['ab', 'ba', 'ab'], ['ab'], 'привет'],
-    151: [2, ['кот', 'пёс'], yes, 1, [0.8, 0.2], 'кот', 4, [0.693147, 0.693147], 0.693147, [0.5, 0.8, 1]],
-    161: [yes, [yes, yes], 1, 0, ['В', 'А', 'Б'], 1, [1, 0], [1, 1], [1, 0], 3],
-    171: [[0, 0], [0.2, 0.3, 0], [0, 1], [0.8, 0.6], [1, 1], 2, [-2, 3], [2, 0], [1, 2, 5, 6], [0.5, 0.5]],
-    181: [2, [0, 1, 1], 104 / 3, 3, [0, 0], 1001, [1, 2], 2, [0.99998, -0.99998], [0, 1]],
+    151: [
+      2,
+      ['кот', 'пёс'],
+      yes,
+      1,
+      [0.8, 0.2, 0.1],
+      'кот',
+      4,
+      [0.693147, 0.693147],
+      0.693147,
+      [0.5, 0.8, 1],
+    ],
+    161: [yes, [yes, yes], 1, 0, ['В', 'А', 'Б'], 1, [1, 0, 0], [1, 1, 4], [0.5, 0, 0], 3],
+    171: [
+      [0, 0],
+      [0.2, 0.3, 0],
+      [0.25, 1.25],
+      [0.8, 0.6, 0],
+      [1, 1],
+      2,
+      [-2, 3],
+      [2, 0],
+      [1, 2, 3, 7, 8, 9, 13, 14, 15],
+      [1 / 3, 1 / 3, 1 / 3],
+    ],
+    181: [3, [0.25, 1.25, 1.25], 104 / 3, 3, [0, 0], 1001, [1, 2], 2, [0.99998, -0.99998], [0, 1]],
     191: [[1, 1], 2, 0.5, [1, 9], 0, 2, 1.414214, 0.5, 1, [0, 1]],
     201: [
       1,
@@ -208,15 +277,15 @@ if (!process.argv.includes('--partial')) {
     221: [2, 0.8, [1, 0], 9, 1, ['2', '1'], 'v1', 2, 'v1', 3],
     231: ['prediction', [2, 4, 6], '2', 0.1, [1, 2], 2, [1, 0, 1], 95, -0.1, no],
     241: [[4, 0], [0, 1], [0, -0.6], [0.75, 0.25], [-0.1, -0.4], 24, 24, 8, 3, 0],
-    251: [[2, 1], 0.16, ['a', 'b', 'a'], 1.4, [11, 12, 13], [2, 3], [1, 3], 20, [3, 5], 0],
+    251: [[2, 1], 0.16, ['a', 'b', 'a'], 1.4, [11, 12, 13], [2, 3], [1, 3], 20, [3.5, 4.5, 4], 0],
     261: [[1, 2], 18, 1, [14, 14, 'Reuse'], 5, 0.1, [0, 0, 1, 1], 16, [2, 4], no],
     271: [[4.9, 5.1], [1, 5, 0], [4.9, 1.9, 0.2, 5.1], 1.9, [1, 3], [1, 2], [2, 6], [0.6, 7 / 30], 0.32, 2],
     281: [6, 1, [1, -1], 0.081093, 3, 9, 3, 0.5, 8, 6],
-    291: [4, 2, 0, 90, [2, 3], [4, 2], 'БВГ', 0.625, 0, 1.098612],
+    291: [4, 2, 0, 90, [2, 3], [4, 2, 1], 'БВГ', 0.625, 0, 1.098612],
     301: [[0.6, 0.9, 1], 5, [0.8, 0.2], [0, 1, 0], 0.5, [0.8, 0.2], [1.5, 0.5], 0.5, yes, ['красный', 'R']],
-    311: [8, -1, 0.375, [0.8, 0.4], [2, 6], [5, 15], 6, ['А', 'Б', 'Б', 'Б'], 10, [0, 2]],
+    311: [8, -1, 0.375, [0.8, 0.4], [2, 6], [5, 15, 10], 6, ['А', 'Б', 'Б', 'Б'], 10, [0, 2, 0]],
     321: [[0, 1.098612], 2, [0.75, 0.25], [6, 3], [1, 2, 7, 3], 3, [6, 6], 16, 1 + 1 / 256, 0.25],
-    331: [1, 3, 3, 120, [0, 1], 8, [0.9, 0.1], 2, 4, 0.75],
+    331: [1, 3, 3, 120, [0, 1], 8, [0.9, 0.1], 2, 9, 0.75],
     341: [0, [2, 5], [0, 1.098612], [2, 2], 3, [0, 2], 10, [0.6, 0.8], [yes, yes, yes], [1, 2]],
     351: [[6, -2], 2, 'первая больше', 1, [1, 2], 1, 10, 1, 3, ['add', '2', '3']],
     361: [[5, 9], [2], 'А', 4, 3, no],
@@ -242,7 +311,7 @@ for (const [id, t] of Object.entries(labs)) {
   if (run('ranges[' + id + ']')) for (let x of t.inputs) assert.ok(run('free(' + id + ',"v' + x + '")'), id)
 }
 
-for (let file of ['questions', 'diagrams']) run(fs.readFileSync(__dirname + '/' + file + '.js', 'utf8'))
+for (const file of ['questions', '../components/diagrams']) load(file)
 const { prompts, checkpoints } = run('({prompts,checkpoints})')
 assert.deepEqual(Object.keys(prompts), Object.keys(inventory.course))
 assert.equal(new Set(Object.values(prompts).map((t) => t.question)).size, 369)
@@ -265,7 +334,7 @@ assert.ok(close(second.rows[3], [3, 7, 1.88, -5.12, -6.144, -2.048]))
 const trained = run('fitLine(3000)')
 assert.ok(close([trained.w, trained.b], [2, 1]))
 assert.ok(trained.loss < 1e-12)
-assert.ok(close(run('causal(2)[3]'), [0.75174492, 0.75174492]))
+assert.ok(close(run('causal(2)[3]'), [0.73554154, 0.73554154, 0.5]))
 assert.equal(run('counts(.7).p'), 1)
 assert.equal(run('counts(.7).r'), 0.5)
 assert.equal(run('counts(.3).p'), 2 / 3)
@@ -278,18 +347,19 @@ console.log('Introductions, section problems, regression, attention, thresholds 
 ctx.URL = URL
 for (let file of [
   'deepseek',
-  'architecture',
+  '../components/architecture',
   'sources',
-  'figures',
-  'atlas',
-  'plates',
+  '../components/figures',
+  '../components/atlas',
+  '../components/plates',
   'examples',
-  'routes',
+  '../components/worked',
+  '../components/routes',
   'readings',
   'notes',
-  'guidebook',
+  '../components/guidebook',
 ])
-  run(fs.readFileSync(__dirname + '/' + file + '.js', 'utf8'))
+  load(file)
 const { ds, architecture } = run('({ds,architecture})')
 const equalValues = (a, b) => assert.equal(fmt(a), fmt(b))
 equalValues(
@@ -444,7 +514,7 @@ function hasLabels(id, k, ...expected) {
 }
 hasLabels(1, 1, '[1, 2] · [−2, 1] = 0')
 hasLabels(3, 0, 'По осям 7   ·   прямо 5')
-hasLabels(11, 1, 10, 14, 24)
+hasLabels(11, 1, 10, 14, 2, 26)
 hasLabels(12, 0, 'a = 2    b = 1')
 hasLabels(14, 1, 'Наклон отрезка 6.1')
 hasLabels(21, 1, 'Вес   0 → 7.2 → −2.88')
@@ -452,10 +522,10 @@ hasLabels(27, 0, 9, 18)
 hasLabels(68, 1, 'Площадь под линией = 0.75')
 hasLabels(80, 0, 'Доля плюсов → энтропия, бит')
 hasLabels(116, 1, 'Граница при входе 2.5')
-hasLabels(132, 0, '−2', '−4')
+hasLabels(132, 0, '−3', '−9')
 hasLabels(149, 1, '␣', 97, 32, 98)
 hasLabels(171, 0, '50 %')
-hasLabels(173, 2, '≈0.248', '≈0.503', '×')
+hasLabels(173, 2, '≈0.264', '≈0.471', '×')
 hasLabels(186, 0, 1001, '−1', '≈0.269', '≈0.731')
 hasLabels(193, 0, 'Признак → оценка после обновления')
 hasLabels(195, 1, 'Конец [0, 1] · угол ≈1.571 рад')
@@ -499,42 +569,56 @@ if (process.argv.includes('--figures-full')) {
 const math = run('courseMath')
 const plainText = (html) => html.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ')
 for (const [j, expected] of [
-  '1 × 5 + 2 × 7 = 19',
-  '1 × 6 + 2 × 8 = 22',
-  '3 × 5 + 4 × 7 = 43',
-  '3 × 6 + 4 × 8 = 50',
+  '1 × 5 + 2 × 7 + 2 × 1 = 21',
+  '1 × 6 + 2 × 8 + 2 × 2 = 26',
+  '1 × 1 + 2 × 2 + 2 × 3 = 11',
+  '3 × 5 + 4 × 7 + 1 × 1 = 44',
+  '3 × 6 + 4 × 8 + 1 × 2 = 52',
+  '3 × 1 + 4 × 2 + 1 × 3 = 14',
+  '2 × 5 + 1 × 7 + 3 × 1 = 20',
+  '2 × 6 + 1 × 8 + 3 × 2 = 26',
+  '2 × 1 + 1 × 2 + 3 × 3 = 13',
 ].entries())
-  assert.ok(plainText(math.sample(11, j)).includes(expected))
-assert.ok(plainText(math.sample(10, 1)).includes('3 × 5 + 4 × 6 = 39'))
-assert.ok(
-  plainText(
-    math.product(
-      [
-        [1, 0],
-        [0, 0.5],
-      ],
-      [[1], [2]],
-      1,
-    ),
-  ).includes('0 × 1 + 0.5 × 2 = 1'),
-)
+  assert.ok(plainText(math.sample(11, j)).endsWith(expected))
+assert.ok(plainText(math.sample(10, 1)).includes('3 × 5 + 4 × 6 + 1 × 2 = 41'))
+assert.ok(plainText(math.sample(167, 2)).includes('1 × 1 + 0 × 2 + 1 × 3 = 4'))
 assert.ok(
   plainText(
     math.product(
       [[1, 2, 3]],
       [
-        [0, 3],
-        [2, 1],
-        [0, 2],
+        [0, 3, 1, 1],
+        [2, 1, 3, 4],
+        [0, 2, 1, 2],
       ],
       1,
     ),
   ).includes('1 × 3 + 2 × 1 + 3 × 2 = 11'),
 )
-assert.ok(!plainText(math.sample(11, 0, { visible: 0 })).includes('19'))
+assert.equal((math.sample(11, 0, { visible: 0, trace: false }).match(/>[?]</g) || []).length, 9)
 assert.match(math.value([1, 4], String, [1, 3], true), /mx-new">4/)
 assert.equal(math.value([[1], [2, 3]], String), '')
-console.log('Matrix and vector notation OK')
+for (const work of ['4 − 1 = 3', '2 × 7 = 14', '6 ÷ 3 = 2', '1 + 2 = 3', '−2 + (−3) = −5']) {
+  const fromGrid = math.grid([work.split(' ')])
+  assert.equal(plainText(fromGrid), work)
+  assert.ok(fromGrid.includes(math.calculation(work)))
+  assert.ok(math.text(`Шаг: ${work}.`).includes(math.calculation(work, true)))
+  assert.match(fromGrid, /class="mx-answer"/)
+}
+assert.match(math.text('Вход [1, 2, 3]'), /data-kind="vector"/)
+assert.match(math.text('[[1,2,3],[4,5,6],[7,8,9]]'), /data-kind="matrix"/)
+assert.equal(math.text('Индекс C[1, 2], дата 2026-01-03'), 'Индекс C[1, 2], дата 2026-01-03')
+assert.doesNotMatch(math.calculation('1 + 2 < 4 <img src=x>'), /<img/)
+assert.equal(
+  plainText(
+    math.grid([
+      ['3 × 4', '2 × 5'],
+      ['12', '10'],
+    ]),
+  ),
+  '3 × 4 → 12 2 × 5 → 10',
+)
+console.log('Shared arrays, matrices and calculations OK')
 
 // Graph fixtures: use numbers calculated by hand or by the corresponding
 // standalone Rust programs. equalValues compares to five decimal places.
@@ -584,17 +668,20 @@ assert.equal(charts.covariance([-3, -2, -1, 0, 1, 2, 3], [9, 4, 1, 0, 1, 4, 9]).
 equalValues(
   charts.multiply(
     [
-      [1, 2],
-      [3, 4],
+      [1, 2, 2],
+      [3, 4, 1],
+      [2, 1, 3],
     ],
     [
-      [5, 6],
-      [7, 8],
+      [5, 6, 1],
+      [7, 8, 2],
+      [1, 2, 3],
     ],
   ),
   [
-    [19, 22],
-    [43, 50],
+    [21, 26, 11],
+    [44, 52, 14],
+    [20, 26, 13],
   ],
 )
 assert.match(measured(3, [0]), /L₁ = 3 \+ 4 = 7 L₂ = √\(9 \+ 16\) = 5/)
@@ -613,22 +700,23 @@ assert.match(measured(157, [1, 0]), /3 \+ 0\) \/ 4 = 0.75/)
 assert.match(measured(202, [2, 0]), /ΔW\[0, 0\] = −2 × \(1\) \+ 0 × \(−1\) = −2/)
 assert.match(measured(264, [25]), /Глобальные KV 20 Индексы 24 /)
 assert.match(measured(277, [2, 0]), /Числитель \/ сумма → 4.5/)
-assert.match(measured(339, [3]), /2 × 2 \+ 3 × 2 = 10/)
+assert.match(measured(339, [3]), /3 × 3 \+ 3 × 2 = 15/)
 const patch = charts.convolutionData(0, 1, 0)
 equalValues(patch.patch(0, 0), [
-  [1, 2],
-  [3, 4],
+  [1, 2, 3],
+  [4, 5, 6],
+  [7, 8, 9],
 ])
 equalValues(
   [patch.out[0][0], patch.n, charts.convolutionData(0, 1, 1).n, charts.convolutionData(3, 2, 0).n],
-  [-3, 7, 9, 4],
+  [-8, 6, 8, 3],
 )
-assert.equal(charts.convolutionData(3, 2, 0).out[0][0], 4)
+assert.equal(charts.convolutionData(3, 2, 0).out[0][0], 9)
 equalValues(charts.stable([-Infinity, -Infinity]), [0, 0])
 equalValues(charts.stable([1001, 1001, -Infinity]), [0.5, 0.5, 0])
 const causal = charts.attentionData(0, 1, 1)
-equalValues(causal.weights[1].slice(0, 3), [0.3302384506733431, 0.6697615493266569, 0])
-equalValues(causal.out[2], [0.75174492, 0.75174492])
+equalValues(causal.weights[1].slice(0, 3), [0.35954252, 0.64045748, 0])
+equalValues(causal.out[2], [0.73554154, 0.73554154, 0.5])
 for (const mask of [0, 1, 2])
   for (const t of [0.5, 1, 2]) {
     const base = charts.attentionData(mask, t, 1),
@@ -637,7 +725,7 @@ for (const mask of [0, 1, 2])
     base.weights.forEach((row, i) => {
       assert.ok(Math.abs(row.reduce((x, v) => x + v, 0) - 1) < 1e-12)
       row.forEach((v, j) => assert.equal(v === 0, mask !== 1 && (i < j || (mask === 2 && i - j >= 3))))
-      equalValues(edited.out[i], [base.out[i][0], base.out[i][1] * 3])
+      equalValues(edited.out[i], [base.out[i][0], base.out[i][1] * 3, base.out[i][2]])
     })
   }
 // Reference token IDs from l148's BytePairEncoding, including an unseen cat.
@@ -674,7 +762,7 @@ const visibleGeometry = (body, tag) => {
     /(?:x|y|cx|cy|x1|y1|x2|y2|r|width|height|points|d|textLength)="[^"]*(?:NaN|undefined|Infinity)|(?:width|height|r|textLength)="-/,
     tag,
   )
-  assert.match(body, /<(svg|table)\b/, tag)
+  assert.match(body, /<(svg|table)\b|<course-math data-kind="(?:matrix|vector)"[^>]*>.*class="mx-array"/s, tag)
 }
 let numeric = 0,
   localRuns = 0,
@@ -722,7 +810,7 @@ assert.ok(close(dependence.describe(55).matrix[0][5], -1))
 assert.match(dependence.render(55, [0, 5]), /x и Y5 · r −1/)
 equalValues([-4, 0, 4].map(plates.signedGate), [0.11920292, 0.5, 0.88079708])
 assert.match(charts.render(260, [151, 4, 0]), /≈−0.8808/)
-assert.match(charts.render(260, [121, 0, 0]), /M\[7, 9\] = 2/)
+assert.match(measured(260, [121, 0, 0]), /M\[7, 9\] = 2/)
 assert.match(charts.render(260, [121, 0, 1]), /Добавка<\/small><b>0<\/b>/)
 // Fourteen future positions in a length-16 row. With the incorrect mask
 // their share is 14 / (2e + 14). With no mask it is 14/16.
@@ -796,9 +884,9 @@ for (const q of [-5, 0, 5]) {
   const m = guidebook.gru(-0.75, 0.2, q)
   assert.ok(m.next >= Math.min(-0.75, m.c) && m.next <= Math.max(-0.75, m.c))
 }
-assert.match(charts.render(142, [4, 0, 6, 2]), /y\[2\] = 3 \+ 2 × 2 = 7/)
-assert.match(charts.render(142, [40, 0, 6, 2]), /y\[2\] = 3 \+ 2 × 2 = 7/)
-assert.match(charts.render(142, [40, 1, 6, 2]), /y\[2\] = 3 \+ 2 × 40 = 83/)
+assert.match(measured(142, [4, 0, 6, 2]), /y\[2\] = 3 \+ 2 × 2 = 7/)
+assert.match(measured(142, [40, 0, 6, 2]), /y\[2\] = 3 \+ 2 × 2 = 7/)
+assert.match(measured(142, [40, 1, 6, 2]), /y\[2\] = 3 \+ 2 × 40 = 83/)
 assert.equal(charts.render(142, [6, 2]), charts.render(142, [4, 0, 6, 2]))
 console.log('Worked introductions, readings, GRU and causal filter OK', studyNotes.size, readings.size)
 

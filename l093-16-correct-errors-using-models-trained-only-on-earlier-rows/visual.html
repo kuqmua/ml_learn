@@ -1,8 +1,12 @@
 <!doctype html>
 <html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Поправка без подсматривания · ML на Rust</title>
-<link rel="stylesheet" href="../docs/visuals/style.css"><script defer src="../docs/visuals/ui.js"></script>
+<link rel="stylesheet" href="../docs/visuals/components/style.css">
+<script defer src="../docs/visuals/components/core.js"></script>
+<script defer src="../docs/visuals/components/math.js"></script>
+<script defer src="../docs/visuals/components/ui.js"></script>
 <body><main>
+
 <header><a href="../docs/visuals/index.html#part8">← Все уроки</a><span>Урок по порядку · 93 из 366</span></header>
 <progress max="366" value="93"></progress>
 <small>Урок 093 / Деревья и ансамбли</small>
@@ -12,8 +16,8 @@
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
 </div>
-<div class="walk"><div class="stages"><section class="stage"><small>Вход</small><h2>Ранние строки</h2><div class="matrix"><div class="row"><span class="cell" style="background:rgba(34,138,130,0.103)">1</span><span class="cell" style="background:rgba(34,138,130,0.160)">2</span><span class="cell" style="background:rgba(34,138,130,0.218)">3</span><span class="cell" style="background:rgba(34,138,130,0.275)">4</span></div></div></section><section class="stage"><small>Преобразование</small><h2>Для строки 3</h2><div class="matrix"><div class="row"><span class="cell">✓</span><span class="cell">✓</span><span class="cell">×</span><span class="cell">×</span></div></div></section><section class="stage"><small>Результат</small><h2>Что доступно</h2><div class="matrix"><div class="row"><span class="cell">строки 1 и 2</span></div></div></section></div>
-<ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>Хотим вычислить признак третьей строки, не подсматривая её ответ.</p></li><li data-stage="0"><small>2 · Расчёт</small><p>Проходим строки по порядку. После первой и второй их цели уже известны.</p><div class="matrix"><div class="row"><span class="cell" style="background:rgba(34,138,130,0.103)">1</span><span class="cell" style="background:rgba(34,138,130,0.160)">2</span><span class="cell" style="background:rgba(34,138,130,0.218)">3</span><span class="cell" style="background:rgba(34,138,130,0.275)">4</span></div><div class="row"><span class="focus">✓</span><span class="focus">✓</span><span class="cell">?</span><span class="cell">?</span></div></div></li><li data-stage="0"><small>3 · Расчёт</small><p>К двум известным ответам 1 и 0 добавляем начальную оценку 0.5 с весом одного ответа. Прогноз для третьей строки равен (0.5 + 1 + 0) ÷ 3 = 0.5.</p></li><li data-stage="1"><small>4 · Проверь себя</small><p>Можно ли добавить цель самой третьей строки?</p></li><li data-stage="2"><small>5 · Объяснение</small><p>Только после вычисления её признака. Четвёртая строка пока тоже недоступна.</p></li></ol></div>
+<div class="walk"><div class="stages"><section class="stage"><small>Вход</small><h2>Ранние строки</h2><course-math class="matrix" data-grid><div class="row"><span class="cell">1</span><span class="cell">2</span><span class="cell">3</span><span class="cell">4</span></div></course-math></section><section class="stage"><small>Преобразование</small><h2>Для строки 3</h2><course-math class="matrix" data-grid><div class="row"><span class="cell">✓</span><span class="cell">✓</span><span class="cell">×</span><span class="cell">×</span></div></course-math></section><section class="stage"><small>Результат</small><h2>Что доступно</h2><course-math class="matrix" data-grid><div class="row"><span class="cell">строки 1 и 2</span></div></course-math></section></div>
+<ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>Хотим вычислить признак третьей строки, не подсматривая её ответ.</p></li><li data-stage="0"><small>2 · Расчёт</small><p>Проходим строки по порядку. После первой и второй их цели уже известны.</p><course-math class="matrix" data-grid><div class="row"><span class="cell">1</span><span class="cell">2</span><span class="cell">3</span><span class="cell">4</span></div><div class="row"><span class="focus">✓</span><span class="focus">✓</span><span class="cell">?</span><span class="cell">?</span></div></course-math></li><li data-stage="0"><small>3 · Расчёт</small><p>К двум известным ответам 1 и 0 добавляем начальную оценку 0.5 с весом одного ответа. Прогноз для третьей строки равен (0.5 + 1 + 0) ÷ 3 = 0.5.</p></li><li data-stage="1"><small>4 · Проверь себя</small><p>Можно ли добавить цель самой третьей строки?</p></li><li data-stage="2"><small>5 · Объяснение</small><p>Только после вычисления её признака. Четвёртая строка пока тоже недоступна.</p></li></ol></div>
 <aside>Если изменить четвёртую цель, оценка третьей не должна измениться.</aside>
 </div>
 

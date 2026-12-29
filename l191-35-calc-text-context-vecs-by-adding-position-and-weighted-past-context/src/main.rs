@@ -3,12 +3,12 @@
 use l191_35_calc_text_context_vecs_by_adding_position_and_weighted_past_context::text_context_vectors;
 
 fn main() {
-    let identifiers = [0, 1];
+    let identifiers = [0, 1, 2];
     let states = text_context_vectors(&identifiers);
 
-    assert_eq!(states[0], [2.0, 0.0]);
+    assert_eq!(states[0], [2., 0., 0.]);
 
-    assert_eq!(states.as_slice(), &text_context_vectors(&[0, 1, 2])[..2]);
+    assert_eq!(states.as_slice(), &text_context_vectors(&[0, 1, 2, 0])[..3]);
     println!("ID {identifiers:?} → контекстные векторы {states:.4?}");
 }
 

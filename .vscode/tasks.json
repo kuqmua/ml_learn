@@ -5,8 +5,8 @@
       "label": "ML Learn — локальный сервер",
       "type": "process",
       "command": "cargo",
-      "args": ["lesson", "--serve"],
-      "options": { "cwd": "${workspaceFolder}" },
+      "args": ["run"],
+      "options": { "cwd": "${workspaceFolder}", "env": { "ML_LEARN_NO_BROWSER": "1" } },
       "isBackground": true,
       "problemMatcher": {
         "owner": "ml-learn",

@@ -1,6 +1,6 @@
 /// Одна строка состояния, скалярная цель и единичный ключ.
-pub fn write(state: [f64; 2], key: [f64; 2], target: f64, write_rate: f64) -> [f64; 2] {
-    let prediction = state[0] * key[0] + state[1] * key[1];
+pub fn write<const N: usize>(state: [f64; N], key: [f64; N], target: f64, write_rate: f64) -> [f64; N] {
+    let prediction = state.iter().zip(key).map(|(s, k)| s * k).sum::<f64>();
     std::array::from_fn(|axis| state[axis] + write_rate * (target - prediction) * key[axis])
 }
 #[test]

@@ -3,7 +3,7 @@ use l173_31_practice_query_key_matching_and_weighted_sums_of_values::attention_f
 use lesson_float_comparison::check_f64_eq_1e_minus_10;
 
 fn main() {
-    let sequence = [[1.0, 0.0], [0.0, 1.0], [1.0, 1.0]];
+    let sequence = [[1., 0., 0.5], [0., 1., 0.5], [1., 1., 0.5]];
     for (position, query_vector) in sequence.iter().enumerate() {
         // Будущие позиции исключены до нормировки. Их веса на диаграмме равны нулю.
         let visible = &sequence[..=position];

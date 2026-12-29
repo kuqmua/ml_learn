@@ -11,7 +11,6 @@ datasets = ["dep:serde", "dep:csv", "dep:flate2", "dep:png", "dep:sha2", "dep:te
 anyhow = "1"
 serde_json.workspace = true
 serde = { workspace = true, optional = true }
-tiny_http = "0.12"
 wait-timeout = "0.2"
 csv = { version = "1", optional = true }
 flate2 = { version = "1", optional = true }

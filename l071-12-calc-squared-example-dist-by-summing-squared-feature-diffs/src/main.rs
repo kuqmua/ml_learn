@@ -4,11 +4,11 @@
 use l004_01_calc_squared_point_dist_by_summing_squared_coord_diffs::squared_distance;
 
 fn main() {
-    let query_point: [f64; 2] = [1.0, 2.0];
-    let candidates: [[f64; 2]; 2] = [[2.0, 2.0], [4.0, 6.0]];
+    let query_point: [f64; 3] = [1., 2., 1.];
+    let candidates: [[f64; 3]; 3] = [[2., 2., 1.], [4., 6., 1.], [1., 4., 3.]];
     let distances = candidates.map(|candidate| squared_distance(&query_point, &candidate).unwrap());
     println!("Запрос={query_point:?}; кандидаты={candidates:?}; квадраты расстояний={distances:?}");
-    assert!(distances[0] < distances[1]);
+    assert_eq!(distances, [1., 25., 8.]);
     println!("Первый кандидат ближе; извлекать корень для сравнения не требуется.");
 }
 

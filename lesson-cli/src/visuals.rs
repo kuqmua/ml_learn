@@ -27,30 +27,20 @@ fn grid(data: &str) -> Result<String> {
             write!(html, r#"<div><b>{label}</b><i style="height:{:.3}%"></i></div>"#, value / peak * 100.)?;
         }
     } else {
-        let number = |cell: &str| (!cell.starts_with('+')).then(|| cell.parse::<f64>().ok()).flatten().filter(|v| v.is_finite());
-        let peak = data
-            .split([',', ';'])
-            .filter_map(|cell| number(cell.trim_start_matches('!')))
-            .map(f64::abs)
-            .fold(0.001, f64::max);
-        html.push_str(r#"<div class="matrix">"#);
+        // Keep the cells readable without JavaScript. CourseMath upgrades
+        // these rows with the same renderer as the interactive workbook.
+        html.push_str(r#"<course-math class="matrix" data-grid>"#);
         for row in data.split(';') {
             html.push_str(r#"<div class="row">"#);
             for cell in row.split(',') {
                 let label = cell.strip_prefix('!').unwrap_or(cell);
                 ensure!(!label.is_empty(), "Пустая ячейка {data}");
                 let kind = if label != cell { "focus" } else { "cell" };
-                let mut style = String::new();
-                if kind == "cell"
-                    && let Some(value) = number(label)
-                {
-                    let color = if value < 0. { "214,97,51" } else { "34,138,130" };
-                    style = format!(r#" style="background:rgba({color},{:.3})""#, 0.045 + 0.23 * (value.abs() / peak));
-                }
-                write!(html, r#"<span class="{kind}"{style}>{}</span>"#, escape(label))?;
+                write!(html, r#"<span class="{kind}">{}</span>"#, escape(label))?;
             }
             html.push_str("</div>");
         }
+        return Ok(html + "</course-math>");
     }
     Ok(html + "</div>")
 }
@@ -109,7 +99,7 @@ fn example(fields: &[&str], guide: &[&str], definitions: Option<&String>) -> Res
         )?;
     }
     Ok(format!(
-        include_str!("../templates/example.html"),
+        include_str!("../../docs/visuals/components/templates/example.html"),
         notation = notation,
         lines = lines,
         stages = stages,
@@ -151,7 +141,7 @@ fn layers(config: Value) -> Result<String> {
             r#"<button class="{mode}" data-info="Слой {layer}. {info}">{layer}<small>{mode}</small></button>"#
         )?;
     }
-    Ok(format!(include_str!("../templates/layers.html"), buttons = buttons))
+    Ok(format!(include_str!("../../docs/visuals/components/templates/layers.html"), buttons = buttons))
 }
 
 #[derive(Default)]
@@ -317,7 +307,11 @@ fn save(path: &str, body: &str, check: bool) -> Result<()> {
 }
 
 fn head(title: &str, prefix: &str) -> String {
-    format!(include_str!("../templates/head.html"), title = title, prefix = prefix)
+    format!(
+        include_str!("../../docs/visuals/components/templates/head.html"),
+        title = title,
+        prefix = prefix
+    )
 }
 
 // A local file:// page cannot fetch neighbouring .rs files. Both readers use
@@ -347,8 +341,8 @@ fn rust_sources(lessons: &Catalog, check: bool) -> Result<()> {
 
 pub fn generate(lessons: &Catalog, check: bool) -> Result<()> {
     rust_sources(lessons, check)?;
-    for asset in ["style.css", "ui.js"] {
-        ensure!(Path::new("docs/visuals").join(asset).is_file(), "Нет {asset}");
+    for asset in ["style.css", "core.js", "math.js", "ui.js"] {
+        ensure!(Path::new("docs/visuals/components").join(asset).is_file(), "Нет {asset}");
     }
     let mut chapters = Vec::new();
     let mut order = Vec::new();
@@ -371,7 +365,10 @@ pub fn generate(lessons: &Catalog, check: bool) -> Result<()> {
     let cards = cards(lessons, &order)?;
     let traces: Vec<Trace> = serde_json::from_str(include_str!("../traces.json"))?;
     let layer_map = layers(serde_json::from_slice(&fs::read(Path::new(&lessons[&264].name).join("architecture.json"))?)?)?;
-    let mut index = vec![head("Все уроки", ""), format!(include_str!("../templates/index.html"), total = total)];
+    let mut index = vec![
+        head("Все уроки", ""),
+        format!(include_str!("../../docs/visuals/components/templates/index.html"), total = total),
+    ];
     let mut outline = String::from(
         "# Порядок прохождения курса\n\nНазвание ведёт к интерактивной HTML-схеме. [Как открыть её из редактора](README.md). Иди сверху вниз. Номера служат постоянными ID. [Открыть схемы с поиском](docs/visuals/index.html) удобно в локальной копии репозитория.\n",
     );
@@ -397,7 +394,7 @@ pub fn generate(lessons: &Catalog, check: bool) -> Result<()> {
                 }
             };
             let extra = match number {
-                171 | 173 | 186 | 187 | 199 => include_str!("../templates/slider.html"),
+                171 | 173 | 186 | 187 | 199 => include_str!("../../docs/visuals/components/templates/slider.html"),
                 258 | 264 => &layer_map,
                 _ => "",
             };
@@ -415,7 +412,7 @@ pub fn generate(lessons: &Catalog, check: bool) -> Result<()> {
             };
             let page = head(title, "../docs/visuals/")
                 + &format!(
-                    include_str!("../templates/lesson.html"),
+                    include_str!("../../docs/visuals/components/templates/lesson.html"),
                     chapter = chapter,
                     step = position + 1,
                     total = total,
@@ -455,11 +452,11 @@ mod tests {
     #[test]
     fn worked_values() -> Result<()> {
         let examples = table(include_str!("../../docs/visuals/examples.txt"), 5)?;
-        let products = [[1, 2], [3, 4]].map(|[first, second]| (first * 5 + second * 6).to_string());
+        let products = [[1, 2, 2], [3, 4, 1], [2, 1, 3]].map(|[a, b, c]| (a * 5 + b * 6 + c * 2).to_string());
         assert_eq!(examples[&10][3].split_once(':').unwrap().1, products.join(";"));
-        let weight = 1. / (1. + (-1. / 2_f64.sqrt()).exp());
-        let context = format!("{:.4},{:.4}", 2. * (1. - weight), 4. * weight);
-        assert_eq!(examples[&199][3].matches(&context).count(), 2);
+        let weight = 1. / (1. + (-1. / 3_f64.sqrt()).exp());
+        let context = format!("{:.4},{:.4},0.5", 2. * (1. - weight), 4. * weight);
+        assert_eq!(examples[&199][3].split(';').nth(1), Some(context.as_str()));
         let first = 1. / (1. + (-0.6_f64).exp());
         assert!(examples[&200][3].contains(&format!("{:.4}", first * 0.8 + (1. - first) * 1.6)));
         Ok(())

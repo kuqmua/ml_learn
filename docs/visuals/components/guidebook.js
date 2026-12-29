@@ -119,7 +119,7 @@ const guidebook = (() => {
     const resets = [0, r, 1].map((gate) => gru(h, x, q, gate))
     const xs = span(-5, 5, 100).map((x) => +x.toFixed(1))
     const slider = (slot, title, v, min, max) =>
-      `<label class="at-range">${title}<input type="range" min="${min}" max="${max}" step="0.1" value="${v}" data-at="${slot}" aria-label="${title}"><output>${fmt(v)}</output></label>`
+      courseUI.range(slot, title, v, min, max, 0.1, fmt(v))
     const cell = (title, text) => `<div class="gb-cell"><b>${title}</b>${text}</div>`
     const f = (v) => fmt(v, 4)
     const t = Array.from({ length: 11 }, (_, i) => i)
@@ -161,7 +161,7 @@ const guidebook = (() => {
             ),
           ),
         ) +
-        `<div class="pl-eq">h′ = (1 − p) × h + p × c<br>${f(old)} + (${f(write)}) → ${f(next)}</div>
+        `${courseMath.calculation(`h′ = (1 − p) × h + p × c\n${f(old)} + (${f(write)}) → ${f(next)}`)}
     <p>Меняя q, мы меняем смесь при том же кандидате ${f(c)}. Вход x влияет сразу на два места внутри кандидата. Функция tanh ограничивает его интервалом от −1 до 1. Округление только при показе.</p>
     <p><b>Как читать формулу PyTorch.</b> Там z умножает старую память. Чтобы записать эту же смесь, положи z = 1 − p → ${f(1 - p)}. В полной GRU вход и память проходят через обучаемые матрицы и смещения. Здесь весам даны простые значения, а q вводится вручную.</p>
     <h3>Сброс стирает всю память?</h3>
@@ -219,8 +219,8 @@ const guidebook = (() => {
     const out = ix.map((j) => filter(xs, j))
     return layout(
       `<p>Измени только последний вход. В какой позиции впервые изменится ответ? За границами массива берём ноль.</p>` +
-        `<div class="at-choices">${['Читать прошлое', 'Ошибка · читать будущее'].map((t, j) => `<button type="button" class="at-key" data-at="1" data-choice="${j}" aria-pressed="${j === kind}">${t}</button>`).join('')}</div>
-    <label class="at-range">Вход № 3<input type="range" min="0" max="40" step="1" value="${value}" data-at="0" aria-label="Вход № 3"><output>${value}</output></label>` +
+        courseUI.choices(1, kind, [[0, 'Читать прошлое'], [1, 'Ошибка · читать будущее']]) +
+        courseUI.range(0, 'Вход № 3', value, 0, 40) +
         pair(
           panel(
             'Строка выхода × столбец входа',
@@ -238,7 +238,7 @@ const guidebook = (() => {
             ),
           ),
         ) +
-        `<div class="pl-eq">y[2] = 3 + 2 × ${xs[2 + back]} = ${out[2]}</div><p>${kind ? 'В строке 2 появилась связь с четвёртым входом. При прогнозе x[3] это утечка ответа.' : 'Все ненулевые веса на диагонали или слева от неё. Выход y[2] можно выдать до получения x[3].'} В режиме Rust вес 1 относится к текущему входу, вес 2 к прошлому. Следующий график расширяет сигнал и меняет расстояние между чтениями.</p>`,
+        `${courseMath.calculation(`y[2] = 3 + 2 × ${xs[2 + back]} = ${out[2]}`)}<p>${kind ? 'В строке 2 появилась связь с четвёртым входом. При прогнозе x[3] это утечка ответа.' : 'Все ненулевые веса на диагонали или слева от неё. Выход y[2] можно выдать до получения x[3].'} В режиме Rust вес 1 относится к текущему входу, вес 2 к прошлому. Следующий график расширяет сигнал и меняет расстояние между чтениями.</p>`,
     )
   }
   const original = atlas.spec(142)

@@ -1,8 +1,12 @@
 <!doctype html>
 <html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Max pooling · ML на Rust</title>
-<link rel="stylesheet" href="../docs/visuals/style.css"><script defer src="../docs/visuals/ui.js"></script>
+<link rel="stylesheet" href="../docs/visuals/components/style.css">
+<script defer src="../docs/visuals/components/core.js"></script>
+<script defer src="../docs/visuals/components/math.js"></script>
+<script defer src="../docs/visuals/components/ui.js"></script>
 <body><main>
+
 <header><a href="../docs/visuals/index.html#part12">← Все уроки</a><span>Урок по порядку · 144 из 366</span></header>
 <progress max="366" value="144"></progress>
 <small>Урок 135 / Свёртки и распознавание цифр</small>
@@ -12,9 +16,9 @@
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
 </div>
-<div class="walk"><div class="stages"><section class="stage"><small>Вход</small><h2>Участок</h2><div class="matrix"><div class="row"><span class="cell" style="background:rgba(34,138,130,0.103)">1</span><span class="focus">4</span></div><div class="row"><span class="cell" style="background:rgba(34,138,130,0.218)">3</span><span class="cell" style="background:rgba(34,138,130,0.160)">2</span></div></div></section><section class="stage"><small>Преобразование</small><h2>Максимумы строк</h2><div class="matrix"><div class="row"><span class="cell" style="background:rgba(34,138,130,0.275)">4</span></div><div class="row"><span class="cell" style="background:rgba(34,138,130,0.218)">3</span></div></div></section><section class="stage"><small>Результат</small><h2>Один выход</h2><div class="matrix"><div class="row"><span class="focus">4</span></div></div></section></div>
-<ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>Хотим заменить четыре отклика одним самым сильным.</p></li><li data-stage="0"><small>2 · Расчёт</small><p>В верхней строке сравниваем 1 и 4, оставляем 4.</p><div class="matrix"><div class="row"><span class="cell" style="background:rgba(34,138,130,0.103)">1</span><span class="focus">4</span></div><div class="row"><span class="cell" style="background:rgba(34,138,130,0.218)">3</span><span class="cell" style="background:rgba(34,138,130,0.160)">2</span></div></div></li><li data-stage="0"><small>3 · Расчёт</small><p>В нижней строке между 3 и 2 выбираем 3.</p></li><li data-stage="1"><small>4 · Проверь себя</small><p>Что передать дальше из двух победителей?</p></li><li data-stage="2"><small>5 · Объяснение</small><p>Максимум 4. Его значение сохранилось, а точное место внутри окна потеряно.</p></li></ol></div>
-<aside>Положение максимума и остальные три числа в этом выходе потеряны.</aside>
+<div class="walk"><div class="stages"><section class="stage"><small>Вход</small><h2>Участок</h2><course-math class="matrix" data-grid><div class="row"><span class="cell">1</span><span class="focus">4</span><span class="cell">0</span></div><div class="row"><span class="cell">3</span><span class="cell">2</span><span class="cell">1</span></div><div class="row"><span class="cell">2</span><span class="cell">0</span><span class="cell">3</span></div></course-math></section><section class="stage"><small>Преобразование</small><h2>Максимумы строк</h2><course-math class="matrix" data-grid><div class="row"><span class="cell">4</span></div><div class="row"><span class="cell">3</span></div><div class="row"><span class="cell">3</span></div></course-math></section><section class="stage"><small>Результат</small><h2>Один выход</h2><course-math class="matrix" data-grid><div class="row"><span class="focus">4</span></div></course-math></section></div>
+<ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>Заменим девять откликов одним самым сильным.</p></li><li data-stage="0"><small>2 · Расчёт</small><p>В верхней строке побеждает 4.</p><course-math class="matrix" data-grid><div class="row"><span class="cell">1</span><span class="focus">4</span><span class="cell">0</span></div><div class="row"><span class="cell">3</span><span class="cell">2</span><span class="cell">1</span></div><div class="row"><span class="cell">2</span><span class="cell">0</span><span class="cell">3</span></div></course-math></li><li data-stage="0"><small>3 · Расчёт</small><p>Максимумы двух остальных строк равны 3.</p></li><li data-stage="1"><small>4 · Проверь себя</small><p>Какой максимум у всего окна?</p></li><li data-stage="2"><small>5 · Объяснение</small><p>Максимум 4. Его значение сохранилось, а точное место потеряно.</p></li></ol></div>
+<aside>Положение максимума и остальные восемь чисел в этом выходе потеряны.</aside>
 </div>
 
 

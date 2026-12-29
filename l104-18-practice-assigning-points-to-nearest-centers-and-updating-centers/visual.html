@@ -1,8 +1,12 @@
 <!doctype html>
 <html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Один раунд k-means · ML на Rust</title>
-<link rel="stylesheet" href="../docs/visuals/style.css"><script defer src="../docs/visuals/ui.js"></script>
+<link rel="stylesheet" href="../docs/visuals/components/style.css">
+<script defer src="../docs/visuals/components/core.js"></script>
+<script defer src="../docs/visuals/components/math.js"></script>
+<script defer src="../docs/visuals/components/ui.js"></script>
 <body><main>
+
 <header><a href="../docs/visuals/index.html#part9">← Все уроки</a><span>Урок по порядку · 104 из 366</span></header>
 <progress max="366" value="104"></progress>
 <small>Урок 104 / Валидация, кластеры и PCA</small>
@@ -12,8 +16,8 @@
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
 </div>
-<div class="walk"><div class="stages"><section class="stage"><small>Вход</small><h2>Четыре точки</h2><div class="matrix"><div class="row"><span class="cell">0 0</span><span class="cell">0 1</span></div><div class="row"><span class="cell">10 10</span><span class="cell">10 11</span></div></div></section><section class="stage"><small>Преобразование</small><h2>Назначение</h2><div class="matrix"><div class="row"><span class="cell">A</span><span class="cell">A</span></div><div class="row"><span class="cell">B</span><span class="cell">B</span></div></div></section><section class="stage"><small>Результат</small><h2>Новые центры</h2><div class="matrix"><div class="row"><span class="cell" style="background:rgba(34,138,130,0.045)">0</span><span class="cell" style="background:rgba(34,138,130,0.056)">0.5</span></div><div class="row"><span class="cell" style="background:rgba(34,138,130,0.264)">10</span><span class="cell" style="background:rgba(34,138,130,0.275)">10.5</span></div></div></section></div>
-<ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>В начале раунда два центра находятся около (0, 0) и (10, 10).</p></li><li data-stage="0"><small>2 · Расчёт</small><p>Отдаём каждую точку ближайшему центру. В каждую группу попадает по две точки.</p><div class="matrix"><div class="row"><span class="cell">A</span><span class="cell">A</span><span class="cell">B</span><span class="cell">B</span></div><div class="row"><span class="cell">0 0</span><span class="cell">0 1</span><span class="cell">10 10</span><span class="cell">10 11</span></div></div></li><li data-stage="0"><small>3 · Расчёт</small><p>В A первые координаты нулевые. Среднее вторых (0 + 1) ÷ 2 = 0.5.</p></li><li data-stage="1"><small>4 · Проверь себя</small><p>Куда переместится центр B?</p></li><li data-stage="2"><small>5 · Объяснение</small><p>В (10, 10.5), так как (10 + 11) ÷ 2 = 10.5. Следующий раунд начнётся с новых центров.</p></li></ol></div>
+<div class="walk"><div class="stages"><section class="stage"><small>Вход</small><h2>Четыре точки</h2><course-math class="matrix" data-grid><div class="row"><span class="cell">0 0</span><span class="cell">0 1</span></div><div class="row"><span class="cell">10 10</span><span class="cell">10 11</span></div></course-math></section><section class="stage"><small>Преобразование</small><h2>Назначение</h2><course-math class="matrix" data-grid><div class="row"><span class="cell">A</span><span class="cell">A</span></div><div class="row"><span class="cell">B</span><span class="cell">B</span></div></course-math></section><section class="stage"><small>Результат</small><h2>Новые центры</h2><course-math class="matrix" data-grid><div class="row"><span class="cell">0</span><span class="cell">0.5</span></div><div class="row"><span class="cell">10</span><span class="cell">10.5</span></div></course-math></section></div>
+<ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>В начале раунда два центра находятся около (0, 0) и (10, 10).</p></li><li data-stage="0"><small>2 · Расчёт</small><p>Отдаём каждую точку ближайшему центру. В каждую группу попадает по две точки.</p><course-math class="matrix" data-grid><div class="row"><span class="cell">A</span><span class="cell">A</span><span class="cell">B</span><span class="cell">B</span></div><div class="row"><span class="cell">0 0</span><span class="cell">0 1</span><span class="cell">10 10</span><span class="cell">10 11</span></div></course-math></li><li data-stage="0"><small>3 · Расчёт</small><p>В A первые координаты нулевые. Среднее вторых (0 + 1) ÷ 2 = 0.5.</p></li><li data-stage="1"><small>4 · Проверь себя</small><p>Куда переместится центр B?</p></li><li data-stage="2"><small>5 · Объяснение</small><p>В (10, 10.5), так как (10 + 11) ÷ 2 = 10.5. Следующий раунд начнётся с новых центров.</p></li></ol></div>
 <aside>Повторяй оба шага, пока точки не перестанут переходить из группы в группу.</aside>
 </div>
 

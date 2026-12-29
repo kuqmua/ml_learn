@@ -9,18 +9,21 @@ fn softmax_probabilities(values: &[f64; 3]) -> [f64; 3] {
     exponential_values.map(|patch_value| patch_value / sum_of_exponential_values)
 }
 fn main() {
-    let image_input_representations: [[f64; 2]; 3] = [[1.0, 0.0], [0.0, 1.0], [1.0, 1.0]];
+    let image_input_representations: [[f64; 3]; 3] = [[1.0, 0.0, 0.5], [0.0, 1.0, 0.5], [1.0, 1.0, 0.5]];
     let weights: [f64; 3] = softmax_probabilities(&std::array::from_fn::<f64, 3, _>(|index| {
         let image_input_representation = image_input_representations[index];
-        image_input_representations[0][0] * image_input_representation[0] + image_input_representations[0][1] * image_input_representation[1]
+        image_input_representations[0][0] * image_input_representation[0]
+            + image_input_representations[0][1] * image_input_representation[1]
+            + image_input_representations[0][2] * image_input_representation[2]
     }));
-    let image_classification_summary: [f64; 2] =
+    let image_classification_summary: [f64; 3] =
         image_input_representations
             .iter()
             .zip(&weights)
-            .fold([0.0; 2], |mut weighted_coordinate_sums, (patch_value, &weight)| {
+            .fold([0.0; 3], |mut weighted_coordinate_sums, (patch_value, &weight)| {
                 weighted_coordinate_sums[0] += weight * patch_value[0];
                 weighted_coordinate_sums[1] += weight * patch_value[1];
+                weighted_coordinate_sums[2] += weight * patch_value[2];
                 weighted_coordinate_sums
             });
     let class = u8::from(image_classification_summary[0] > image_classification_summary[1]);

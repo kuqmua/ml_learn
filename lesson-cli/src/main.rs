@@ -11,7 +11,6 @@ use wait_timeout::ChildExt;
 
 #[cfg(feature = "datasets")]
 mod datasets;
-mod preview;
 mod visuals;
 
 type Catalog = BTreeMap<usize, Lesson>;
@@ -161,25 +160,21 @@ fn main() -> Result<()> {
     match options.as_slice() {
         [] | ["--help" | "-h"] => {
             println!(
-                "cargo lesson НОМЕР [--visual | --quiz | --release]\ncargo lesson --check\ncargo lesson --generate [--check]\ncargo lesson --visual | --serve\ncargo datasets all | iris | wine_quality_red | sms_spam | mnist | check-mnist"
+                "cargo run — визуальный курс\ncargo lesson НОМЕР [--quiz | --release]\ncargo lesson --check\ncargo lesson --generate [--check]\ncargo datasets all | iris | wine_quality_red | sms_spam | mnist | check-mnist"
             );
             Ok(())
         }
-        ["--serve"] => preview::serve(),
-        ["--visual"] => preview::open(""),
-        ["--file", path] => preview::open(path),
         ["--check"] => check(&catalog()?),
         ["--generate"] => visuals::generate(&catalog()?, false),
         ["--generate", "--check"] => visuals::generate(&catalog()?, true),
         #[cfg(feature = "datasets")]
         ["datasets", names @ ..] => datasets::prepare(names),
-        [number] | [number, "--visual" | "--quiz" | "--release"] => {
+        [number] | [number, "--quiz" | "--release"] => {
             let number = number.parse::<usize>().context("Укажи номер, например cargo lesson 1")?;
             let lessons = catalog()?;
             let name = &lessons.get(&number).with_context(|| format!("Выбери урок от 1 до {}", lessons.len()))?.name;
             let mut command = cargo();
             match options.get(1).copied() {
-                Some("--visual") => return preview::open(name),
                 Some("--quiz") => {
                     let test = Path::new(name).join("tests/self_check.rs");
                     ensure!(

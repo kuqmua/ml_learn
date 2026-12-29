@@ -2,22 +2,14 @@
 // Так можно представить несколько близких объектов одной центральной точкой.
 
 fn main() {
-    let cluster: [[f64; 2]; 2] = [[1.0, 2.0], [3.0, 4.0]];
-    assert!(!cluster.is_empty(), "для центра нужна хотя бы одна точка");
-    let mut cluster_center: [f64; 2] = [0.0, 0.0];
-    for point in cluster {
-        cluster_center[0] += point[0];
-        cluster_center[1] += point[1];
-    }
-    cluster_center[0] /= cluster.len() as f64;
-    cluster_center[1] /= cluster.len() as f64;
-
+    let cluster = [[1., 2., 2.], [3., 4., 1.], [2., 3., 3.]];
+    let cluster_center: [f64; 3] = std::array::from_fn(|j| cluster.iter().map(|point| point[j]).sum::<f64>() / cluster.len() as f64);
     println!("Точки={cluster:?}; центр={cluster_center:?}");
-    assert_eq!(cluster_center, [2.0, 3.0]);
-    let sum_squared = |center: [f64; 2]| {
+    assert_eq!(cluster_center, [2., 3., 2.]);
+    let sum_squared = |center: [f64; 3]| {
         cluster
             .iter()
-            .map(|point| (point[0] - center[0]).powi(2) + (point[1] - center[1]).powi(2))
+            .map(|point| point.iter().zip(center).map(|(x, c)| (x - c).powi(2)).sum::<f64>())
             .sum::<f64>()
     };
     assert!(sum_squared(cluster_center) < sum_squared(cluster[0]));

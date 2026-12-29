@@ -2,7 +2,7 @@
 // Различаем номер слова и список его числовых признаков; таблица в этом примере задана заранее.
 
 fn main() {
-    let table = [[0.0, 0.0], [0.8, 0.2], [0.7, 0.3]];
+    let table = [[0., 0., 0.], [0.8, 0.2, 0.1], [0.7, 0.3, 0.4]];
     let identifiers = [1, 2, 1];
     let vectors = identifiers.map(|token_index| table[token_index]);
     println!("Идентификаторы={identifiers:?}; найденные векторы={vectors:?}");

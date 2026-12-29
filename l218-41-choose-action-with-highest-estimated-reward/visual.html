@@ -1,8 +1,12 @@
 <!doctype html>
 <html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Жадный выбор действия · ML на Rust</title>
-<link rel="stylesheet" href="../docs/visuals/style.css"><script defer src="../docs/visuals/ui.js"></script>
+<link rel="stylesheet" href="../docs/visuals/components/style.css">
+<script defer src="../docs/visuals/components/core.js"></script>
+<script defer src="../docs/visuals/components/math.js"></script>
+<script defer src="../docs/visuals/components/ui.js"></script>
 <body><main>
+
 <header><a href="../docs/visuals/index.html#part18">← Все уроки</a><span>Урок по порядку · 213 из 366</span></header>
 <progress max="366" value="213"></progress>
 <small>Урок 218 / Диффузия и обучение с подкреплением</small>
@@ -12,8 +16,8 @@
 <button class="back">← Назад</button><button class="step">Дальше →</button>
 <button class="all">Все шаги</button><span class="hint" aria-live="polite"></span>
 </div>
-<div class="walk"><div class="stages"><section class="stage"><small>Вход</small><h2>Доступные действия</h2><div class="matrix"><div class="row"><span class="cell">влево</span><span class="cell">вправо</span></div></div></section><section class="stage"><small>Преобразование</small><h2>Оценки</h2><div class="bars"><div><b>0.2</b><i style="height:25.000%"></i></div><div><b>0.8</b><i style="height:100.000%"></i></div></div></section><section class="stage"><small>Результат</small><h2>Выбор</h2><div class="matrix"><div class="row"><span class="focus">вправо</span></div></div></section></div>
-<ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>Агент уже оценил оба действия для текущего состояния.</p></li><li data-stage="0"><small>2 · Расчёт</small><p>Слева ожидаемая ценность 0.2, справа 0.8.</p><div class="matrix"><div class="row"><span class="cell">влево</span><span class="cell">вправо</span></div><div class="row"><span class="cell" style="background:rgba(34,138,130,0.103)">0.2</span><span class="focus">0.8</span></div></div></li><li data-stage="0"><small>3 · Расчёт</small><p>Жадное правило берёт индекс наибольшего числа. Разница оценок равна 0.6.</p></li><li data-stage="1"><small>4 · Проверь себя</small><p>Нужно ли бросать монету с вероятностью 0.8?</p></li><li data-stage="2"><small>5 · Объяснение</small><p>Нет. Выбираем вправо. Здесь числа сравниваются как оценки полезности действий.</p></li></ol></div>
+<div class="walk"><div class="stages"><section class="stage"><small>Вход</small><h2>Доступные действия</h2><course-math class="matrix" data-grid><div class="row"><span class="cell">влево</span><span class="cell">вправо</span></div></course-math></section><section class="stage"><small>Преобразование</small><h2>Оценки</h2><div class="bars"><div><b>0.2</b><i style="height:25.000%"></i></div><div><b>0.8</b><i style="height:100.000%"></i></div></div></section><section class="stage"><small>Результат</small><h2>Выбор</h2><course-math class="matrix" data-grid><div class="row"><span class="focus">вправо</span></div></course-math></section></div>
+<ol class="guide"><li data-stage="0"><small>1 · Вход</small><p>Агент уже оценил оба действия для текущего состояния.</p></li><li data-stage="0"><small>2 · Расчёт</small><p>Слева ожидаемая ценность 0.2, справа 0.8.</p><course-math class="matrix" data-grid><div class="row"><span class="cell">влево</span><span class="cell">вправо</span></div><div class="row"><span class="cell">0.2</span><span class="focus">0.8</span></div></course-math></li><li data-stage="0"><small>3 · Расчёт</small><p>Жадное правило берёт индекс наибольшего числа. Разница оценок равна 0.6.</p></li><li data-stage="1"><small>4 · Проверь себя</small><p>Нужно ли бросать монету с вероятностью 0.8?</p></li><li data-stage="2"><small>5 · Объяснение</small><p>Нет. Выбираем вправо. Здесь числа сравниваются как оценки полезности действий.</p></li></ol></div>
 <aside>Выбрано действие с большей ожидаемой ценностью.</aside>
 </div>
 

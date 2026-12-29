@@ -5,15 +5,12 @@
 // Вход decoder складывает представление токена и его позиции.
 
 fn main() {
-    let text_unit_dense_representation: [[f64; 2]; 3] = [[1.0, 0.0], [0.0, 1.0], [0.5, 0.5]];
-    let position_dense_representation: [[f64; 2]; 3] = [[0.0, 0.0], [0.1, 0.0], [0.2, 0.0]];
+    let text_unit_dense_representation: [[f64; 3]; 3] = [[1.0, 0.0, 0.5], [0.0, 1.0, 0.5], [0.5, 0.5, 0.5]];
+    let position_dense_representation: [[f64; 3]; 3] = [[0.0, 0.0, 0.0], [0.1, 0.0, 0.5], [0.2, 0.0, 0.5]];
     let text_unit_identifiers: [usize; 3] = [0, 1, 0];
-    let states: [[f64; 2]; 3] = std::array::from_fn(|position| {
+    let states: [[f64; 3]; 3] = std::array::from_fn(|position| {
         let text_unit_identifier = text_unit_identifiers[position];
-        [
-            text_unit_dense_representation[text_unit_identifier][0] + position_dense_representation[position][0],
-            text_unit_dense_representation[text_unit_identifier][1] + position_dense_representation[position][1],
-        ]
+        std::array::from_fn(|j| text_unit_dense_representation[text_unit_identifier][j] + position_dense_representation[position][j])
     });
     assert_ne!(states[0], states[2]);
     println!("ID {text_unit_identifiers:?} → представления с учётом позиции {states:?}");
