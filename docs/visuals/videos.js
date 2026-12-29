@@ -592,61 +592,38 @@ const lessonVideos = {
   903: ["io_3ZEfGE_E", "MM4onsNaLlI"],
 }
 
-// YouTube requires an HTTP referrer. Keep lessons usable from disk and offline.
 function showVideos(after, id) {
   const section = document.createElement('section')
   section.className = 'lesson-videos'
   section.innerHTML = '<h3>Видео по теме</h3>'
-  const local = location.protocol === 'file:'
-  const player = document.createElement('div')
-  const rows = document.createElement('div')
-  section.append(player, rows)
-  const buttons = []
+  if (location.protocol === 'file:') {
+    const note = document.createElement('p')
+    const command = id < 900 ? 'cargo lesson ' + id + ' --visual' : 'cargo lesson --serve'
+    note.textContent = 'Если YouTube показывает ошибку 153, открой урок через локальный сервер: '
+    const code = document.createElement('code')
+    code.textContent = command
+    note.append(code)
+    if (id >= 900) {
+      const link = document.createElement('a')
+      link.href = 'http://127.0.0.1:8765/docs/visuals/lab/index.html#' + id + '/example/0/0'
+      link.textContent = 'Перейти к уроку'
+      note.append(' · ', link)
+    }
+    section.append(note)
+  }
   for (const key of lessonVideos[id]) {
     const [title, channel, duration] = videoCatalog[key]
-    const row = document.createElement('div')
-    row.className = 'video-row'
-    const play = document.createElement(local ? 'a' : 'button')
-    play.className = 'video-play'
-    const meta = document.createElement('span')
-    meta.textContent = channel + ' · ' + duration
-    play.append(title, meta)
-    const url = 'https://www.youtube.com/watch?v=' + key
-    if (local) {
-      play.href = url
-      play.target = '_blank'
-      play.rel = 'noopener'
-    } else {
-      play.type = 'button'
-      buttons.push(play)
-      play.setAttribute('aria-pressed', 'false')
-      play.onclick = () => {
-        if (play.getAttribute('aria-pressed') === 'true') return
-        const frame = document.createElement('iframe')
-        frame.title = title
-        frame.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'
-        frame.referrerPolicy = 'strict-origin-when-cross-origin'
-        frame.src = 'https://www.youtube-nocookie.com/embed/' + key + '?hl=ru&autoplay=1&rel=0'
-        player.replaceChildren(frame)
-        for (const button of buttons) button.setAttribute('aria-pressed', String(button === play))
-        frame.scrollIntoView({ block: 'nearest' })
-      }
-      const link = document.createElement('a')
-      link.href = url
-      link.target = '_blank'
-      link.rel = 'noopener'
-      link.textContent = 'YouTube ↗'
-      link.setAttribute('aria-label', 'Открыть на YouTube: ' + title)
-      row.append(link)
-    }
-    row.prepend(play)
-    rows.append(row)
-  }
-  if (local) {
-    const note = document.createElement('p')
-    note.innerHTML = 'С диска видео откроется на YouTube. Для просмотра в уроке запусти <code>cargo lesson --serve</code> и <a>открой урок в браузере</a>.'
-    note.querySelector('a').href = 'http://127.0.0.1:8765/docs/visuals/lab/index.html#' + id + '/guide/0/0'
-    section.append(note)
+    const figure = document.createElement('figure')
+    const frame = document.createElement('iframe')
+    frame.title = title
+    frame.loading = 'lazy'
+    frame.allow = 'encrypted-media; picture-in-picture; fullscreen'
+    frame.referrerPolicy = 'strict-origin-when-cross-origin'
+    frame.src = 'https://www.youtube-nocookie.com/embed/' + key + '?hl=ru&rel=0'
+    const caption = document.createElement('figcaption')
+    caption.textContent = channel + ' · ' + duration
+    figure.append(frame, caption)
+    section.append(figure)
   }
   after.after(section)
 }

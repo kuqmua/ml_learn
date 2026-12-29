@@ -189,7 +189,11 @@ async function checkInlineCharts(p) {
 ;(async () => {
   const b = await chromium.launch({ executablePath: process.env.CHROME || undefined, args: ['--no-sandbox'] })
   try {
-    const p = await b.newPage({ viewport: { width: 1250, height: 950 }, reducedMotion: 'reduce' })
+    const context = await b.newContext({ viewport: { width: 1250, height: 950 }, reducedMotion: 'reduce' })
+    await context.route('https://www.youtube-nocookie.com/**', (route) =>
+      route.fulfill({ contentType: 'text/html', body: '' }),
+    )
+    const p = await context.newPage()
     await p.addInitScript(() => {
       window.stacked = (selector) => {
         for (const group of document.querySelectorAll(selector)) {
@@ -204,16 +208,19 @@ async function checkInlineCharts(p) {
       }
       window.centeredLesson = (id) => {
         const keys = lessonVideos[id]
-        const videos = document.querySelectorAll('.lesson-videos .video-play')
+        const videos = document.querySelectorAll('.lesson-videos iframe')
         if (!keys?.length || keys.length > 3 || new Set(keys).size !== keys.length || videos.length !== keys.length)
           throw Error('video count ' + id)
         videos.forEach((video, index) => {
           const key = keys[index]
           if (
             !/^[\w-]{11}$/.test(key) ||
-            video.href !== 'https://www.youtube.com/watch?v=' + key ||
-            !video.textContent.startsWith(videoCatalog[key][0]) ||
-            video.scrollWidth > video.clientWidth + 1
+            video.src !== 'https://www.youtube-nocookie.com/embed/' + key + '?hl=ru&rel=0' ||
+            video.title !== videoCatalog[key][0] ||
+            video.loading !== 'lazy' ||
+            video.clientHeight < 200 ||
+            video.clientWidth < 200 ||
+            video.clientWidth > video.parentElement.clientWidth + 1
           ) throw Error('video ' + id + ' ' + key)
         })
         const view = document.querySelector('.gb-recap + .rust-view')
@@ -527,7 +534,7 @@ async function checkInlineCharts(p) {
       '161/story/3/0',
       '366/debug/2/2',
     ]) {
-      let tab = await b.newPage()
+      const tab = await context.newPage()
       tab.on('pageerror', (e) => issues.push(e.message))
       await tab.goto(url + '#' + route)
       assert.ok(await tab.locator('main h1').count())

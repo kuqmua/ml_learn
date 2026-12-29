@@ -1384,55 +1384,12 @@ main.book {
   margin-bottom: 12px;
   background: #101729;
 }
-.book .video-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px 12px;
-  padding: 10px 12px;
-  background: #f3f6fb;
-  border-radius: 10px;
-  margin-top: 6px;
+.book .lesson-videos figure {
+  margin: 16px 0 24px;
 }
-.book .video-row:has(:hover),
-.book .video-row:has([aria-pressed=true]) {
-  background: #e6effe;
-}
-.book .video-row a,
+.book .lesson-videos figcaption,
 .book .lesson-videos p {
-  font-size: 14px;
-}
-.book .video-row .video-play {
-  position: relative;
-  flex: 1 1 215px;
-  min-width: 0;
-  padding: 2px 0 2px 42px;
-  border: none;
-  background: transparent;
-  color: var(--ink);
-  text-align: left;
-  text-decoration: none;
-  font: 600 16px/1.4 system-ui, sans-serif;
-  cursor: pointer;
-  white-space: normal;
-  overflow-wrap: anywhere;
-}
-.book .video-play::before {
-  content: '▶';
-  position: absolute;
-  left: 0;
-  top: 5px;
-  width: 32px;
-  border-radius: 7px;
-  background: #bd2031;
-  color: white;
-  text-align: center;
-  font: 12px/23px system-ui;
-}
-.book .video-play span {
-  display: block;
-  margin-top: 3px;
   color: var(--dim);
   font-size: 14px;
-  font-weight: 400;
+  line-height: 1.5;
 }

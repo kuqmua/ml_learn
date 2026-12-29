@@ -1,4 +1,4 @@
-use anyhow::{Result, ensure};
+use anyhow::Result;
 use std::{
     env, fs,
     io::Write,
@@ -19,34 +19,35 @@ fn page(root: &Path, file: &str) -> PathBuf {
 }
 
 pub fn open(file: &str) -> Result<()> {
-    let path = page(Path::new("."), file).canonicalize()?;
-    println!("{}", path.display());
-    let status = if let Some(browser) = env::var_os("BROWSER").filter(|value| !value.is_empty()) {
-        Command::new(browser).arg(path).status()?
+    // YouTube embeds require a real HTTP referrer. Use a private port so
+    // opening another lesson does not conflict with an existing preview.
+    let server = Server::http("127.0.0.1:0").map_err(anyhow::Error::from_boxed)?;
+    let path = page(Path::new(""), file);
+    let url = format!("http://{}/{}", server.server_addr(), path.display().to_string().replace('\\', "/"));
+    println!("{url}\nОстановить просмотр: Ctrl+C");
+    let mut browser = if let Some(program) = env::var_os("BROWSER").filter(|value| !value.is_empty()) {
+        Command::new(program).arg(&url).spawn()?
     } else if env::var_os("WSL_DISTRO_NAME").is_some() || cfg!(windows) {
-        let input = if cfg!(windows) {
-            format!("{}\n", path.display()).replace(r"\\?\", "").into_bytes()
-        } else {
-            let output = Command::new("wslpath").arg("-w").arg(path).output()?;
-            ensure!(output.status.success(), "Не удалось получить путь Windows");
-            output.stdout
-        };
         let mut shell = Command::new("powershell.exe")
             .args([
                 "-NoProfile",
                 "-NonInteractive",
                 "-Command",
-                "$ErrorActionPreference='Stop'; [Console]::InputEncoding=[Text.Encoding]::UTF8; Start-Process -FilePath ([Console]::ReadLine())",
+                "$ErrorActionPreference='Stop'; Start-Process -FilePath ([Console]::ReadLine())",
             ])
             .stdin(Stdio::piped())
             .spawn()?;
-        shell.stdin.take().unwrap().write_all(&input)?;
-        shell.wait()?
+        writeln!(shell.stdin.take().unwrap(), "{url}")?;
+        shell
     } else {
-        Command::new(if cfg!(target_os = "macos") { "open" } else { "xdg-open" }).arg(path).status()?
+        Command::new(if cfg!(target_os = "macos") { "open" } else { "xdg-open" }).arg(&url).spawn()?
     };
-    ensure!(status.success(), "Не удалось открыть схему");
-    Ok(())
+    std::thread::spawn(move || {
+        if !browser.wait().is_ok_and(|status| status.success()) {
+            eprintln!("Открой в браузере: {url}");
+        }
+    });
+    serve_pages(server)
 }
 
 fn allowed(path: &str) -> bool {
@@ -83,13 +84,19 @@ fn allowed(path: &str) -> bool {
 pub fn serve() -> Result<()> {
     println!("ML Learn starting");
     let server = Server::http("127.0.0.1:8765").map_err(anyhow::Error::from_boxed)?;
-    let root = env::current_dir()?.canonicalize()?;
     println!("ML Learn ready http://127.0.0.1:8765/");
+    serve_pages(server)
+}
+
+fn serve_pages(server: Server) -> Result<()> {
+    let root = env::current_dir()?.canonicalize()?;
+    let address = server.server_addr().to_ip().unwrap();
+    let hosts = [address.to_string(), format!("localhost:{}", address.port())];
     for request in server.incoming_requests() {
         let valid_host = request
             .headers()
             .iter()
-            .any(|header| header.field.equiv("Host") && matches!(header.value.as_str(), "127.0.0.1:8765" | "localhost:8765"));
+            .any(|header| header.field.equiv("Host") && hosts.iter().any(|host| host == header.value.as_str()));
         let url = request.url().split('?').next().unwrap_or_default();
         let path = url.strip_prefix('/').unwrap_or_default();
         let file = root.join(path);

@@ -121,6 +121,7 @@ async function audit() {
   })
   try {
     const p = await browser.newPage()
+    await p.route('https://www.youtube-nocookie.com/**', (route) => route.fulfill({ contentType: 'text/html', body: '' }))
     p.on('pageerror', (error) => {
       throw error
     })

@@ -12,7 +12,7 @@
 
 - **VS Code**. Открой проект в WSL, если он хранится там. В Run and Debug выбери «ML Learn — схема текущего урока» и нажми `Ctrl+F5`. Задача автоматически запускает `cargo lesson --serve` на `127.0.0.1:8765`. Перетащи вкладку [встроенного браузера](https://code.visualstudio.com/docs/debugtest/integrated-browser) вправо. Если старая вкладка `file://` показывает «Forbidden», закрой её и запусти конфигурацию заново. Для остановки сервера выбери `Tasks: Terminate Task` → «ML Learn — локальный сервер».
 - **Zed**. В палитре команд выбери `task: spawn` → «ML Learn — схема текущего урока». При подключении через WSL задача открывает HTML в браузере Windows. Для быстрой команды из Rust-файла можно [назначить Ctrl+Alt+Shift+V](docs/visuals/README.md#zed).
-- **Терминал**. Запусти `cargo lesson 199 --visual`. Для открытия оглавления выполни `cargo lesson --visual`.
+- **Терминал**. Запусти `cargo lesson 199 --visual`. Для открытия оглавления выполни `cargo lesson --visual`. Команда запускает локальный сервер, чтобы встроенные плееры YouTube работали прямо в уроках. Остановить сервер можно сочетанием `Ctrl+C`.
 
 Попробуй [сравнение векторов](l007-01-practice-multiplying-coords-vec-lens-and-point-dists/visual.html) или [KV Cache](l199-36-avoid-recomputing-past-context-by-reusing-saved-keys-and-values/visual.html). В разделе «Повторить предыдущие уроки» раскрой нужный пример и нажми «Дальше». Основной расчёт останется на том же шаге. В [финальном уроке](l264-60-trace-deepseek-v41-flash/visual.html) можно выбрать любой из 40 слоёв и посмотреть, откуда он читает память.
 
