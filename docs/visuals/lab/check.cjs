@@ -26,8 +26,15 @@ assert.doesNotMatch(ui.quiz(['<img>', 'B'], 0, 'A', 'B'), /<img>/)
 const componentAssets = ['style.css', 'core.js', 'math.js', 'ui.js']
 const reader = fs.readFileSync(__dirname + '/index.html', 'utf8')
 for (const asset of componentAssets) assert.ok(reader.includes(`"../components/${asset}"`), asset)
+const explanationsSeen = new Set()
 for (const [id, lesson] of Object.entries(inventory.course)) {
   if (+id > 900) continue
+  const { topic, route, causes } = lesson.reasoning
+  assert.equal(causes.length, lesson.walk[1].split('~').length, id)
+  for (const text of [topic, route, ...causes]) {
+    assert.ok(text.trim() && !explanationsSeen.has(text.trim()), `Empty or repeated explanation: ${id}`)
+    explanationsSeen.add(text.trim())
+  }
   const dir = __dirname + '/../../../' + lesson.path.split('/')[0]
   const page = fs.readFileSync(dir + '/visual.html', 'utf8')
   const assets = [...page.matchAll(/<(?:script|link)\b[^>]*?(?:src|href)="([^"]+)"/g)].map((m) => m[1])
@@ -365,6 +372,8 @@ for (let file of [
   'readings',
   'notes',
   'transfer',
+  'projects',
+  '../components/workshop',
   '../components/prediction',
   '../components/guidebook',
 ])
@@ -854,6 +863,24 @@ console.log(
 const { guidebook, readings, studyNotes } = run('({guidebook,readings,studyNotes})')
 const { prediction, transferCases } = run('({prediction,transferCases})')
 const numbered = courseIds.filter((id) => id < 900)
+const { workshop, sectionProjects } = run('({ workshop, sectionProjects })')
+assert.equal(sectionProjects.size, 32)
+for (const [, ids] of inventory.groups.slice(0, 32)) {
+  const end = ids.at(-1)
+  const item = sectionProjects.get(end)
+  assert.ok(item, 'missing project at ' + end)
+  for (const id of ids) {
+    assert.ok(guidebook.intro(id).includes(item.title), id)
+    const card = workshop.projectCard(id)
+    assert.ok(card.includes(`data-project="${end}"`), id)
+    assert.equal(card.includes('data-do="check"'), id === end)
+    assert.ok(!card.includes(item.calculation))
+  }
+  assert.equal(workshop.assess(item, String(item.answer).replace('.', ',')).ok, true)
+  assert.ok(workshop.assess(item, String(item.trap)).message.includes(item.diagnosis))
+  for (const raw of ['', 'NaN', '0x10', '1,2.3', '3 мс']) assert.ok(!workshop.assess(item, raw).ok)
+}
+console.log('32 project briefs, route order, solutions and error feedback OK')
 assert.equal(transferCases.size, numbered.length)
 assert.equal(new Set([...transferCases.values()].map((item) => item.question)).size, numbered.length)
 for (const id of numbered) {
@@ -863,6 +890,9 @@ for (const id of numbered) {
   assert.ok(!guidebook.recap(id).includes(task.reason), 'premature solution ' + id)
   for (const variant of [1, 2]) {
     const trial = prediction.trial(id, variant)
+    const hint = prediction.retry(id, variant, (trial.correct + 1) % trial.options.length)
+    assert.match(hint, /data-reveal=/)
+    assert.doesNotMatch(hint, /<table|undefined|Infinity|\[object Object\]/)
     const shown = prediction.solve(id, variant, trial.correct)
     assert.doesNotMatch(shown, /undefined|Infinity|\[object Object\]/, String(id))
     assert.equal(trial.changed.length, labs[id].labels.length)

@@ -9,6 +9,9 @@ async function checkPrediction(p) {
   assert.equal(await card.locator('table').count(), 0)
   await card.getByRole('button', { name: 'Увеличится' }).click()
   assert.match(await card.innerText(), /Сверь прогноз/)
+  assert.equal(await card.locator('table').count(), 0)
+  await card.getByRole('button', { name: 'Показать расчёт' }).press('Enter')
+  assert.equal(await card.locator('table').count(), 1)
   await card.getByRole('button', { name: 'Не изменится' }).press('Enter')
   assert.match(await card.innerText(), /Прогноз подтвердился/)
   const input = card.getByRole('slider')
@@ -20,6 +23,20 @@ async function checkPrediction(p) {
   const transfer = p.locator('[data-transfer="6"]')
   await transfer.locator('button').click()
   assert.match(await transfer.getByRole('status').innerText(), /перпендикулярен/)
+  const project = p.locator('[data-project="13"]')
+  await project.locator('[data-do=start]').click()
+  await project.locator('input').fill('24')
+  await project.locator('input').press('Enter')
+  assert.match(await project.innerText(), /первая цена относится к груше/)
+  assert.equal(await project.locator('h4').count(), 0)
+  await project.locator('input').fill('21')
+  await project.locator('input').press('Enter')
+  await project.locator('[data-do=alternative]').click()
+  assert.match(await project.innerText(), /Пересмотри решение/)
+  await project.locator('[data-do=action]').click()
+  assert.match(await project.innerText(), /Решение принято/)
+  await project.locator('[data-do=reset]').click()
+  assert.equal(await project.locator('input').inputValue(), '')
 }
 
 async function checkRust(p) {
@@ -491,6 +508,10 @@ async function checkInlineCharts(p) {
       steps += await p.evaluate((term) => {
         const example = document.querySelector('main > .example')
         const rows = [...example.querySelectorAll('.guide li')]
+        const opening = example.querySelector(':scope > .topic-start:first-child')
+        if (!opening?.offsetHeight || opening.querySelectorAll('p').length !== 2 ||
+            rows.slice(1, -2).some((row) => !row.querySelector('.step-reason')?.offsetHeight))
+          throw Error(location.pathname + ' missing explanation')
         if (
           example.querySelector('course-math[data-grid],.walk .matrix') ||
           !example.querySelector('.walk course-math[data-kind],.walk .bars') ||
@@ -509,6 +530,7 @@ async function checkInlineCharts(p) {
           !example.querySelector('.viz-legacy ~ .gb-reading') ||
           !example.querySelector('.gb .gb-demo') ||
           !example.querySelector('[data-predict] [data-guess]') ||
+          !example.querySelector('[data-project]') ||
           !example.querySelector('[data-transfer] button') ||
           !example.querySelector('.gb-reading a[href*="library.html#lesson-"]') ||
           rows.some((li) => !li.dataset.terms || !li.offsetHeight) ||
@@ -732,6 +754,13 @@ async function checkInlineCharts(p) {
               throw Error('figure ' + h)
           }
           if (m === 'guide' && !s) {
+            if (i <= 366) {
+              const opening = app.querySelector('h1 + .topic-start')
+              if (!opening?.offsetHeight || opening.querySelectorAll('p').length !== 2 ||
+                  course[i].reasoning.causes.some((_, j) =>
+                    !root.querySelector(`.reading-step[data-step="${j + 1}"] .step-reason`)?.offsetHeight))
+                throw Error('missing explanation ' + i)
+            }
             if (
               !root.querySelector('[data-intro="' + i + '"] .gb-lead') ||
               !app.querySelector('.reference [data-biblio="' + i + '"] a[href="library.html#lesson-' + i + '"]')

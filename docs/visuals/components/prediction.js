@@ -44,6 +44,25 @@ const prediction = (() => {
       <div class="pr-question">${prompt(id, 1)}</div>
       <button class="pr-other" type="button">Другой вход</button></section>`
   }
+  function retry(id, variant, guess) {
+    const { labels, inputs } = labs[id]
+    const { base, changed, first, options } = trial(id, variant)
+    const last = labels.length - 1
+    // Reveal one intermediate result, never the requested final value.
+    let clue
+    if (first < 0) {
+      clue = `Проверь, различает ли операция «${labels[0]}» входы ${input(inputs[0])} и ${input(inputs[variant])}.`
+    } else if (first < last) {
+      clue = `На шаге «${labels[first]}» было ${display(base[first])}, стало ${display(changed[first])}. ` +
+        `Что с этими данными сделает следующий шаг «${labels[first + 1]}»?`
+    } else {
+      clue = (last ? 'До последней операции строки совпадают. ' : '') +
+        `Подставь ${input(inputs[variant])} вместо ${input(inputs[0])} в «${labels[last]}».`
+    }
+    return `<p><b>Сверь прогноз «${esc(options[guess])}».</b> ${esc(clue)}</p>
+      <p>Попробуй выбрать ещё раз или открой разбор.</p>
+      <button type="button" data-reveal="${guess}">Показать расчёт</button>`
+  }
   function solve(id, variant, guess) {
     const { labels, inputs } = labs[id]
     const { base, changed, correct, first } = trial(id, variant)
@@ -141,9 +160,18 @@ const prediction = (() => {
         box.querySelector('[data-guess]').focus()
         return
       }
+      const variant = +box.dataset.caseIndex
+      if (button.hasAttribute('data-reveal')) {
+        result.innerHTML = solve(id, variant, +button.dataset.reveal)
+        box.querySelector('[aria-pressed=true]').focus({ preventScroll: true })
+        return
+      }
       for (const other of box.querySelectorAll('[data-guess]'))
         other.setAttribute('aria-pressed', String(other === button))
-      result.innerHTML = solve(id, +box.dataset.caseIndex, +button.dataset.guess)
+      const guess = +button.dataset.guess
+      result.innerHTML = guess === trial(id, variant).correct
+        ? solve(id, variant, guess)
+        : retry(id, variant, guess)
     })
     document.addEventListener('input', event => {
       const vector = event.target.closest('.pr-vector')
@@ -152,5 +180,5 @@ const prediction = (() => {
       vector.querySelector('.pr-live').innerHTML = drawVector(+vector.closest('.pr').dataset.predict, +event.target.value)
     })
   }
-  return { intro, transfer, trial, solve }
+  return { intro, transfer, trial, solve, retry }
 })()

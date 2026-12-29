@@ -156,12 +156,14 @@ function guide(i, s, k) {
   const { idea } = mission(i)
   const recall = linkSteps[i]
   const speech = s ? `<p>${esc(caption)}</p>` : `<p>${esc(idea)}</p>`
+  const reason = course[i].reasoning?.causes[s - 1]
   const extra = workings[i + '-' + s]
   const board = (diagram(i, s, k) || sequence(i, s)) + (extra ? formula(extra) : '')
   const chart = hasDiagram(i) && i !== 106 ? '' : progression.render(i, s, end(i))
   return `<div class="workspace">
  <article class="explain ${finished ? 'result' : ''}">
  ${speech}
+ ${reason ? `<p class="step-reason">${esc(reason)}</p>` : ''}
  ${!s ? `<div class="take"><b>С чего начать</b><p>${esc(startWith[i] || caption)}</p></div>` : ''}
  </article>
  <div class="board${chart ? ' with-chart' : ''}"><div class="sheet">${board}</div>${chart}</div>

@@ -1655,6 +1655,8 @@ if (typeof document !== 'undefined' && !document.querySelector('#app')) {
       'lab/readings',
       'lab/notes',
       'lab/transfer',
+      'lab/projects',
+      'components/workshop',
       'components/prediction',
       'components/guidebook',
     ]) {

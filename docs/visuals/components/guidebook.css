@@ -1,3 +1,22 @@
+.book .topic-start {
+  max-width: 74ch;
+  margin: 18px 0 24px;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+.book .topic-start h2 {
+  margin: 0;
+  font: 700 20px/1.35 system-ui, sans-serif;
+}
+.book .topic-start p {
+  margin: 10px 0;
+}
+.book .step-reason {
+  border-left: 3px solid #aebfe5;
+  padding-left: 14px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
 .book .gb,
 .book .gb-reading,
 .book .gb-paths {
@@ -18,6 +37,45 @@
 }
 .book .gb p.gb-lead {
   color: #14294a;
+}
+.book .ws-brief,
+.book .ws {
+  margin: 18px 0;
+  padding: clamp(12px, 3vw, 22px);
+  border: 1px solid #d5deef;
+  border-radius: 12px;
+  background: #f8faff;
+}
+.book .ws-brief small {
+  color: #4354a6;
+  font-weight: 600;
+}
+.book :is(.ws-brief, .ws) :is(h3, h4) {
+  margin: 6px 0;
+  font: 700 18px/1.35 system-ui, sans-serif;
+}
+.book .ws-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 12px 0;
+}
+.book .ws input {
+  box-sizing: border-box;
+  display: block;
+  width: min(100%, 16em);
+  min-width: 0;
+  margin-top: 6px;
+  padding: 10px;
+  border: 1px solid #8797bf;
+  border-radius: 8px;
+  background: white;
+  color: #14294a;
+  font: inherit;
+}
+.book .ws [role=status]:not(:empty) {
+  border-left: 3px solid #4354a6;
+  padding-left: 12px;
 }
 .book .pr {
   margin: 18px 0;
@@ -50,7 +108,7 @@
   flex-wrap: wrap;
   gap: 8px;
 }
-.book .pr button {
+.book :is(.pr, .ws) button {
   font: 600 15px/1.4 system-ui, sans-serif;
   border: 1px solid #aeb9d9;
   border-radius: 8px;
@@ -61,12 +119,13 @@
   white-space: normal;
   max-width: 100%;
 }
-.book .pr button:hover,
-.book .pr button[aria-pressed=true] {
+.book :is(.pr, .ws) button:hover,
+.book :is(.pr, .ws) button[aria-pressed=true],
+.book .ws [data-do=check] {
   background: #3047ac;
   color: white;
 }
-.book .pr button:focus-visible {
+.book :is(.pr, .ws) :is(button, input):focus-visible {
   outline: 3px solid #087b68;
   outline-offset: 3px;
 }

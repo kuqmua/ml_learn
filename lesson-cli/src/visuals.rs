@@ -62,7 +62,7 @@ fn notation_by_lesson(lessons: &Catalog) -> Result<BTreeMap<usize, String>> {
     Ok(notes)
 }
 
-fn example(fields: &[&str], guide: &[&str], definitions: Option<&String>) -> Result<String> {
+fn example(fields: &[&str], guide: &[&str], reasoning: &[&str], definitions: Option<&String>) -> Result<String> {
     let notation = definitions.map_or_else(String::new, |terms| {
         format!(r#"<details class="notation"><summary>Что значат обозначения?</summary><dl>{terms}</dl></details>"#)
     });
@@ -79,6 +79,15 @@ fn example(fields: &[&str], guide: &[&str], definitions: Option<&String>) -> Res
     let [start, work, question, answer] = guide else {
         bail!("Неверное число полей разбора")
     };
+    let [topic, route, causes] = reasoning else {
+        bail!("Нужны введение, план и пояснения")
+    };
+    let causes: Vec<_> = causes.split('~').collect();
+    ensure!(causes.len() == work.split('~').count(), "Нужно пояснение к каждой операции");
+    ensure!(
+        !topic.trim().is_empty() && !route.trim().is_empty() && causes.iter().all(|text| !text.trim().is_empty()),
+        "Пустое пояснение в reasoning.txt"
+    );
     ensure!(
         work.contains('~') && question.contains('?') && guide.iter().any(|part| part.contains('@')),
         "Проверь шаги и вопрос"
@@ -91,15 +100,22 @@ fn example(fields: &[&str], guide: &[&str], definitions: Option<&String>) -> Res
         let (text, cells) = body.split_once('@').unwrap_or((body, ""));
         ensure!(!text.trim().is_empty() && !cells.contains('@'), "Проверь шаг {body}");
         let chart = if cells.is_empty() { String::new() } else { grid(cells)? };
+        let why = if index > 0 && index <= causes.len() {
+            format!(r#"<p class="step-reason">{}</p>"#, escape(causes[index - 1]))
+        } else {
+            String::new()
+        };
         write!(
             lines,
-            r#"<li data-stage="{stage}"><small>{} · {role}</small><p>{}</p>{chart}</li>"#,
+            r#"<li data-stage="{stage}"><small>{} · {role}</small><p>{}</p>{why}{chart}</li>"#,
             index + 1,
             escape(text)
         )?;
     }
     Ok(format!(
         include_str!("../../docs/visuals/components/templates/example.html"),
+        topic = escape(topic),
+        route = escape(route),
         notation = notation,
         lines = lines,
         stages = stages,
@@ -251,6 +267,9 @@ fn table(source: &str, fields: usize) -> Result<BTreeMap<usize, Vec<&str>>> {
 fn cards(lessons: &Catalog, order: &[usize]) -> Result<Cards> {
     let examples = fs::read_to_string("docs/visuals/examples.txt")?;
     let guides = fs::read_to_string("docs/visuals/walkthroughs.txt")?;
+    let reasoning = fs::read_to_string("docs/visuals/reasoning.txt")?;
+    let reasoning = table(&reasoning, 3)?;
+    ensure!(reasoning.keys().eq(lessons.keys()), "Проверь номера уроков в reasoning.txt");
     let examples = table(&examples, 5)?;
     let guides = table(&guides, 4)?;
     ensure!(
@@ -288,7 +307,7 @@ fn cards(lessons: &Catalog, order: &[usize]) -> Result<Cards> {
             id,
             Card {
                 title: escape(fields[0]),
-                html: example(fields, &guides[&id], notation.get(&id)).with_context(|| format!("Урок {id}"))?,
+                html: example(fields, &guides[&id], &reasoning[&id], notation.get(&id)).with_context(|| format!("Урок {id}"))?,
                 code,
                 ideas: related,
                 previous: order.iter().filter(|id| previous.contains(*id)).copied().collect(),
@@ -442,8 +461,9 @@ mod tests {
     fn answers_follow_questions() -> Result<()> {
         let examples = table(include_str!("../../docs/visuals/examples.txt"), 5)?;
         let guides = table(include_str!("../../docs/visuals/walkthroughs.txt"), 4)?;
+        let reasoning = table(include_str!("../../docs/visuals/reasoning.txt"), 3)?;
         for (number, fields) in examples {
-            let html = example(&fields, &guides[&number], None)?;
+            let html = example(&fields, &guides[&number], &reasoning[&number], None)?;
             let (_, rest) = html.split_once("Проверь себя").context("Нет вопроса")?;
             ensure!(rest.contains("Объяснение"), "Нет ответа {number}");
         }

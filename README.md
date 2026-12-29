@@ -8,6 +8,8 @@
 
 [Стандарт урока](docs/lesson-standard.md) · [8 типов объяснения](docs/explanation-templates/README.md) · [Планы 82 тем](docs/topic-plans/README.md)
 
+[32 практические задачи на Rust](docs/section-practice.md) · [Как устроено обучение через задачу](docs/practicum-method.md)
+
 ## Как открыть визуальный курс
 
 В корне проекта выполни одну команду:

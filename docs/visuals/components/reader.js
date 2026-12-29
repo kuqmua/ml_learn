@@ -200,6 +200,7 @@ function render(jump = true, from = null) {
     app.dataset.lesson = i
     app.innerHTML = `<div class="crumb"><a href="#">Курс</a><span> / </span>${esc(groups.find((g) => g[1].includes(i))[0])}</div>
     <h1><span>${num(i)}</span> ${courseTerms.heading(i, d.title)}</h1>
+    ${d.reasoning ? `<section class="topic-start"><h2>О чём этот урок</h2><p>${esc(d.reasoning.topic)}</p><p><b>Что разберём.</b> ${esc(d.reasoning.route)}</p></section>` : ''}
     ${chapters.map((v) => `<section class="chapter ${v}" data-chapter="${v}"></section>`).join('')}
     <div class="onward"><a href="${href(i)}">↑ К началу урока</a>
     ${next && (next < 900 || i > 900) ? `${link(next, entryMode, 0, undefined, 'Дальше · ' + name(next) + ' →')}` : '<a href="#">Вернуться к оглавлению →</a>'}</div>

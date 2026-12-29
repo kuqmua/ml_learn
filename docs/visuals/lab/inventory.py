@@ -9,6 +9,8 @@ def rows(name):return [row.split('|') for row in (base.parent/(name+'.txt')).rea
 def indexed(name):return {int(i):data for i,*data in rows(name)}
 packs=json.loads(subprocess.check_output(['cargo','metadata','--no-deps','--format-version','1','--locked','--offline'],cwd=root))['packages']
 ex,walk=indexed('examples'),indexed('walkthroughs')
+reasoning=indexed('reasoning')
+assert reasoning.keys()==walk.keys()
 concepts={int(i):list(map(int,rest)) for i,*rest in (s.split() for s in read('docs/visuals/concepts.txt').splitlines())}
 titles={int(i):unescape(t) for i,t in re.findall(r'^- (\d+) · \[(.*?)\]\(l',read('COURSE.md'),re.M)}
 groups=[]
@@ -75,6 +77,9 @@ for p in packs:
             print(i,title,' '.join(dict.fromkeys([*fragments[:1],*fragments[len(fragments)//2:][:1],*fragments[-1:]]))[:205])
         glossary=[pair for numbers,*pair in rows('notation') if str(i) in numbers.split()]
         course[i]=dict(**details(path,src,i),title=title,path=str(path),entry='main',functions=functions,links=links,terms=glossary,example=ex.get(i),walk=walk.get(i),scenarios=['guide','compare','debug'])
+        if i in reasoning:
+            topic,route,causes=reasoning[i]
+            course[i]['reasoning']=dict(topic=topic,route=route,causes=causes.split('~'))
 assert sorted(course)==sorted(order+[901,902,903])
 data=dict(groups=groups,course=course,excluded=excluded,architecture=json.loads(read(next(root.glob('l264*/architecture.json')))))
 content='// inventory.py · COURSE.md, Cargo metadata, docs/visuals, l264\nconst inventory = '+json.dumps(data,ensure_ascii=False,indent=1)+';\n'
