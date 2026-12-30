@@ -7,8 +7,11 @@ function val(v) {
   if (Array.isArray(v)) return '[' + v.map(val).join(', ') + ']'
   if (typeof v !== 'number') return String(v)
   if (!Number.isFinite(v)) return v < 0 ? '−∞' : '∞'
-  const rounded = +v.toFixed(5)
+  let rounded = +v.toFixed(5)
   if (v !== 0 && abs(v) < 0.00001) return '≈' + v.toExponential(3)
+  // Near a whole number, ordinary rounding can hide the effect of ε in
+  // LayerNorm (176, 322) and contradict the seven-digit prediction table.
+  if (Number.isInteger(rounded) && abs(v - rounded) > 1e-12) rounded = +v.toPrecision(7)
   return (abs(v - rounded) > 1e-12 ? '≈' : '') + String(rounded)
 }
 const cell = (v) =>
@@ -70,56 +73,72 @@ function preview(n) {
   )
 }
 let query = '',
-  chapter = ''
+  chapter = '',
+  unfinished = false
 function menu() {
   document.title = 'Практикум · ML на Rust'
   app.className = 'catalog'
-  app.innerHTML = `<section class="cover">
+  app.innerHTML = `<div class="search" role="search"><label>${icon('search')}<input type="search" aria-label="Найти урок" placeholder="Номер, термин или функция Rust" id="search"></label><select aria-label="Раздел"><option value="">Все разделы</option>${groups.map(([g], j) => `<option value="${j}">${pad(j + 1)} / ${g}</option>`).join('')}</select>
+  <div class="filter-result"><span role="status"></span><button type="button">Сбросить</button></div></div>
+  <section class="cover">
 <div class="words"><small class="eyebrow">Интерактивный курс</small>
 <h1>Как работает<br><em>языковая модель</em></h1>
 <p>От двух массивов до генерации текста. Читай расчёты сверху вниз, меняй числа и проверяй свои догадки.</p>
 <div class="jump"><a class="primary" href="${href(1)}">Читать с первого урока ${icon('arrow')}</a>${link(173, 'guide', 0, 0, 'Разобрать внимание (attention)')}</div></div>
 <div id="preview"></div></section>
-<div class="search"><label>${icon('search')}<input type="search" aria-label="Найти урок" placeholder="Номер, термин на русском или английском, функция Rust" id="search"></label><select aria-label="Раздел"><option value="">Все разделы</option>${groups.map(([g], j) => `<option value="${j}">${g}</option>`).join('')}</select></div>
 <div class="library" id="list"></div>`
   preview(1)
+  lessonReading.resume(app.querySelector('.search'), (id, inLab) =>
+    inLab ? href(id) : `../../../${course[id].path.split('/')[0]}/visual.html`,
+  )
   let input = app.querySelector('#search'),
     select = app.querySelector('select')
   input.value = query
   select.value = chapter
-  function draw() {
+  const reset = app.querySelector('.filter-result button')
+  const progress = lessonProgress.catalog(app.querySelector('.search'), draw, groups.map(([, ids]) => ids), id => href(id))
+  progress.box.checked = unfinished
+  const index = new Map()
+  groups.forEach(([g, ids], j) => {
+    for (const i of ids) {
+      index.set(i, courseTerms.searchIndex(i, [
+        num(i), course[i].title, g, courseTerms.sectionAliases[j], course[i].path, labs[i].term,
+        ...course[i].functions, ...(course[i].local || []), mission(i).question,
+      ]))
+    }
+  })
+  function draw(scrollToSearch = true) {
     query = input.value
     chapter = select.value
+    unfinished = progress.box.checked
+    const hit = courseTerms.filter(query)
+    let matches = 0
     app.querySelector('#list').innerHTML =
       groups
         .map(([g, ids], j) => {
           if (chapter && +chapter !== j) return ''
-          const needle = courseTerms.normalize(query)
-          let rows = ids.filter((i) =>
-            courseTerms
-              .normalize(
-                [
-                  num(i),
-                  course[i].title,
-                  g,
-                  courseTerms.sections[j],
-                  courseTerms.sectionAliases[j],
-                  course[i].path,
-                  labs[i].term,
-                  ...courseTerms.topics.get(i),
-                  ...(courseTerms.focus.get(i) || []),
-                  ...course[i].functions,
-                  ...(course[i].local || []),
-                  mission(i).question,
-                ].join(' '),
-              )
-              .includes(needle),
-          )
+          const rows = ids.filter((i) => (!unfinished || (i < 900 && !progress.done(i))) && hit(i, index.get(i)))
+          matches += rows.length
           return rows.length
             ? `<section><h2><span>${pad(j + 1)}</span><div>${courseTerms.section(j, g)}</div></h2><div class="grid">${rows.map((i) => link(i, entryMode, 0, undefined, `<b>${num(i)}</b><div><strong>${courseTerms.heading(i, course[i].title)}</strong><span>${esc(mission(i).question)}</span></div>${icon('arrow')}`)).join('')}</div></section>`
             : ''
         })
-        .join('') || '<p>Совпадений нет. Попробуй номер урока или выбери все разделы.</p>'
+        .join('') || `<p>${esc(progress.empty(query, chapter))}</p>`
+    for (const number of app.querySelectorAll('.grid a > b'))
+      if (progress.done(Number(number.textContent))) number.parentElement.classList.add('completed')
+    reset.disabled = !query && !chapter && !unfinished
+    app.querySelector('.cover').hidden = !reset.disabled
+    app.querySelector('.filter-result [role=status]').textContent = `Найдено: ${matches}`
+    if (scrollToSearch && app.getBoundingClientRect().top < 0) app.scrollIntoView()
+  }
+  input.onkeydown = (event) => {
+    if (event.key === 'Enter' && !event.isComposing) app.querySelector('.grid a')?.click()
+  }
+  reset.onclick = () => {
+    input.value = select.value = ''
+    progress.box.checked = false
+    draw()
+    input.focus()
   }
   input.oninput = select.onchange = draw
   draw()
@@ -288,6 +307,7 @@ function experiment(i, m, k) {
   const head = `<div class="paper"><b>${courseMath.inputs(i, given)}</b>
  ${debug ? `<div>Новые данные ${cell('x = ' + x)}</div>` : `<div class="variants">Было ${cell('x = ' + inputs[0])} → ${inputs.map((v, j) => `<a class="pill ${k === j ? 'on' : ''}" href="${href(i, m, selected, j)}">x = ${esc(v)}</a>`).join(' ')}${free(i, k) ? `<b>Своё x = ${x}</b>` : ''}</div>${form}`}</div>${debug ? '' : slider}`
   const lastChanged = val(a.at(-1)) !== val(b.at(-1))
+  const reason = course[i].forecast?.[k - 1]
   const review = debug
     ? `При x = ${x} на шаге «${labels[missing]}» получаем ${val(b[missing])}. Значение ${val(a[missing])} подошло бы для x = ${inputs[0]}.`
     : first < 0
@@ -324,7 +344,11 @@ function experiment(i, m, k) {
   let why
   if (debug) {
     const choices = new Map()
-    for (const v of inputs) choices.set(val(run(v)[missing]), v)
+    for (const v of inputs) {
+      const answer = val(run(v)[missing])
+      if (!choices.has(answer)) choices.set(answer, [])
+      choices.get(answer).push(v)
+    }
     answers = [...choices.keys()]
     const offset = (i * 17) % answers.length
     answers = answers.slice(offset).concat(answers.slice(0, offset))
@@ -334,7 +358,7 @@ function experiment(i, m, k) {
       : `Вычисли только «${labels[0]}». ${mission(i).idea}`
     why = answers.map(
       (t) =>
-        `Этот результат получился бы при x = ${choices.get(t)}. Сейчас x = ${x}. ${missing ? `Восстанови предыдущее действие «${labels[missing - 1]}».` : 'Проверь, на какое место входа попадает x.'}`,
+        `Этот результат получился бы при ${choices.get(t).map(v => `x = ${v}`).join(' или ')}. Сейчас x = ${x}. ${missing ? `Восстанови предыдущее действие «${labels[missing - 1]}».` : 'Проверь, на какое место входа попадает x.'}`,
     )
   } else {
     why = answers.map((_, j) =>
@@ -349,7 +373,7 @@ function experiment(i, m, k) {
     title +
     head +
     `<div class="challenge"><h3>${esc(question)}</h3>
-   ${quiz(answers, correct, hint, why, review)}</div>
+   ${quiz(answers, correct, hint, why, reason ? `${review} ${reason}` : review)}</div>
    <div class="worked"><h3>${debug ? 'Решение по шагам' : 'Два расчёта рядом'}</h3>
    ${panel}<div class="result">
    ${explainDifference(labels, a, b, debug ? missing : first, debug)}
@@ -358,16 +382,44 @@ function experiment(i, m, k) {
   )
 }
 app.onclick = (e) => {
+  const reveal = e.target.closest('[data-review-answer]')
+  if (reveal) {
+    const open = reveal.getAttribute('aria-expanded') !== 'true'
+    reveal.setAttribute('aria-expanded', String(open))
+    reveal.textContent = open ? 'Закрыть разбор' : 'Показать разбор'
+    const result = reveal.nextElementSibling
+    result.textContent = open ? reveal.dataset.reviewAnswer : ''
+    if (open) courseMath.decorate(result)
+    return
+  }
   const button = e.target.closest('.quiz [data-right]')
   if (button) courseUI.answer(button)
 }
-function reviewTask(d) {
+function reviewAnswer(text) {
+  return `<button type="button" aria-expanded="false" data-review-answer="${esc(text)}">Показать разбор</button><p role="status"></p>`
+}
+const directHints = {
+  187: 'Нарисуй первую строку причинной маски. Какие значения в ней доступны?',
+  190: 'Порядок действий важен: сначала найди потерю для каждой позиции, потом усредни.',
+  192: 'Подпиши под каждой строкой логитов номер токена, который она предсказывает.',
+  196: 'Сколько разных строк K хранится на одну позицию? Сколько строк V?',
+  199: 'Раздели две операции: какие пары нужно вычислить и какие пары нужно прочитать?',
+}
+function reviewTask(i) {
+  const d = course[i]
   if (d.quiz) {
     const [q, a, b, c, index] = d.quiz
-    return `<section class="review"><h3>Ещё одна проверка по заданию из курса</h3><p>${esc(q)}</p>Какой критерий проверяет именно это задание?${quiz([a, b, c], index, 'Сопоставь упомянутые в вопросе величины с тем, что предлагается измерить.', d.example[4])}<section><h3>Как проверить</h3>${esc([a, b, c][index])}</section></section>`
+    const title = d.criteria ? 'Как проверить результат?' : 'Ещё вопрос из курса'
+    const hint = d.criteria
+      ? 'Сопоставь величины в задании с тем, что предлагается измерить.'
+      : directHints[i]
+    const feedback = d.criteria
+      ? d.criteria.map(id => `Этот критерий относится к уроку ${num(id)} «${course[id].title}».`)
+      : d.feedback
+    return `<section class="review"><h3>${title}</h3><p>${esc(q)}</p>${quiz([a, b, c], index, hint, feedback)}${reviewAnswer([a, b, c][index])}</section>`
   }
   return d.recall
-    ? `<section class="review"><h3>Ещё вопрос из курса</h3><p>${esc(d.recall[0])}</p><section><h3>Решение</h3>${esc(d.recall[1])}</section></section>`
+    ? `<section class="review"><h3>Ещё вопрос из курса</h3><p>${esc(d.recall[0])}</p>${reviewAnswer(d.recall[1])}</section>`
     : ''
 }
 
@@ -381,8 +433,8 @@ function transfer(i) {
   const [q, right, wrong, hint, why] = task
   const pos = (i + q.length) % 2
   return `<section class="transfer"><small class="eyebrow">${groups.some(([, ids]) => ids.at(-1) === i) ? 'Задача на весь раздел' : 'Проверь себя'}</small><h3>${esc(q)}</h3>
- ${quiz(pos ? [wrong, right] : [right, wrong], pos, hint, hint, why)}
- <section><h3>Разбор</h3>${esc(why)}</section></section>`
+ ${quiz(pos ? [wrong, right] : [right, wrong], pos, hint, 'Проверь, выполняется ли условие задачи.', why)}
+ ${reviewAnswer(why)}</section>`
 }
 function stage(s) {
   let p = s.indexOf(':')

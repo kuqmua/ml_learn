@@ -212,6 +212,8 @@ mod tests {
         assert!(actor_gradient_is_clipped(0.6, -1.0));
         assert!(!actor_gradient_is_clipped(0.6, 1.0));
         assert!(!actor_gradient_is_clipped(1.0, 1.0));
+        assert!(!actor_gradient_is_clipped(1.2, 1.0));
+        assert!(!actor_gradient_is_clipped(0.8, -1.0));
     }
 
     #[test]

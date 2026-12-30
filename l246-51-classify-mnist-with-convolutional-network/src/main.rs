@@ -231,41 +231,26 @@ fn main() -> Result<(), String> {
                     };
                     values.len()
                 ];
-                // Типы переменных: examples_index: usize.
-                for examples_index in 0..input.len() {
-                    // Типы переменных: channels_index: usize.
-                    for channels_index in 0..channels {
-                        // Типы переменных: output_first_dimension_index: usize.
-                        for output_first_dimension_index in 0..output_side {
-                            // Типы переменных: output_second_dimension_index: usize.
-                            for output_second_dimension_index in 0..output_side {
-                                // Это индекс ячейки уменьшенной карты. Ей соответствует окно во входе,
-                                // начинающееся в (2*output_first_dimension_index,2*output_second_dimension_index) того же канала.
-                                let correct_digit_score: usize =
-                                    (channels_index * output_side + output_first_dimension_index) * output_side + output_second_dimension_index;
-                                // Изменяемый кандидат существует только во время поиска максимума.
-                                let best: usize = {
-                                    // Начальный кандидат — верхний левый пиксель окна 2×2.
-                                    let mut best: usize = (channels_index * side + 2 * output_first_dimension_index) * side + 2 * output_second_dimension_index;
-                                    // Типы переменных: window_first_dimension_offset: usize.
-                                    for window_first_dimension_offset in 0..2 {
-                                        // Типы переменных: window_second_dimension_offset: usize.
-                                        for window_second_dimension_offset in 0..2 {
-                                            let index: usize = (channels_index * side + 2 * output_first_dimension_index + window_first_dimension_offset)
-                                                * side
-                                                + 2 * output_second_dimension_index
-                                                + window_second_dimension_offset;
-                                            // Строгое > оставляет первый максимум при равенстве: маршрут градиента однозначен.
-                                            // Меняем именно индекс best, чтобы сохранить и значение, и его адрес.
-                                            if input[examples_index].features[index] > input[examples_index].features[best] {
-                                                best = index;
-                                            }
-                                        }
+                for (example, image) in input.iter().enumerate() {
+                    for channel in 0..channels {
+                        // Карты лежат подряд: сначала все строки канала 0, затем канала 1 и т. д.
+                        let input_start = channel * side * side;
+                        let output_start = channel * output_side * output_side;
+                        for row in 0..output_side {
+                            for column in 0..output_side {
+                                let output_index = output_start + row * output_side + column;
+                                // Шаг 2: ячейке (row, column) соответствует окно с углом (2·row, 2·column).
+                                let top_left = input_start + 2 * row * side + 2 * column;
+                                let mut best = top_left;
+                                // Сосед справа на одну позицию дальше, сосед снизу — на ширину карты.
+                                for candidate in [top_left + 1, top_left + side, top_left + side + 1] {
+                                    // Строгое > сохраняет первый максимум при равенстве.
+                                    if image.features[candidate] > image.features[best] {
+                                        best = candidate;
                                     }
-                                    best
-                                };
-                                values[examples_index].features[correct_digit_score] = input[examples_index].features[best];
-                                indices[examples_index].input_feature_by_output[correct_digit_score] = best;
+                                }
+                                values[example].features[output_index] = image.features[best];
+                                indices[example].input_feature_by_output[output_index] = best;
                             }
                         }
                     }
@@ -337,7 +322,8 @@ fn main() -> Result<(), String> {
                     let sum: f32 = example_values.features.iter().sum();
                     // Это -ln(p_target), записанное как log-sum-exp - score_target.
                     // Так не нужно вычислять ln почти нулевой вероятности, которая могла округлиться до 0.
-                    loss += max + sum.ln() - correct_digit_score;
+                    // Вычитаем общий сдвиг до прибавления логарифма: в f32 даже 1e8 + ln(10) округляется до 1e8.
+                    loss += (max - correct_digit_score) + sum.ln();
                     // Делим экспоненты на их сумму: получаем вероятности, сумма которых равна 1.
                     // Типы переменных: value: &mut f32.
                     for value in example_values.features.iter_mut() {
@@ -611,7 +597,9 @@ fn main() -> Result<(), String> {
                         let current_gradient: f32 = gradient[examples_index].features[features_index];
                         // Сохранённый индекс маршрутизирует производную обратно к нужному пикселю.
                         // Это не обучение индексов: веса учатся в соседних Conv и Dense.
-                        input[examples_index].features[indices[examples_index].input_feature_by_output[features_index]] += current_gradient;
+                        // Возвращаем сигнал по адресу победителя, сохранённому в прямом проходе.
+                        let winner = indices[examples_index].input_feature_by_output[features_index];
+                        input[examples_index].features[winner] += current_gradient;
                     }
                 }
                 input

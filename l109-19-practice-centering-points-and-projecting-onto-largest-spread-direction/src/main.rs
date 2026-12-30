@@ -4,91 +4,91 @@
 
 use lesson_float_comparison::check_f64_eq_1e_minus_10;
 
-use lesson_float_comparison::check_f64_eq_1e_minus_12;
+// Для четырёх точек на плоскости найдём центр, единичную ось и долю разброса.
+// Как в уроке 108, при нулевом разбросе доля не определена.
+fn fit(data: [[f64; 2]; 4]) -> Option<([f64; 2], [f64; 2], f64)> {
+    let center = [0, 1].map(|column| {
+        let values = data.map(|point| point[column]);
+        values[0].midpoint(values[1]).midpoint(values[2].midpoint(values[3]))
+    });
+    let centered = data.map(|point| [point[0] - center[0], point[1] - center[1]]);
+    // Один масштаб для обеих осей сохраняет углы. Делим до возведения в квадрат,
+    // чтобы, например, отклонения порядка 1e-200 не превратились в нули.
+    let scale = centered.iter().flatten().map(|value| value.abs()).fold(0.0, f64::max);
+    if scale == 0.0 {
+        return None;
+    }
+
+    // Урок 106: диагональ хранит суммы квадратов, вне диагонали — сумму произведений.
+    // Общий делитель n−1 не влияет ни на направление, ни на долю разброса.
+    let (mut horizontal, mut vertical, mut cross) = (0.0, 0.0, 0.0);
+    for point in centered {
+        let [first, second] = point.map(|value| value / scale);
+        horizontal += first * first;
+        vertical += second * second;
+        cross += first * second;
+    }
+
+    // Для симметричной матрицы 2×2 сумма собственных значений равна следу,
+    // а разность равна √((horizontal − vertical)² + 4·cross²).
+    let total = horizontal + vertical;
+    let difference = horizontal - vertical;
+    let gap = difference.hypot(2.0 * cross);
+    let largest = (total + gap) / 2.0;
+    // У собственного вектора одна координата равна cross, вторая — разности
+    // largest и меньшего элемента диагонали. Вычислим её без вычитания близких чисел.
+    let dominant = (gap + difference.abs()) / 2.0;
+    let axis = if gap == 0.0 {
+        [1.0, 0.0] // Все направления равноценны, по соглашению берём горизонталь.
+    } else if horizontal >= vertical {
+        [dominant, cross]
+    } else {
+        [cross, dominant]
+    };
+    let length = axis[0].hypot(axis[1]);
+    Some((center, axis.map(|value| value / length), largest / total))
+}
 
 fn main() {
-    /// Возводим число в квадрат обычным умножением.
-    /// Вместо этой учебной обёртки можно написать `value * value` или `value.powi(2)`.
-    /// Само умножение не обязательно медленнее библиотечного метода.
-    fn square(value: f64) -> f64 {
-        value * value
-    }
+    let data = [[1.0, 1.0], [2.0, 2.0], [3.0, 3.0], [4.0, 4.0]];
+    let (coordinate_means, unit_direction_of_largest_spread, explained_share) = fit(data).unwrap();
 
-    /// Корень через итерацию Ньютона: x_(n+1) = (x_n + value / x_n) / 2.
-    /// Учебный аналог `f64::sqrt`; показывает алгоритм и может работать медленнее.
-    /// Здесь отрицательный вход вызывает panic, а `sqrt` возвращает NaN.
-    /// Метод Ньютона для корня: повторяем estimate = (estimate + value / estimate) / 2.
-    fn approximate_square_root_by_repeated_averaging(value: f64) -> f64 {
-        assert!(value >= 0.0, "корень из отрицательного числа");
-        if value == 0.0 {
-            return 0.0;
-        }
-        let mut estimate: f64 = if value > 1.0 { value } else { 1.0 };
-        for _ in 0..80 {
-            estimate = (estimate + value / estimate) / 2.0;
-        }
-        estimate
-    }
-
-    let data: [[f64; 2]; 4] = [[1.0, 1.0], [2.0, 2.0], [3.0, 3.0], [4.0, 4.0]];
-    let (coordinate_means, unit_direction_of_largest_spread, _variance_share_explained_by_axis1): ([f64; 2], [f64; 2], f64) =
-        (|| -> ([f64; 2], [f64; 2], f64) {
-            let data: &[[f64; 2]] = &data;
-            let sample_count: f64 = data.len() as f64;
-            let mut coordinate_sums: [f64; 2] = [0.0, 0.0];
-            for point in data {
-                coordinate_sums[0] += point[0];
-                coordinate_sums[1] += point[1];
-            }
-            let coordinate_means: [f64; 2] = [coordinate_sums[0] / sample_count, coordinate_sums[1] / sample_count];
-            let (mut variance1_sum, mut sum_after_multiplying_differences_from_mean, mut variance2_sum): (f64, f64, f64) = (0.0, 0.0, 0.0);
-            for point in data {
-                let centered_coordinate1: f64 = point[0] - coordinate_means[0];
-                let centered_coordinate2: f64 = point[1] - coordinate_means[1];
-                variance1_sum += square(centered_coordinate1);
-                sum_after_multiplying_differences_from_mean += centered_coordinate1 * centered_coordinate2;
-                variance2_sum += square(centered_coordinate2);
-            }
-            let discriminant: f64 = square(variance1_sum - variance2_sum) + 4.0 * square(sum_after_multiplying_differences_from_mean);
-            let largest_eigenvalue_as_squared_spread_along_principal_axis: f64 =
-                (variance1_sum + variance2_sum + approximate_square_root_by_repeated_averaging(discriminant)) / 2.0;
-            let unit_direction_of_largest_spread: [f64; 2] = if check_f64_eq_1e_minus_12(sum_after_multiplying_differences_from_mean, 0.0) {
-                if variance1_sum >= variance2_sum { [1.0, 0.0] } else { [0.0, 1.0] }
-            } else {
-                let unnormalized_axis: [f64; 2] = [
-                    sum_after_multiplying_differences_from_mean,
-                    largest_eigenvalue_as_squared_spread_along_principal_axis - variance1_sum,
-                ];
-                let axis_length: f64 = approximate_square_root_by_repeated_averaging(square(unnormalized_axis[0]) + square(unnormalized_axis[1]));
-                [unnormalized_axis[0] / axis_length, unnormalized_axis[1] / axis_length]
-            };
-            let fraction_of_total_squared_spread_preserved_by_projection: f64 =
-                largest_eigenvalue_as_squared_spread_along_principal_axis / (variance1_sum + variance2_sum);
-            (
-                coordinate_means,
-                unit_direction_of_largest_spread,
-                fraction_of_total_squared_spread_preserved_by_projection,
-            )
-        })();
-
-    let _ = data.map(|point| {
-        (point[0] - coordinate_means[0]) * unit_direction_of_largest_spread[0] + (point[1] - coordinate_means[1]) * unit_direction_of_largest_spread[1]
-    });
-
-    let projections = data.map(|point| {
-        (point[0] - coordinate_means[0]) * unit_direction_of_largest_spread[0] + (point[1] - coordinate_means[1]) * unit_direction_of_largest_spread[1]
-    });
+    let project = |point: [f64; 2], direction: [f64; 2]| (point[0] - coordinate_means[0]) * direction[0] + (point[1] - coordinate_means[1]) * direction[1];
+    let restore = |projection: f64, direction: [f64; 2]| [coordinate_means[0] + projection * direction[0], coordinate_means[1] + projection * direction[1]];
+    let projections = data.map(|point| project(point, unit_direction_of_largest_spread));
     println!("Среднее={coordinate_means:?}; направление={unit_direction_of_largest_spread:?}; новые координаты={projections:?}");
-    assert!(check_f64_eq_1e_minus_10(_variance_share_explained_by_axis1, 1.0));
+    assert!(check_f64_eq_1e_minus_10(explained_share, 1.0));
     for (point, projection) in data.iter().zip(projections) {
-        let restored = [
-            coordinate_means[0] + projection * unit_direction_of_largest_spread[0],
-            coordinate_means[1] + projection * unit_direction_of_largest_spread[1],
-        ];
+        let restored = restore(projection, unit_direction_of_largest_spread);
         assert!(check_f64_eq_1e_minus_10(point[0], restored[0]));
         assert!(check_f64_eq_1e_minus_10(point[1], restored[1]));
     }
     println!("Для этих точек одной координаты достаточно: восстановление почти точное.");
+    for factor in [1e-200, 1e200] {
+        let scaled = data.map(|point| point.map(|value| value * factor));
+        let (_, axis, share) = fit(scaled).unwrap();
+        assert!(check_f64_eq_1e_minus_10(share, 1.0));
+        assert!(axis.iter().all(|&value| check_f64_eq_1e_minus_10(value, std::f64::consts::FRAC_1_SQRT_2)));
+        println!("Масштаб {factor:e}: ось {axis:.3?}, сохранённая доля {share:.3}");
+    }
+    assert!(fit([[2.0, 2.0]; 4]).is_none());
+    // Разные облака: одинаковый разброс по всем направлениям и наклон вниз.
+    let (_, _, tied_share) = fit([[-2.0, 0.0], [2.0, 0.0], [0.0, -2.0], [0.0, 2.0]]).unwrap();
+    assert_eq!(tied_share, 0.5);
+    let (_, descending, share) = fit(data.map(|[first, second]| [first, -2.0 * second])).unwrap();
+    assert!(check_f64_eq_1e_minus_10(descending[1] / descending[0], -2.0));
+    assert!(check_f64_eq_1e_minus_10(share, 1.0));
+    // Новая точка не лежит на диагонали. Используем прежнюю ось и среднее обучения.
+    let new_point = [4.0, 2.0];
+    let opposite = unit_direction_of_largest_spread.map(|value| -value);
+    for direction in [unit_direction_of_largest_spread, opposite] {
+        let projection = project(new_point, direction);
+        let restored = restore(projection, direction);
+        let lost = [new_point[0] - restored[0], new_point[1] - restored[1]];
+        println!("Ось {direction:.3?}: координата {projection:.3}, восстановлено {restored:.3?}, потеряно {lost:.3?}");
+        assert!(restored.iter().all(|&value| check_f64_eq_1e_minus_10(value, 3.0)));
+        assert!(check_f64_eq_1e_minus_10(lost[0] * direction[0] + lost[1] * direction[1], 0.0));
+    }
 }
 
 // Чему учит этот урок:

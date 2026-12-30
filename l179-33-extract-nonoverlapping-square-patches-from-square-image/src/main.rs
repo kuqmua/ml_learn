@@ -10,7 +10,7 @@
 use l179_33_extract_nonoverlapping_square_patches_from_square_image::extract_square_patches;
 
 fn main() {
-    let image: [[f64; 6]; 6] = std::array::from_fn(|r| std::array::from_fn(|c| (6 * r + c + 1) as f64));
+    let image: [[f64; 6]; 6] = std::array::from_fn(|row| std::array::from_fn(|column| (6 * row + column + 1) as f64));
     let patches = extract_square_patches(&image, 3).unwrap();
     println!("Изображение 6×6 → четыре участка 3×3 в порядке чтения {patches:?}");
     assert_eq!(patches.len(), 4);

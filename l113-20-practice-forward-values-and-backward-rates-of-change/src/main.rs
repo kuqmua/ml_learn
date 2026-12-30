@@ -1,140 +1,99 @@
 // Урок 113. Хранить вычисления в графе и проходить его в обратном порядке для получения производных.
-// Учитываем сложение, умножение, tanh и повторное использование узлов: это основа автоматического
-// дифференцирования.
+// Соединяем примеры 110–112: один вход дважды участвует в произведении, его квадрат дважды входит в сумму.
 
 use lesson_float_comparison::check_f64_eq_1e_minus_8;
 
+// Индекс родителя всегда меньше индекса узла, который использует его значение.
+#[derive(Clone, Copy)]
+enum Operation {
+    Input(f64),
+    Add(usize, usize),
+    Mul(usize, usize),
+    Tanh(usize),
+}
+
+struct Node {
+    operation: Operation,
+    value: f64,
+    gradient: f64, // Производная конечного выхода по значению этого узла.
+}
+
+// 1 − tanh²(t) = 4q / (1 + q)², где q = exp(−2|t|).
+// При t = 32 значение tanh уже округлится до 1, но q ещё отличимо от нуля.
+fn tanh_slope(argument: f64) -> f64 {
+    let decay = (-2.0 * argument.abs()).exp();
+    4.0 * decay / ((1.0 + decay) * (1.0 + decay))
+}
+
+fn evaluate(input: f64) -> Vec<Node> {
+    use Operation::*;
+    let operations = [
+        Input(input), // 0: x
+        Mul(0, 0),    // 1: x²
+        Add(1, 1),    // 2: x² + x²
+        Tanh(2),      // 3: выход
+    ];
+    let mut nodes: Vec<Node> = Vec::new();
+    for operation in operations {
+        let value = match operation {
+            Input(value) => value,
+            Mul(left, right) => nodes[left].value * nodes[right].value,
+            Add(left, right) => nodes[left].value + nodes[right].value,
+            Tanh(parent) => nodes[parent].value.tanh(),
+        };
+        nodes.push(Node {
+            operation,
+            value,
+            gradient: 0.0,
+        });
+    }
+
+    // Производная выхода по самому себе равна 1. Идём от выхода к входу:
+    // когда доходим до узла, все использовавшие его ветви уже передали свои вклады.
+    nodes.last_mut().unwrap().gradient = 1.0;
+    for index in (0..nodes.len()).rev() {
+        let incoming = nodes[index].gradient;
+        match nodes[index].operation {
+            Input(_) => {}
+            Add(left, right) => {
+                // Даже если left == right, это два пути. Присваивание вместо += потеряло бы один.
+                nodes[left].gradient += incoming;
+                nodes[right].gradient += incoming;
+            }
+            Mul(left, right) => {
+                nodes[left].gradient += incoming * nodes[right].value;
+                nodes[right].gradient += incoming * nodes[left].value;
+            }
+            Tanh(parent) => nodes[parent].gradient += incoming * tanh_slope(nodes[parent].value),
+        }
+    }
+    nodes
+}
+
 fn main() {
-    /// e^x по ряду Тейлора. Деление аргумента пополам ускоряет сходимость.
-    /// Учебный аналог `f64::exp`; показывает вычисление ряда и может работать медленнее.
-    /// При замене возможны небольшие отличия из-за точности и обработки крайних значений.
-    /// Экспонента eˣ: ряд Тейлора 1 + x + x²/2! + x³/3! + … с уменьшением аргумента и восстановлением масштаба.
-    fn approximate_exponential(value: f64) -> f64 {
-        if value == f64::NEG_INFINITY || value < -745.0 {
-            return 0.0;
+    for input in [0.5, 2.0, -2.0, 4.0] {
+        let nodes = evaluate(input);
+        println!("Вход {input}. Обратный проход от выхода к x:");
+        for (name, node) in ["x", "x²", "x² + x²", "tanh(2x²)"].iter().zip(&nodes).rev() {
+            println!("  {name}: значение {:.8}, производная {:.8e}", node.value, node.gradient);
         }
-        if value == f64::INFINITY || value > 709.0 {
-            return f64::INFINITY;
-        }
-        if value < 0.0 {
-            return 1.0 / approximate_exponential(-value);
-        }
-        let mut reduced: f64 = value;
-        let mut halving_count: i32 = 0;
-        while reduced > 0.5 {
-            reduced /= 2.0;
-            halving_count += 1;
-        }
-        let mut term: f64 = 1.0;
-        let mut exponential_approximation: f64 = 1.0;
-        for term_index in 1..=30 {
-            term *= reduced / term_index as f64;
-            exponential_approximation += term;
-        }
-        for _ in 0..halving_count {
-            exponential_approximation *= exponential_approximation;
-        }
-        exponential_approximation
-    }
 
-    /// tanh(x) = (e^(2x)-1)/(e^(2x)+1), отдельная формула для отрицательных x.
-    /// Учебный аналог `f64::tanh`; явная формула может работать медленнее и давать другое округление.
-    /// Гиперболический тангенс tanh(x) = (e^(2x)−1) / (e^(2x)+1); используем симметрию и насыщение для устойчивости.
-    fn calculate_tanh(value: f64) -> f64 {
-        if value < 0.0 {
-            return -calculate_tanh(-value);
-        }
-        if value > 20.0 {
-            return 1.0;
-        }
-        let exponential_value: f64 = approximate_exponential(2.0 * value);
-        (exponential_value - 1.0) / (exponential_value + 1.0)
-    }
-
-    #[derive(Clone, Copy, Debug)]
-    enum Operation {
-        Input,
-
-        Add(usize, usize),
-
-        Mul(usize, usize),
-
-        TanhAsSignedSignalBoundedBetweenMinus1And1(usize),
-    }
-
-    #[derive(Debug)]
-    struct Node {
-        value: f64,
-
-        output_rate_of_change_with_respect_to_node_value: f64,
-
-        operation: Operation,
-    }
-
-    #[derive(Debug)]
-    struct Graph(Vec<Node>);
-
-    impl Graph {
-        fn append_input_value_node_to_computation_graph(&mut self, value: f64) -> usize {
-            let node_index: usize = self.0.len();
-            self.0.push(Node {
-                value,
-
-                output_rate_of_change_with_respect_to_node_value: 0.0,
-
-                operation: Operation::Input,
-            });
-            node_index
+        let actual = nodes[0].gradient;
+        let function = |point: f64| (2.0 * point * point).tanh();
+        let step = 0.00001;
+        let numerical = (function(input + step) - function(input - step)) / (2.0 * step);
+        println!("Проверка центральной разностью: {numerical:.8e}");
+        if input == 4.0 {
+            // Обе пробы округлились до 1. Абсолютный допуск 1e−8 здесь принял бы даже ноль.
+            println!("Разность потеряла наклон. Сравним с 4x × 4exp(−64) при x = 4.");
+            let expected = 64.0 * (-64.0_f64).exp();
+            assert!((actual / expected - 1.0).abs() < 1e-12);
+        } else {
+            assert!(check_f64_eq_1e_minus_8(actual, numerical));
         }
     }
-
-    let mut graph: Graph = Graph(vec![]);
-    let input_index: usize = graph.append_input_value_node_to_computation_graph(2.0);
-    let squared_index: usize = graph.append_input_value_node_to_computation_graph(graph.0[input_index].value * graph.0[input_index].value);
-    graph.0[squared_index].operation = Operation::Mul(input_index, input_index);
-    let doubled_square_index: usize = graph.append_input_value_node_to_computation_graph(graph.0[squared_index].value * 2.0);
-    graph.0[doubled_square_index].operation = Operation::Add(squared_index, squared_index);
-    let output_index: usize = graph.append_input_value_node_to_computation_graph(calculate_tanh(graph.0[doubled_square_index].value));
-    graph.0[output_index].operation = Operation::TanhAsSignedSignalBoundedBetweenMinus1And1(doubled_square_index);
-    graph.0[output_index].output_rate_of_change_with_respect_to_node_value = 1.0;
-    for node_index in (0..=output_index).rev() {
-        let incoming_loss_rate_of_change: f64 = graph.0[node_index].output_rate_of_change_with_respect_to_node_value;
-        match graph.0[node_index].operation {
-            Operation::Input => {}
-
-            Operation::Add(left_index, right_index) => {
-                graph.0[left_index].output_rate_of_change_with_respect_to_node_value += incoming_loss_rate_of_change;
-                graph.0[right_index].output_rate_of_change_with_respect_to_node_value += incoming_loss_rate_of_change;
-            }
-
-            Operation::Mul(left_index, right_index) => {
-                graph.0[left_index].output_rate_of_change_with_respect_to_node_value += incoming_loss_rate_of_change * graph.0[right_index].value;
-                graph.0[right_index].output_rate_of_change_with_respect_to_node_value += incoming_loss_rate_of_change * graph.0[left_index].value;
-            }
-
-            Operation::TanhAsSignedSignalBoundedBetweenMinus1And1(left_index) => {
-                let output_value: f64 = graph.0[node_index].value;
-                graph.0[left_index].output_rate_of_change_with_respect_to_node_value += incoming_loss_rate_of_change * (1.0 - output_value * output_value);
-            }
-        }
-    }
-    let _ = (
-        &(graph.0[output_index].value),
-        &(graph.0[input_index].output_rate_of_change_with_respect_to_node_value),
-    );
-
-    let actual = graph.0[input_index].output_rate_of_change_with_respect_to_node_value;
-    let step_size = 0.0001;
-    let function = |input: f64| calculate_tanh(2.0 * input * input);
-    let expected = (function(2.0 + step_size) - function(2.0 - step_size)) / (2.0 * step_size);
-    println!(
-        "Выход графа={}; производная обратным проходом={actual:e}, численно={expected:e}",
-        graph.0[output_index].value
-    );
-    assert!(check_f64_eq_1e_minus_8(actual, expected));
 }
 
 // Чему учит этот урок:
-// Учимся хранить вычисления в графе и проходить его в обратном порядке для получения производных.
-// Учитываем сложение, умножение, tanh и повторное использование узлов: это основа автоматического
-// дифференцирования.
+// Сохраняем значения прямого прохода и суммируем производные по всем путям обратного прохода.
+// В насыщении проверяем, хватает ли точности для сравнения почти одинаковых значений.

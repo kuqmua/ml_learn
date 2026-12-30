@@ -737,6 +737,53 @@ tanh|Гиперболический тангенс|hyperbolic tangent, tanh
     lower(s)
       .replaceAll('кеш', 'кэш')
       .replace(/[\s‑–—_-]+/g, '')
+  const searchNames = new Map([
+    [2, ['норма L1']],
+    [3, ['норма L2']],
+    [11, ['умножение матриц', 'матричное умножение', 'matrix multiplication']],
+    [50, ['ошибки прогноза', 'квадратичная ошибка']],
+    [51, ['ошибки прогноза', 'абсолютная ошибка']],
+    [53, ['L2 регуляризация', 'регуляризация L2']],
+    [55, ['МНК', 'метод наименьших квадратов']],
+    [90, ['градиентный бустинг', 'gradient boosting', 'GBDT']],
+    [127, ['оптимизатор Adam']],
+    [148, ['БПЕ', 'байтовое парное кодирование']],
+    [183, ['padding attention mask', 'маска дополнения']],
+    [266, ['оптимизатор AdamW']],
+  ])
+  // Reuse the glossary's case forms and spellings without inserting them in headings.
+  const related = new Map([
+    ['TP', [61, 64, 65]], ['FP', [61, 64]], ['TN', [61]], ['FN', [61, 65]],
+    ['MLP', [245, 247, 248]], ['RL', [215, 216, 217, 218, 219, 220, 254, 284, 286, 308]],
+    ['attention mask', [172, 183]],
+  ])
+  const byEnglish = new Map()
+  for (const [id, [, en]] of topics) {
+    if (!byEnglish.has(en)) byEnglish.set(en, [])
+    byEnglish.get(en).push(id)
+  }
+  for (const [word, term] of lookup) {
+    if (word.length < 2) continue
+    for (const id of related.get(term.key) || byEnglish.get(term.en) || []) {
+      if (!searchNames.has(id)) searchNames.set(id, [])
+      searchNames.get(id).push(word, term.en)
+    }
+  }
+  function searchIndex(id, fields) {
+    const names = [...topics.get(id), ...(focus.get(id) || []), ...(searchNames.get(id) || []), ...fields]
+    // Keep word starts for abbreviations and field boundaries for compound names.
+    const words = lower(names.join(' ')).replaceAll('кеш', 'кэш').split(/[^\p{L}\p{N}]+/u)
+    return { words: new Set(words), text: names.filter(Boolean).map(normalize).join('\n') }
+  }
+  function filter(query) {
+    const needle = normalize(query)
+    const number = /^l[12]$/.test(needle) ? null : needle.match(/^(?:урок|lesson|l)?[№#]?(\d+)$/)
+    if (number) return (id) => id === Number(number[1])
+    const exactWord = /^(l1|l2|lora|adam|mae|mse|auc|roc|pca|mlp|dpo|ppo|grpo|kl|rl|rnn|cnn|bpe|gpt|tp|fp|tn|fn|kv|rag|sft|moe)$/.test(needle)
+    const parts = query.trim().split(/\s+/).map(normalize).filter(Boolean)
+    return (_, { words, text }) => exactWord ? words.has(needle)
+      : text.includes(needle) || (parts.length > 1 && parts.every(part => words.has(part)))
+  }
   const english = (en) => `<em class="term-en" lang="en">${escape(en)}</em>`
   const sectionAliases = [
     'Векторы и матрицы',
@@ -895,7 +942,7 @@ tanh|Гиперболический тангенс|hyperbolic tangent, tanh
     root.insertBefore(key, before)
   }
   const experiment = (i) => (focus.has(i) ? english(focus.get(i)[1]) : '')
-  return { topics, sections, sectionAliases, section, heading, focus, experiment, normalize, notation: english, decorate, meaning }
+  return { topics, sections, sectionAliases, section, heading, focus, experiment, normalize, searchIndex, filter, notation: english, decorate, meaning }
 })()
 
 // A second, independent pencil-and-paper example per lesson. The exact
@@ -941,7 +988,7 @@ const extraExamples = new Map(
 37 Два столбца читаются как числа. Почему нужно проверить заголовок?|Ждём «цена,количество», получили «количество,цена» и строку 2,90. При чтении по позиции единица товара стоит 2 вместо 90.|Проверка типа пропустит подмену. Проверка порядка полей ловит её ещё до вычисления признаков.
 38 Что теряется, если молча заменить ошибку разбора нулём?|В колонке количества лежат 4, «нет» и 0. После замены среднее 4/3. Среди двух известных значений среднее 4/2 = 2.|Ноль тоже является измерением. Подстановка добавила наблюдение и изменила знаменатель.
 39 Почему после случайного разбиения нужно проверить состав частей?|Из пяти объектов только один положительный. Он целиком попал в проверку, в обучении осталось четыре отрицательных.|Модель не увидит ни одного примера нужного класса. Одним перемешиванием невозможно поместить единственный объект в обе независимые части.
-40 Чем заполнить пропуск у нового клиента?|В обучении известны суммы 2 и 6. Сохраняем 4. У новых клиентов суммы «?» и 100. Вместо вопроса ставим 4.|Если включить 100 в расчёт, подстановка станет 36. Ответ для первого клиента начнёт зависеть от случайного соседа по партии.
+40 Что изменится, если вместо верхней медианы выбрать среднее?|В обучении известны суммы 2 и 6. Верхняя медиана равна 6, а среднее равно 4. Применим второе правило к суммам «?» и 100. Вместо вопроса ставим 4.|Если включить 100 в расчёт среднего, подстановка станет 36. Ответ для первого клиента начнёт зависеть от случайного соседа по партии.
 41 Можно ли кодировать города числами 1, 2, 3 и сравнивать расстояния?|Разности кодов между первым и вторым равны 1, между первым и третьим — 2. При отдельных индикаторах [1,0,0], [0,1,0], [0,0,1] обе суммы квадратов равны 2.|Нумерация создала порядок, которого в исходной категории не было.
 42 Модель угадывает отмену заказа по сумме возврата. В чём подвох?|В момент заказа сумма ещё неизвестна. Через день у отменённых заказов она положительна. На архиве проверка «возврат больше нуля» выглядит убедительно.|В архив попало последствие целевого события. Для честной проверки нужно восстановить поля, известные именно на момент прогноза.
 43 Почему тестовая точка может выйти за диапазон обучения?|В обучении минимум 2, максимум 6. Преобразуем 8 по тем же границам → (8 − 2) / (6 − 2) = 1,5.|Прежняя шкала сохраняет информацию о превышении. Пересчёт максимума на тесте замаскировал бы его.
@@ -1292,7 +1339,7 @@ function showVideos(after, id) {
   section.innerHTML = '<h3>Видео по теме</h3>'
   if (location.protocol === 'file:') {
     const note = document.createElement('p')
-    note.innerHTML = 'Для просмотра видео выполни <code>cargo run</code> в корне проекта и <a>открой урок</a>.'
+    note.innerHTML = 'Видео откроется на YouTube. Для просмотра внутри урока выполни <code>cargo run</code> в корне проекта и <a>открой урок на локальном сервере</a>.'
     const path = location.pathname.endsWith('/visual.html')
       ? location.pathname.split('/').slice(-2).join('/')
       : 'docs/visuals/lab/index.html#' + id + '/example/0/0'
@@ -1302,15 +1349,38 @@ function showVideos(after, id) {
   for (const key of lessonVideos[id]) {
     const [title, channel, duration] = videoCatalog[key]
     const figure = document.createElement('figure')
-    const frame = document.createElement('iframe')
-    frame.title = title
-    frame.loading = 'lazy'
-    frame.allow = 'encrypted-media; picture-in-picture; fullscreen'
-    frame.referrerPolicy = 'strict-origin-when-cross-origin'
-    frame.src = 'https://www.youtube-nocookie.com/embed/' + key + '?hl=ru&rel=0'
     const caption = document.createElement('figcaption')
-    caption.textContent = channel + ' · ' + duration
-    figure.append(frame, caption)
+    const link = document.createElement('a')
+    link.href = 'https://www.youtube.com/watch?v=' + key
+    link.target = '_blank'
+    link.rel = 'noopener noreferrer'
+    link.textContent = title
+    caption.append(link, document.createElement('br'), channel + ' · ' + duration)
+    figure.append(caption)
+    if (location.protocol !== 'file:') {
+      const toggle = document.createElement('button')
+      toggle.type = 'button'
+      toggle.textContent = 'Показать плеер'
+      toggle.setAttribute('aria-expanded', 'false')
+      toggle.setAttribute('aria-label', toggle.textContent + ' · ' + title)
+      toggle.onclick = () => {
+        const player = figure.querySelector('iframe')
+        if (player) {
+          player.remove()
+        } else {
+          const frame = document.createElement('iframe')
+          frame.title = title
+          frame.allow = 'encrypted-media; picture-in-picture; fullscreen'
+          frame.referrerPolicy = 'strict-origin-when-cross-origin'
+          frame.src = 'https://www.youtube-nocookie.com/embed/' + key + '?hl=ru&rel=0'
+          figure.append(frame)
+        }
+        toggle.textContent = player ? 'Показать плеер' : 'Закрыть плеер'
+        toggle.setAttribute('aria-expanded', String(!player))
+        toggle.setAttribute('aria-label', toggle.textContent + ' · ' + title)
+      }
+      figure.append(toggle)
+    }
     section.append(figure)
   }
   after.after(section)
@@ -1340,7 +1410,7 @@ function rustLines(source) {
   }).join('')
 }
 
-function showRust(after, path, prefix) {
+function showRust(after, path, prefix, reading) {
   if (typeof rustSources === 'undefined') return
   const directory = path.slice(0, path.lastIndexOf('/'))
   const entry = path.slice(directory.length + 1)
@@ -1365,6 +1435,33 @@ function showRust(after, path, prefix) {
   const pre = root.querySelector('pre')
   const copy = root.querySelector('.rs-copy')
   const link = root.querySelector('a')
+  if (reading) {
+    const note = document.createElement('div')
+    note.className = 'rs-note'
+    note.innerHTML = `<p>${courseUI.esc(reading.why)}</p>
+      <button type="button" class="rs-anchor">Показать в ${courseUI.esc(reading.file)} · строка ${reading.line}</button>`
+    root.querySelector('h3').after(note)
+    note.querySelector('.rs-anchor').onclick = () => {
+      select(reading.file)
+      const jumps = root.querySelector('select')
+      jumps.selectedIndex = jumps.length - 1
+      jumps.onchange()
+      pre.focus({ preventScroll: true })
+      pre.scrollIntoView({ block: 'nearest' })
+    }
+    const test = document.createElement('div')
+    test.className = 'rs-note'
+    test.innerHTML = `<p><b>Проверь себя.</b> ${courseUI.esc(reading.question)}</p>
+      <button type="button" aria-expanded="false">Проверить рассуждение</button><div role="status"></div>`
+    const toggle = test.querySelector('button')
+    toggle.onclick = () => {
+      const open = toggle.getAttribute('aria-expanded') === 'false'
+      toggle.setAttribute('aria-expanded', String(open))
+      toggle.textContent = open ? 'Скрыть ответ' : 'Проверить рассуждение'
+      test.querySelector('[role=status]').textContent = open ? reading.answer : ''
+    }
+    root.append(test)
+  }
   let current
   function select(name) {
     current = name
@@ -1387,13 +1484,17 @@ function showRust(after, path, prefix) {
       if (match[1] === 'main') mainIndex = jumps.length
       jumps.add(new Option(match[1] + '() · ' + (index + 1), index))
     })
+    if (name === reading?.file) {
+      jumps.add(new Option('Строка из разбора · ' + reading.line, reading.line - 1))
+    }
     if (jumps.length > 1) {
       link.before(jumps)
       const jump = () => {
         const line = code.children[jumps.value]
         code.querySelector('.rs-selected')?.classList.remove('rs-selected')
         if (jumps.selectedIndex) line.classList.add('rs-selected')
-        pre.scrollTop = line.offsetTop - code.firstElementChild.offsetTop
+        const context = jumps.selectedIndex && jumps.selectedIndex === jumps.length - 1 && name === reading?.file
+        pre.scrollTop = line.offsetTop - code.firstElementChild.offsetTop - (context ? pre.clientHeight / 4 : 0)
       }
       jumps.onchange = jump
       // Start long files at executable code, not pages of imports and constants.
@@ -1449,6 +1550,301 @@ function prerequisiteLinks(block) {
   block.replaceChildren(heading, list)
   if (!links.size) block.remove()
 }
+
+// A catalog can stay open while another tab saves a bookmark or finishes
+// a lesson. Bind listeners to the current view, including history restores.
+const watchCourseStorage = (() => {
+  const active = new Map()
+  return (key, node, refresh) => {
+    active.get(key)?.abort()
+    const controller = new AbortController()
+    active.set(key, controller)
+    const options = { signal: controller.signal }
+    function update() {
+      if (node.isConnected) refresh()
+      else controller.abort()
+    }
+    window.addEventListener('storage', event => {
+      if (event.key === key || event.key === null) update()
+    }, options)
+    window.addEventListener('pageshow', event => {
+      if (event.persisted) update()
+    }, options)
+  }
+})()
+
+// Completion is a learner's decision. Visiting a lesson or opening its
+// solution does not mark it as learned.
+const lessonProgress = (() => {
+  const key = 'ml-learn:completed:1'
+  function read() {
+    try {
+      const ids = JSON.parse(localStorage.getItem(key))
+      if (Array.isArray(ids)) return new Set(ids.filter(id => id < 900 && courseTerms.topics.has(id)))
+    } catch {
+      // Local storage may be unavailable for file URLs.
+    }
+    return new Set()
+  }
+  function attach(root, id) {
+    const end = root.querySelector('.onward, :scope > nav:last-child')
+    if (!end || id >= 900) return
+    const row = document.createElement('div')
+    row.className = 'lesson-completion'
+    row.innerHTML = `<label><input type="checkbox"> Урок пройден</label><span role="status"></span>`
+    const box = row.querySelector('input')
+    const status = row.querySelector('span')
+    box.checked = read().has(id)
+    box.onchange = () => {
+      const ids = read()
+      if (box.checked) ids.add(id)
+      else ids.delete(id)
+      try {
+        localStorage.setItem(key, JSON.stringify([...ids]))
+        status.textContent = `Пройдено: ${ids.size} из 366`
+      } catch {
+        box.checked = !box.checked
+        status.textContent = 'Не удалось сохранить отметку в браузере.'
+      }
+    }
+    end.before(row)
+    watchCourseStorage(key, row, () => {
+      box.checked = read().has(id)
+      status.textContent = ''
+    })
+  }
+  function catalog(search, redraw, sections, destination) {
+    const row = document.createElement('div')
+    row.className = 'lesson-completion'
+    row.innerHTML = `<span></span><a class="first-unfinished" hidden></a><label><input type="checkbox"> Только непройденные</label>`
+    search.before(row)
+    const box = row.querySelector('input')
+    const next = row.querySelector('a')
+    const route = sections.flat().filter(id => id < 900)
+    const options = [...search.querySelectorAll('option')].slice(1)
+    const titles = options.map(option => option.textContent)
+    let ids
+    function refresh() {
+      ids = read()
+      const missing = route.find(id => !ids.has(id))
+      row.querySelector('span').textContent = missing === undefined
+        ? `Курс пройден · ${route.length} из ${route.length}`
+        : `Пройдено: ${ids.size} из ${route.length}`
+      next.hidden = !ids.size || missing === undefined
+      if (!next.hidden) {
+        next.href = destination(missing)
+        next.textContent = `Первый непройденный · ${String(missing).padStart(3, '0')} →`
+      }
+      sections.forEach((section, index) => {
+        const completed = section.filter(id => ids.has(id)).length
+        const suffix = completed ? ` · ${completed} из ${section.length}` : ''
+        options[index].textContent = titles[index] + suffix
+      })
+    }
+    refresh()
+    box.onchange = redraw
+    watchCourseStorage(key, row, () => {
+      // Another tab may update the list while the reader is far below the search bar.
+      const links = [...document.querySelectorAll('.grid a, .links a')].filter(link => link.offsetHeight)
+      const focus = links.indexOf(document.activeElement)
+      const index = focus >= 0 ? focus : links.findIndex(link => link.getBoundingClientRect().top >= 0)
+      const anchor = links[index]
+      const top = anchor?.getBoundingClientRect().top
+      refresh()
+      redraw(false)
+      if (!anchor) return
+      const visible = [...document.querySelectorAll('.grid a, .links a')].filter(link => link.offsetHeight)
+      const target = visible.find(link => link.href === anchor.href) ?? visible[Math.min(index, visible.length - 1)]
+      if (target && scrollY > 0) window.scrollBy(0, target.getBoundingClientRect().top - top)
+      if (focus >= 0) (target ?? box).focus({ preventScroll: !!target })
+    })
+    function empty(query, section) {
+      if (box.checked) {
+        if (section !== '' && sections[section]?.every(id => id >= 900))
+          return 'Дополнительные опыты не входят в прогресс курса. Сними отметку «Только непройденные», чтобы их увидеть.'
+        if (!query.trim() && (section === '' ? route : sections[section]).every(id => ids.has(id)))
+          return `${section === '' ? 'Все уроки курса' : 'Все уроки раздела'} пройдены. Сними отметку «Только непройденные», чтобы повторить материал.`
+        return 'Среди непройденных уроков совпадений нет. Измени запрос или сними отметку «Только непройденные».'
+      }
+      return 'Совпадений нет. Попробуй номер урока или выбери все разделы.'
+    }
+    return { box, done: id => ids.has(id), empty }
+  }
+  return { attach, catalog }
+})()
+
+// A bookmark names a part of the lesson, not a pixel offset. Reflow, a new
+// screen width and edits to earlier paragraphs must not move the destination.
+const lessonReading = (() => {
+  const storageKey = 'ml-learn:bookmark:1'
+  function saved() {
+    try {
+      const mark = JSON.parse(localStorage.getItem(storageKey))
+      if (courseTerms.topics.has(mark?.id) && /^[a-z0-9-]+$/.test(mark.part) && typeof mark.label === 'string')
+        return mark
+    } catch {
+      // Some browsers disable storage when the course is opened from disk.
+    }
+  }
+  function resume(before, destination) {
+    function refresh() {
+      before.parentElement.querySelector('.resume-lesson')?.remove()
+      showBookmark(before, destination)
+    }
+    watchCourseStorage(storageKey, before, refresh)
+    refresh()
+  }
+  function showBookmark(before, destination) {
+    const mark = saved()
+    if (!mark) return
+    let url = destination(mark.id, mark.lab)
+    if (!url) return
+    // Only the route inside the current lesson may come from local storage.
+    if (mark.lab && /^(architecture|story|compare|debug|figure|guide)\/\d+\/v?-?\d+(\.\d+)?$/.test(mark.route))
+      url = url.replace(/\/guide\/0\/0$/, '/' + mark.route)
+    const row = document.createElement('div')
+    row.className = 'resume-lesson'
+    const link = document.createElement('a')
+    // Both readers already understand links to the interactive plot. Reuse
+    // its validation of slider ranges, discrete values and dependent controls.
+    if (mark.part === 'model' && /^[0-9.,-]{1,48}$/.test(mark.settings)) {
+      link.href = url.split('#')[0] + `#${mark.id}/guide/0/0/plot/${mark.settings}`
+    } else if (mark.part === 'correlation' && /^\d+,\d+$/.test(mark.pair)) {
+      link.href = url.split('#')[0] + `#${mark.id}/debug/0/2/pair/${mark.pair}`
+    } else link.href = url + (mark.lab ? '/part/' : '#part-') + mark.part
+    link.textContent = `Продолжить · ${String(mark.id).padStart(3, '0')} ${courseTerms.topics.get(mark.id)[1]} · ${mark.label}`
+    const clear = document.createElement('button')
+    clear.type = 'button'
+    clear.textContent = 'Убрать'
+    clear.setAttribute('aria-label', 'Убрать закладку')
+    clear.onclick = () => {
+      try {
+        localStorage.removeItem(storageKey)
+      } catch {
+        clear.textContent = 'Не удалось убрать'
+        return
+      }
+      row.remove()
+      document.querySelector('#search')?.focus()
+    }
+    row.append(link, clear)
+    const progress = before.parentElement.querySelector('.lesson-completion')
+    ;(progress || before).before(row)
+  }
+  // Resolve again after repainting an experiment or changing a training step.
+  function parts(root) {
+    const items = []
+    function add(el, key, title, group = '') {
+      if (el) items.push({ el, key, title, group })
+    }
+    add(root.querySelector('h1'), 'start', 'Начало урока')
+    add(root.querySelector('[data-predict]'), 'predict', 'Прогноз')
+    add(root.querySelector('.walk, .reading-step'), 'inputs', 'Исходные данные')
+    root.querySelectorAll('.step-reason').forEach((el, j) =>
+      add(el.closest('li, .reading-step'), 'step-' + (j + 1), `Расчёт · шаг ${j + 1}`),
+    )
+    for (const [selector, key, title] of [
+      ['.gb-recap', 'recap', 'Коротко о главном'],
+      ['[data-transfer]', 'practice', 'Самостоятельная задача'],
+      ['[data-project]', 'project', 'Практика раздела'],
+      ['.rust-view', 'rust', 'Код на Rust'],
+      ['.atlas', 'model', 'Изменить параметры'],
+      ['.second-case', 'example', 'Другой пример'],
+      ['.lesson-videos', 'videos', 'Видео по теме'],
+      ['.viz-legacy, .chapter.figure', 'figure', 'Схема'],
+      ['.chapter.compare', 'compare', 'Сравнить расчёты'],
+      ['.chapter.story', 'story', 'Сквозной пример'],
+      ['.chapter.debug', 'debug', 'Найти ошибку'],
+      ['[data-correlations]', 'correlation', 'Корреляции · пара величин'],
+      ['.chapter.architecture, .experiment:has(.layers)', 'layers', 'Архитектура'],
+      ['.notation, .chapter.reference', 'terms', 'Обозначения'],
+      ['.gb-reading', 'sources', 'Источники'],
+      ['.lesson-completion, .onward, :scope > nav:last-child', 'end', 'Завершить урок'],
+    ]) add(root.querySelector(selector), key, title)
+    for (const stage of root.querySelectorAll('.ds-stage[data-part-title]'))
+      add(stage, 'layer-step-' + stage.dataset.step, stage.dataset.partTitle, 'Архитектура')
+    for (const step of root.querySelectorAll('.story-content [data-step]'))
+      add(step, 'story-' + step.dataset.step, `Пример · шаг ${step.dataset.step}`, 'Сквозной пример')
+    for (const key of ['compare', 'debug']) {
+      const chapter = root.querySelector(`.chapter.${key}`)
+      if (!chapter) continue
+      const label = key === 'compare' ? 'Сравнение' : 'Практика'
+      add(chapter.querySelector('.worked'), key + '-solution', label + ' · расчёт', label)
+      add(chapter.querySelector('.worked .result'), key + '-result', label + ' · итог', label)
+    }
+    return items.sort((a, b) => a.el.compareDocumentPosition(b.el) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1)
+  }
+  function bookmarkRoute(el) {
+    const chapter = el.closest('[data-chapter]')
+    if (!chapter) return
+    const mode = chapter.dataset.chapter
+    if (mode === 'architecture') {
+      const stage = el.matches('[data-step]') ? el : chapter.querySelector('.ds-home')
+      const step = stage.dataset.step === 'weights' ? 4 : stage.dataset.step
+      return `${mode}/${step}/${stage.dataset.state}`
+    }
+    return `${mode}/${chapter.dataset.at}/${chapter.dataset.variant}`
+  }
+  function jump(root, key) {
+    const target = parts(root).find((item) => item.key === key)?.el
+    if (!target) return false
+    target.tabIndex = -1
+    target.focus({ preventScroll: true })
+    if (key === 'start') window.scrollTo(0, 0)
+    else target.scrollIntoView()
+    return true
+  }
+  function index(root, id) {
+    lessonProgress.attach(root, id)
+    const lab = root.classList.contains('reader')
+    const bar = document.createElement('div')
+    bar.className = 'lesson-jumps'
+    bar.setAttribute('role', 'navigation')
+    bar.setAttribute('aria-label', 'Навигация по уроку')
+    bar.innerHTML = `<select aria-label="Перейти к части урока"><option value="">В этом уроке</option></select>
+      <button type="button" class="save-place" title="Запомнить текущую часть урока">Закладка</button>
+      <button type="button" class="to-top" aria-label="К началу урока">↑</button>
+      <span role="status"></span>`
+    const select = bar.querySelector('select')
+    let group
+    for (const { key, title, group: label } of parts(root)) {
+      if (!label) group = null
+      else if (group?.label !== label) {
+        group = document.createElement('optgroup')
+        group.label = label
+        select.append(group)
+      }
+      ;(group || select).append(new Option(title, key))
+    }
+    select.onchange = () => {
+      jump(root, select.value)
+      select.value = ''
+    }
+    bar.querySelector('.to-top').onclick = () => jump(root, 'start')
+    const status = bar.querySelector('[role=status]')
+    let timer
+    bar.querySelector('.save-place').onclick = () => {
+      // A section whose heading is already above the viewport is still
+      // current until the next section reaches the reading line.
+      const line = Math.min(innerHeight / 3, 150)
+      const all = parts(root)
+      const current = all.findLast(({ el }) => el.getBoundingClientRect().top <= line) || all[0]
+      try {
+        const route = lab ? bookmarkRoute(current.el) : undefined
+        const { settings, pair } = current.el.dataset
+        localStorage.setItem(storageKey, JSON.stringify({ id, lab, part: current.key, label: current.title, route, settings, pair }))
+        status.textContent = `Закладка в оглавлении · ${current.title}`
+      } catch {
+        status.textContent = 'Браузер не разрешил сохранить закладку.'
+      }
+      clearTimeout(timer)
+      timer = setTimeout(() => { status.textContent = '' }, 4000)
+    }
+    const opening = root.querySelector('.topic-start') || root.querySelector('h1')
+    opening.after(bar)
+  }
+  return { index, jump, resume }
+})()
 
 function setupReading(main, id, walk, cards, steps) {
   main.classList.add('book')
@@ -1537,7 +1933,14 @@ if (typeof document !== 'undefined' && !document.querySelector('#app')) {
     const reading = document.createElement('a')
     reading.href = new URL('lab/library.html', visualsRoot)
     reading.textContent = 'Источники по урокам →'
-    find('main > h1 + p').append(' ', lab, ' · ', reading)
+    const shortcuts = document.createElement('div')
+    shortcuts.className = 'catalog-shortcuts'
+    shortcuts.append(lab, reading)
+    find('main > h1 + p').after(shortcuts)
+    lessonReading.resume(search.closest('.course-search'), (id, inLab) =>
+      inLab ? lab.href + `#${id}/guide/0/0` :
+        find(`.links a[href*="/l${String(id).padStart(3, '0')}-"]`)?.href,
+    )
     // VS Code передаёт путь активного файла относительно корня проекта.
     const path = new URLSearchParams(location.search).get('lesson') || ''
     const folder = path.replaceAll('\\', '/').split('/')[0]
@@ -1546,22 +1949,53 @@ if (typeof document !== 'undefined' && !document.querySelector('#app')) {
     )
     if (lesson) location.replace(lesson.href)
 
-    search.addEventListener('input', () => {
-      const { normalize } = courseTerms
-      const term = normalize(search.value)
+    const select = find('.course-search select')
+    const groups = Array.from(document.querySelectorAll('.group'), (group, j) => {
+      const heading = group.querySelector('h2')
+      select.add(new Option(heading.textContent, String(j)))
+      const links = Array.from(group.querySelectorAll('.links a'), (link) => {
+        const id = Number(link.querySelector('b').textContent)
+        const text = courseTerms.searchIndex(id, [
+          heading.textContent, heading.dataset.alias, link.textContent, link.dataset.title,
+        ])
+        return { link, id, text }
+      })
+      return { group, links }
+    })
+    const reset = find('.course-search button')
+    const linksById = new Map(groups.flatMap(group => group.links.map(({ id, link }) => [id, link])))
+    const progress = lessonProgress.catalog(search.closest('.course-search'), filterLessons,
+      groups.map(group => group.links.map(({ id }) => id)), id => linksById.get(id).href)
+    function filterLessons() {
+      const hit = courseTerms.filter(search.value)
       let matches = 0
-      for (const group of document.querySelectorAll('.group')) {
-        const heading = group.querySelector('h2')
-        const sectionMatches = normalize(heading.textContent + ' ' + heading.dataset.alias).includes(term)
-        const links = [...group.querySelectorAll('a')]
-        for (const link of links) {
-          link.hidden = !sectionMatches && !normalize(link.textContent + ' ' + link.dataset.title).includes(term)
+      groups.forEach(({ group, links }, j) => {
+        const before = matches
+        for (const { link, id, text } of links) {
+          const done = progress.done(id)
+          link.classList.toggle('completed', done)
+          link.hidden = (progress.box.checked && done) || (select.value !== '' && j !== Number(select.value)) || !hit(id, text)
           if (!link.hidden) matches++
         }
-        group.hidden = links.every((link) => link.hidden)
-      }
+        group.hidden = before === matches
+      })
+      find('.course-search [role=status]').textContent = `Найдено: ${matches}`
       find('#noresults').hidden = matches !== 0
+      if (!matches) find('#noresults').textContent = progress.empty(search.value, select.value)
+      reset.disabled = !search.value && !select.value && !progress.box.checked
+    }
+    search.addEventListener('input', filterLessons)
+    select.addEventListener('change', filterLessons)
+    reset.addEventListener('click', () => {
+      search.value = select.value = ''
+      progress.box.checked = false
+      filterLessons()
+      search.focus()
     })
+    search.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter' && !event.isComposing) find('.links a:not([hidden])')?.click()
+    })
+    filterLessons()
   }
   const historyBlock = find('main > .history')
   if (historyBlock) prerequisiteLinks(historyBlock)
@@ -1624,10 +2058,6 @@ if (typeof document !== 'undefined' && !document.querySelector('#app')) {
     const sources = document.createElement('script')
     sources.async = false
     sources.src = new URL('rust-sources.js', visualsRoot)
-    sources.onload = () => {
-      const directory = location.pathname.split('/').at(-2)
-      showRust(find('main > .example aside'), directory + '/src/main.rs', '../')
-    }
     document.head.append(sources)
 
     const videos = document.createElement('script')
@@ -1655,6 +2085,7 @@ if (typeof document !== 'undefined' && !document.querySelector('#app')) {
       'lab/readings',
       'lab/notes',
       'lab/transfer',
+      'lab/practice',
       'lab/projects',
       'components/workshop',
       'components/prediction',
@@ -1663,6 +2094,11 @@ if (typeof document !== 'undefined' && !document.querySelector('#app')) {
       const script = document.createElement('script')
       script.async = false
       script.src = new URL(name + '.js', visualsRoot)
+      if (name === 'lab/map')
+        script.onload = () => {
+          const lesson = inventory.course[currentId]
+          showRust(find('main > .example aside'), lesson.path, '../', lesson.rustReading)
+        }
       if (name === 'lab/questions')
         script.onload = () => {
           if (find('.matrix-demo')) return
@@ -1691,7 +2127,10 @@ if (typeof document !== 'undefined' && !document.querySelector('#app')) {
           example.querySelector('.second-case').insertAdjacentHTML('beforebegin', guidebook.model(currentId))
           example.insertAdjacentHTML('beforeend', guidebook.references(currentId, lab.href))
           courseMath.decorate(example)
-          if (atlas.read(currentId).length) example.querySelector('.atlas').scrollIntoView()
+          lessonReading.index(find('main'), currentId)
+          if (location.hash.startsWith('#part-')) lessonReading.jump(find('main'), location.hash.slice(6))
+          else if (dependence.selection(currentId).length) lessonReading.jump(find('main'), 'correlation')
+          else if (atlas.read(currentId).length) example.querySelector('.atlas').scrollIntoView()
         }
       document.head.append(script)
     }
@@ -1754,6 +2193,6 @@ if (typeof document !== 'undefined' && !document.querySelector('#app')) {
       layer.addEventListener('click', () => showBlock(index))
     })
     find('#detail').after(block)
-    find('main > h1').after(nav)
+    find('main > .experiment').before(nav)
   }
 }

@@ -6,15 +6,17 @@
 use l001_01_multiply_matching_coords_then_add_results::dot_product;
 
 fn approximate_square_root_by_repeated_averaging(value: f64) -> f64 {
-    assert!(value >= 0.0, "корень из отрицательного числа");
-    if value == 0.0 {
-        return 0.0;
+    debug_assert!(value.is_finite() && value > 0.0);
+    // У прямоугольника площади value стороны estimate и value / estimate.
+    // Начинаем с длинной стороны. Среднее приближает её к стороне квадрата.
+    let mut estimate = value.max(1.0);
+    loop {
+        let next_estimate = (estimate + value / estimate) / 2.0;
+        if next_estimate >= estimate {
+            return estimate;
+        }
+        estimate = next_estimate;
     }
-    let mut estimate: f64 = if value > 1.0 { value } else { 1.0 };
-    for _ in 0..80 {
-        estimate = (estimate + value / estimate) / 2.0;
-    }
-    estimate
 }
 
 /// Берём квадратный корень из суммы квадратов координат: sqrt(v₁² + v₂² + …).
@@ -22,7 +24,24 @@ fn approximate_square_root_by_repeated_averaging(value: f64) -> f64 {
 /// По теореме Пифагора это расстояние от начала координат до конца вектора.
 /// Например, для [3, 4]: sqrt(9 + 16) = 5.
 pub fn vector_length(vector: &[f64]) -> f64 {
-    approximate_square_root_by_repeated_averaging(
-        dot_product(vector, vector).expect("внутренняя ошибка: сравнение вектора с самим собой не должно завершаться ошибкой"),
-    )
+    let squared_length = dot_product(vector, vector).expect("у вектора и его копии одинаковая длина");
+    if squared_length.is_normal() {
+        return approximate_square_root_by_repeated_averaging(squared_length);
+    }
+
+    // У [1e200] длина помещается в f64, а её квадрат — нет.
+    // У [1e-200] квадрат округляется до нуля. hypot учитывает масштаб до возведения в квадрат.
+    vector.iter().fold(0.0, |length, &coordinate| length.hypot(coordinate))
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn length_tracks_the_scale_even_if_the_square_does_not_fit() {
+        for scale in [1e-200, 1e-30, 1.0, 1e30, 1e200] {
+            let length = super::vector_length(&[3.0 * scale, 4.0 * scale]);
+            assert!((length / scale - 5.0).abs() < 1e-12);
+        }
+        assert_eq!(super::vector_length(&[0.0, 0.0]), 0.0);
+    }
 }

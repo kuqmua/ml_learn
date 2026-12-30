@@ -20,10 +20,14 @@ fn main() {
         dot_product(rotate_coordinate_pair(query_vector, 3, 0.2), rotate_coordinate_pair(key_vector, 3, 0.2));
 
     assert!(check_f64_eq_1e_minus_12(query_key_match_after_equal_position_rotation, 1.0));
-    assert!(
-        dot_product(rotate_coordinate_pair(query_vector, 3, 0.2), rotate_coordinate_pair(key_vector, 8, 0.2),) < query_key_match_after_equal_position_rotation
-    );
     println!("Скалярное произведение после одинакового поворота {query_key_match_after_equal_position_rotation:.4}");
+    for (query_position, key_position) in [(3, 8), (13, 18)] {
+        let query = rotate_coordinate_pair(query_vector, query_position, 0.2);
+        let key = rotate_coordinate_pair(key_vector, key_position, 0.2);
+        let similarity = dot_product(query, key);
+        println!("Позиции {query_position} и {key_position}: разность углов 5 × 0.2 = 1 рад, совпадение {similarity:.4}");
+        assert!(check_f64_eq_1e_minus_12(similarity, 1.0_f64.cos()));
+    }
 }
 
 // Чему учит этот урок:

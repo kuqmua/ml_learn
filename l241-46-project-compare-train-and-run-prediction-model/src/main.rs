@@ -76,9 +76,17 @@ fn main() {
 
     let training = &EXAMPLE_DATA[..6];
     let validation = &EXAMPLE_DATA[6..8];
-    let test = &EXAMPLE_DATA[8..];
     let (constant_model, fitted_line) = fit_candidates(training);
     let selected = select_model(constant_model, fitted_line, validation);
+    // После выбора уже не меняем кандидатов по результатам этих двух строк.
+    let test = &EXAMPLE_DATA[8..];
+    for &(feature, target) in test {
+        let prediction = selected.predict(feature);
+        println!(
+            "Test: вход {feature}, цель {target}, прогноз {prediction}, абсолютная ошибка {}",
+            (prediction - target).abs()
+        );
+    }
     let final_error = selected.mean_absolute_error(test);
     println!("Выбрана модель {selected:?}, итоговая MAE на test {final_error}");
     println!("Прогноз для нового входа 10 → {}", selected.predict(10.0));
@@ -89,6 +97,7 @@ fn validation_can_favor_either_model() {
     let (constant_model, fitted_line) = fit_candidates(&[(0.0, 1.0), (1.0, 3.0)]);
     assert_eq!(select_model(constant_model, fitted_line, &[(2.0, 2.0)]), constant_model);
     assert_eq!(select_model(constant_model, fitted_line, &[(2.0, 5.0)]), fitted_line);
+    assert_eq!(select_model(constant_model, fitted_line, &[(2.0, 3.5)]), constant_model);
     assert_eq!(fitted_line.predict(10.0), 21.0);
 }
 

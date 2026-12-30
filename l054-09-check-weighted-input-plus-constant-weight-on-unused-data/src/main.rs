@@ -7,22 +7,19 @@ fn main() {
     let training: [(f64, f64); 2] = [(1.0, 3.0), (2.0, 5.0)];
     assert!(training.len() >= 2, "для прямой нужны хотя бы две обучающие точки");
     assert_ne!(training[0].0, training[1].0, "обучающие точки должны иметь разные значения x");
-    let test: [(f64, f64); 2] = [(3.0, 7.0), (4.0, 9.0)];
-    assert!(!test.is_empty(), "для MSE нужен хотя бы один тестовый пример");
     let input_weight: f64 = (training[1].1 - training[0].1) / (training[1].0 - training[0].0);
     let constant_input_weight: f64 = training[0].1 - input_weight * training[0].0;
 
-    let _: f64 = mean_squared_error(
-        &test.map(|(_, expected_output)| expected_output),
-        &test.map(|(feature, _)| input_weight * feature + constant_input_weight),
-    )
-    .unwrap();
-
-    let predictions = test.map(|(feature, _)| input_weight * feature + constant_input_weight);
-    let error = mean_squared_error(&test.map(|(_, expected_output)| expected_output), &predictions).unwrap();
-    println!("Из обучающих точек нашли y={input_weight}*x+{constant_input_weight}; прогнозы теста={predictions:?}, ошибка={error}");
+    // Зафиксировали параметры. В обоих сценариях прогнозы одни и те же.
+    let predictions = [3.0, 4.0].map(|feature| input_weight * feature + constant_input_weight);
+    println!("Из обучающих точек нашли y={input_weight}*x+{constant_input_weight}; прогнозы теста={predictions:?}");
     assert_eq!(predictions, [7.0, 9.0]);
-    assert_eq!(error, 0.0);
+    for (description, targets, expected_error) in [("рост продолжается", [7.0, 9.0], 0.0), ("рост остановился", [7.0, 7.0], 2.0)]
+    {
+        let error = mean_squared_error(&targets, &predictions).unwrap();
+        println!("{description}: цели={targets:?}, MSE={error}");
+        assert_eq!(error, expected_error);
+    }
 }
 
 // Чему учит этот урок:

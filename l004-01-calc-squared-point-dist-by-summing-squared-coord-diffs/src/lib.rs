@@ -16,5 +16,17 @@ pub fn squared_distance<const DIMENSION: usize>(point1: &[f64; DIMENSION], point
     if !squared_sum.is_finite() {
         return Err("квадрат расстояния выходит за пределы f64");
     }
+    if squared_sum == 0.0 && point1 != point2 {
+        return Err("квадрат ненулевого расстояния слишком мал для f64");
+    }
     Ok(squared_sum)
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn underflow_does_not_turn_different_points_into_a_match() {
+        assert!(super::squared_distance(&[0.0], &[1e-200]).is_err());
+        assert_eq!(super::squared_distance(&[1e-200], &[1e-200]), Ok(0.0));
+    }
 }

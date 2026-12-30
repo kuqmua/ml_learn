@@ -9,7 +9,7 @@ fn main() {
     let training = [("кот", 1.0), ("пёс", 1.0), ("спит", 0.0)];
     let classification_weights = [0.7, -0.4, 0.2];
     let probability = |row: [f64; 3]| {
-        let class_score = row.iter().zip(classification_weights).map(|(x, w)| x * w).sum::<f64>();
+        let class_score = row.iter().zip(classification_weights).map(|(feature, weight)| feature * weight).sum::<f64>();
         1.0 / (1.0 + (-class_score).exp())
     };
     let prediction_loss = |table: &[[f64; 3]]| {
@@ -23,7 +23,7 @@ fn main() {
             / training.len() as f64
     };
     let before = prediction_loss(&embeddings);
-    for _ in 0..100 {
+    for epoch in 1..=100 {
         for (word, expected_output) in training {
             let word_index = vocabulary[word];
             let derivative_by_score = probability(embeddings[word_index]) - expected_output;
@@ -31,17 +31,32 @@ fn main() {
             for coordinate_index in 0..3 {
                 embeddings[word_index][coordinate_index] -= 0.2 * derivative_by_score * classification_weights[coordinate_index];
             }
+            if epoch == 1 {
+                println!(
+                    "Первый проход, «{word}»: производная по оценке {derivative_by_score}, строка {word_index} → {:.3?}",
+                    embeddings[word_index]
+                );
+            }
+        }
+        if matches!(epoch, 1 | 10 | 100) {
+            println!(
+                "Проход {epoch}: средняя потеря {:.6}, P(животное | кот) = {:.4}",
+                prediction_loss(&embeddings),
+                probability(embeddings[vocabulary["кот"]])
+            );
         }
     }
     let after = prediction_loss(&embeddings);
+    assert_eq!(embeddings[vocabulary["кот"]], embeddings[vocabulary["пёс"]]);
+    println!("Нулевой старт и одинаковая цель дали одинаковые векторы животных. Различать виды животных эта задача не требует.");
     assert!(after < before);
-    println!("Ошибка задачи {before} -> {after}; словарь={vocabulary:?}");
+    println!("Ошибка задачи {before:.6} → {after:.6}; словарь={vocabulary:?}");
     for (word, expected_output) in training {
         let word_index = vocabulary[word];
         let predicted_probability = probability(embeddings[word_index]);
         assert_eq!(predicted_probability >= 0.5, expected_output == 1.0);
         println!(
-            "{word}: word_index={word_index}, вектор={:?}, вероятность животного={predicted_probability}",
+            "{word}: номер строки={word_index}, вектор={:.4?}, вероятность животного={predicted_probability:.4}",
             embeddings[word_index]
         );
     }

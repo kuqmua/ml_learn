@@ -13,20 +13,28 @@ fn sigmoid(input_value: f64) -> f64 {
     1.0 / (1.0 + (-input_value).exp())
 }
 /// Учебная ячейка LSTM: сохраняем долю старой памяти, добавляем долю кандидата и ограничиваем выход отдельным множителем.
-fn lstm_step(input: f64, previous_cell: f64, forget_constant_input_weight: f64) -> (f64, f64) {
-    let memory_after_retaining_old_information_and_adding_candidate: f64 =
-        sigmoid(forget_constant_input_weight) * previous_cell + sigmoid(input) * calculate_tanh(input);
-    let bounded_memory_multiplied_by_output_share: f64 = sigmoid(input) * calculate_tanh(memory_after_retaining_old_information_and_adding_candidate);
-    (
-        memory_after_retaining_old_information_and_adding_candidate,
-        bounded_memory_multiplied_by_output_share,
-    )
+fn lstm_step(input: f64, previous_cell: f64, forget_score: f64, write_score: f64, read_score: f64) -> (f64, f64) {
+    let retained = sigmoid(forget_score) * previous_cell;
+    let written = sigmoid(write_score) * calculate_tanh(input);
+    let cell = retained + written;
+    let output = sigmoid(read_score) * calculate_tanh(cell);
+    (cell, output)
 }
 fn main() {
-    let remembered: f64 = lstm_step(0.0, 1.0, 5.0).0;
-    let forgotten: f64 = lstm_step(0.0, 1.0, -5.0).0;
+    let remembered = lstm_step(0.0, 1.0, 5.0, 0.0, 0.0).0;
+    let forgotten = lstm_step(0.0, 1.0, -5.0, 0.0, 0.0).0;
     assert!(remembered > forgotten);
     println!("Сохранение памяти {remembered:.4}, забывание {forgotten:.4}");
+    let open = lstm_step(1.0, 1.0, 5.0, 5.0, 5.0);
+    let hidden = lstm_step(1.0, 1.0, 5.0, 5.0, -5.0);
+    let no_write = lstm_step(1.0, 1.0, 5.0, -5.0, 5.0);
+    for (mode, (cell, output)) in [("Открыты запись и чтение", open), ("Прикрыли чтение", hidden), ("Прикрыли запись", no_write)]
+    {
+        println!("{mode}: память {cell:.4}, выход {output:.4}");
+    }
+    assert_eq!(open.0, hidden.0);
+    assert!(hidden.1 < 0.01 && open.1 > 0.9);
+    assert!(no_write.0 < open.0);
 }
 
 /// tanh сохраняет знак, равен 0 при нулевом входе и насыщается к −1 или 1.

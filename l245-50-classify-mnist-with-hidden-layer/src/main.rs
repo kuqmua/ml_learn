@@ -155,7 +155,8 @@ fn main() -> Result<(), String> {
                     let sum: f32 = example_values.features.iter().sum();
                     // Это -ln(p_target), записанное как log-sum-exp - score_target.
                     // Так не нужно вычислять ln почти нулевой вероятности, которая могла округлиться до 0.
-                    loss += max + sum.ln() - correct_digit_score;
+                    // Вычитаем общий сдвиг до прибавления логарифма: в f32 даже 1e8 + ln(10) округляется до 1e8.
+                    loss += (max - correct_digit_score) + sum.ln();
                     // Делим экспоненты на их сумму: получаем вероятности, сумма которых равна 1.
                     // Типы переменных: value: &mut f32.
                     for value in example_values.features.iter_mut() {

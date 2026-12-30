@@ -21,7 +21,6 @@ pub fn dot_product(first_vector: &[f64], second_vector: &[f64]) -> Result<f64, &
 mod tests {
 
     #[test]
-    // Определяем вычисление `handles_perpendicular_and_mismatched_vectors` для этого примера.
     fn handles_perpendicular_and_mismatched_vectors() {
         assert_eq!(super::dot_product(&[1.0, 2.0], &[-2.0, 1.0]), Ok(0.0));
         assert!(super::dot_product(&[1.0], &[1.0, 2.0]).is_err());

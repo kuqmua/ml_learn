@@ -461,6 +461,39 @@ mod tests {
     }
 
     #[test]
+    fn saved_weights_restore_prefix_logits() -> Result<()> {
+        let configuration: Settings = settings()?;
+        let mut original_parameters: ModelParameters = ModelParameters::new(7);
+        let original: GptLanguageModel = GptLanguageModel::new(&mut original_parameters, 5, &configuration)?;
+        let prefix: Tensor = Tensor::new(&[[0u32, 1, 2]], &Device::Cpu)?;
+        let mut generator: RandomNumberGenerator = RandomNumberGenerator::new(3);
+        let expected: Tensor = original.forward(&prefix, false, &mut generator)?;
+        let weights: std::collections::HashMap<String, Tensor> = original_parameters
+            .named_variables
+            .iter()
+            .map(|(name, variable): &(String, Var)| -> (String, Tensor) { (name.clone(), variable.as_tensor().clone()) })
+            .collect();
+        let path: std::path::PathBuf = std::env::temp_dir().join(format!("ml_learn_253_{}.safetensors", std::process::id()));
+        candle_core::safetensors::save(&weights, &path)?;
+        let saved: std::collections::HashMap<String, Tensor> = candle_core::safetensors::load(&path, &Device::Cpu)?;
+        std::fs::remove_file(path)?;
+
+        // Другое начальное состояние исключает совпадение за счёт одинакового seed.
+        let mut fresh_parameters: ModelParameters = ModelParameters::new(99);
+        let restored: GptLanguageModel = GptLanguageModel::new(&mut fresh_parameters, 5, &configuration)?;
+        let before: Tensor = restored.forward(&prefix, false, &mut generator)?;
+        assert!((&before - &expected)?.abs()?.max_all()?.to_scalar::<f32>()? > 1e-6);
+        assert_eq!(saved.len(), fresh_parameters.named_variables.len());
+        fresh_parameters
+            .named_variables
+            .iter()
+            .try_for_each(|(name, variable): &(String, Var)| -> Result<()> { variable.set(&saved[name]) })?;
+        let after: Tensor = restored.forward(&prefix, false, &mut generator)?;
+        assert!((&after - &expected)?.abs()?.max_all()?.to_scalar::<f32>()? < 1e-6);
+        Ok(())
+    }
+
+    #[test]
     fn future_tokens_do_not_change_prefix_logits() -> Result<()> {
         let mut model_parameters: ModelParameters = ModelParameters::new(7);
         let gpt_language_model: GptLanguageModel = GptLanguageModel::new(&mut model_parameters, 5, &settings()?)?;

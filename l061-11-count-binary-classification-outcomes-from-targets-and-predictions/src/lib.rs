@@ -43,7 +43,6 @@ pub fn count_classification_outcomes(truth: &[bool], predicted: &[bool]) -> Resu
 mod tests {
 
     #[test]
-    // Определяем вычисление `separates_all_four_classification_outcomes` для этого примера.
     fn separates_all_four_classification_outcomes() {
         let counts: crate::BinaryClassificationCounts = super::count_classification_outcomes(&[true, false, true, false], &[true, true, false, false]).unwrap();
         assert_eq!(

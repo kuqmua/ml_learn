@@ -11,9 +11,12 @@ fn main() {
         }
     }
     let mut weight = 0.0;
-    for _ in 0..200 {
+    for step in 1..=200 {
         let derivative = training.iter().map(|&(noisy, noise)| 2.0 * (weight * noisy - noise) * noisy).sum::<f64>() / training.len() as f64;
         weight -= 0.1 * derivative;
+        if matches!(step, 1 | 10 | 50 | 200) {
+            println!("Шаг {step}: производная до обновления {derivative:.6}, вес после обновления {weight:.6}");
+        }
     }
     // Прогноз принимает только noisy: исходный clean и правильный noise недоступны.
     let predict_noise = |noisy: f64| weight * noisy;
@@ -23,19 +26,24 @@ fn main() {
         for noise in [-0.5, 0.5] {
             let noisy = mix(clean, noise);
             let predicted = predict_noise(noisy);
-            model_error += (predicted - noise).powi(2) / 4.0;
+            let squared_error = (predicted - noise).powi(2);
+            model_error += squared_error / 4.0;
             baseline_error += noise.powi(2) / 4.0;
-            println!("Зашумлённый вход={noisy}: прогноз шума={predicted}, правильный шум={noise}");
+            println!("Вход {noisy:.1}: прогноз шума {predicted:.2}, правильный шум {noise}, квадрат ошибки {squared_error:.4}");
         }
     }
     assert!(model_error < baseline_error);
     assert!(model_error > 0.0);
-    println!("Вес={weight}; ошибка на новых парах={model_error}, нулевого прогноза={baseline_error}");
+    println!("Вес {weight:.6}; MSE на четырёх новых парах {model_error:.4}, у нулевого прогноза {baseline_error:.4}");
     // Один наблюдаемый вход может иметь разные объяснения: 0.8*clean + 0.6*noise.
-    // Для clean=0.75, noise=-1 и clean=-0.75, noise=1 получаем около нуля.
-    let input1 = mix(0.75, -1.0);
-    let input2 = mix(-0.75, 1.0);
-    println!("Разный шум -1 и 1 даёт почти одинаковые входы {input1:e} и {input2:e}; точно угадать его только по входу нельзя.");
+    // Вклады 0,8 × 0,6 и −0,6 × 0,8 равны по модулю даже после округления.
+    let input1 = mix(0.6, -0.8);
+    let input2 = mix(-0.6, 0.8);
+    assert_eq!([input1, input2], [0.0, 0.0]);
+    println!(
+        "При шуме −0,8 и +0,8 вход одинаков: {input1}. Прогноз один: {}. Обе цели угадать нельзя.",
+        predict_noise(input1)
+    );
 }
 
 // Чему учит этот урок:

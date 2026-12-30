@@ -1,9 +1,9 @@
 // Урок 31.6. Запрет использования будущих позиций текста при сборе контекста.
 // Зачем здесь эта тема: При генерации токена модель не должна видеть продолжение, которое ещё
 //   предстоит предсказать.
-// Почему код устроен так: Закрываем будущие позиции до softmax, иначе их значения утекут в текущий
-//   выход.
-// Представь: Предсказывая третье слово, нельзя смотреть на четвёртое: иначе ответ уже подсказан.
+// Здесь уже даны доли. Сначала разбираем их перенормировку, затем проверяем,
+// почему для исходных оценок надёжнее исключать будущее до softmax.
+// Предсказывая третье слово по первым двум, нельзя видеть даже само третье слово.
 //
 // На позиции 0 виден только первый токен, на позиции 1 — первые два,
 // на последней позиции — все. Вес будущих позиций всегда равен нулю.
@@ -22,6 +22,29 @@ fn main() {
         assert!(check_f64_eq_1e_minus_10(future_position_filtered_weights.iter().sum::<f64>(), 1.0));
         assert!(future_position_filtered_weights[current_position + 1..].iter().all(|&weight| weight == 0.0));
         println!("позиция {current_position}, веса после маски {future_position_filtered_weights:.3?}");
+        // Если все V равны 10, их взвешенное среднее должно остаться равным 10.
+        let without_normalization = 10.0 * sum_of_allowed_weights;
+        let context = future_position_filtered_weights.iter().map(|weight| weight * 10.0).sum::<f64>();
+        println!("Только обнуление: {without_normalization:.1}, с перенормировкой: {context:.1}");
+        assert!(check_f64_eq_1e_minus_10(context, 10.0));
+    }
+
+    // У позиции 1 видны оценки 0 и 1. У будущей позиции оценка 1000.
+    // После вычитания общего максимума обе доступные экспоненты потеряны.
+    let scores = [0_f64, 1., 1000.];
+    let visible = &scores[..=1];
+    for window in [&scores[..], visible] {
+        let maximum = window.iter().copied().fold(f64::NEG_INFINITY, f64::max);
+        let terms = [visible[0], visible[1]].map(|score| (score - maximum).exp());
+        let total = terms.iter().sum::<f64>();
+        if total == 0.0 {
+            println!("Максимум {maximum}: обе разрешённые экспоненты равны нулю, перенормировка невозможна.");
+            assert_eq!(maximum, 1000.);
+        } else {
+            let weights = terms.map(|term| term / total);
+            println!("Максимум видимых оценок {maximum}: доли {weights:.4?}");
+            assert!(check_f64_eq_1e_minus_10(weights[1], 0.73105857863));
+        }
     }
 }
 

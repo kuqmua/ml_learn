@@ -2,12 +2,13 @@
 // Получаем прогноз для каждой строки, сохраняя соответствие исходному порядку.
 
 fn main() {
-    let features = [1.0, 2.0, 3.0];
+    // В конце повторяем первый запрос: ответ должен остаться на своём месте.
+    let features = [1.0, 2.0, 3.0, 1.0];
     let predictions = features.map(|feature| 2.0 * feature + 1.0);
     for (rows_index, (feature, prediction)) in features.iter().zip(predictions).enumerate() {
         println!("Строка {}: вход={feature}, прогноз={prediction}", rows_index + 1);
     }
-    assert_eq!(predictions, [3.0, 5.0, 7.0]);
+    assert_eq!(predictions, [3.0, 5.0, 7.0, 3.0]);
 }
 
 // Чему учит этот урок:

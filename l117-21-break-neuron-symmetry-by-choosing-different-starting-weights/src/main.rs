@@ -13,9 +13,27 @@ fn main() {
     let same = [[0.2, -0.3, 0.1]; 3];
     let different = [same[0], [-0.1, 0.4, 0.1], [0.3, 0.1, -0.1]];
     for (description, weights, should_match) in [("одинаковые веса", same, true), ("разные веса", different, false)] {
-        let outputs = weights.map(|row| row.iter().zip(input).map(|(w, x)| w * x).sum::<f64>());
-        assert_eq!(outputs.iter().all(|&y| y == outputs[0]), should_match);
+        let outputs = weights.map(|row| row.iter().zip(input).map(|(weight, feature)| weight * feature).sum::<f64>());
+        assert_eq!(outputs.iter().all(|&output| output == outputs[0]), should_match);
         println!("{description} — выходы нейронов {outputs:.2?}");
+    }
+
+    // Два линейных нейрона с одинаковым входным весом 1. Выход — взвешенная сумма их ответов.
+    for outgoing in [[1.0, 1.0], [1.0, 0.5]] {
+        let mut incoming = [1.0, 1.0];
+        let batch = [(1.0, 0.0), (2.0, 1.0)];
+        let mut gradients = [0.0; 2];
+        for (feature, target) in batch {
+            let prediction = feature * (incoming[0] * outgoing[0] + incoming[1] * outgoing[1]);
+            for unit in 0..2 {
+                gradients[unit] += (prediction - target) * outgoing[unit] * feature / batch.len() as f64;
+            }
+        }
+        for unit in 0..2 {
+            incoming[unit] -= 0.1 * gradients[unit];
+        }
+        println!("Выходные веса {outgoing:?}: средние градиенты {gradients:?}, новые входные веса {incoming:?}");
+        assert_eq!(incoming[0] == incoming[1], outgoing[0] == outgoing[1]);
     }
 }
 

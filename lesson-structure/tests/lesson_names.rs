@@ -46,16 +46,20 @@ impl<'source> Visit<'source> for ShortNames {
     }
 }
 
-fn inspect(directory: &Path) {
+fn inspect(directory: &Path, violations: &mut Vec<String>) {
     for entry in std::fs::read_dir(directory).unwrap() {
         let path = entry.unwrap().path();
         if path.is_dir() {
-            inspect(&path);
+            inspect(&path, violations);
         } else if path.extension().is_some_and(|extension| extension == "rs") {
             let code = std::fs::read_to_string(&path).unwrap();
             let mut names = ShortNames::default();
             names.visit_file(&syn::parse_file(&code).unwrap());
-            assert!(names.0.is_empty(), "{} — дай понятные имена вместо {:?}", path.display(), names.0);
+            if !names.0.is_empty() {
+                names.0.sort();
+                names.0.dedup();
+                violations.push(format!("{} — дай понятные имена вместо {:?}", path.display(), names.0));
+            }
         }
     }
 }
@@ -64,6 +68,7 @@ fn inspect(directory: &Path) {
 fn lesson_variables_have_descriptive_names() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).parent().unwrap();
     let mut checked = 0;
+    let mut violations = Vec::new();
     for entry in std::fs::read_dir(root).unwrap() {
         let directory = entry.unwrap().path();
         let name = directory.file_name().unwrap().to_string_lossy();
@@ -74,13 +79,15 @@ fn lesson_variables_have_descriptive_names() {
             for folder in ["src", "tests", "examples"] {
                 let path = directory.join(folder);
                 if path.is_dir() {
-                    inspect(&path);
+                    inspect(&path, &mut violations);
                     checked += 1;
                 }
             }
         }
     }
     assert!(checked > 0);
+    violations.sort();
+    assert!(violations.is_empty(), "{}", violations.join("\n"));
 }
 
 #[test]

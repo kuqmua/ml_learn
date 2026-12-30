@@ -7,4 +7,8 @@ fn main() {
     let accepted = verify_draft(&proposed_tokens, &predictions);
     println!("Черновик {proposed_tokens:?}, прогнозы {predictions:?}, публикуем {accepted:?}");
     println!("После замены 4 на 8 дальнейшие прогнозы получены для другого префикса.");
+    for draft in [[3, 8, 5], [1, 8, 5]] {
+        let published = verify_draft(&draft, &predictions);
+        println!("Черновик {draft:?}: совпало {}, публикуем {published:?}", published.len() - 1);
+    }
 }

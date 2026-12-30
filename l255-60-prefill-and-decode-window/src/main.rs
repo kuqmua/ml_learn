@@ -10,6 +10,6 @@ fn main() {
         let visible = visible_window(position, ring.len());
         let ordered: Vec<_> = visible.clone().map(|index| ring[index % ring.len()].unwrap()).collect();
         assert_eq!(ordered, tokens[visible]);
-        println!("{phase}, позиция {position}, запись в ячейку {slot}, видимые ID {ordered:?}");
+        println!("{phase}, позиция {position}, запись в ячейку {slot}, память {ring:?}, видимые ID {ordered:?}");
     }
 }

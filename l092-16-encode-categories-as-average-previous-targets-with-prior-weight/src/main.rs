@@ -18,6 +18,13 @@ fn main() {
     assert_eq!(category_averages, [0.5, 0.5, 2.0 / 3.0, 0.5, 1.0 / 3.0]);
 
     println!("Категории {categories:?}, средние по предыдущим ответам {category_averages:?}");
+    let mut changed = targets;
+    changed[2] = 1.0;
+    let updated = encode_from_previous_targets(&categories, &changed, initial_target_average, initial_average_weight).unwrap();
+    assert_eq!(updated[..3], category_averages[..3]);
+    assert_eq!(updated[3], 0.75);
+    assert_eq!(updated[4], category_averages[4]);
+    println!("Изменили третью метку: {updated:?}. Меняется только следующая A.");
 }
 
 // Чему учит этот урок:

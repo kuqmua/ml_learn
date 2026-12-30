@@ -13,13 +13,15 @@ fn main() {
         ("лишнее поле", "2.0\n1.0\n3.0\n", false),
         ("вес не является числом", "abc\n1.0\n", false),
         ("бесконечный вес", "inf\n1.0\n", false),
+        ("NaN вместо веса", "NaN\n1.0\n", false),
+        ("бесконечное смещение", "2.0\n-inf\n", false),
     ] {
         let values: Vec<&str> = saved_model_text.lines().collect();
         let parsed_model_weights: Result<(f64, f64), &str> = if values.len() != 2 {
             Err("нужно ровно два параметра")
         } else {
             match (values[0].parse::<f64>(), values[1].parse::<f64>()) {
-                (Ok(weight), Ok(constant_input_weight)) if weight.is_finite() && constant_input_weight.is_finite() => Ok((weight, constant_input_weight)),
+                (Ok(weight), Ok(bias)) if weight.is_finite() && bias.is_finite() => Ok((weight, bias)),
 
                 _ => Err("параметры должны быть конечными числами"),
             }

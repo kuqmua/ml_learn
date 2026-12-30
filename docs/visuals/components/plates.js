@@ -751,7 +751,7 @@ const dependence = (() => {
         const desc = esc(`По горизонтали ${vars[i].label}, по вертикали ${vars[j].label}, r ${fmt(v, 4)}`)
         const num = String(+v.toFixed(2)).replace('-', '−')
         return {
-          html: `<button type="button" aria-label="${desc}" title="${desc}" aria-pressed="${a === i && b === j}" style="color:${t >= 3 ? 'white' : ink};background:${palette[t]}" data-point="${i},${j}">${num}</button>`,
+          html: `<button type="button" aria-label="${num} · ${desc}" title="${desc}" aria-pressed="${a === i && b === j}" tabindex="${a === i && b === j ? 0 : -1}" style="color:${t >= 3 ? 'white' : ink};background:${palette[t]}" data-point="${i},${j}">${num}</button>`,
         }
       },
     })
@@ -780,7 +780,7 @@ const dependence = (() => {
     const sample = [0, Math.floor(n / 2), n - 1].map((j) => [j, stat.dx[j], stat.dy[j], products[j]])
     return (
       pair(
-        panel('Корреляции (Pearson r) · выбери ячейку', map + key([rust, '−1'], ['#e1e9fa', '0'], [blue, '+1'])),
+        panel('Корреляции (Pearson r) · выбери ячейку мышью или стрелками', map + key([rust, '−1'], ['#e1e9fa', '0'], [blue, '+1'])),
         panel(
           `${names[a]} и ${names[b]} · r ${fmt(r, 4)}`,
           dots +
@@ -886,6 +886,20 @@ const dependence = (() => {
     return `<div class="pl-correlations" data-correlations="${i}" data-pair="${view.a},${view.b}">${layout(related(view))}</div>`
   }
   if (typeof document !== 'undefined') {
+    document.addEventListener('keydown', (event) => {
+      const cell = event.target.closest('button[data-point]')
+      if (!cell || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
+      const [row, col] = cell.dataset.point.split(',').map(Number)
+      const next = {
+        ArrowUp: [row - 1, col],
+        ArrowDown: [row + 1, col],
+        ArrowLeft: [row, col - 1],
+        ArrowRight: [row, col + 1],
+      }[event.key]
+      if (!next) return
+      event.preventDefault()
+      cell.closest('table').querySelector(`[data-point="${next}"]`)?.click()
+    })
     document.addEventListener('click', (event) => {
       const button = event.target.closest('button[data-point]')
       if (!button) return
@@ -897,9 +911,9 @@ const dependence = (() => {
       next.innerHTML = render(i)
       courseMath.decorate(next)
       root.replaceWith(next.firstElementChild)
-      document
-        .querySelector(`[data-correlations="${i}"] button[data-point="${index}"]`)
-        .focus({ preventScroll: true })
+      const active = document.querySelector(`[data-correlations="${i}"] button[data-point="${index}"]`)
+      active.focus({ preventScroll: true })
+      active.scrollIntoView({ block: 'nearest', inline: 'nearest' })
     })
   }
   return { render, describe, selection }

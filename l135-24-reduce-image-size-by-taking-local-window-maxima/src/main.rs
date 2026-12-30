@@ -16,6 +16,12 @@ fn main() {
     println!("Участок={feature_map:?}; один сохранённый максимум={maximum}");
     assert_eq!(maximum, 4.0);
     println!("Девять чисел заменили одним: самый сильный отклик сохранился, его точное положение потерялось.");
+    // Два соседних окна ширины 2 с шагом 2. Сдвигаем только яркую точку.
+    for (signal, expected) in [([4, 0, 0, 0], [4, 0]), ([0, 4, 0, 0], [4, 0]), ([0, 0, 4, 0], [0, 4])] {
+        let pooled = [signal[0].max(signal[1]), signal[2].max(signal[3])];
+        println!("{signal:?} → {pooled:?}");
+        assert_eq!(pooled, expected);
+    }
 }
 
 // Чему учит этот урок:

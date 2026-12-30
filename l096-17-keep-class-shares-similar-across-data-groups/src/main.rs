@@ -16,7 +16,7 @@ fn main() {
     let negative_only_group2: [i32; 4] = negative_examples;
     let balanced_group1: [i32; 4] = [positive_examples[0], positive_examples[1], negative_examples[0], negative_examples[1]];
     let balanced_group2: [i32; 4] = [positive_examples[2], positive_examples[3], negative_examples[2], negative_examples[3]];
-    for (_description, group1, group2, expected_positive) in [
+    for (description, group1, group2, expected_positive) in [
         ("разбиение подряд", positive_only_group1, negative_only_group2, [4, 0]),
         ("стратификация", balanced_group1, balanced_group2, [2, 2]),
     ] {
@@ -25,8 +25,8 @@ fn main() {
             group2.iter().filter(|&&value| value % 2 == 1).count(),
         ];
         assert_eq!(counts, expected_positive);
+        println!("{description}: группы {group1:?} и {group2:?}; положительных {}/4 и {}/4", counts[0], counts[1]);
     }
-    println!("Выборки после стратификации {balanced_group1:?} и {balanced_group2:?}");
 }
 
 // Чему учит этот урок:

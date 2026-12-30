@@ -174,7 +174,7 @@ const architecture = (() => {
       </div>`
     }
     function page(q, intro, body, refs) {
-      return `<article class="ds-stage" data-step="${s}" data-state="${k}" tabindex="-1">
+      return `<article class="ds-stage" data-step="${s}" data-state="${k}" data-part-title="${esc(s === 4 && o ? 'Справочник матриц и весов' : pad(s) + ' · ' + titles[s])}" tabindex="-1">
       <div class="ds-upper">${go(0, '← Вся карта')}<span>${s === 4 && o ? 'Справочник · слой ' + l : pad(s) + ' / ' + last + ' · ' + titles[s]}</span></div>
       <h2>${q}</h2><p class="ds-intro">${intro}</p>
       ${!(s === 4 && o) && (s <= 5 || [7, 8, 9, 10, 11, 16, 18].includes(s)) ? switcher : ''}
@@ -301,7 +301,6 @@ const architecture = (() => {
           `<a data-chart href="${addr(4, j, p, 1)}" ${j === l ? 'aria-current="true"' : ''} aria-label="Слой ${j}, ${fmt(n)} чисел"><span style="height:${(100 * n) / maximum}%"></span></a>`,
       )
       .join('')}</div>
-    <div class="ds-scale"><b>0</b><b>19 → 20</b><b>39</b></div>
     ${eq(`Слой ${l} → ${fmt(ds.blocks[l])} · разница со слоем 25 → ${fmt(ds.blocks[l] - ds.blocks[25])}`)}
     <p>Два пика — ${go(4, 'слой 1', 1, p, 1)} и ${go(4, 'слой 14', 14, p, 1)}. У каждого своя огромная таблица Engram. Для одной позиции читаем лишь 24 строки по 256 признаков. Сравни также ${go(4, 'слой 20', 20, p, 1)} с ${go(4, '24', 24, p, 1)} и ${go(4, '25', 25, p, 1)} по строкам индексатора.</p>
     ${table(l)}
@@ -639,7 +638,6 @@ const architecture = (() => {
         <h3>Проверка на числах · toy_forward</h3>
         <p>Здесь отдельный вход из Rust ${val(seq)}, позиция 4. Три потока, окно 3, одна выбранная запись, два выбранных эксперта из трёх. Столбики показывают первую координату потока 0 после каждого слоя относительно максимума ${val(limit)}. Выбери столбик.</p>
         <div class="ds-chart">${details.map((a, j) => `<a data-chart href="${addr(15, j)}" ${j === l ? 'aria-current="true"' : ''} aria-label="Слой ${j}, результат ${val(a.out)}"><span style="height:${(100 * a.out[0]) / limit}%"></span></a>`).join('')}</div>
-        <div class="ds-scale"><b>0</b><b>19 → 20</b><b>39</b></div>
         ${rows(
           ['Слой', 'Вход', 'После внимания', 'После экспертов'],
           [l - 1, l, l + 1]

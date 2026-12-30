@@ -10,24 +10,31 @@
 // Долю (fraction) дисперсии исходного сигнала обозначают alpha_bar; её сохранение называют retention.
 use lesson_float_comparison::check_f64_eq_1e_minus_12;
 
-/// Восстановление сигнала: (noisy − sqrt(1−a)·predicted_noise) / sqrt(a).
 use l209_39_calc_noisy_signal_by_mixing_signal_and_noise_using_square_roots_of_variance_shares::mix_signal_with_noise;
 
-fn recover_clean_signal(noisy: f64, predicted_noise: f64, original_signal_variance_share: f64) -> f64 {
-    (noisy - (1.0 - original_signal_variance_share).sqrt() * predicted_noise) / original_signal_variance_share.sqrt()
+/// При нулевой доле в смеси не осталось информации об исходном сигнале.
+fn recover_clean_signal(noisy: f64, predicted_noise: f64, signal_share: f64) -> Option<f64> {
+    if !(signal_share > 0.0 && signal_share <= 1.0) {
+        return None;
+    }
+    let remaining = noisy - (1.0 - signal_share).sqrt() * predicted_noise;
+    Some(remaining / signal_share.sqrt())
 }
 fn main() {
-    let noise: f64 = -0.7;
-    let original_signal_variance_share: f64 = 0.36;
     let clean: f64 = 2.0;
-    let noisy: f64 = mix_signal_with_noise(clean, noise, original_signal_variance_share).unwrap();
-
-    assert!(check_f64_eq_1e_minus_12(
-        recover_clean_signal(noisy, noise, original_signal_variance_share,),
-        clean
-    ));
-    assert!((recover_clean_signal(noisy, noise + 0.2, original_signal_variance_share,) - clean).abs() > 0.1);
-    println!("Исходный сигнал {clean}, после добавления шума {noisy:.4}");
+    for (signal_share, noise) in [(0.36, -0.7), (0.64, -1.0), (0.04, -1.0)] {
+        let noisy = mix_signal_with_noise(clean, noise, signal_share).unwrap();
+        let exact = recover_clean_signal(noisy, noise, signal_share).unwrap();
+        let estimate = recover_clean_signal(noisy, noise + 0.2, signal_share).unwrap();
+        let amplification = ((1.0 - signal_share) / signal_share).sqrt();
+        println!(
+            "Доля {signal_share}, смесь {noisy:.4}: с точным шумом {exact:.4}, с ошибкой шума +0.2 → {estimate:.4}, ошибка сигнала {:.4}",
+            estimate - clean
+        );
+        assert!(check_f64_eq_1e_minus_12(exact, clean));
+        assert!(check_f64_eq_1e_minus_12(estimate - clean, -0.2 * amplification));
+    }
+    assert_eq!(recover_clean_signal(-1.0, -1.0, 0.0), None);
 }
 
 // Чему учит этот урок:

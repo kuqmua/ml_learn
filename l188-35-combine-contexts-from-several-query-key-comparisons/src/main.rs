@@ -20,15 +20,18 @@ fn main() {
         .unwrap()
         .try_into()
         .expect("ожидался один выход на каждую из трёх позиций");
-    assert_eq!(
-        std::array::from_fn::<[f64; 3], 3, _>(|index| [
+    // У каждой головы три координаты, но часть из них принудительно занулена.
+    // Оставляем две координаты первой головы и одну второй.
+    let combined: [[f64; 3]; 3] = std::array::from_fn(|index| {
+        [
             attention_head1_output[index][0],
             attention_head2_output[index][1],
             attention_head1_output[index][2],
-        ])[0],
-        input[0]
-    );
+        ]
+    });
+    assert_eq!(combined[0], input[0]);
     println!("Первая голова {attention_head1_output:.3?}\nВторая голова {attention_head2_output:.3?}");
+    println!("После объединения {combined:.3?}");
 }
 
 // Чему учит этот урок:

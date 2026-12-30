@@ -80,6 +80,16 @@ fn main() {
     let validation = ["пёс ест"];
     let model = BigramModel::train(&training);
     println!("Возможные продолжения {:?}", model.vocabulary);
+    for word in &model.vocabulary {
+        println!("После «пёс»: {word} → {:.4}", model.probability("пёс", word));
+    }
+    for (previous, word) in [("<s>", "пёс"), ("пёс", "ест"), ("ест", "</s>")] {
+        let probability = model.probability(previous, word);
+        println!(
+            "Проверочная фраза: {previous} → {word}, вероятность {probability:.4}, потеря {:.4}",
+            -probability.ln()
+        );
+    }
     println!(
         "Пара «пёс ест» не встречалась, после сглаживания P(ест | пёс) = {:.4}",
         model.probability("пёс", "ест")

@@ -5,46 +5,42 @@
 fn main() {
     const SAMPLE_COMMA_SEPARATED_VALUES: &str = "feature,target\n1,0\n2,0\n3,1\n4,1\n5,0\n6,1\n7,0\n8,1\n9,1\n10,0\n";
 
-    let records: Vec<(f64, u8)> = (|| -> Vec<(f64, u8)> {
-        SAMPLE_COMMA_SEPARATED_VALUES
-            .lines()
-            .skip(1)
-            .map(|line| {
-                let (feature_value, target_value): (&str, &str) = line.split_once(',').unwrap();
-                (feature_value.parse().unwrap(), target_value.parse().unwrap())
-            })
-            .collect()
-    })();
+    let mut lines = SAMPLE_COMMA_SEPARATED_VALUES.lines();
+    assert_eq!(lines.next(), Some("feature,target"), "неверная схема CSV");
+    let mut records = Vec::new();
+    for (index, line) in lines.enumerate() {
+        let row = index + 2; // Заголовок занимает первую строку.
+        let (feature, target) = line.split_once(',').unwrap_or_else(|| panic!("строка {row}: нет разделителя"));
+        let value = feature.trim().parse::<f64>().unwrap_or_else(|_| panic!("строка {row}: нужен числовой признак"));
+        assert!(value.is_finite(), "строка {row}: нужен конечный признак");
+        let label = target.trim().parse::<u8>().unwrap_or_else(|_| panic!("строка {row}: нужна целая метка"));
+        assert!(label <= 1, "строка {row}: ожидается метка 0 или 1");
+        records.push((value, label));
+    }
     assert!(records.len() >= 9, "для разделения нужны строки train, validation и test");
     let training_records: &[(f64, u8)] = &records[..6];
     let validation_records: &[(f64, u8)] = &records[6..8];
     let test_records: &[(f64, u8)] = &records[8..];
 
-    let training_mean: f64 = (|| -> f64 {
-        let training_records: &[(f64, u8)] = training_records;
-        let mut feature_sum: f64 = 0.0;
-        for &(feature_value, _) in training_records {
-            feature_sum += feature_value;
-        }
-        feature_sum / training_records.len() as f64
-    })();
-    let _ = (
-        &(training_records),
-        &(validation_records),
-        &(test_records),
-        &(test_records.iter().map(|record| record.0 - training_mean).collect::<Vec<_>>()),
-    );
-
-    let centered: Vec<f64> = test_records.iter().map(|record| record.0 - training_mean).collect();
+    // fit: берём только обучающие признаки, метки для этого не нужны.
+    let feature_sum: f64 = training_records.iter().map(|&(feature, _)| feature).sum();
+    let training_mean = feature_sum / training_records.len() as f64;
+    // transform: применяем одну и ту же точку отсчёта ко всем частям.
+    let center = |rows: &[(f64, u8)]| rows.iter().map(|&(feature, _)| feature - training_mean).collect::<Vec<_>>();
+    let training = center(training_records);
+    let validation = center(validation_records);
+    let test = center(test_records);
     println!(
         "Размеры: обучение={}, выбор={}, тест={}",
         training_records.len(),
         validation_records.len(),
         test_records.len()
     );
-    println!("Среднее только обучения={training_mean}; тест после вычитания={centered:?}");
+    println!("Среднее только обучения={training_mean}. После вычитания: обучение={training:?}, проверка={validation:?}, тест={test:?}");
     assert_eq!(training_mean, 3.5);
-    assert_eq!(centered, vec![5.5, 6.5]);
+    assert_eq!(training.iter().sum::<f64>(), 0.0);
+    assert_eq!(validation, [3.5, 4.5]);
+    assert_eq!(test, [5.5, 6.5]);
 }
 
 // Чему учит этот урок:

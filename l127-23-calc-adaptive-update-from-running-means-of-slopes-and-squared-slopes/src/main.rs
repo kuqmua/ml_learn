@@ -5,27 +5,22 @@ use lesson_float_comparison::check_f64_eq_1e_minus_8;
 use lesson_float_comparison::check_f64_eq_1e_minus_12;
 
 fn main() {
-    let loss_slope: f64 = 2.0;
-    let moving_average_of_gradient_as_smoothed_update_direction: f64 = 0.9 * 0.0 + 0.1 * loss_slope;
-    let moving_average_of_squared_gradient_as_update_scale_estimate: f64 = 0.999 * 0.0 + 0.001 * loss_slope * loss_slope;
-    let average_gradient_corrected_for_initial_zero_estimate: f64 = moving_average_of_gradient_as_smoothed_update_direction / (1.0 - 0.9);
-    let average_squared_gradient_corrected_for_initial_zero_estimate: f64 = moving_average_of_squared_gradient_as_update_scale_estimate / (1.0 - 0.999);
-    let mut root_mean_squared_gradient_used_to_scale_update: f64 = average_squared_gradient_corrected_for_initial_zero_estimate;
-    for _ in 0..80 {
-        root_mean_squared_gradient_used_to_scale_update = (root_mean_squared_gradient_used_to_scale_update
-            + average_squared_gradient_corrected_for_initial_zero_estimate / root_mean_squared_gradient_used_to_scale_update)
-            / 2.0;
+    let beta1 = 0.9;
+    let beta2 = 0.999;
+    // Каждый опыт начинается с веса 1 и нулевых моментов. Это четыре независимых первых шага.
+    for (gradient, expected) in [(2.0_f64, 0.99), (0.0, 1.0), (-2.0, 1.01), (4.0, 0.99)] {
+        let first_moment = beta1 * 0.0 + (1.0 - beta1) * gradient;
+        let second_moment = beta2 * 0.0 + (1.0 - beta2) * gradient.powi(2);
+        println!("Градиент {gradient}: до поправки среднее {first_moment:.6}, средний квадрат {second_moment:.6}");
+
+        let corrected_mean = first_moment / (1.0 - beta1);
+        let corrected_square = second_moment / (1.0 - beta2);
+        let direction = corrected_mean / (corrected_square.sqrt() + 1e-8);
+        let updated = 1.0 - 0.01 * direction;
+        println!("После поправки: {corrected_mean:.6} и {corrected_square:.6}, направление {direction:.6}, новый вес {updated:.6}");
+        assert!(check_f64_eq_1e_minus_12(corrected_mean, gradient));
+        assert!(check_f64_eq_1e_minus_8(updated, expected));
     }
-    let old_weight: f64 = 1.0;
-    let updated: f64 =
-        old_weight - 0.01 * average_gradient_corrected_for_initial_zero_estimate / (root_mean_squared_gradient_used_to_scale_update + 0.00000001);
-
-    let _ = (loss_slope, average_gradient_corrected_for_initial_zero_estimate, old_weight, updated);
-
-    println!("Производная={loss_slope}; исправленное среднее={average_gradient_corrected_for_initial_zero_estimate}; вес {old_weight} -> {updated}");
-    assert!(check_f64_eq_1e_minus_12(average_gradient_corrected_for_initial_zero_estimate, loss_slope));
-    assert!(check_f64_eq_1e_minus_8(updated, 0.99));
-    println!("Без поправки начальное среднее было бы {moving_average_of_gradient_as_smoothed_update_direction}; нулевая история занижает оценку.");
 }
 
 // Чему учит этот урок:

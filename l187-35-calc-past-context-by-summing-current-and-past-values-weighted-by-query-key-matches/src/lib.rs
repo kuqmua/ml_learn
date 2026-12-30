@@ -17,6 +17,10 @@ pub fn causal_context<const DIMENSION: usize>(
     if query_vector.len() != key_vector.len() || key_vector.len() != value_vectors.len() || query_vector.is_empty() {
         return Err("Q, K и V должны быть непустыми последовательностями одинаковой длины");
     }
+    let rows = query_vector.iter().chain(key_vector).chain(value_vectors);
+    if !rows.flatten().all(|coordinate| coordinate.is_finite()) {
+        return Err("Все координаты Q, K и V должны быть конечными");
+    }
     let mut output = Vec::with_capacity(query_vector.len());
     for (position, query) in query_vector.iter().enumerate() {
         let attention_scores: Vec<f64> = key_vector[..=position]
@@ -30,12 +34,18 @@ pub fn causal_context<const DIMENSION: usize>(
                 dot_product / attention_score_divisor
             })
             .collect();
+        if !attention_scores.iter().all(|score| score.is_finite()) {
+            return Err("Переполнение при вычислении оценок внимания");
+        }
         let weights = softmax_probabilities(&attention_scores);
         let mut context = [0.0; DIMENSION];
         for (attention_weight, value_vector) in weights.iter().zip(&value_vectors[..=position]) {
             for (coordinate, value_coordinate) in context.iter_mut().zip(value_vector) {
                 *coordinate += attention_weight * value_coordinate;
             }
+        }
+        if !context.iter().all(|value| value.is_finite()) {
+            return Err("Переполнение при суммировании значений");
         }
         output.push(context);
     }
@@ -51,6 +61,12 @@ mod tests {
         assert!(attention::<1>(&[], &[], &[]).is_err());
         assert!(attention(&[[]], &[[]], &[[]]).is_err());
         assert!(attention(&[[1.0]], &[], &[[1.0]]).is_err());
+    }
+
+    #[test]
+    fn invalid_numbers_do_not_reach_softmax_or_context() {
+        assert!(attention(&[[1.]], &[[1.]], &[[f64::NAN]]).is_err());
+        assert!(attention(&[[1e308]], &[[2.]], &[[1.]]).is_err());
     }
 
     #[test]

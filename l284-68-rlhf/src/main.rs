@@ -15,4 +15,10 @@ fn main() {
     );
     println!("Политика {action_probability} → {updated_action_probability:.3}, опорная модель {reference_probability}");
     assert!(updated_action_probability > action_probability && updated_action_probability < 1.);
+    // У другого ответа отдельное логарифмическое отношение отрицательно.
+    // KL получается только после усреднения по обоим исходам текущей политики.
+    let other_penalty = 0.2 * ((1. - action_probability) / (1. - reference_probability)).ln();
+    let average = action_probability * penalty + (1. - action_probability) * other_penalty;
+    println!("Поправки двух ответов {penalty:.4} и {other_penalty:.4}, среднее 0.2 × KL = {average:.4}");
+    assert!(other_penalty < 0. && average > 0.);
 }

@@ -52,7 +52,7 @@ fn check_cached_attention<const DIMENSION: usize>(queries: &[[f64; DIMENSION]], 
 }
 
 #[test]
-fn three_coordinates_and_two_positions() {
+fn three_coordinates_and_three_positions() {
     let states = [[1.0, 0.0, 2.0], [0.0, 1.0, -1.0], [1., 1., 1.]];
     check_cached_attention(&states, &states, &states);
 }

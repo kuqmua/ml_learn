@@ -27,7 +27,7 @@ fn main() {
             .sum::<f64>()
             / rows.len() as f64;
         println!(
-            "Группа {group}, примеров={}: точность={accuracy}, ошибка вероятностей={probability_error}",
+            "Группа {group}: верных {correct}/{}, точность={accuracy:.2}, Brier score={probability_error:.3}",
             rows.len()
         );
         accuracies.push(accuracy);
@@ -36,18 +36,31 @@ fn main() {
 
     // Калибровка: сравниваем среднюю заявленную вероятность с частотой события.
     // Ошибка вероятностей выше не заменяет это сравнение.
-    for (lower, upper) in [(0.0, 0.5), (0.5, 1.01)] {
-        let rows: Vec<_> = cases.iter().filter(|row| row.2 >= lower && row.2 < upper).collect();
-        assert!(!rows.is_empty());
-        let mean_probability = rows.iter().map(|row| row.2).sum::<f64>() / rows.len() as f64;
-        let event_frequency = rows.iter().filter(|row| row.1).count() as f64 / rows.len() as f64;
-        println!(
-            "Интервал [{lower}, {upper}), примеров={}: вероятность={mean_probability}, частота события={event_frequency}",
-            rows.len()
-        );
-        assert!((0.0..=1.0).contains(&mean_probability));
-        assert!((0.0..=1.0).contains(&event_frequency));
+    for (bin_count, expected_gap) in [(2, 0.0), (4, 0.15), (10, 0.325)] {
+        let mut weighted_gap = 0.0;
+        for bin in 0..bin_count {
+            let lower = bin as f64 / bin_count as f64;
+            let upper = (bin + 1) as f64 / bin_count as f64;
+            let last = bin + 1 == bin_count;
+            let rows: Vec<_> = cases.iter().filter(|row| row.2 >= lower && (row.2 < upper || (last && row.2 == 1.0))).collect();
+            if rows.is_empty() {
+                continue;
+            }
+            let events = rows.iter().filter(|row| row.1).count();
+            let mean_probability = rows.iter().map(|row| row.2).sum::<f64>() / rows.len() as f64;
+            let event_frequency = events as f64 / rows.len() as f64;
+            let gap = (mean_probability - event_frequency).abs();
+            weighted_gap += rows.len() as f64 / cases.len() as f64 * gap;
+            let end = if last { ']' } else { ')' };
+            println!(
+                "Интервал [{lower}; {upper}{end}: прогноз {mean_probability:.3}, единиц {events}/{} = {event_frequency:.3}",
+                rows.len()
+            );
+        }
+        println!("Интервалов {bin_count}, средний модуль разрыва с учётом размеров групп (ECE): {weighted_gap:.4}");
+        assert!((weighted_gap - expected_gap).abs() < 1e-12);
     }
+    println!("Прогнозы не менялись. В широких интервалах ошибки разного знака компенсируются, в узких мало наблюдений.");
     // Наглядный контрпример: класс угадан у всех, но вероятность 0.6 не равна частоте 1.
     let confident_cases = [(true, 0.6_f64); 4];
     assert!(confident_cases.iter().all(|&(truth, probability)| (probability >= 0.5) == truth));

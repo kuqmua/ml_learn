@@ -9,10 +9,15 @@ use l182_34_calc_visible_context_by_summing_states_weighted_by_exponentiated_coo
 
 fn main() {
     let real = [[1., 0., 0.], [0., 1., 0.], [0., 0., 1.]];
-    let input_with_padding_rows = [real[0], real[1], real[2], [100.; 3]];
     let context = visible_context(&real, &[true; 3]).unwrap();
-    assert_eq!(context, visible_context(&input_with_padding_rows, &[true, true, true, false]).unwrap()[..3]);
-    println!("Контекст реальных позиций до и после добавления padding = {context:?}");
+    for padding in [0., 100.] {
+        let padded = [real[0], real[1], real[2], [padding; 3]];
+        let masked = visible_context(&padded, &[true, true, true, false]).unwrap();
+        let unmasked = visible_context(&padded, &[true; 4]).unwrap();
+        println!("PAD={padding}: первый контекст с маской {:.4?}, без маски {:.4?}", masked[0], unmasked[0]);
+        assert_eq!(context, masked[..3]);
+        assert_ne!(context[0], unmasked[0]);
+    }
 }
 
 // Чему учит этот урок:

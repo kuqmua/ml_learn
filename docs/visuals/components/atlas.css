@@ -434,6 +434,17 @@
 .atlas .at-cell[data-digits='5'] {
   font-size: clamp(10px, calc(24cqi / var(--at-cols)), 15px);
 }
+.atlas[data-atlas='220'] .at-map {
+  max-width: 360px;
+  grid-template-columns: 1.5rem repeat(4, minmax(0, 1fr));
+}
+.atlas[data-atlas='220'] :is(.at-axis, .at-cell) {
+  aspect-ratio: auto;
+  min-height: 36px;
+}
+.atlas[data-atlas='220'] .at-cell {
+  font-size: clamp(10px, 5cqi, 15px);
+}
 .atlas .at-divider {
   border-top: 1px solid #d5dfe9;
   margin: 22px 0 16px;

@@ -14,6 +14,9 @@ fn main() {
     println!("Модель двух узлов. (Локальные, удалённые) при заполнении одним потоком {serial:?}, по рабочим участкам {parallel:?}");
     assert_eq!(serial, (2, 2));
     assert_eq!(parallel, (4, 0));
+    let migrated = traffic(&workers, &[1, 1, 0, 0]);
+    println!("Страницы не перемещали, потоки поменялись узлами: {migrated:?}");
+    assert_eq!(migrated, (0, 4));
 }
 #[test]
 fn migration_changes_locality() {

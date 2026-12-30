@@ -1,110 +1,82 @@
-// Урок 013. Хранить матрицу в структуре: размеры измерений отдельно, элементы последовательно в Vec.
-// Проверяем размеры, извлекаем вложенные массивы, умножаем матрицу на вектор и переставляем измерения.
-// Соединяем операции, вычисляя произведение транспонированной матрицы на исходную.
-// Решаем систему Ax=b для этой матрицы и проверяем ответ обратным умножением.
+// Урок 013. Считаем суммы строк, сравниваем столбцы и восстанавливаем вход.
+// В каждой строке A записано, сколько товаров трёх видов взяли в одну корзину.
+// При цене 1 за штуку A × [1, 1, 1] даёт число товаров в каждой корзине.
+// Затем по известным суммам чеков b решаем обратную задачу: какие были цены?
 
 use l001_01_multiply_matching_coords_then_add_results::dot_product;
 
 fn main() {
     #[derive(Debug, PartialEq)]
     struct Matrix {
-        first_dimension_length: usize,
-
-        second_dimension_length: usize,
-
+        rows: usize,
+        columns: usize,
         data: Vec<f64>,
     }
 
     impl Matrix {
-        /// Создаём матрицу из плоского массива: сначала перебирается второе измерение, затем первое.
-        fn create_matrix_from_elements_listed_row_by_row(
-            first_dimension_length: usize,
-
-            second_dimension_length: usize,
-
-            data: Vec<f64>,
-        ) -> Result<Self, &'static str> {
-            if first_dimension_length * second_dimension_length != data.len() {
-                return Err("число элементов должно равняться произведению размеров двух измерений");
+        /// В буфере подряд лежат все элементы первой строки, затем второй и так далее.
+        fn from_rows(rows: usize, columns: usize, data: Vec<f64>) -> Result<Self, &'static str> {
+            if rows.checked_mul(columns) != Some(data.len()) {
+                return Err("число элементов должно равняться числу строк, умноженному на число столбцов");
             }
-            Ok(Self {
-                first_dimension_length,
-                second_dimension_length,
-                data,
-            })
+            Ok(Self { rows, columns, data })
         }
 
-        fn value_at_row_and_column(&self, first_dimension_index: usize, second_dimension_index: usize) -> f64 {
-            self.data[first_dimension_index * self.second_dimension_length + second_dimension_index]
+        fn row(&self, index: usize) -> &[f64] {
+            assert!(index < self.rows, "строка вне матрицы");
+            let start = index * self.columns;
+            &self.data[start..start + self.columns]
         }
     }
 
-    let left_matrix: Matrix = Matrix::create_matrix_from_elements_listed_row_by_row(3, 3, vec![1.0, 2.0, 2.0, 3.0, 4.0, 1.0, 2.0, 1.0, 3.0]).unwrap();
+    let left_matrix = Matrix::from_rows(3, 3, vec![1.0, 2.0, 2.0, 3.0, 4.0, 1.0, 2.0, 1.0, 3.0]).unwrap();
     let input_vector: [f64; 3] = [1.0; 3];
-    assert_eq!(left_matrix.second_dimension_length, input_vector.len(), "несовместимые формы");
-    let mut output_vector: Vec<f64> = Vec::with_capacity(left_matrix.first_dimension_length);
-    for first_dimension_index in 0..left_matrix.first_dimension_length {
-        let row_start: usize = first_dimension_index * left_matrix.second_dimension_length;
-        let row_end: usize = row_start + left_matrix.second_dimension_length;
-
-        output_vector.push(
-            dot_product(&left_matrix.data[row_start..row_end], &input_vector).expect("размер второго измерения должен совпадать с числом координат вектора"),
-        );
+    let mut output_vector = Vec::with_capacity(left_matrix.rows);
+    for row in 0..left_matrix.rows {
+        output_vector.push(dot_product(left_matrix.row(row), &input_vector).expect("каждому товару нужна цена"));
     }
+    // У первого товара количества по корзинам равны 1, 3 и 2.
+    // Соберём их в первую строку Aᵀ, затем повторим для других товаров.
     let mut transposed_elements: Vec<f64> = Vec::with_capacity(left_matrix.data.len());
-    for second_dimension_index in 0..left_matrix.second_dimension_length {
-        for first_dimension_index in 0..left_matrix.first_dimension_length {
-            transposed_elements.push(left_matrix.value_at_row_and_column(first_dimension_index, second_dimension_index));
+    for column in 0..left_matrix.columns {
+        for row in 0..left_matrix.rows {
+            transposed_elements.push(left_matrix.row(row)[column]);
         }
     }
-    let transposed_matrix: Matrix = Matrix {
-        first_dimension_length: left_matrix.second_dimension_length,
-
-        second_dimension_length: left_matrix.first_dimension_length,
-
-        data: transposed_elements,
-    };
-    assert_eq!(
-        transposed_matrix.second_dimension_length, left_matrix.first_dimension_length,
-        "несовместимые формы"
-    );
-    let mut result_elements: Vec<f64> = Vec::with_capacity(transposed_matrix.first_dimension_length * left_matrix.second_dimension_length);
-    for first_dimension_index in 0..transposed_matrix.first_dimension_length {
-        for second_dimension_index in 0..left_matrix.second_dimension_length {
-            let row_start: usize = first_dimension_index * transposed_matrix.second_dimension_length;
-            let row_end: usize = row_start + transposed_matrix.second_dimension_length;
-
-            result_elements.push(
-                dot_product(
-                    &transposed_matrix.data[row_start..row_end],
-                    &(0..left_matrix.first_dimension_length)
-                        .map(|shared_index| left_matrix.value_at_row_and_column(shared_index, second_dimension_index))
-                        .collect::<Vec<_>>(),
-                )
-                .expect("внутренние размеры матриц должны совпадать"),
-            );
+    let transposed_matrix = Matrix::from_rows(left_matrix.columns, left_matrix.rows, transposed_elements).unwrap();
+    // Для AᵀA нужны строка Aᵀ и столбец A. Столбец уже хранится как строка Aᵀ.
+    // Например, для товаров 0 и 1 получим 1×2 + 3×4 + 2×1 = 16.
+    let mut result_elements = Vec::new();
+    for first_product in 0..left_matrix.columns {
+        for second_product in 0..left_matrix.columns {
+            let first = transposed_matrix.row(first_product);
+            let second = transposed_matrix.row(second_product);
+            result_elements.push(dot_product(first, second).expect("оба столбца описывают одни и те же корзины"));
         }
     }
-    let result_matrix: Matrix =
-        Matrix::create_matrix_from_elements_listed_row_by_row(transposed_matrix.first_dimension_length, left_matrix.second_dimension_length, result_elements)
-            .unwrap();
+    let result_matrix = Matrix::from_rows(left_matrix.columns, left_matrix.columns, result_elements).unwrap();
 
     assert_eq!(output_vector, vec![5.0, 8.0, 6.0]);
     assert_eq!(transposed_matrix.data, vec![1.0, 3.0, 2.0, 2.0, 4.0, 1.0, 2.0, 1.0, 3.0]);
-    // Значения с фиксированным вторым индексом сравниваем с собой или с другим таким набором.
-    // В результате A^T*A для каждой пары вторых индексов суммируем произведения по первому измерению.
-    println!("Исходная матрица: {:?}; умножение на [1,1,1]: {output_vector:?}", left_matrix.data);
-    println!("Транспонированная: {:?}", transposed_matrix.data);
+    println!("Число товаров в каждой корзине, A × [1, 1, 1]: {output_vector:?}");
 
     assert_eq!(result_matrix.data, vec![14.0, 16.0, 11.0, 16.0, 21.0, 11.0, 11.0, 11.0, 14.0]);
-    println!("Суммы произведений по первому измерению, A^T*A: {:?}", result_matrix.data);
-    // Обратная задача: исключаем по одной неизвестной из остальных строк.
+    for product in 0..left_matrix.columns {
+        println!(
+            "Товар {product}: количества по корзинам {:?}, строка AᵀA {:?}",
+            transposed_matrix.row(product),
+            result_matrix.row(product)
+        );
+    }
+    // Для поиска цен снова нужна исходная A, а не таблица сравнений AᵀA.
+    // Первая корзина даёт уравнение: цена₀ + 2 × цена₁ + 2 × цена₂ = 11.
     let right_hand_side = [11.0, 14.0, 13.0];
     let mut coefficients = left_matrix.data.clone();
     let mut solution = right_hand_side;
     for pivot in 0..3 {
         let divisor = coefficients[3 * pivot + pivot];
         assert_ne!(divisor, 0.0, "для этого примера перестановка строк не требуется");
+        // Делим обе стороны уравнения, чтобы коэффициент выбранной цены стал единицей.
         for col in 0..3 {
             coefficients[3 * pivot + col] /= divisor;
         }
@@ -114,6 +86,8 @@ fn main() {
                 continue;
             }
             let factor = coefficients[3 * row + pivot];
+            // Например, в строке 1 коэффициент первой цены равен 3.
+            // Вычитаем три копии строки 0: коэффициент станет 0, справа будет 14 − 3 × 11.
             for col in 0..3 {
                 coefficients[3 * row + col] -= factor * coefficients[3 * pivot + col];
             }
@@ -122,17 +96,16 @@ fn main() {
     }
     assert_eq!(solution, [1.0, 2.0, 3.0]);
     // Проверяем все три уравнения.
-    for first_dimension_index in 0..left_matrix.first_dimension_length {
-        let start = first_dimension_index * left_matrix.second_dimension_length;
-        let restored = dot_product(&left_matrix.data[start..start + left_matrix.second_dimension_length], &solution).unwrap();
-        assert_eq!(restored, right_hand_side[first_dimension_index]);
-        println!("Строка {first_dimension_index}: найденный вход {solution:?} даёт {restored}");
+    println!("Восстановленные цены: {solution:?}");
+    for row in 0..left_matrix.rows {
+        let restored = dot_product(left_matrix.row(row), &solution).unwrap();
+        assert_eq!(restored, right_hand_side[row]);
+        println!("Корзина {row}: количества {:?}, сумма чека {restored}", left_matrix.row(row));
     }
-    assert!(Matrix::create_matrix_from_elements_listed_row_by_row(3, 4, vec![1.0; 9]).is_err());
+    assert!(Matrix::from_rows(3, 4, vec![1.0; 9]).is_err());
+    assert!(Matrix::from_rows(usize::MAX, 2, vec![]).is_err());
 }
 
 // Чему учит этот урок:
-// Учимся хранить матрицу в структуре: размеры измерений отдельно, элементы последовательно в Vec.
-// Проверяем размеры, извлекаем вложенные массивы, умножаем матрицу на вектор и переставляем измерения.
-// Соединяем операции, вычисляя произведение транспонированной матрицы на исходную.
-// Решаем систему Ax=b для этой матрицы и проверяем ответ обратным умножением.
+// В A каждая строка описывает корзину, в Aᵀ — один товар, а в AᵀA сопоставлены пары товаров.
+// Проверяем найденные цены на исходных корзинах, чтобы убедиться в совпадении всех трёх чеков.

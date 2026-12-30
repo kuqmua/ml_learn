@@ -18,14 +18,12 @@ fn main() {
         let mut binary_class_entropy_in_bits: f64 = 0.0;
         for probability in [positive_class_share, negative_class_share] {
             if probability > 0.0 {
-                let ratio: f64 = (probability - 1.0) / (probability + 1.0);
-                let mut term: f64 = ratio;
-                let mut logarithm: f64 = 0.0;
-                for odd_divisor in (1..=99).step_by(2) {
-                    logarithm += term / odd_divisor as f64;
-                    term *= ratio * ratio;
-                }
-                binary_class_entropy_in_bits -= probability * (2.0 * logarithm) / std::f64::consts::LN_2;
+                let information = -probability.log2();
+                let contribution = probability * information;
+                println!("  Доля {probability}: информация {information:.4} бит, вклад в среднее {contribution:.4}");
+                binary_class_entropy_in_bits += contribution;
+            } else {
+                println!("  Класс отсутствует: вклад 0, логарифм нуля не вычисляем.");
             }
         }
         assert!(binary_class_entropy_in_bits >= -1e-10 && binary_class_entropy_in_bits <= 1.0 + 1e-10);

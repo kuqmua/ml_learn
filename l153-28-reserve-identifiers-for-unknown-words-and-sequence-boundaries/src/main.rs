@@ -12,6 +12,11 @@ fn main() {
     sequence.push(end);
     println!("Начало + слова + конец: {sequence:?}");
     assert_eq!(sequence, vec![1, 3, 0, 2]);
+    let padding = 4;
+    sequence.resize(6, padding);
+    let valid: Vec<bool> = sequence.iter().map(|&identifier| identifier != padding).collect();
+    println!("После дополнения: {sequence:?}; учитываем позиции {valid:?}");
+    assert_eq!(valid, [true, true, true, true, false, false]);
 }
 
 // Чему учит этот урок:

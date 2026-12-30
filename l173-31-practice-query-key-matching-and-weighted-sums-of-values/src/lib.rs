@@ -2,17 +2,18 @@
 use l001_01_multiply_matching_coords_then_add_results::dot_product;
 
 /// Возвращает веса позиций и взвешенную сумму V для одного запроса.
-/// В этом примере входы конечны, а размерности Q, K и V совпадают.
-pub fn attention_for_prefix<const DIMENSION: usize>(
-    query_vector: &[f64; DIMENSION],
-    keys: &[[f64; DIMENSION]],
-    values: &[[f64; DIMENSION]],
-) -> (Vec<f64>, [f64; DIMENSION]) {
-    assert!(DIMENSION > 0 && !keys.is_empty(), "нужен хотя бы один непустой ключ");
+/// Q и K сравниваются покоординатно, а ширину результата задают строки V.
+pub fn attention_for_prefix<const KEY_WIDTH: usize, const VALUE_WIDTH: usize>(
+    query_vector: &[f64; KEY_WIDTH],
+    keys: &[[f64; KEY_WIDTH]],
+    values: &[[f64; VALUE_WIDTH]],
+) -> (Vec<f64>, [f64; VALUE_WIDTH]) {
+    assert!(KEY_WIDTH > 0 && !keys.is_empty(), "нужен хотя бы один непустой ключ");
+    assert!(VALUE_WIDTH > 0, "значения должны иметь хотя бы одну координату");
     assert_eq!(keys.len(), values.len(), "для каждого ключа нужно значение");
 
     // Уроки 168–170. Одна оценка на каждый доступный ключ.
-    let attention_score_divisor = (DIMENSION as f64).sqrt();
+    let attention_score_divisor = (KEY_WIDTH as f64).sqrt();
     let attention_scores: Vec<_> = keys
         .iter()
         .map(|key_vector| dot_product(query_vector, key_vector).unwrap() / attention_score_divisor)

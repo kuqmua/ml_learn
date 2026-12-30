@@ -3,7 +3,7 @@
 // пропорциональности шумных замеров.
 
 fn main() {
-    for size in [10, 1000, 100_000] {
+    for size in [10, 100, 1000, 100_000] {
         let features = vec![1.0_f64; size];
         let mut timings = Vec::new();
         for _ in 0..5 {
@@ -14,7 +14,14 @@ fn main() {
             assert_eq!(predictions.len(), size);
         }
         timings.sort();
-        println!("Строк={size}, медиана пяти замеров={:?}", timings[2]);
+        let median = timings[timings.len() / 2];
+        println!("Строк={size}, замеры по возрастанию {timings:?}, медиана {median:?}");
+        if median.is_zero() {
+            println!("Длительность ниже разрешения таймера. Увеличь объём работы перед расчётом скорости.");
+        } else {
+            let rows_per_second = size as f64 / median.as_secs_f64();
+            println!("При медианном времени: {rows_per_second:.0} строк/с без чтения и записи CSV");
+        }
     }
     println!("Замеры зависят от машины и нагрузки; строгую пропорциональность времени не предполагаем.");
 }

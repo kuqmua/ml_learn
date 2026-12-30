@@ -315,9 +315,10 @@ fn main() -> Result<(), String> {
                     let actual_digit_score: f32 = image_with_score.scores_by_digit
                         [image_with_score.actual_digit as usize]
                         .value();
-                    total_loss += maximum_score_by_digit
-                        + calculate_power_of_2_71828_to_get_number(exponential_sum)
-                        - actual_digit_score;
+                    // Сначала вычитаем оценки. При десяти одинаковых логитах 1e8 прибавка ln(10)
+                    // к максимуму потерялась бы в f32, а правильная ошибка равна ln(10), не нулю.
+                    total_loss += (maximum_score_by_digit - actual_digit_score)
+                        + calculate_power_of_2_71828_to_get_number(exponential_sum);
 
                     // Производная оценки = вероятность минус 1 для правильной цифры,
                     // минус 0 для остальных. Делим на фактический размер группы,

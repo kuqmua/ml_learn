@@ -1,6 +1,8 @@
 //! Оставляем фиксированное число токенов
 fn main() {
-    let (position_in_sorted_tokens, normalized_probabilities) = l324_71_top_k_sampling::sample(&[0.6, 0.3, 0.1], 2, 0.75);
-    println!("Новые веса {normalized_probabilities:.3?}, позиция {position_in_sorted_tokens}");
-    assert_eq!(position_in_sorted_tokens, 1);
+    for (probabilities, expected) in [([0.6, 0.3, 0.1], 1), ([0.85, 0.1, 0.05], 0)] {
+        let (position, normalized) = l324_71_top_k_sampling::sample(&probabilities, 2, 0.75);
+        println!("Доли {probabilities:?}, top-k=2 → {normalized:.3?}, проба 0.75 → позиция {position}");
+        assert_eq!(position, expected);
+    }
 }

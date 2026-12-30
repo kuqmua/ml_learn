@@ -36,7 +36,11 @@ fn main() {
             if pair[0] == pair[1] {
                 continue;
             }
-            let candidate_threshold: f64 = (pair[0] + pair[1]) / 2.0;
+            // Нужно pair[0] < порог ≤ pair[1], иначе одна ветвь может остаться пустой.
+            // midpoint не переполняет сумму больших чисел. Если середина округлилась
+            // к левому соседу, берём правый: равенство порогу уходит вправо.
+            let midpoint = pair[0].midpoint(pair[1]);
+            let candidate_threshold = if midpoint == pair[0] { pair[1] } else { midpoint };
             let samples_below_threshold: Vec<(f64, bool)> = data.iter().copied().filter(|sample| sample.0 < candidate_threshold).collect();
             let samples_at_or_above_threshold: Vec<(f64, bool)> = data.iter().copied().filter(|sample| sample.0 >= candidate_threshold).collect();
             let weighted_binary_class_mixing: f64 = (samples_below_threshold.len() as f64 * binary_class_impurity(&samples_below_threshold)
@@ -89,9 +93,12 @@ fn main() {
 
     let data: [(f64, bool); 4] = [(1.0, false), (2.0, false), (3.0, true), (4.0, true)];
     let tree: Tree = build_threshold_tree(&data, 2);
-    let _ = &(predict_class_by_following_threshold_branches_to_leaf(&tree, 3.5));
-
     println!("Построенное дерево: {tree:?}");
+    for (feature, expected) in [(2.4, false), (2.5, true), (3.5, true)] {
+        let prediction = predict_class_by_following_threshold_branches_to_leaf(&tree, feature);
+        println!("Новый вход={feature}: прогноз={prediction}");
+        assert_eq!(prediction, expected);
+    }
     for &(value, target) in &data {
         let prediction = predict_class_by_following_threshold_branches_to_leaf(&tree, value);
         println!("Вход={value}: класс={prediction}, правильный={target}");
@@ -102,8 +109,16 @@ fn main() {
         .iter()
         .filter(|&&(feature, target)| predict_class_by_following_threshold_branches_to_leaf(&shallow, feature) != target)
         .count();
-    assert!(errors > 0);
-    println!("Без разрешённых разделений ошибок={errors}; ограничение глубины меняет возможности модели.");
+    assert_eq!(errors, 2);
+    println!("При глубине 0 в листе два плюса и два минуса. При ничьей выбираем плюс, поэтому ошибок {errors} из 4.");
+
+    // У соседних f64 нет представимого числа строго между ними.
+    // Вторая пара проверяет случай, когда обычная сумма вышла бы за пределы f64.
+    for (lower, upper) in [(1.0, 1.0 + f64::EPSILON), (1.0e308, 1.5e308)] {
+        let boundary_tree = build_threshold_tree(&[(lower, false), (upper, true)], 1);
+        assert!(!predict_class_by_following_threshold_branches_to_leaf(&boundary_tree, lower));
+        assert!(predict_class_by_following_threshold_branches_to_leaf(&boundary_tree, upper));
+    }
 }
 
 // Чему учит этот урок:

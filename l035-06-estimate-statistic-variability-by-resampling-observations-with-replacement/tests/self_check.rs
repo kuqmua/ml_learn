@@ -6,7 +6,7 @@ mod quiz;
 #[test]
 #[ignore = "заполни ответ в tests/self_check.rs и запусти тест с --ignored --nocapture"]
 fn choose_correct_check_for_lesson() {
-    let question: &str = "Повтори resample_and_calculate_means для [1, 2, 3] с фиксированным random_seed.";
+    let question: &str = "Несколько раз выбери по три числа из [1, 2, 3] с возвращением и посчитай среднее каждой выборки. Повтори опыт с тем же seed.";
     let choices: [&str; 3] = [
         "Убедись, что выборки имеют ту же длину, допускают повторы и дают воспроизводимый результат.",
         "Сравни ширину интервалов и объясни роль размера выборки.",

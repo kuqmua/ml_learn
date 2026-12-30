@@ -12,6 +12,9 @@ pub fn encode_from_previous_targets<const EXAMPLE_COUNT: usize>(
     if initial_average_weight <= 0.0 || !initial_average_weight.is_finite() {
         return Err("Вес начального среднего должен быть положительным конечным числом");
     }
+    if !initial_target_average.is_finite() {
+        return Err("Начальное среднее должно быть конечным числом");
+    }
     let initial_target_sum = initial_target_average * initial_average_weight;
     let mut target_statistics_by_category = std::collections::BTreeMap::<&str, (f64, usize)>::new();
     let mut category_averages: Vec<f64> = Vec::with_capacity(categories.len());

@@ -100,15 +100,17 @@ fn example(fields: &[&str], guide: &[&str], reasoning: &[&str], definitions: Opt
         let (text, cells) = body.split_once('@').unwrap_or((body, ""));
         ensure!(!text.trim().is_empty() && !cells.contains('@'), "Проверь шаг {body}");
         let chart = if cells.is_empty() { String::new() } else { grid(cells)? };
-        let why = if index > 0 && index <= causes.len() {
-            format!(r#"<p class="step-reason">{}</p>"#, escape(causes[index - 1]))
+        let (heading, why) = if index > 0 && index <= causes.len() {
+            (
+                format!("Шаг {index} · {role}"),
+                format!(r#"<p class="step-reason">{}</p>"#, escape(causes[index - 1])),
+            )
         } else {
-            String::new()
+            (role.to_string(), String::new())
         };
         write!(
             lines,
-            r#"<li data-stage="{stage}"><small>{} · {role}</small><p>{}</p>{why}{chart}</li>"#,
-            index + 1,
+            r#"<li data-stage="{stage}"><small>{heading}</small><p>{}</p>{why}{chart}</li>"#,
             escape(text)
         )?;
     }

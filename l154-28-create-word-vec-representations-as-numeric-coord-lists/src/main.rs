@@ -8,6 +8,12 @@ fn main() {
     println!("Идентификаторы={identifiers:?}; найденные векторы={vectors:?}");
     assert_eq!(vectors[0], vectors[2]);
     assert_ne!(vectors[0], vectors[1]);
+    let renamed = [2, 1, 2];
+    let mut reordered = table;
+    reordered.swap(1, 2);
+    assert_ne!(renamed.map(|index| table[index]), vectors);
+    assert_eq!(renamed.map(|index| reordered[index]), vectors);
+    println!("После обмена ID 1 и 2 и соответствующих строк: {:?}", renamed.map(|index| reordered[index]));
     println!("Номер выбирает строку таблицы, но сам не является мерой сходства слов.");
 }
 

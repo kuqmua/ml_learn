@@ -16,6 +16,7 @@ fn main() {
             .unwrap()
             .try_into()
             .expect("ожидалось по одному значению на каждый из девяти отсчётов");
+        println!("Отступ {filter_spacing}: {signal:?}");
     }
     assert_eq!(signal[..8], [1.0; 8]);
     assert_eq!(signal[8], 0.0);

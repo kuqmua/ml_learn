@@ -6,8 +6,8 @@ use lesson_float_comparison::check_f64_eq_1e_minus_12;
 
 fn main() {
     let initial_class_probabilities = [0.5, 0.5];
-    let word1_probabilities_by_class = [0.8, 0.2];
-    let word2_probabilities_by_class = [0.6, 0.4];
+    let word1_probabilities_by_class = [0.6, 0.2];
+    let word2_probabilities_by_class = [0.4, 0.2];
     // Для каждого класса учитываем оба слова из сообщения.
     let joint_probabilities: [f64; 2] = std::array::from_fn(|class_index| {
         let words_probability = word1_probabilities_by_class[class_index] * word2_probabilities_by_class[class_index];

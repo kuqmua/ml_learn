@@ -2,13 +2,14 @@
 // Это завершающий шаг поиска: из набора кандидатов выбираем наиболее высоко оценённые.
 
 fn main() {
-    let mut ranked: [(&str, f64); 3] = [("doc-a", 0.8), ("doc-b", 0.3), ("doc-c", 0.9)];
-    ranked.sort_by(|candidate1, candidate2| candidate2.1.total_cmp(&candidate1.1));
-    let highest_ranked_items: &[(&str, f64)] = &ranked[..2];
-
-    println!("Результаты по убыванию: {ranked:?}; выбраны={highest_ranked_items:?}");
-    assert_eq!(highest_ranked_items[0].0, "doc-c");
-    assert_eq!(highest_ranked_items[1].0, "doc-a");
+    for (score_b, expected) in [(0.3, ["doc-c", "doc-a"]), (0.8, ["doc-c", "doc-a"]), (0.9, ["doc-b", "doc-c"])] {
+        let mut ranked: [(&str, f64); 3] = [("doc-a", 0.8), ("doc-b", score_b), ("doc-c", 0.9)];
+        // При равенстве sort_by сохраняет порядок входа. Ограничиваем выдачу только после сортировки.
+        ranked.sort_by(|left, right| right.1.total_cmp(&left.1));
+        let highest_ranked_items = &ranked[..2];
+        println!("Оценка doc-b: {score_b}. По убыванию: {ranked:?}; выбраны={highest_ranked_items:?}");
+        assert_eq!([highest_ranked_items[0].0, highest_ranked_items[1].0], expected);
+    }
 }
 
 // Чему учит этот урок:

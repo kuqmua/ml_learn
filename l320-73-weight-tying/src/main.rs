@@ -5,7 +5,7 @@ fn main() {
         table[1][1] = scale;
         let embedding = table[1];
         let state = [embedding[0] + 1, embedding[1], 1];
-        let logits = table.map(|row| row.iter().zip(state).map(|(w, x)| w * x).sum::<i32>());
+        let logits = table.map(|row| row.iter().zip(state).map(|(weight, activation)| weight * activation).sum::<i32>());
         println!("Эмбеддинг {embedding:?} → состояние {state:?} → логиты {logits:?}");
         assert_eq!(logits[1], scale * scale);
     }

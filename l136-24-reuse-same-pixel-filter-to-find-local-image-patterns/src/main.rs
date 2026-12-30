@@ -10,11 +10,14 @@ fn main() {
         !filter_weights.is_empty() && image.len() >= filter_weights.len(),
         "ядро должно быть непустым и не длиннее изображения"
     );
-    for window_start_index in 0..=image.len() - filter_weights.len() {
-        let _: f64 = image[window_start_index] * filter_weights[0] + image[window_start_index + 1] * filter_weights[1];
-    }
-
-    let responses: Vec<_> = image.windows(2).map(|pair| pair[0] * filter_weights[0] + pair[1] * filter_weights[1]).collect();
+    let responses: Vec<_> = image
+        .windows(filter_weights.len())
+        .map(|pair| {
+            let response = pair[0] * filter_weights[0] + pair[1] * filter_weights[1];
+            println!("Окно {pair:?}: {} − {} = {response}", pair[1], pair[0]);
+            response
+        })
+        .collect();
     println!("Сигнал={image:?}; отклики одного фильтра={responses:?}");
     assert_eq!(responses, vec![2.0, -1.0, 3.0]);
 }

@@ -21,11 +21,15 @@ fn main() {
         let weighted_binary_class_mixing: f64 = (samples_below_threshold.len() as f64 * class_mixing_below_threshold
             + samples_at_or_above_threshold.len() as f64 * class_mixing_at_or_above_threshold)
             / data.len() as f64;
+        println!(
+            "Порог {threshold}: слева {} объектов, Джини {class_mixing_below_threshold:.3}; справа {} объектов, Джини {class_mixing_at_or_above_threshold:.3}; взвешенный итог {weighted_binary_class_mixing:.3}",
+            samples_below_threshold.len(),
+            samples_at_or_above_threshold.len()
+        );
         if weighted_binary_class_mixing < best.0 {
             best = (weighted_binary_class_mixing, threshold);
         }
     }
-    let _ = (&(best.1), &(best.0));
 
     println!("Лучший порог={}, смешанность={}", best.1, best.0);
     assert_eq!(best, (0.0, 2.5));

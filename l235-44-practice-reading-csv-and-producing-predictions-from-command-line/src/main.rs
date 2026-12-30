@@ -8,9 +8,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         input_comma_separated_values = "feature\n1\n2\n3\n".into();
     }
 
-    match (|| -> Result<String, String> {
-        let input_comma_separated_values: &str = &input_comma_separated_values;
-        let mut lines: std::str::Lines<'_> = input_comma_separated_values.lines();
+    fn predict_csv(input: &str) -> Result<String, String> {
+        let mut lines = input.lines();
         if lines.next() != Some("feature") {
             return Err("ожидается заголовок feature".into());
         }
@@ -20,10 +19,17 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             if !feature_value.is_finite() {
                 return Err(format!("строка {}: не конечное число", row_index + 2));
             }
-            output_comma_separated_values.push_str(&format!("{}\n", 2.0 * feature_value + 1.0));
+            let prediction = 2.0 * feature_value + 1.0;
+            if !prediction.is_finite() {
+                return Err(format!("строка {}: переполнение при прогнозе", row_index + 2));
+            }
+            output_comma_separated_values.push_str(&format!("{prediction}\n"));
         }
         Ok(output_comma_separated_values)
-    })() {
+    }
+
+    // Выводим таблицу целиком, только когда проверены все строки.
+    match predict_csv(&input_comma_separated_values) {
         Ok(result) => print!("{result}"),
 
         Err(error) => {

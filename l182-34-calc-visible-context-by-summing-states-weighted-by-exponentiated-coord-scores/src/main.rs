@@ -13,9 +13,13 @@ fn main() {
     let output: [[f64; 3]; 3] = visible_context(&states, &[true; 3]).unwrap();
     let changed: [[f64; 3]; 3] = [[1.0, 0.0, 0.5], [0.0, 1.0, 0.5], [9.0, 9.0, 0.5]];
 
-    assert_ne!(output[0], visible_context(&changed, &[true; 3],).unwrap()[0]);
-    let _ = &(output[0]);
+    let changed_output = visible_context(&changed, &[true; 3]).unwrap();
+    assert_ne!(output[0], changed_output[0]);
     println!("Выходы внимания {output:.4?}");
+    println!("Заменили последнюю строку: контекст первой {:?} → {:?}", output[0], changed_output[0]);
+    let mask = [true, true, false];
+    assert_eq!(visible_context(&states, &mask).unwrap()[0], visible_context(&changed, &mask).unwrap()[0]);
+    println!("При закрытом последнем ключе контекст первой строки не изменился.");
 }
 
 // Чему учит этот урок:

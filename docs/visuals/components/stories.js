@@ -676,7 +676,7 @@ function tokenize(text, limit = 24) {
     tokens,
     pieces,
     trace,
-    restored: new TextDecoder('utf-8', { fatal: true }).decode(new Uint8Array(bytes)),
+    restored: new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(new Uint8Array(bytes)),
   }
 }
 const phrases = ['кот спит', 'кот  спит', 'Кот спит', 'кот спит!', 'кот 🐈 спит', 'коты спят']

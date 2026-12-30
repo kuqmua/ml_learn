@@ -10,7 +10,7 @@ fn main() {
     let text_unit_identifiers: [usize; 3] = [0, 1, 0];
     let states: [[f64; 3]; 3] = std::array::from_fn(|position| {
         let text_unit_identifier = text_unit_identifiers[position];
-        std::array::from_fn(|j| text_unit_dense_representation[text_unit_identifier][j] + position_dense_representation[position][j])
+        std::array::from_fn(|axis| text_unit_dense_representation[text_unit_identifier][axis] + position_dense_representation[position][axis])
     });
     assert_ne!(states[0], states[2]);
     println!("ID {text_unit_identifiers:?} → представления с учётом позиции {states:?}");

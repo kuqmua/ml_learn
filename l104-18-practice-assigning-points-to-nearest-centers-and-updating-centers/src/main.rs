@@ -15,12 +15,15 @@ fn main() {
     }
 
     let dataset: [[f64; 2]; 4] = [[0.0, 0.0], [0.0, 1.0], [10.0, 10.0], [10.0, 11.0]];
-    let (centers, error) = (|| -> ([[f64; 2]; 2], f64) {
-        let data: &[[f64; 2]] = &dataset;
+    fn inertia(data: &[[f64; 2]], centers: &[[f64; 2]; 2]) -> f64 {
+        data.iter()
+            .map(|&point| squared_distance(point, centers[0]).min(squared_distance(point, centers[1])))
+            .sum()
+    }
 
-        let mut centers: [[f64; 2]; 2] = [dataset[0], dataset[2]];
-
-        for _ in 0..100 {
+    fn fit(data: &[[f64; 2]], mut centers: [[f64; 2]; 2]) -> [[f64; 2]; 2] {
+        for iteration in 1..=100 {
+            let before = inertia(data, &centers);
             let mut coordinate_sums: [[f64; 2]; 2] = [[0.0, 0.0]; 2];
 
             let mut cluster_sizes: [usize; 2] = [0; 2];
@@ -41,6 +44,7 @@ fn main() {
 
             let previous_centers: [[f64; 2]; 2] = centers;
 
+            // Если группе не досталось точек, сохраняем прежний центр.
             for center_index in 0..centers.len() {
                 if cluster_sizes[center_index] > 0 {
                     centers[center_index] = [
@@ -50,34 +54,26 @@ fn main() {
                 }
             }
 
+            let after = inertia(data, &centers);
+            println!("Раунд {iteration}: размеры групп={cluster_sizes:?}, центры={centers:?}, сумма квадратов {before} → {after}");
+            assert!(after <= before + 1e-12);
             if previous_centers == centers {
                 break;
             }
         }
 
-        let mut sum_of_squared_distances_to_cluster_centers: f64 = 0.0;
-
-        for &point in data {
-            let mut nearest_squared_distance: f64 = f64::INFINITY;
-
-            for &center in &centers {
-                let candidate_distance: f64 = squared_distance(point, center);
-
-                if candidate_distance < nearest_squared_distance {
-                    nearest_squared_distance = candidate_distance;
-                }
-            }
-
-            sum_of_squared_distances_to_cluster_centers += nearest_squared_distance;
-        }
-
-        (centers, sum_of_squared_distances_to_cluster_centers)
-    })();
+        centers
+    }
+    println!("Исходные точки: {dataset:?}");
+    let centers = fit(&dataset, [dataset[0], dataset[2]]);
+    let error = inertia(&dataset, &centers);
     println!("Найденные центры={centers:?}; сумма квадратов расстояний={error}");
     assert_eq!(centers, [[0.0, 0.5], [10.0, 10.5]]);
     assert_eq!(error, 1.0);
 
-    println!("Исходные точки: {:?}", dataset);
+    println!("Повтор с совпадающими центрами: при ничьей точка идёт к первому.");
+    let repeated = fit(&dataset, [dataset[0], dataset[0]]);
+    assert_eq!(inertia(&dataset, &repeated), 1.0);
 }
 
 // Чему учит этот урок:

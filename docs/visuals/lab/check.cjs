@@ -130,6 +130,81 @@ if (!process.argv.includes('--partial')) {
     }
     assert.ok(same(actual, num), expr + ' → ' + fmt(actual))
   }
+  expect('labs[6].run(0)', [0, 0, 'нет направления'])
+  for (const column of [-1, 1.5, 3]) expect(`labs[8].run(${column})`, ['нет', 'стоп', 'ошибка'])
+  expect('labs[38].run(",red")', [['', 'red'], 'нет', 'red'])
+  expect('labs[41].run("Г")', ['нет', 0])
+  expect('labs[46].run("oops")', ['нет', 'ошибка'])
+  for (const [id, input] of [[71, -1], [71, 3], [72, 100], [75, 3], [76, 0.4]])
+    expect(`labs[${id}].run(${input}).at(-1)`, 'ничья')
+  for (const probability of labs[79].inputs) {
+    assert.ok(probability > 0 && 0.5 + probability <= 1, 'two word probabilities must fit the vocabulary')
+    const [products, scores] = labs[79].run(probability)
+    assert.ok(close(scores, products.map(Math.log)))
+  }
+  expect('labs[79].run(0.25).at(-1)', 'ничья')
+  for (const x of [-4, 4]) {
+    const analytic = 4 * x / Math.cosh(2 * x * x) ** 2
+    assert.ok(Math.abs(labs[113].run(x).at(-1) / analytic - 1) < 1e-12)
+  }
+  expect('labs[137].run(-5)', [[0, 1, -5, 3, 0], [1, -4, -2, 3], [1, 3]])
+  expect('labs[148].run("aaabcbc").slice(2)', ['aa', '[aa]abcbc'])
+  expect('labs[148].run("bab").slice(2)', ['ab', 'b[ab]'])
+  expect('labs[148].run("acab").slice(2)', ['ab', 'ac[ab]'])
+  expect('labs[148].run("aaabcbcbc").slice(2)', ['bc', 'aaa[bc][bc][bc]'])
+  expect('labs[149].run("яab")[1]', [209, 143, 256])
+  for (const text of ['◇ab🐈', 'яab', '\uFEFFab']) {
+    expect(`labs[149].run(${JSON.stringify(text)})[2]`, text)
+    expect(`labs[151].run(${JSON.stringify(text)})[2]`, 1)
+  }
+  expect('labs[161].run("бежит")', ['нет', 0, 'вне словаря'])
+  expect('labs[160].run(0.5)[2]', 'пёс')
+  expect('labs[160].run(0.8)[2]', 'мир')
+  expect('labs[251].run(2)[2]', ['ab', 'c'])
+  expect('labs[252].run(0.16)[2]', 'ab')
+  expect(`['<s>', 'пёс', 'ест', 'новое'].map(previous =>
+    [...bigramVocabulary].reduce((total, word) => total + smoothedTransition(previous, word).probability, 0))`, [1, 1, 1, 1])
+  expect(`[['<s>', 'пёс'], ['пёс', 'ест'], ['ест', '</s>']].map(([a,b]) =>
+    smoothedTransition(a,b).probability)`, [1 / 4, 1 / 6, 1 / 3])
+  expect('labs[208].run("Б")', [['нет', 'нет'], 'отказ'])
+  expect('labs[208].run("   ")', [['нет', 'нет'], 'отказ'])
+  expect('labs[206].run("")', ['нет текста', 'нет'])
+  expect('labs[208].run("ДНЕЙ")', [['да', 'да'], 'А · Книги выдают на 30 дней.'])
+  for (const field of ['', ' ', '0x10', ' 2']) {
+    expect(`labs[228].run("${field}")`, ['ошибка', 'нет'])
+    expect(`labs[233].run("${field}")`, [field, 3])
+    expect(`labs[235].run("${field}")`, ['сбой', 'строка 3'])
+  }
+  expect('labs[233].run("NaN")', ['NaN', 'нет'])
+  expect('labs[235].run("NaN")', ['сбой', 'строка 3'])
+  expect('labs[230].run("v1 1e308 1")', [3, 'да', 'стоп'])
+  expect('labs[301].run(0.9)[1]', 2)
+  expect('labs[301].run(0.91)[1]', 3)
+  expect('decoderLast([2]).chosen', 0)
+  expect('decoderLast([0,1]).scores.map(value => +value.toFixed(4))', [0.5344, 1.6284, 1.0814])
+  expect('[0,1,10,100].map(step => +fitFrozenHead(step).loss.toFixed(4))', [0.6931, 0.5981, 0.2324, 0.0269])
+  expect('onlineAttention([[[-1000,2]], [[1000,4], [999,6]]]).at(-1).output', 4 + 2 / (1 + Math.E))
+  expect('onlineAttention([[[1000,4], [999,6]], [[-1000,2]]]).at(-1).output', 4 + 2 / (1 + Math.E))
+  expect('labs[229].run("v2 2 1")', ['v2', 'стоп', 'нет метаданных'])
+  expect('labs[229].run("v1 2 1 Б")', ['v1', 'стоп', 'лишнее поле'])
+  expect('labs[229].run("v3 2 1")', ['v3', 'стоп', 'неизвестная версия'])
+  expect('fileLines("model_v2\\r\\n2\\r\\n1\\r\\n\\r\\n")', ['model_v2', '2', '1', ''])
+  expect('labs[235].run("1e308")', [[1, 1e308], 'строка 3'])
+  expect('labs[235].run("-1.5e+1")', [[1, -15], [3, -29]])
+  expect('labs[271].run(-1)', [[1, 11], [0, 3], 0])
+  expect('labs[271].run(5)', [[5, 5], [0, 3], 3])
+  expect('labs[271].run(1.5)[2]', 0)
+  expect('labs[273].run(1.5)[3][0]', [0, 1, 2])
+  expect('labs[272].run(4.5)', [[1, 5, 0.5], 4, 4.5])
+  expect('labs[360].run(" add  -4 +9 ")', [['add', '-4', '+9'], 5, 'да'])
+  for (const call of ['add 1', 'add 1 2 3', 'add 2147483647 1', 'add -2147483648 -1', 'add 2147483648 -1', 'add 1.5 2'])
+    expect(`labs[360].run("${call}").slice(1)`, ['отказ', 'нет'])
+  for (const id of [243, 244]) expect(`labs[${id}].run(0.5).at(-1)`, 0)
+  expect('labs[313].run(12)', [1.5, 2, 1 + 2 / 128])
+  expect('labs[314].run(1.0625).at(-1)', [1, 1])
+  expect('labs[314].run(1.125).at(-1)', [1.125, 1])
+  expect('labs[314].run(1.375).at(-1)', [1.375, 1.5])
+  expect('labs[329].run(3)', [1 + 3 / 256, 1 + 4 / 128, 1 + 3 / 128])
   expect('matrices(0).C', [
     [21, 26, 11],
     [44, 52, 14],
@@ -184,6 +259,24 @@ if (!process.argv.includes('--partial')) {
     [4, 5, 0],
   ])
   expect('causal(1)[2]', [0.3595, 0.6405], 0.00005)
+  expect('tokenTiming(50, [120])', [70, [], null])
+  expect('tokenTiming(50, [120,120])', [70, [0], 0])
+  expect('reusedPrefix([1,2,3], [1,8,3], 2)', [1, 0, 3])
+  const schedule = run('batchSchedule')
+  for (let a = 1; a <= 5; a++) for (let b = 1; b <= 5; b++) for (let c = 1; c <= 5; c++) {
+    const fixed = schedule([a, b, c], false), dynamic = schedule([a, b, c], true)
+    assert.equal(fixed.ticks - dynamic.ticks, Math.min(Math.abs(a - b), c))
+    for (const { rows, idle } of [fixed, dynamic]) {
+      const slots = rows.flatMap(row => row.slice(1))
+      assert.equal(slots.filter(v => v === '·').length, idle)
+      for (const [label, length] of [['А', a], ['Б', b], ['В', c]]) {
+        const active = rows.filter(row => row.includes(label))
+        assert.equal(active.length, length)
+        assert.equal(active.at(-1)[0] - active[0][0], length - 1)
+        assert.equal(new Set(active.map(row => row.indexOf(label))).size, 1, `Slot migration ${label}: ${a},${b},${c}`)
+      }
+    }
+  }
   expect(
     'cached(2).map(row=>row[3])',
     [
@@ -196,6 +289,7 @@ if (!process.argv.includes('--partial')) {
   expect('tokenize(phrases[4]).tokens', [267, 32, 240, 159, 144, 136, 266])
   expect('tokenize("abab",0).tokens', [97, 98, 97, 98])
   expect('phrases.every(t=>tokenize(t).restored===t)', true)
+  expect('tokenize("\\uFEFFкот 🐈").restored', '\uFEFFкот 🐈')
   expect('bigram("пёс","ест").p', 1 / 6)
   expect('perplexity(["пёс ест"])', 4.16, 0.0005)
   expect('perplexity(train)', 2.953, 0.0005)
@@ -225,7 +319,7 @@ if (!process.argv.includes('--partial')) {
     41: [yes, 2, 3, 4, 3, yes, 9, 65, -6, [1, 4]],
     51: [[1, 2], 4, [0, 0], 2, 7, 1, 0.5, 0, [0, 1, 1], -0.5],
     61: [[1, 0, 0, 1], pred, pred, pred, pred, pred, pred, [1, 0], 1, 9],
-    71: [[1, 2], 100, [1], 20, [0, 6], 0.3, 6, 1, [0.125, 0.0625], [0.5, 0.5]],
+    71: [[1, 2], 100, [1], 20, [0, 6], 0.3, 6, 1, [0.075, 0.0625], [0.5, 0.5]],
     81: [[0.25, 0.25], ['00', '11'], 0.3, -1, ['A', 'B', 'C'], [0, 0, 1], 3, 4, [1, 0, 0], [2, 4]],
     91: [[0, 0], 1.5, 1, 5 / 6, [0, 3], 2, 1, 3, [2, 3], [4, 6]],
     101: [[1, 25], [-1, 1], 1, [2, 8], 2, [2, 0, 2], 8, 5, [2, 2], 4],
@@ -355,6 +449,17 @@ assert.equal(run('counts(.3).p'), 2 / 3)
 assert.equal(run('counts(.3).r'), 1)
 assert.equal(run('tokenize("кот играет").tokens.length'), 11)
 assert.equal(run('tokenize("🐈 спит").tokens.length'), 5)
+// Compare the static chart with the actual UTF-8 bytes and learned token boundaries.
+const [, phrases151, bytes151, tokens151] = inventory.course[151].example
+const texts151 = phrases151.split(':')[1].split(';')
+assert.deepEqual(bytes151.split('#')[1].split(',').map(Number), texts151.map(text => Buffer.byteLength(text)))
+assert.deepEqual(tokens151.split('#')[1].split(',').map(Number), texts151.map(text => run(`tokenize(${JSON.stringify(text)}).tokens.length`)))
+// In 156 all three examples have the same signed margin. Project the vector
+// update onto the fixed classifier to check the chart without training a table.
+let margin156 = 0
+for (let epoch = 0; epoch < 100; epoch++) margin156 += 0.2 * 0.69 / (1 + Math.exp(margin156))
+assert.deepEqual(inventory.course[156].example[3].split('#')[1].split(',').map(Number),
+  [Math.LN2, Math.log1p(Math.exp(-margin156))].map(loss => +loss.toFixed(4)))
 console.log('Introductions, section problems, regression, attention, thresholds and token counts OK')
 
 // Release 1214 fixtures, computed separately from the browser implementation.
@@ -372,6 +477,7 @@ for (let file of [
   'readings',
   'notes',
   'transfer',
+  'practice',
   'projects',
   '../components/workshop',
   '../components/prediction',
@@ -649,7 +755,7 @@ for (const id of courseIds) {
   chartStats[style]++
   assert.ok(html.includes(`data-atlas="${id}"`))
   assert.doesNotMatch(html, /undefined|(?:x|y|points|width|height|d|style)="[^"]*(?:NaN|Infinity)/, id)
-  assert.match(html, /class="at-map|<svg/, id)
+  assert.match(html, /class="at-map|<svg/, `lesson ${id}`)
   if (defaults.length) {
     assert.ok(html.includes('data-at='))
     assert.equal(
@@ -767,6 +873,13 @@ for (const [x, y, reference] of [
 assert.match(measured(166, [0]), /≈0.82/)
 assert.match(measured(166, [1]), /≈0.58/)
 assert.match(measured(166, [2]), /Нет совпадений/)
+assert.match(measured(166, [2]), /Косинус не определён/)
+assert.deepEqual([...charts.searchDocuments('пирог').score], [null, null, null])
+assert.deepEqual([...charts.searchDocuments('   ').results], [])
+assert.deepEqual([...charts.searchDocuments('матрица модель').results], [1, 2])
+const combinedQuery = charts.searchDocuments('модель данные cargo матрица числа строки')
+assert.deepEqual([...combinedQuery.results], [2, 1, 0])
+equalValues(combinedQuery.score, [1, 2, 3].map(n => n / Math.sqrt(18)))
 console.log('Inline graphs and numeric fixtures OK', chartStats)
 
 // Additional plates use independent examples, experiment inputs and course
@@ -883,17 +996,53 @@ for (const [, ids] of inventory.groups.slice(0, 32)) {
 console.log('32 project briefs, route order, solutions and error feedback OK')
 assert.equal(transferCases.size, numbered.length)
 assert.equal(new Set([...transferCases.values()].map((item) => item.question)).size, numbered.length)
+const practice = run('practice')
+const practiceOrder = Array.from(inventory.groups).flatMap(([, ids]) => ids).filter(id => id < 900)
+assert.deepEqual([...practice.keys()], practiceOrder, 'one calculation per numbered lesson in route order')
+for (const field of ['question', 'diagnosis', 'hint', 'calculation'])
+  assert.equal(new Set([...practice.values()].map(item => item[field])).size, numbered.length, field)
+for (const [id, item] of practice) {
+  const html = guidebook.recap(id)
+  assert.ok(html.includes(`data-number="${id}"`) && html.includes(ui.esc(item.question)), id)
+  assert.ok(!html.includes(ui.esc(item.calculation)), `premature calculation ${id}`)
+  assert.equal(workshop.assess(item, String(item.answer).replace('.', ',')).ok, true, id)
+  assert.ok(workshop.assess(item, String(item.trap)).message.includes(item.diagnosis), id)
+  assert.ok(!workshop.assess(item, '').ok, id)
+}
+console.log(practice.size, 'independent calculations and diagnostic hints OK')
+assert.ok(workshop.assess(practice.get(64), '75 %').ok)
+assert.match(workshop.assess(practice.get(64), '60%').message, /recall/)
+assert.match(workshop.assess(practice.get(64), '6 / 8').message, /Переведи/)
+assert.ok(workshop.assess(practice.get(17), '−1 / 10').ok)
+assert.ok(workshop.assess(practice.get(17), '−0,3 / 3').ok)
+assert.ok(workshop.assess(practice.get(17), '+.03 / −,3').ok)
+assert.ok(!workshop.assess(practice.get(17), '-0.100000000000000001').ok)
+assert.ok(!workshop.assess(practice.get(17), '-99999999999999999/1000000000000000000').ok)
+assert.match(workshop.assess(practice.get(17), '1/0').message, /ноль/)
+assert.ok(!workshop.assess(practice.get(62), '1%').ok)
+assert.ok(workshop.assess(sectionProjects.get(70), '70%').ok)
 for (const id of numbered) {
   const task = transferCases.get(id)
+  const { forecast, rustReading } = inventory.course[id]
+  assert.ok(rustReading?.file && rustReading.line > 0 && rustReading.answer, `Rust reading ${id}`)
+  assert.equal(forecast.length, 2, `forecast count ${id}`)
   assert.ok(task && guidebook.intro(id).includes(`data-predict="${id}"`), id)
   assert.ok(guidebook.recap(id).includes(`data-transfer="${id}"`), id)
   assert.ok(!guidebook.recap(id).includes(task.reason), 'premature solution ' + id)
   for (const variant of [1, 2]) {
     const trial = prediction.trial(id, variant)
+    assert.ok(trial.correct >= 0 && trial.correct < trial.options.length, `answer missing ${id}/${variant}`)
+    if (trial.direct) {
+      assert.equal(trial.options[trial.correct], String(trial.changed.at(-1)))
+      assert.equal(new Set(trial.options).size, trial.options.length)
+    }
     const hint = prediction.retry(id, variant, (trial.correct + 1) % trial.options.length)
     assert.match(hint, /data-reveal=/)
     assert.doesNotMatch(hint, /<table|undefined|Infinity|\[object Object\]/)
     const shown = prediction.solve(id, variant, trial.correct)
+    const explanation = forecast[variant - 1]
+    assert.ok(shown.includes(ui.esc(explanation)), `wrong forecast ${id}/${variant}`)
+    assert.ok(!hint.includes(ui.esc(explanation)), `premature forecast ${id}/${variant}`)
     assert.doesNotMatch(shown, /undefined|Infinity|\[object Object\]/, String(id))
     assert.equal(trial.changed.length, labs[id].labels.length)
   }
@@ -905,6 +1054,8 @@ assert.equal(prediction.trial(6, 1).first, 0)
 assert.equal(prediction.trial(6, 1).correct, 1)
 assert.equal(prediction.trial(3, 2).correct, 0)
 assert.equal(prediction.trial(7, 1).correct, 2)
+assert.equal(prediction.trial(244, 1).options.join(), '0,1')
+assert.equal(prediction.trial(204, 2).options.join(), '7 дней,30 дней,неясно')
 console.log(numbered.length, 'prediction pairs and independent transfer questions OK')
 assert.equal(studyNotes.size, courseIds.length)
 const usedSources = new Set()

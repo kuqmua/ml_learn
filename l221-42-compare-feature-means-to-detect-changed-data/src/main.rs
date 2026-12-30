@@ -14,8 +14,10 @@ fn main() {
     let reference: [f64; 3] = [1.0, 2.0, 3.0];
     assert!(!reference.is_empty());
     let reference_mean: f64 = arithmetic_mean(&reference).unwrap();
-    let cases: [(&str, [f64; 3], f64); 3] = [
+    let range = |values: &[f64; 3]| values.iter().copied().fold(f64::NEG_INFINITY, f64::max) - values.iter().copied().fold(f64::INFINITY, f64::min);
+    let cases = [
         ("без сдвига среднего", [3.0, 2.0, 1.0], 0.0),
+        ("сдвиг на единицу", [2.0, 3.0, 4.0], 1.0),
         ("сдвиг к большим значениям", [5.0, 6.0, 7.0], 4.0),
         ("то же среднее, другой разброс", [0.0, 2.0, 4.0], 0.0),
     ];
@@ -25,7 +27,11 @@ fn main() {
         let difference: f64 = arithmetic_mean(&current).unwrap() - reference_mean;
         assert_eq!(difference, expected_difference);
 
-        println!("{description} — изменение среднего {difference}");
+        println!(
+            "{description} — изменение среднего {difference}, размах {} → {}",
+            range(&reference),
+            range(&current)
+        );
     }
 }
 

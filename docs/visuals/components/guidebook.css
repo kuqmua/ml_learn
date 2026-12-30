@@ -38,7 +38,6 @@
 .book .gb p.gb-lead {
   color: #14294a;
 }
-.book .ws-brief,
 .book .ws {
   margin: 18px 0;
   padding: clamp(12px, 3vw, 22px);
@@ -46,11 +45,16 @@
   border-radius: 12px;
   background: #f8faff;
 }
-.book .ws-brief small {
-  color: #4354a6;
-  font-weight: 600;
+.book .ws-brief {
+  margin: 8px 0;
+  color: #35478e;
+  font: 600 14px/1.5 system-ui, sans-serif;
 }
-.book :is(.ws-brief, .ws) :is(h3, h4) {
+.book .ws-brief div {
+  color: #4a5873;
+  font-weight: 400;
+}
+.book .ws :is(h3, h4) {
   margin: 6px 0;
   font: 700 18px/1.35 system-ui, sans-serif;
 }
@@ -60,7 +64,7 @@
   flex-wrap: wrap;
   margin: 12px 0;
 }
-.book .ws input {
+.book :is(.ws, .ws-number) input {
   box-sizing: border-box;
   display: block;
   width: min(100%, 16em);
@@ -73,7 +77,14 @@
   color: #14294a;
   font: inherit;
 }
-.book .ws [role=status]:not(:empty) {
+.book .ws-number {
+  border-bottom: 1px solid #b1d5cd;
+  margin-bottom: 14px;
+}
+.book :is(.ws, .ws-number) input[aria-invalid=true] {
+  border-color: #9e3b18;
+}
+.book :is(.ws, .ws-number) [role=status]:not(:empty) {
   border-left: 3px solid #4354a6;
   padding-left: 12px;
 }
@@ -93,7 +104,7 @@
   font: 700 18px/1.35 system-ui, sans-serif;
 }
 .book .pr-input,
-.book .pr-vector {
+.book .pr-experiment {
   background: white;
   padding: 10px 12px;
   border-radius: 8px;
@@ -102,7 +113,7 @@
   display: block;
 }
 .book .pr-choices,
-.book .pr-vector label {
+.book .pr-experiment label {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
@@ -153,7 +164,75 @@
 .book .pr strong {
   color: #076451;
 }
-.book .pr-vector input {
+.book .pr-value {
+  white-space: nowrap;
+}
+@media (max-width: 560px) {
+  .book .pr .pr-comparison {
+    table-layout: auto;
+  }
+  .book .pr .pr-comparison :is(th, td) {
+    padding: 6px 3px;
+  }
+}
+.book .pr-rent th:first-child {
+  width: 25%;
+}
+.book .pr .pr-rent :is(th, td) {
+  padding: 6px 3px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.book .pr-rent caption {
+  text-align: left;
+  padding-bottom: 6px;
+}
+.book .pr .pr-pool :is(th, td) {
+  padding: 6px 1px;
+  white-space: nowrap;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.book .pr .pr-indexed th:first-child {
+  width: 12%;
+}
+.book .pr .pr-utf td:last-child {
+  white-space: normal;
+  overflow-wrap: normal;
+}
+.book .pr-pool caption {
+  text-align: left;
+  padding-bottom: 8px;
+}
+.book .pr-pool .in-window {
+  background: #e3ebff;
+  border-color: #647ba9;
+}
+.book .pr-pool strong {
+  color: #104c40;
+  text-decoration: underline 2px;
+  text-underline-offset: 3px;
+}
+.book .pr-experiment :is(input[type=text], textarea) {
+  border: 1px solid #8797bf;
+  border-radius: 6px;
+  padding: 8px;
+  font: 16px/1.5 monospace;
+  max-width: 100%;
+}
+.book .pr-experiment textarea {
+  width: 100%;
+  box-sizing: border-box;
+  resize: vertical;
+  color: inherit;
+}
+.book .pr-experiment .pr-live {
+  overflow-wrap: anywhere;
+}
+.book .pr-experiment .pr-live pre {
+  white-space: pre-wrap;
+}
+.book .pr-experiment input {
   min-width: 80px;
   flex: 1;
   accent-color: #3047ac;

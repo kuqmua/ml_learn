@@ -25,7 +25,18 @@ fn main() {
     let dynamic: [f64; 4] = memory_with_resets(&values, &reset);
     assert!(fixed[2] > dynamic[2]);
 
-    println!("Постоянное затухание {fixed:?}, зависимое от входа {dynamic:?}");
+    println!("Постоянное затухание {fixed:?}, со сбросом по отдельному флагу {dynamic:?}");
+    let changed = [9.0, 0.0, 2.0, 0.0];
+    let changed_fixed = memory_with_decay(&changed, 0.8, 1.0);
+    let changed_dynamic = memory_with_resets(&changed, &reset);
+    let difference = |after: [f64; 4], before: [f64; 4]| std::array::from_fn::<_, 4, _>(|index| after[index] - before[index]);
+    println!(
+        "После замены первого входа 1 на 9 разность без сброса {:.3?}, со сбросом {:.3?}",
+        difference(changed_fixed, fixed),
+        difference(changed_dynamic, dynamic)
+    );
+    assert_eq!(changed_dynamic[2..], dynamic[2..]);
+    assert_ne!(changed_fixed[3], fixed[3]);
 }
 
 // Чему учит этот урок:

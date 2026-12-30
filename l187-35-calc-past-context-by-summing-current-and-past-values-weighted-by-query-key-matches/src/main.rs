@@ -17,8 +17,17 @@ fn main() {
     assert_eq!(context[0], states[0]);
 
     for (context_index, state) in context.iter().enumerate() {
-        println!("Позиция {context_index}: доступны 0..={context_index}, контекст={state:?}");
+        println!("Позиция {context_index}: доступны 0..={context_index}, контекст={state:.5?}");
     }
+    let mut changed = states;
+    changed[2] = [9., 9., 0.5];
+    let updated = causal_context(&changed, &changed, &changed).unwrap();
+    assert_eq!(updated[..2], context[..2]);
+    assert_ne!(updated[2], context[2]);
+    println!(
+        "Заменили последнюю строку на {:?}. Первые два выхода прежние, последний стал {:.5?}.",
+        changed[2], updated[2]
+    );
 }
 
 // Чему учит этот урок:

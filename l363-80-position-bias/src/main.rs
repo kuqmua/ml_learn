@@ -1,10 +1,11 @@
 //! Меняем ответы местами
 fn main() {
-    let first = ('А', 7);
-    let second = ('Б', 7);
+    let second = ('Б', 8);
     let choose = |pair: [(char, i32); 2]| if pair[0].1 >= pair[1].1 { pair[0].0 } else { pair[1].0 };
-    let winners = [[first, second], [second, first]].map(choose);
-    println!("Победители {winners:?}");
-    assert_ne!(winners[0], winners[1]);
-    assert_eq!(choose([first, ('Б', 8)]), choose([('Б', 8), first]));
+    for score in [8, 9, 7] {
+        let first = ('А', score);
+        let winners = [[first, second], [second, first]].map(choose);
+        println!("У А {score}, у Б 8. Победители в порядках АБ и БА: {winners:?}");
+        assert_eq!(winners[0] != winners[1], score == second.1);
+    }
 }

@@ -12,7 +12,7 @@ impl ObliviousTree {
     /// Биты результатов проверок образуют индекс листа.
     /// Симметричное дерево (oblivious tree): на каждом уровне одна проверка порога; её результат задаёт следующий бит номера листа.
     pub fn predict_from_tree(&self, features: &[f64]) -> Result<f64, &'static str> {
-        if self.leaves.len() != 1 << self.splits.len() {
+        if self.splits.len() >= usize::BITS as usize || self.leaves.len() != 1 << self.splits.len() {
             return Err("число листьев должно быть 2^depth");
         }
         let mut leaf: usize = 0;
@@ -37,5 +37,10 @@ mod tests {
         assert_eq!(tree.predict_from_tree(&[1.0, 0.0]), Ok(2.0));
         assert_eq!(tree.predict_from_tree(&[1.0, 1.0]), Ok(3.0));
         assert!(tree.predict_from_tree(&[1.0]).is_err());
+        let too_deep = super::ObliviousTree {
+            splits: vec![(0, 0.5); usize::BITS as usize],
+            leaves: vec![],
+        };
+        assert!(too_deep.predict_from_tree(&[1.0]).is_err());
     }
 }

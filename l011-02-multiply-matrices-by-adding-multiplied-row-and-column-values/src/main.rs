@@ -1,8 +1,7 @@
-// Урок 011. Строим новую таблицу из двух исходных таблиц чисел.
-// Для каждой ячейки берём строку левой матрицы и столбец правой. Перемножаем их элементы попарно и складываем.
-// Умножаем числа на одинаковых местах и складываем результаты.
-// Поэтому второе измерение первого массива должно совпадать с первым измерением второго.
-// Например, таблицы 3×4 и 4×5 дают результат 3×5.
+// Урок 011. Вычисляем стоимость каждой корзины в каждом магазине.
+// В первой матрице строки — корзины, столбцы — товары. Во второй строки — товары, столбцы — магазины.
+// Общая ось товаров нужна для попарного умножения. После сложения остаются корзины и магазины.
+// Например, три корзины с четырьмя видами товаров и пять прайсов дают (3×4) × (4×5) → 3×5 чеков.
 
 use l001_01_multiply_matching_coords_then_add_results::dot_product;
 
@@ -10,7 +9,7 @@ fn main() {
     let matrix1: [[f64; 3]; 3] = [[1.0, 2.0, 2.0], [3.0, 4.0, 1.0], [2.0, 1.0, 3.0]];
     let identity: [[f64; 3]; 3] = [[1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0]];
     let matrix2: [[f64; 3]; 3] = [[5.0, 6.0, 1.0], [7.0, 8.0, 2.0], [1.0, 2.0, 3.0]];
-    for (_description, matrix_on_left, matrix_on_right, expected) in [
+    for (description, matrix_on_left, matrix_on_right, expected) in [
         (
             "обычный порядок",
             matrix1,
@@ -28,16 +27,17 @@ fn main() {
     ] {
         assert_eq!(matrix_on_left[0].len(), matrix_on_right.len(), "внутренние размеры матриц должны совпадать");
         let mut multiplied_matrix: [[f64; 3]; 3] = [[0.0; 3]; 3];
-        for first_dimension_index in 0..matrix_on_left.len() {
-            for second_dimension_index in 0..matrix_on_right[0].len() {
-                let column_values: [f64; 3] = matrix_on_right.map(|row| row[second_dimension_index]);
-                multiplied_matrix[first_dimension_index][second_dimension_index] =
-                    dot_product(&matrix_on_left[first_dimension_index], &column_values).expect("внутренние размеры матриц должны совпадать");
+        for column in 0..matrix_on_right[0].len() {
+            // Собираем столбец один раз. В обычном порядке это цены одного магазина.
+            let column_values: [f64; 3] = matrix_on_right.map(|row| row[column]);
+            for row in 0..matrix_on_left.len() {
+                multiplied_matrix[row][column] = dot_product(&matrix_on_left[row], &column_values).expect("внутренние размеры матриц должны совпадать");
             }
         }
         assert_eq!(multiplied_matrix, expected);
-        println!("{_description}: результат={multiplied_matrix:?}");
+        println!("{description}: {multiplied_matrix:?}");
     }
+    println!("В обычном порядке первая корзина стоит 21, 26 и 11. В обратном порядке формы совместимы, но это уже не чеки.");
     let incompatible_left_shape: (i32, i32) = (3, 4);
     let incompatible_right_shape: (i32, i32) = (3, 3);
     assert_ne!(incompatible_left_shape.1, incompatible_right_shape.0);

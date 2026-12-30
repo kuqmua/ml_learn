@@ -91,6 +91,11 @@ fn main() {
         assert!(check_f64_eq_1e_minus_7(up_derivatives[weights_index], numerical_up_gradient));
     }
     println!("Все 8 производных совпали с численной проверкой");
+    let zero_gradients = gradients([0.; 4], [0.; 4]);
+    assert_eq!(zero_gradients, ([0.; 4], [0.; 4]));
+    let (first_down, first_up) = gradients(down_projection, up_projection);
+    println!("Начальная MSE {before:.7}. При A = B = 0 обе производные нулевые.");
+    println!("При ненулевой A и нулевой B: градиент A {first_down:.6?}, градиент B {first_up:.6?}");
     for epoch_index in 0..2000 {
         let (down_gradient, up_gradient) = gradients(down_projection, up_projection);
         // Обе производные рассчитаны по одним старым весам; лишь теперь обновляем их.
@@ -99,7 +104,7 @@ fn main() {
             up_projection[weights_index] -= 0.1 * up_gradient[weights_index];
         }
         if matches!(epoch_index, 0 | 99 | 499 | 1999) {
-            println!("Шаг {}: ошибка={}", epoch_index + 1, prediction_loss(down_projection, up_projection));
+            println!("Шаг {}: MSE={:.6e}", epoch_index + 1, prediction_loss(down_projection, up_projection));
         }
     }
     assert_ne!(down_projection, initial_down_projection);
@@ -108,18 +113,23 @@ fn main() {
     let after = prediction_loss(down_projection, up_projection);
     assert!(after < before);
     assert!(after < 1e-8);
+    // Для запуска можно один раз прибавить внешнее произведение к копии базы.
+    let merged: [[f64; 4]; 4] = std::array::from_fn(|row| std::array::from_fn(|column| frozen[row][column] + up_projection[row] * down_projection[column]));
+    println!("Первая строка после объединения базы и адаптера: {:.4?}", merged[0]);
     // Новые сочетания координат не участвовали в обучении.
     for input in [[1.0, 2.0, 3.0, 4.0], [-2.0, 1.0, 0.5, -1.0]] {
         let base = predict(input, initial_down_projection, [0.0; 4]);
         let adapted = predict(input, down_projection, up_projection);
+        let merged_output = merged.map(|row| row.iter().zip(input).map(|(weight, value)| weight * value).sum::<f64>());
+        assert!(merged_output.into_iter().zip(adapted).all(|(left, right)| check_f64_eq_1e_minus_7(left, right)));
         let expected = expected_output(input);
         let base_error = (0..4).map(|output_index| (base[output_index] - expected[output_index]).powi(2)).sum::<f64>();
         let adapted_error = (0..4).map(|output_index| (adapted[output_index] - expected[output_index]).powi(2)).sum::<f64>();
         assert!(adapted_error < base_error);
         assert!(adapted_error < 1e-6);
-        println!("Вход={input:?}: до={base:?}, после={adapted:?}, цель={expected:?}");
+        println!("Вход={input:?}: до={base:?}, после={adapted:.5?}, цель={expected:?}");
     }
-    println!("Основная матрица не изменилась; обучены 8 весов вместо 16: A={down_projection:?}, B={up_projection:?}");
+    println!("Основная матрица не изменилась; обучены 8 весов вместо 16: A={down_projection:.5?}, B={up_projection:.5?}");
 }
 
 // Чему учит этот урок:

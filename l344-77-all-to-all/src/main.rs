@@ -8,6 +8,9 @@ fn main() {
         }
     }
     println!("Очереди {queues:?}");
+    // На втором устройстве результаты приходят в обратном порядке.
+    // Для сборки важен исходный номер токена, а не место в очереди.
+    queues[1].reverse();
     let mut output = [0.; 2];
     for queue in queues {
         for (token, expert, input) in queue {

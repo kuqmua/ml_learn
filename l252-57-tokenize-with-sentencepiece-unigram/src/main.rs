@@ -1,13 +1,18 @@
 // Маленький Unigram: каждая запись имеет ID и вероятность.
 // Выбираем весь путь с максимальной суммой ln(p), а не длиннейший первый кусок.
 fn segment<'vocabulary>(text: &str, vocabulary: &[(&'vocabulary str, f64)], trace: bool) -> Option<(f64, Vec<&'vocabulary str>)> {
-    let mut best: Vec<Option<(f64, Vec<&str>)>> = vec![None; text.len() + 1];
-    best[0] = Some((0.0, vec![]));
+    // Храним по одному предшественнику на границу, не копируем весь путь при каждом переходе.
+    let mut best = vec![f64::NEG_INFINITY; text.len() + 1];
+    let mut previous = vec![None; text.len() + 1];
+    best[0] = 0.0;
     for start in 0..text.len() {
         if !text.is_char_boundary(start) {
             continue;
         }
-        let Some((score, path)) = best[start].clone() else { continue };
+        let score = best[start];
+        if score == f64::NEG_INFINITY {
+            continue;
+        }
         for &(piece, probability) in vocabulary {
             assert!(!piece.is_empty() && probability > 0.0 && probability <= 1.0);
             if !text[start..].starts_with(piece) {
@@ -15,17 +20,33 @@ fn segment<'vocabulary>(text: &str, vocabulary: &[(&'vocabulary str, f64)], trac
             }
             let end = start + piece.len();
             let candidate = score + probability.ln();
+            let improves = candidate > best[end];
             if trace {
-                println!("  {start} -> {end}: {piece:?}, сумма ln(p) = {candidate:.3}");
+                let decision = if improves {
+                    "сохраняем"
+                } else {
+                    "оставляем прежний путь"
+                };
+                println!("  {start} → {end}: {piece:?}, сумма ln(p) = {candidate:.3}, {decision}");
             }
-            if best[end].as_ref().is_none_or(|(old, _)| candidate > *old) {
-                let mut next = path.clone();
-                next.push(piece);
-                best[end] = Some((candidate, next));
+            if improves {
+                best[end] = candidate;
+                previous[end] = Some((start, piece));
             }
         }
     }
-    best.pop().flatten()
+    let mut end = text.len();
+    let mut path = Vec::new();
+    while end > 0 {
+        let (start, piece) = previous[end]?;
+        if trace {
+            println!("  Назад по байтовым границам: {end} → {start}, фрагмент {piece:?}");
+        }
+        path.push(piece);
+        end = start;
+    }
+    path.reverse();
+    Some((best[text.len()], path))
 }
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
@@ -37,10 +58,17 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     }
     let (_, pieces) = segment("▁ab", &vocabulary, true).unwrap();
     println!("Лучший путь: {pieces:?}");
+    assert_eq!(pieces, ["▁ab"]);
+    assert_eq!(segment("", &vocabulary, false), Some((0.0, vec![])));
+    assert_eq!(segment("▁ac", &vocabulary, false), None);
     // ▁ab: 0.15; ▁ + ab: 0.005; ▁ + a + b: 0.01225.
     // Меняем вероятности: даже существующий длинный токен может проиграть.
     let changed = [("▁", 0.10), ("a", 0.44), ("b", 0.44), ("ab", 0.01), ("▁ab", 0.01)];
-    println!("После изменения p: {:?}", segment("▁ab", &changed, false).unwrap());
+    println!("Меняем веса словаря. Проследи, какой переход заменит прямой путь 0 → 5.");
+    let (score, pieces) = segment("▁ab", &changed, true).unwrap();
+    println!("После изменения p: {pieces:?}, произведение вероятностей {:.5}", score.exp());
+    assert_eq!(pieces, ["▁", "a", "b"]);
+    assert!((score.exp() - 0.01936).abs() < 1e-12);
     let sentencepiece_tokenizer = sentencepiece_rs::SentencePieceProcessor::from_serialized_model(include_bytes!("../data/toy.model"))?;
     for text in ["banana", "Привет мир", "  banana   banana  ", "ＢＡＮＡＮＡ", "🦀", ""] {
         println!("\nSentencePiece: {text:?}");

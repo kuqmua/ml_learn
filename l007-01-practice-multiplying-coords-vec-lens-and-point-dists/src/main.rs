@@ -32,12 +32,12 @@ fn main() {
         } else {
             assert_eq!(direction_similarity, expected_direction_similarity);
         }
-        assert!(check_f64_eq_1e_minus_10(
-            distance_between_points(&first_vector, second_vector,).unwrap(),
-            distance_between_points(second_vector, &first_vector,).unwrap()
-        ));
+        let distance = distance_between_points(&first_vector, second_vector).unwrap();
+        let reverse_distance = distance_between_points(second_vector, &first_vector).unwrap();
+        assert!(check_f64_eq_1e_minus_10(distance, reverse_distance));
 
-        println!("{description} — скалярное произведение {dot_product}, косинус {direction_similarity:?}");
+        let cosine = direction_similarity.map_or_else(|| "не определён".to_owned(), |value| value.to_string());
+        println!("{description} — скалярное произведение {dot_product}, расстояние {distance:.3}, косинус {cosine}");
     }
 
     let too_short: [f64; 1] = [1.0];

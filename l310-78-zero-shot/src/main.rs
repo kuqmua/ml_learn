@@ -5,4 +5,11 @@ fn main() {
     let outputs = [lookup(&[]), lookup(&context), lookup(&[])];
     println!("Без примеров, с ними, после удаления {outputs:?}");
     assert_eq!(outputs, ['?', 'B', '?']);
+    let mut conflicting = [("синий", 'B'), ("синий", 'С')];
+    for expected in ['B', 'С'] {
+        let answer = lookup(&conflicting);
+        println!("Примеры {conflicting:?} → {answer}: берём первое совпадение.");
+        assert_eq!(answer, expected);
+        conflicting.reverse();
+    }
 }

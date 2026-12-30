@@ -8,16 +8,12 @@ fn main() {
         splits: vec![(0, 0.5), (1, 0.5)],
         leaves: vec![0.0, 1.0, 2.0, 3.0],
     };
-    for input in [[0.0, 0.0], [0.0, 1.0], [1.0, 0.0], [1.0, 1.0]] {
-        let _ = &(tree.predict_from_tree(&input).unwrap());
-    }
 
     let inputs = [[0.0, 0.0], [0.0, 1.0], [1.0, 0.0], [1.0, 1.0]];
     let outputs = inputs.map(|input| tree.predict_from_tree(&input).unwrap());
     println!("Входы={inputs:?}; значения листьев={outputs:?}");
-    let mut sorted = outputs;
-    sorted.sort_by(f64::total_cmp);
-    assert_eq!(sorted, [0.0, 1.0, 2.0, 3.0]);
+    assert_eq!(outputs, [0.0, 1.0, 2.0, 3.0]);
+    assert_eq!(tree.predict_from_tree(&[0.5, 1.0]), Ok(1.0));
 }
 
 // Чему учит этот урок:

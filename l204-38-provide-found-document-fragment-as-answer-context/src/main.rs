@@ -4,13 +4,19 @@
 
 fn main() {
     let answer = |context: &str| {
-        if context.contains("Cargo") { Some("Cargo") } else { None }
+        // Два заранее известных способа выразить факт в этой мини-коллекции.
+        (context.contains("Cargo для сборки") || context.contains("Сборщик Cargo")).then_some("Cargo")
     };
-    for context in ["Rust использует Cargo для сборки проектов.", "Rust управляет памятью."] {
+    for context in [
+        "Rust использует Cargo для сборки проектов.",
+        "Rust управляет памятью.",
+        "Cargo скачивает зависимости.",
+    ] {
         println!("Контекст={context:?}; ответ на вопрос о сборке={:?}", answer(context));
     }
     assert_eq!(answer("Нет сведений о сборке"), None);
     assert_eq!(answer("Сборщик Cargo"), Some("Cargo"));
+    assert_eq!(answer("Cargo скачивает зависимости."), None);
 }
 
 // Чему учит этот урок:

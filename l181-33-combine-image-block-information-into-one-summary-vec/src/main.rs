@@ -29,6 +29,16 @@ fn main() {
     let class = u8::from(image_classification_summary[0] > image_classification_summary[1]);
     println!("Доли участков={weights:?}; общий вектор={image_classification_summary:?}; выбранный класс={class}");
     assert_eq!(class, 1);
+    // Одинаковый набор яркостей, но светлый участок меняет место.
+    // При равных весах обычное среднее не различает верх и низ.
+    for brightness in [[1., 0.], [0., 1.]] {
+        let mean = (brightness[0] + brightness[1]) / 2.;
+        let position_weights = [0.75, 0.25];
+        let weighted = brightness.iter().zip(position_weights).map(|(value, weight)| value * weight).sum::<f64>();
+        println!("Яркости [верх, низ] {brightness:?}, среднее {mean}, с фиксированными весами мест {weighted}");
+        assert_eq!(mean, 0.5);
+        assert_eq!(weighted > 0.5, brightness[0] == 1.);
+    }
 }
 
 // Чему учит этот урок:

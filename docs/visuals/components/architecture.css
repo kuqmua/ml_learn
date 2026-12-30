@@ -29,8 +29,7 @@
 .ds-selector,
 .ds-upper,
 .ds-tier > div:first-child,
-.ds-key,
-.ds-scale {
+.ds-key {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -650,17 +649,46 @@
   border: 2px solid #924608;
 }
 .ds-chart {
+  container-type: inline-size;
+  counter-reset: layer -1;
   display: flex;
+  flex-wrap: wrap;
   align-items: end;
-  gap: 2px;
-  height: 140px;
-  background: #f1f3fc;
+  row-gap: 6px;
 }
 .ds-chart a {
+  counter-increment: layer;
   display: flex;
+  position: relative;
   align-items: flex-end;
-  flex: 1;
-  height: 100%;
+  flex: 0 0 2.5%;
+  height: 140px;
+  box-sizing: border-box;
+  background: #f1f3fc;
+  border-inline: 1px solid white;
+  margin-bottom: 22px;
+}
+.ds-chart a::after {
+  content: counter(layer);
+  position: absolute;
+  top: 100%;
+  width: 100%;
+  text-align: center;
+  font: 600 13px/22px system-ui, sans-serif;
+  color: #23356a;
+}
+@container (width < 960px) {
+  .ds-chart a { flex-basis: 5%; height: 110px; }
+}
+@container (width < 480px) {
+  .ds-chart a { flex-basis: 10%; height: 90px; }
+}
+@container (width < 240px) {
+  .ds-chart a { flex-basis: 20%; }
+}
+.ds-transform > div a {
+  display: inline-block;
+  min-height: 26px;
 }
 .ds-chart span {
   display: block;
@@ -675,6 +703,24 @@
 .ds-chart a:hover span {
   background: #313bb7;
   border: 1px solid #131f55;
+}
+.ds-body [role=toolbar]:has(a:focus-visible)::before {
+  content: 'Стрелки · Enter для выбора';
+  position: absolute;
+  bottom: 100%;
+  inset-inline-start: 0;
+  z-index: 1;
+  padding: 3px 6px;
+  color: white;
+  background: #23356a;
+  font: 500 14px/1.5 system-ui, sans-serif;
+}
+.ds-body [role=toolbar] {
+  position: relative;
+}
+.ds-body [role=toolbar] a:focus-visible {
+  outline: 3px solid #a4350c;
+  outline-offset: -3px;
 }
 .ds-recap {
   line-height: 2;
@@ -772,9 +818,6 @@
   }
   .ds-ring {
     grid-template-columns: repeat(16, 1fr);
-  }
-  .ds-chart {
-    gap: 1px;
   }
   .ds-note,
   .ds-more,

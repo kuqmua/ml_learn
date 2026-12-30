@@ -108,7 +108,7 @@ function chapterBody({ i, m, k, s }) {
     case 'compare':
       return mark + `<div class="task">${experiment(i, m, k)}</div><div class="bridges">${bridges(i, m, k)}</div>`
     case 'debug':
-      return mark + `<div class="task">${experiment(i, m, k)}</div>${transfer(i)}${reviewTask(course[i])}`
+      return mark + `<div class="task">${experiment(i, m, k)}</div>${transfer(i)}${reviewTask(i)}`
     case 'reference':
       return reference(i)
   }
@@ -116,12 +116,42 @@ function chapterBody({ i, m, k, s }) {
 function sectionOf(m) {
   return app.querySelector(`[data-chapter="${m}"]`)
 }
+// One Tab stop per layer selector. Arrows move focus without re-rendering
+// the whole model; Enter follows the selected layer's ordinary link.
+function layerControls(chapter) {
+  for (const group of chapter.querySelectorAll('.ds-chart, .ds-stripe, .ds-layerbar')) {
+    const links = [...group.querySelectorAll('a')]
+    const selected = group.querySelector('a[aria-current]') || links[0]
+    group.setAttribute('role', 'toolbar')
+    group.setAttribute('aria-label', 'Слои · стрелки для перемещения, Enter для выбора')
+    for (const link of links) link.tabIndex = link === selected ? 0 : -1
+    group.onkeydown = (event) => {
+      if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
+      const current = links.indexOf(event.target)
+      if (current < 0) return
+      const columns = links.findIndex(link => link.offsetTop >= links[0].offsetTop + links[0].offsetHeight)
+      const stride = columns > 0 ? columns : 1
+      const next = {
+        ArrowLeft: current - 1, ArrowRight: current + 1,
+        ArrowUp: current - stride, ArrowDown: current + stride,
+        Home: 0, End: links.length - 1,
+      }[event.key]
+      if (next === undefined) return
+      event.preventDefault()
+      if (!links[next]) return
+      links[current].tabIndex = -1
+      links[next].tabIndex = 0
+      links[next].focus()
+    }
+  }
+}
 function paint(state, keepControl = false) {
   const { i, m, k, s } = state
   let target = sectionOf(m)
   const chapter = keepControl ? document.createElement('section') : target
   chapter.innerHTML = chapterBody(state)
-  if (m === 'guide') showRust(chapter.querySelector('.gb-recap'), course[i].path, '../../../')
+  if (m === 'architecture') layerControls(chapter)
+  if (m === 'guide') showRust(chapter.querySelector('.gb-recap'), course[i].path, '../../../', course[i].rustReading)
   if (m === 'example') showVideos(chapter.querySelector('.second-case'), i)
   // One term legend per local calculation rather than one glossary per label.
   const seen = new Set()
@@ -206,6 +236,7 @@ function render(jump = true, from = null) {
     ${next && (next < 900 || i > 900) ? `${link(next, entryMode, 0, undefined, 'Дальше · ' + name(next) + ' →')}` : '<a href="#">Вернуться к оглавлению →</a>'}</div>
     <footer>${prev ? link(prev, entryMode, 0, undefined, '← ' + name(prev)) : ''}<a href="#">Все уроки</a></footer>`
     for (const v of chapters) paint(v === m ? state : readRoute(href(i, v, 0, v === 'compare' ? 1 : undefined)))
+    lessonReading.index(app, i)
   } else {
     const root = sectionOf(m)
     const changed =
@@ -221,6 +252,8 @@ function render(jump = true, from = null) {
   }
   syncExperiment(state)
   if (!jump) return
+  const part = location.hash.split('/part/')[1]
+  if (part && lessonReading.jump(app, part)) return
   const target = locate(state)
   if (from && !fresh) {
     const matching = Array.from(sectionOf(m).querySelectorAll('a')).filter(
@@ -232,7 +265,7 @@ function render(jump = true, from = null) {
       return
     }
   }
-  if (fresh && m === entryMode && target === sectionOf(m)) scrollTo(0, 0)
+  if (m === entryMode && target === sectionOf(m)) scrollTo(0, 0)
   else {
     target.scrollIntoView()
     if (!fresh) {

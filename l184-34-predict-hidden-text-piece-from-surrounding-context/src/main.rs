@@ -18,8 +18,9 @@ fn main() {
         context[1][0] * candidate[0] + context[1][1] * candidate[1] + context[1][2] * candidate[2]
     });
     let maximum_value: f64 = raw_model_scores.iter().copied().fold(f64::NEG_INFINITY, f64::max);
-    let logarithm_of_sum_of_exponentials: f64 = maximum_value + raw_model_scores.iter().map(|value| (value - maximum_value).exp()).sum::<f64>().ln();
-    let negative_log_hidden_token_probability: f64 = logarithm_of_sum_of_exponentials - raw_model_scores[hidden_text_unit_identifier];
+    let shifted_sum: f64 = raw_model_scores.iter().map(|value| (value - maximum_value).exp()).sum();
+    // Потеря относится только к скрытой позиции. Сначала сокращаем общую часть оценок.
+    let negative_log_hidden_token_probability = (maximum_value - raw_model_scores[hidden_text_unit_identifier]) + shifted_sum.ln();
     assert!(negative_log_hidden_token_probability.is_finite());
 
     let probability = (-negative_log_hidden_token_probability).exp();

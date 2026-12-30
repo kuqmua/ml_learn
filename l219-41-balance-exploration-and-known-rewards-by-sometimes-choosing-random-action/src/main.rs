@@ -1,7 +1,7 @@
 // Урок 219. Иногда выбирать случайное действие, а в остальных случаях использовать известное лучшее.
 // На воспроизводимой последовательности проверяем, что исследование пробует оба направления.
 
-fn main() {
+fn simulate(epsilon: f64) -> (usize, [usize; 2]) {
     let mut state = 42_u64;
     let mut explore_count = 0;
     let mut explored = [0; 2];
@@ -10,7 +10,7 @@ fn main() {
         (state >> 11) as f64 / (1_u64 << 53) as f64
     };
     for _ in 0..1000 {
-        let explore = random() < 0.1;
+        let explore = random() < epsilon;
         let action = if explore {
             explore_count += 1;
             let choice = usize::from(random() >= 0.5);
@@ -23,9 +23,20 @@ fn main() {
             assert_eq!(action, 1);
         }
     }
-    println!("Из 1000 решений исследовательских={explore_count}; случайные действия влево/вправо={explored:?}");
+    let greedy = 1000 - explore_count;
+    println!("ε={epsilon}: исследование {explore_count} из 1000, случайно влево/вправо {explored:?}");
+    println!("Всего вправо: {greedy} жадных + {} случайных = {}", explored[1], greedy + explored[1]);
+    assert_eq!(explore_count, explored.iter().sum());
+    (explore_count, explored)
+}
+
+fn main() {
+    // Каждый запуск начинается с seed 42. Вторая проба нужна только при исследовании.
+    assert_eq!(simulate(0.0), (0, [0, 0]));
+    assert_eq!(simulate(0.1), (100, [56, 44]));
+    let (explore_count, explored) = simulate(1.0);
+    assert_eq!(explore_count, 1000);
     assert!(explored.iter().all(|&visit_count| visit_count > 0));
-    assert!(explore_count > 50 && explore_count < 150);
     println!("Исследование может выбрать любое действие, включая уже известное лучшее.");
 }
 

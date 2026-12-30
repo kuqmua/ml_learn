@@ -21,10 +21,14 @@ fn main() {
             rows.len() as f64 * 2.0 * positive_share * (1.0 - positive_share)
         };
         let best_split_index = (1..sorted.len())
+            // Одинаковое значение признака нельзя отправить в разные ветви одним порогом.
+            .filter(|&cut| sorted[cut - 1].0 < sorted[cut].0)
             .min_by(|&first_cut, &second_cut| {
                 (mixing(&sorted[..first_cut]) + mixing(&sorted[first_cut..])).total_cmp(&(mixing(&sorted[..second_cut]) + mixing(&sorted[second_cut..])))
-            })
-            .unwrap();
+            });
+        let Some(best_split_index) = best_split_index else {
+            return Tree::Leaf(majority);
+        };
         Tree::Split(
             (sorted[best_split_index - 1].0 + sorted[best_split_index].0) / 2.0,
             Box::new(fit(&sorted[..best_split_index], depth - 1)),
@@ -38,6 +42,8 @@ fn main() {
         }
     }
     // Основное правило: x >= 2. Но у точки 3 намеренно испорчена обучающая метка.
+    let identical_features = [(1.0, false), (1.0, true), (1.0, false)];
+    assert!(matches!(fit(&identical_features, 2), Tree::Leaf(false)));
     let training = [(0.0, false), (1.0, false), (2.0, true), (3.0, false), (4.0, true), (5.0, true)];
     let validation = [(0.2, false), (1.2, false), (2.2, true), (2.8, true), (3.2, true), (4.2, true)];
     let mut errors = Vec::new();

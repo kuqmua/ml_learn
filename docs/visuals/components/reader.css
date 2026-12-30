@@ -177,6 +177,10 @@
 .reader .quiz .hint {
   margin: 14px 0 0;
 }
+.reader :is(.transfer, .review) .quiz [role=status]:not([data-mistake=true]) + .hint,
+.reader [data-review-answer] + p:empty {
+  display: none;
+}
 .reader .worked {
   border-top: 1px solid var(--line);
   padding-top: 20px;
@@ -376,13 +380,13 @@
   .reader .trace .mx-cell {
     padding-inline: 0.12em;
   }
-  .reader .scrub {
-    top: 49px;
-  }
 }
-@media (min-width: 641px) and (max-width: 979px) {
+.reader .scrub {
+  top: 60px;
+}
+@media (max-height: 560px) {
   .reader .scrub {
-    top: 49px;
+    position: static;
   }
 }
 .reader .opening h2 {
@@ -476,4 +480,12 @@
   .reader .story-content .norm-row .mx-window {
     justify-self: start;
   }
+}
+.reader .crumb a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.reader :is(.scroll, .pl-over):focus-visible {
+  outline: 2px solid #344fc3;
+  outline-offset: 2px;
 }

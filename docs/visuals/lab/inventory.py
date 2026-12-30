@@ -11,6 +11,20 @@ packs=json.loads(subprocess.check_output(['cargo','metadata','--no-deps','--form
 ex,walk=indexed('examples'),indexed('walkthroughs')
 reasoning=indexed('reasoning')
 assert reasoning.keys()==walk.keys()
+rust_reading=indexed('rust-reading')
+forecast=indexed('forecast')
+assert len(forecast)==len(rows('forecast')) and forecast.keys()==rust_reading.keys()
+assert all(len(pair)==2 and all(s.strip() for s in pair) for pair in forecast.values())
+assert len(rust_reading)==len(rows('rust-reading'))
+assert rust_reading.keys()==walk.keys(), ('rust-reading', sorted(walk.keys() ^ rust_reading.keys()))
+def reading_for(i,path):
+    stem,anchor,why,question,answer=rust_reading[i]
+    file=path.with_name(stem+'.rs')
+    matches=[n for n,s in enumerate(read(file).splitlines(),1)
+             if anchor in s and not s.strip().startswith('//')]
+    assert anchor.strip() and len(matches)==1,(i,file,anchor,matches)
+    assert why.strip() and '?' in question and answer.strip(),i
+    return dict(file=file.name,line=matches[0],why=why,question=question,answer=answer)
 concepts={int(i):list(map(int,rest)) for i,*rest in (s.split() for s in read('docs/visuals/concepts.txt').splitlines())}
 titles={int(i):unescape(t) for i,t in re.findall(r'^- (\d+) · \[(.*?)\]\(l',read('COURSE.md'),re.M)}
 groups=[]
@@ -24,6 +38,13 @@ order=sum([g[1] for g in groups],[])
 assert order==list(titles) and len(order)==len(ex)==len(walk)==366
 extra={'iris_classification':(901,'Iris · nearest neighbor classification',[4,73]),'sms_spam_classification':(902,'SMS spam detection · majority class baseline',[45,65]),'wine_quality_regression':(903,'Wine quality · linear regression baseline',[50,51,55])}
 groups.append(['Dataset exercises',[901,902,903]])
+criteria={}
+quiz_feedback=dict(line.split('|') for line in read('lesson-structure/quiz-feedback.txt').splitlines())
+for row in read('SELF_CHECK.md').splitlines():
+    if match:=re.match(r'^\| \[(\d{3}) .*?\]\(l',row):
+        criterion=row.split(' | ')[2].replace('`','')
+        assert criterion not in criteria,criterion
+        criteria[criterion]=int(match[1])
 def details(path,src,i):
     info={}
     package=path.parent.parent
@@ -32,6 +53,12 @@ def details(path,src,i):
         texts=re.findall(r'"((?:[^"\\]|\\.)*)"',v[v.index('let question'):])
         assert len(texts)==4,(i,texts)
         info['quiz']=[*texts,int(re.search(r'selected_choice, (\d)\)',v)[1])-1]
+        if not texts[0].endswith('?'):
+            owners=[criteria[text] for text in texts[1:]]
+            assert len(set(owners))==3 and owners[info['quiz'][-1]]==i,(i,owners)
+            info['criteria']=owners
+        else:
+            info['feedback']=[None if j==info['quiz'][-1] else quiz_feedback[text] for j,text in enumerate(texts[1:])]
     about=re.search(r'Зачем здесь эта тема: ([^\n]*(?:\n//   .*)*)',src)
     if about:info['context']=about[1].replace('\n//   ',' ')
     elif i<=242:
@@ -78,6 +105,8 @@ for p in packs:
         glossary=[pair for numbers,*pair in rows('notation') if str(i) in numbers.split()]
         course[i]=dict(**details(path,src,i),title=title,path=str(path),entry='main',functions=functions,links=links,terms=glossary,example=ex.get(i),walk=walk.get(i),scenarios=['guide','compare','debug'])
         if i in reasoning:
+            course[i]['rustReading']=reading_for(i,path)
+            course[i]['forecast']=forecast[i]
             topic,route,causes=reasoning[i]
             course[i]['reasoning']=dict(topic=topic,route=route,causes=causes.split('~'))
 assert sorted(course)==sorted(order+[901,902,903])

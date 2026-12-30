@@ -12,25 +12,25 @@ fn main() {
     let initial_target_average: f64 = 0.5;
 
     // Начальное среднее имеет вес одного условного ответа.
-    fn errors_from_past(targets: &[f64], initial_target_average: f64) -> Vec<f64> {
+    fn residuals_from_past(targets: &[f64], initial_target_average: f64) -> Vec<f64> {
         let mut previous_target_sum = 0.0;
         targets
             .iter()
             .enumerate()
             .map(|(example_index, &target)| {
                 let prediction = (previous_target_sum + initial_target_average) / (example_index + 1) as f64;
-                let error = prediction - target;
+                let residual = target - prediction;
                 previous_target_sum += target;
-                error
+                residual
             })
             .collect()
     }
-    let original = errors_from_past(&targets, initial_target_average);
-    assert_eq!(original[0], -0.5);
+    let original = residuals_from_past(&targets, initial_target_average);
+    assert_eq!(original, [0.5, -0.75, 0.5, 0.375]);
     let mut changed = targets;
     changed[3] = 0.0;
-    let after = errors_from_past(&changed, initial_target_average);
-    println!("Ошибки по прошлым ответам={original:?}; после изменения последней метки={after:?}");
+    let after = residuals_from_past(&changed, initial_target_average);
+    println!("Остатки (цель минус прогноз)={original:?}; после изменения последней метки={after:?}");
     assert_eq!(original[..3], after[..3]);
     assert_ne!(original[3], after[3]);
     println!("Будущий ответ не изменил прошлые оценки.");

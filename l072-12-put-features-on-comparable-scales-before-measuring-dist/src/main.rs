@@ -8,7 +8,7 @@ fn main() {
     let feature_scales = [1000., 1., 1.];
     let candidates = [[100., 0., 0.], [0., 2., 0.], [0., 0., 3.]];
     let query = [0.; 3];
-    let scale = |point: [f64; 3]| -> [f64; 3] { std::array::from_fn(|j| point[j] / feature_scales[j]) };
+    let scale = |point: [f64; 3]| -> [f64; 3] { std::array::from_fn(|feature| point[feature] / feature_scales[feature]) };
     let unscaled_squared_distances = candidates.map(|point| squared_distance(&point, &query).unwrap());
     let scaled_squared_distances = candidates.map(|point| squared_distance(&scale(point), &scale(query)).unwrap());
     assert_eq!(unscaled_squared_distances, [10000., 4., 9.]);

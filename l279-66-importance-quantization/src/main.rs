@@ -11,8 +11,17 @@ fn main() {
     let codebook = [[0., 1., 0.2], [0.5, 0., 0.2], [1., 1., 1.]];
     for (factors, winner) in [([1.; 3], 0), (importance, 1)] {
         let losses = codebook.map(|candidate| error(weights, candidate, factors));
-        let chosen = (0..losses.len()).min_by(|&i, &j| losses[i].total_cmp(&losses[j])).unwrap();
+        let chosen = (0..losses.len()).min_by(|&left, &right| losses[left].total_cmp(&losses[right])).unwrap();
         println!("Важность {factors:?}, ошибки {losses:.2?}, выбран {:?}", codebook[chosen]);
+        // На другом наборе сравниваем уже выходы. Противоположные знаки гасят перекрёстный член.
+        let evaluation = [[3., -1., 0.], [-3., -1., 0.]];
+        let output_errors = evaluation.map(|input| {
+            let difference = (0..3).map(|axis| (weights[axis] - codebook[chosen][axis]) * input[axis]).sum::<f64>();
+            difference.powi(2)
+        });
+        let output_mse = output_errors.iter().sum::<f64>() / evaluation.len() as f64;
+        println!("Квадраты ошибок выхода {output_errors:.3?}, среднее {output_mse:.3}");
+        assert!((output_mse - if chosen == 0 { 1.6 } else { 0.45 }).abs() < 1e-12);
         assert_eq!(chosen, winner);
     }
 }

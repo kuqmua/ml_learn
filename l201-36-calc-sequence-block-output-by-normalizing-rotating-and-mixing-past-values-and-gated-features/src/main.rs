@@ -16,32 +16,35 @@ use l198_36_calc_gated_layer_output_as_silu_gate_times_up_value::gated_layer_out
 
 // Для RoPE поворачиваем каждую пару координат, не смешивая соседние пары.
 fn rotate(input: [f64; 4], position: usize) -> [f64; 4] {
-    let [a, b] = rotate_coordinate_pair([input[0], input[1]], position, 0.1);
-    let [c, d] = rotate_coordinate_pair([input[2], input[3]], position, 0.01);
-    [a, b, c, d]
+    let fast = rotate_coordinate_pair([input[0], input[1]], position, 0.1);
+    let slow = rotate_coordinate_pair([input[2], input[3]], position, 0.01);
+    [fast[0], fast[1], slow[0], slow[1]]
 }
 fn sequence_block_output<const POSITIONS: usize>(states: &[[f64; 4]; POSITIONS]) -> [[f64; 4]; POSITIONS] {
     let normalize = |row: &[f64; 4]| root_mean_square_normalization(row, &[1.; 4], 1e-6).unwrap();
     let scaled_states = states.map(|row| normalize(&row));
-    let keys: [[f64; 4]; POSITIONS] = std::array::from_fn(|j| rotate(normalize(&scaled_states[j]), j));
+    let keys: [[f64; 4]; POSITIONS] = std::array::from_fn(|position| rotate(normalize(&scaled_states[position]), position));
     std::array::from_fn(|index| {
         let mut context = [0.; 4];
-        let [a, b, c, d] = scaled_states[index];
-        for raw_query in [[a, b, c, d], [b, -a, d, -c]] {
+        let first_query = scaled_states[index];
+        // Вторая голова поворачивает каждую пару на четверть оборота по часовой стрелке.
+        let second_query = [first_query[1], -first_query[0], first_query[3], -first_query[2]];
+        for raw_query in [first_query, second_query] {
             let query = rotate(normalize(&raw_query), index);
             let scores: Vec<_> = keys[..=index]
                 .iter()
-                .map(|key| query.iter().zip(key).map(|(q, k)| q * k).sum::<f64>() / 4.0_f64.sqrt())
+                .map(|key| query.iter().zip(key).map(|(query_value, key_value)| query_value * key_value).sum::<f64>() / 4.0_f64.sqrt())
                 .collect();
             for (past, weight) in softmax_probabilities(&scores).into_iter().enumerate() {
-                for j in 0..4 {
-                    context[j] += 0.5 * weight * scaled_states[past][j];
+                for axis in 0..4 {
+                    context[axis] += 0.5 * weight * scaled_states[past][axis];
                 }
             }
         }
-        let residual = std::array::from_fn(|j| states[index][j] + context[j]);
+        let residual = std::array::from_fn(|axis| states[index][axis] + context[axis]);
         let input = normalize(&residual);
-        std::array::from_fn(|j| residual[j] + 0.1 * gated_layer_output(input[j], input[j ^ 1]))
+        // Смена младшего бита выбирает соседа в той же паре: 0 ↔ 1 и 2 ↔ 3.
+        std::array::from_fn(|axis| residual[axis] + 0.1 * gated_layer_output(input[axis], input[axis ^ 1]))
     })
 }
 fn main() {

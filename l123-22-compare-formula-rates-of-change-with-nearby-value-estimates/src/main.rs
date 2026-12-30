@@ -15,6 +15,25 @@ fn main() {
     assert!(check_f64_eq_1e_minus_8(correct, numerical));
     assert!((wrong - numerical).abs() > 1.0);
     println!("Проверка обнаруживает пропущенный множитель 2.");
+    let at_zero = estimate_derivative_from_two_nearby_function_values(function, 0.0, step);
+    assert_eq!(at_zero, 0.0);
+    println!("В нуле обе формулы дают {at_zero}. Проверка только в этой точке пропустила бы ошибку.");
+
+    // У квадрата центральная разность в точной арифметике равна 2*x при любом h.
+    // Значит, здесь можно увидеть именно ошибку округления, а не приближения.
+    for offset in [1e-4, 1e-12, 1e-16] {
+        let slope = estimate_derivative_from_two_nearby_function_values(function, input, offset);
+        let left = input - offset;
+        let right = input + offset;
+        println!(
+            "Шаг {offset:e}: пробы {left} и {right}, наклон {slope}, модуль ошибки {:.3e}",
+            (slope - correct).abs()
+        );
+        if left == right {
+            assert_eq!(slope, 0.0);
+            println!("В f64 обе пробы совпали. Увеличь шаг, прежде чем отвергать формулу.");
+        }
+    }
 }
 
 // Чему учит этот урок:

@@ -100,10 +100,11 @@ const atlas = (() => {
         const k = i * n + j,
           active = k === selected,
           on = focus(i, j)
-        const name = `${title}, ${rows?.[i] ?? 'строка ' + i}, ${cols?.[j] ?? 'столбец ' + j}, ${v === null ? 'закрыто' : aria(v)}`
+        const value = String(v === null ? '×' : show(v))
+        const detail = v === null ? 'закрыто' : String(aria(v))
+        const name = `${value}${detail === value ? '' : ` (${detail})`}, ${title}, строка ${rows?.[i] ?? i}, столбец ${cols?.[j] ?? j}`
         const attr = `class="at-cell${active ? ' at-selected' : ''}${on ? ' at-on' : ''}${v === null ? ' at-off' : ''}" aria-label="${esc(name)}" style="--at-bg:${v === null ? '#f4f6fa' : heat(v, high)};--at-ink:${foreground(v, high)}"`
-        const value = String(v === null ? '×' : show(v)),
-          val = esc(value),
+        const val = esc(value),
           fit = value.length >= 3 ? ' data-digits="' + value.length + '"' : ''
         return slot >= 0
           ? `<button type="button" ${attr}${fit} data-at="${slot}" data-choice="${k}" tabindex="${active ? 0 : -1}" aria-pressed="${active}">${val}</button>`
@@ -504,6 +505,37 @@ const atlas = (() => {
       )
     )
   }
+  function nucleus([example, temperature, threshold, probe]) {
+    const original = example ? [0.85, 0.1, 0.05] : [0.6, 0.3, 0.1]
+    const scaled = stable(original.map(p => Math.log(p) / temperature))
+    function count(probs) {
+      let mass = 0
+      for (let i = 0; i < probs.length; i++) {
+        mass += probs[i]
+        if (mass + 1e-12 >= threshold) return i + 1
+      }
+      return probs.length
+    }
+    function panel(title, keep) {
+      const mass = total(scaled.slice(0, keep))
+      const probs = scaled.map((value, i) => i < keep ? value / mass : 0)
+      const labels = ['А', 'Б', 'В']
+      let chosen = 0
+      while (chosen + 1 < keep && total(probs.slice(0, chosen + 1)) <= probe + 1e-12) chosen++
+      return caption(`${title} · осталось ${keep} · выбор ${labels[chosen]}`,
+        bars(labels, probs.map(p => p * 100), chosen, '%', 100))
+    }
+    return (
+      options(0, ['60%, 30%, 10%', '85%, 10%, 5%'], example) +
+      slide(1, 'Температура T', temperature, 0.5, 2, 0.25) +
+      slide(2, 'Порог top-p', threshold, 0.05, 1, 0.05) +
+      slide(3, 'Одна проба для всех вариантов', probe, 0, 0.99, 0.01) +
+      equation(`До отбора при T = ${fmt(temperature)}: ${print(scaled)}`) +
+      duo(panel('Сначала T, затем top-p', count(scaled)), panel('Сначала top-p, затем T', count(original))) +
+      panel('Для сравнения: top-k = 2', 2) +
+      note('Зелёный столбец — выбранный вариант. При T = 1 оба порядка дают одинаковые доли. Поставь T = 2 и порог 0,85 для первого набора. Если сначала сгладить распределение, двух вариантов уже не хватит. Top-k при любой положительной температуре оставляет ту же пару.')
+    )
+  }
   function probabilities([t, bonus, k]) {
     const labels = ['спит', 'идёт', 'ест', 'сидит', 'мурчит', 'здесь', 'там', 'дома']
     const logits = [3, 2 + bonus, 1.5, 1.1, 0.5, 0.3, 0.2, 0]
@@ -531,6 +563,33 @@ const atlas = (() => {
         'Оценки выбраны вручную. Сначала оставляем k лучших, затем делим оценки на T и нормируем. При равенстве выше первый в списке.',
       )
     )
+  }
+  function batchNorm([sel, shift, evaluation]) {
+    const row = floor(sel / 8), column = sel % 8, neighbor = (row + 1) % 6
+    const input = matrix(6, 8, (i, j) => ((5 * i + 3 * j) % 9) - 4)
+    function statistics(j) {
+      const values = input.map(example => example[j])
+      const center = mean(values), deviations = values.map(value => value - center)
+      const variance = dot(deviations, deviations) / (values.length - 1)
+      return { center, scale: sqrt(variance + 1e-5) }
+    }
+    // Freeze reference statistics before changing another example in the batch.
+    const saved = input[0].map((_, j) => statistics(j))
+    input[neighbor][column] += shift
+    const stats = evaluation ? saved : input[0].map((_, j) => statistics(j))
+    const output = matrix(6, 8, (i, j) => (input[i][j] - stats[j].center) / stats[j].scale)
+    const { center, scale } = stats[column]
+    const opts = { rows: numbers(6), cols: numbers(8), selected: sel, slot: 0, focus: (_, j) => j === column }
+    return options(2, ['Обучение', 'Оценка'], evaluation) +
+      duo(
+        caption('Вход · строки — примеры', map(input, { ...opts, title: 'Вход BatchNorm' })),
+        caption('Выход · γ = 1, β = 0', map(output, { ...opts, title: 'Выход BatchNorm', show: value => fmt(value, 1).replace('≈', '') })),
+      ) +
+      slide(1, `Изменить соседнюю ячейку [${neighbor}, ${column}]`, shift, -5, 5) +
+      equation(`[${row}, ${column}]   (${fmt(input[row][column])} − ${fmt(center)}) / ${fmt(scale, 5)} → ${fmt(output[row][column])}`) +
+      note(evaluation
+        ? 'Для оценки зафиксировали статистики исходной таблицы до сдвига. Меняй соседнее значение: выбранный выход остаётся прежним.'
+        : 'Как в Rust, считаем выборочную дисперсию по столбцу: делим сумму квадратов на 6 − 1. Измени соседний пример и проследи за выбранным выходом, затем переключись на оценку.')
   }
   function norm([sel, shift, gain, kind]) {
     const r = floor(sel / 8),
@@ -913,9 +972,190 @@ const atlas = (() => {
     )
   }
 
+  function dictionaryStep([weight, rate]) {
+    const predict = (w) => 2.5 * w
+    const loss = (w) => (predict(w) - 1.5) ** 2 / 2
+    const gradient = (predict(weight) - 1.5) * 2.5
+    const next = weight - rate * gradient
+    const p = plane([-0.5, 1.7], [0, 4], { x: 'первый вес', y: 'MSE', ticksX: [0, 0.6, 1, 1.5] })
+    return (
+      slide(0, 'Первый вес строки словаря', weight, 0.2, 1, 0.05) +
+      slide(1, 'Шаг обучения', rate, 0, 0.5, 0.01) +
+      duo(
+        caption('Один шаг по кривой ошибки',
+          p.graph('Минимум при весе 0.6', p.curve(span(-0.5, 1.7, 100).map(w => [w, loss(w)])) +
+            p.segment(weight, loss(weight), next, loss(next), dim, 1.5, '4 3') +
+            p.pt(weight, loss(weight), orange, 7) + p.pt(next, loss(next), green, 4)) +
+          legend([orange, 'до'], [green, 'после'])),
+        caption('Код 2.5 и цель [1.5, 2]',
+          table(['Шаг', 'Вес', 'Выход 1', 'MSE'], [weight, next].map((w, j) => [j, w, predict(w), fmt(loss(w), 6)])) +
+          equation(`Градиент = (${fmt(predict(weight))} − 1.5) × 2.5 = ${fmt(gradient)}`)),
+      ) +
+      note('Вторая координата уже равна 2. Меняется только первая. При начальном весе 0.4 сравни шаги 0.16, 0.32 и 0.4: попасть в минимум, перескочить на такое же расстояние и увеличить ошибку.')
+    )
+  }
+  function superposed([first, second, third]) {
+    const state = [first + 0.6 * third, second + 0.8 * third]
+    const readout = dot(state, [0.6, 0.8])
+    return (
+      slide(0, 'Первый сигнал', first, -1, 1, 0.1) +
+      slide(1, 'Второй сигнал', second, -1, 1, 0.1) +
+      slide(2, 'Третий сигнал', third, 0, 1, 0.1) +
+      duo(
+        caption('Записано по трём направлениям', bars(['Первый', 'Второй', 'Третий'], [first, second, third], 2)),
+        caption('Читаем из двух координат', bars(['Первый', 'Второй', 'Третий'], [...state, readout], 2)),
+      ) +
+      equation(`Состояние ${print(state)}. Третий отклик = 0.6 × (${fmt(state[0])}) + 0.8 × (${fmt(state[1])}) = ${fmt(readout)}`) +
+      note(`Помеха в третьем отклике: ${fmt(readout - third)}. Сравни сигналы [0, 0, 1] и [0.6, 0.8, 0]. Из состояния [0.6, 0.8] нельзя узнать, какой набор его создал.`)
+    )
+  }
+  function steering([shift]) {
+    const offset = shift / sqrt(2)
+    const states = [[1, 2], [1 + shift, 2], [1 + offset, 2 + offset]]
+    const labels = ['Вход', 'Ось 1', 'Обе оси']
+    return (
+      slide(0, 'Сдвиг по первой оси', shift, -3, 3, 0.25) +
+      duo(
+        caption('Две добавки одинаковой длины',
+          table(['Опыт', 'logit 1', 'logit 2', 'Разрыв'], states.map(([a, b], i) => [labels[i], a, b, a - b]))),
+        caption('Вероятность первого ответа, %',
+          bars(labels, states.map(row => 100 * stable(row)[0]), 1, '%', 100)),
+      ) +
+      note(`Контрольная добавка [${fmt(offset)}, ${fmt(offset)}] сдвигает обе оценки поровну. Их разность остаётся −1. Сдвинь только первую на 1 для ничьей или на 2 для смены лидера.`)
+    )
+  }
+  function prefixBlocks([size, divergence]) {
+    const cached = [1, 2, 3, 4, 5]
+    const request = cached.map((id, i) => i === divergence ? 8 : id)
+    const [, blocks, remaining] = reusedPrefix(cached, request, size)
+    const reused = request.length - remaining
+    return (
+      slide(0, 'Позиций в блоке', size, 1, 5) +
+      slide(1, 'Длина общего начала', divergence, 0, 5) +
+      duo(
+        caption('Сравниваем ID слева направо',
+          table(['№', 'Блок', 'Было', 'Запрос', 'KV'], request.map((id, i) =>
+            [i, floor(i / size), cached[i], id, i < reused ? 'готово' : 'считаем']), divergence < 5 ? divergence : -1)),
+        caption('Позиции второго запроса',
+          bars(['Готовы', 'Считаем'], [reused, 5 - reused], 0, '', 5) +
+          equation(`Полных блоков: ${blocks}. Из кэша: ${reused}.`)),
+      ) +
+      note((divergence > reused ? 'Последний совпавший участок короче блока. В этой модели его считаем заново. ' : '') +
+        (divergence < 4 ? 'Даже если ID после расхождения совпадают, их контекст уже другой.' :
+          'Для повторного использования нужны одинаковые веса, позиции и настройки модели. Считаем только построение K/V.'))
+    )
+  }
+  function batching([first, second, third]) {
+    const lengths = [first, second, third]
+    function schedule(dynamic) {
+      const { start, ticks, rows, idle } = batchSchedule(lengths, dynamic)
+      return caption(`${dynamic ? 'Замена между шагами' : 'Фиксированная группа'} · тактов: ${ticks}`,
+        table(['Такт', 'Место 1', 'Место 2'], rows, start) +
+        bars(['Занято', 'Простой'], [total(lengths), idle], 0, '', 2 * (max(first, second) + third)))
+    }
+    return (
+      lengths.map((n, i) => slide(i, `Длина ${'АБВ'[i]}`, n, 1, 5)).join('') +
+      duo(schedule(false), schedule(true)) +
+      note('Буква — один выпущенный токен. Точка — свободное место. В занимает освободившееся место до конца ответа. Подготовку запроса не учитываем. ' +
+        `Сэкономлено тактов: ${min(abs(first - second), third)}. Если А и Б закончат одновременно, занять место раньше не получится.`)
+    )
+  }
+  function servingTimes([count, delay]) {
+    const first = [120, 150, 200, 2000].slice(0, count)
+    const second = [300, 600, 900, 1200, 1500, 2000].map((t) => delay + t)
+    const [, gaps, tpot] = tokenTiming(0, first)
+    const elapsed = max(first.at(-1), second.at(-1))
+    const tokens = first.length + second.length
+    return (
+      slide(0, 'Длина ответа А', count, 1, 4) +
+      slide(1, 'Приход Б, мс', delay, 0, 2000, 250) +
+      duo(
+        caption('Время событий от старта А, мс',
+          table(['Событие', 'А', 'Б'], [['Приход', 0, delay], ...second.map((t, i) => [i + 1, first[i] ?? '—', t])]) +
+          equation(`Б: TTFT = ${second[0]} − ${delay} = ${second[0] - delay} мс`)),
+        caption('Ожидание пользователя А, мс',
+          bars(['TTFT', ...gaps.map((_, i) => `ITL ${i + 1}`)], [first[0], ...gaps]) +
+            equation(gaps.length ? `TPOT = ${total(gaps)} / ${gaps.length} = ${fmt(tpot)} мс` : 'TPOT не определено: нет интервалов.')),
+      ) +
+      equation(`Сервер: ${tokens} токенов за ${elapsed / 1000} с = ${fmt(1000 * tokens / elapsed)} токенов/с`) +
+      note('Увеличь задержку прихода Б. Интервалы внутри каждого ответа сохраняются, но общее время от первого запроса до последней выдачи растёт. Сравни скорость сервера с ожиданием одного пользователя.')
+    )
+  }
   // Each lesson has a second viewing scale. Named studies use their own
   // datasets. The others derive a response curve or two aligned runs from
   // the exact domain and intermediate states of the existing experiment.
+  function noiseRecovery([share, error]) {
+    const signal = sqrt(share), noise = sqrt(1 - share)
+    const mixture = 2 * signal - noise
+    const estimate = -1 + error
+    const remaining = mixture - noise * estimate
+    const plot = plane([0, 1], [-1, 2], { x: 'Доля сигнала', y: 'Смесь', ticksY: [-1, 0, 1, 2] })
+    return (
+      slide(0, 'Доля дисперсии сигнала', share, 0, 1, 0.01) +
+      plot.graph('Прямая смесь сигнала 2 и шума −1 при разных долях сигнала',
+        plot.curve(span(0, 1, 100).map(a => [a, 2 * sqrt(a) - sqrt(1 - a)])) +
+        plot.pt(share, mixture, orange)) +
+      slide(1, 'Ошибка прогноза шума', error, -0.5, 0.5, 0.05) +
+      table(['Этап', 'Значение'], [
+        ['Сигнал 2 после умножения', 2 * signal],
+        ['Шум −1 после умножения', -noise],
+        ['Смесь', mixture],
+        ['Прогноз шума до умножения', estimate],
+        ['Остаток после вычитания', remaining],
+        ['Оценка сигнала', share ? remaining / signal : 'не определена'],
+      ]) +
+      (share
+        ? equation(`Ошибка сигнала = ${fmt(remaining / signal - 2)}`) +
+          note('Поставь ошибку шума +0,2 и уменьши долю сигнала с 0,64 до 0,04. Остаток приходится делить на всё меньшее число. Завышенный прогноз шума занижает оценку сигнала.')
+        : note('В смеси остался только шум. Даже если вычесть его точно, получим ноль для любого исходного сигнала. Делить на ноль нельзя.'))
+    )
+  }
+  function qTrace([passes, discount]) {
+    const right = zeros(4)
+    const rows = [right.slice()]
+    for (let pass = 1; pass <= passes; pass++) {
+      for (let cell = 0; cell < 4; cell++) {
+        const target = cell === 3 ? 1 : -0.01 + discount * max(0, right[cell + 1])
+        right[cell] += 0.2 * (target - right[cell])
+      }
+      rows.push(right.slice())
+    }
+    return (
+      slide(0, 'Проходы от клетки 0 до цели 4', passes, 1, 6) +
+      slide(1, 'Вес будущих наград', discount, 0, 1, 0.05) +
+      note('В каждой строке — оценки движения вправо после целого прохода. Как в Rust, шаг обучения 0,2. Влево не ходим, поэтому оценка этого действия остаётся нулевой и участвует в выборе максимума.') +
+      caption('Строка — проход, столбец — клетка', map(rows, {
+        title: 'Оценка движения вправо', rows: numbers(rows.length), cols: numbers(4),
+        show: value => String(+value.toFixed(4)).replace('-', '−'), focus: i => i === passes,
+      })) +
+      note(discount === 0
+        ? 'При нулевом весе будущего каждый шаг видит только собственную награду. Финальная единица влияет лишь на последний столбец.'
+        : 'Читай слева направо. Когда обновляем клетку 2, клетка 3 ещё хранит оценку предыдущего прохода. Поэтому на первом проходе награда достигает только клетки 3.')
+    )
+  }
+  function ppoClip([probability, sign]) {
+    const advantage = sign ? -1 : 1
+    const ratio = 2 * probability
+    const raw = r => r * advantage
+    const clipped = r => max(0.8, min(1.2, r)) * advantage
+    const objective = r => min(raw(r), clipped(r))
+    const plot = plane([0, 2], sign ? [-2, 0] : [0, 2], {
+      x: 'Отношение вероятностей', y: 'Цель PPO', ticksX: [0, 0.8, 1.2, 2],
+    })
+    return (
+      options(1, ['Преимущество +1', 'Преимущество −1'], sign) +
+      slide(0, 'Новая вероятность при старой 0,5', probability, 0, 1, 0.05) +
+      plot.graph('Пунктир — цель без ограничения. Сплошная линия — минимум двух ветвей.',
+        plot.curve([[0, 0], [2, raw(2)]], dim, 2, '5 4') +
+        plot.curve([0, 0.8, 1.2, 2].map(r => [r, objective(r)]), blue) +
+        plot.pt(ratio, objective(ratio), orange)) +
+      equation(`r = ${fmt(probability)} ÷ 0.5 = ${fmt(ratio)}`) +
+      equation(`min(${fmt(raw(ratio))}, ${fmt(clipped(ratio))}) = ${fmt(objective(ratio))}`) +
+      note('Пунктир продолжает цель без ограничения. Сплошная линия показывает минимум после умножения на преимущество. ' +
+        (sign ? 'Для плохого действия перестаём поощрять снижение вероятности ниже 0,4. Рост всё ещё штрафуется.'
+          : 'Для хорошего действия перестаём поощрять рост вероятности выше 0,6. Снижение всё ещё штрафуется.'))
+    )
+  }
   const studies = new Map()
   function study(ids, title, defaults, draw) {
     for (const id of ids) {
@@ -924,6 +1164,9 @@ const atlas = (() => {
     }
   }
   study([1, 6, 7, 155, 164], 'dot product и направление', [2], vectors)
+  study([209, 211], 'Как ошибка шума меняет восстановленный сигнал', [0.64, 0.2], noiseRecovery)
+  study([220], 'Когда клетка узнаёт о награде?', [2, 0.95], qTrace)
+  study([254], 'PPO-Clip: с какой стороны появляется плато?', [0.7, 0], ppoClip)
   study([8, 9], 'Где окажется число в таблице 8 × 8?', [19, 1], transpose)
   study([10, 11, 13, 121, 124, 316], 'Из 64 ячеек в одну сумму', [19, 0], products)
   study([17, 19, 20, 21, 24, 125], 'Траектория спуска по двум координатам', [3, 0.1], descent)
@@ -948,9 +1191,18 @@ const atlas = (() => {
   study([180, 182], 'Двустороннее чтение позиций', [17, 1, 1, 1], attention)
   study([171, 186, 192, 193, 300, 341], 'От восьми оценок к распределению', [1, 0, 8], probabilities)
   study([324], 'Отбор перед нормировкой', [1, 0, 3], probabilities)
-  study([176, 178, 249, 322], 'Как меняется строка признаков', [10, 0, 1, 0], norm)
+  study([301], 'Меняет ли порядок операций выбор токена?', [0, 1, 0.8, 0.75], nucleus)
+  study([176, 178, 322], 'Как меняется строка признаков', [10, 0, 1, 0], norm)
+  study([249], 'BatchNorm: влияет ли соседний пример?', [10, 0, 0], batchNorm)
   study([194, 197], 'Масштаб строки до и после деления', [10, 0, 1, 1], norm)
-  study([199, 332], 'Что уже было вычислено?', [7, 10], cache)
+  study([199], 'Что уже было вычислено?', [7, 10], cache)
+  study([276], 'Как шаг обучения меняет реконструкцию?', [0.4, 0.08], dictionaryStep)
+  study([348], 'Может ли выключенный признак дать сильный отклик?', [1, 1, 0], superposed)
+  study([350], 'Что важнее: длина или направление сдвига?', [2], steering)
+  study([332], 'Сколько полных блоков совпало?', [2, 3], prefixBlocks)
+  study([333], 'Когда освободится место для В?', [1, 3, 2], batching)
+  study([334], 'Сколько ждёт пользователь?', [3, 0], servingTimes)
+  study([319], 'Как перекрытие запросов меняет скорость сервера?', [4, 0], servingTimes)
   study([255], 'Как сдвигается окно?', [8, 4], cache)
 
   function pca([angle, mode]) {
@@ -1125,7 +1377,7 @@ const atlas = (() => {
         ),
         caption(
           'Один масштаб на все веса',
-          slide(1, 'Шестой вес', outlier, 0, 3, 0.25) +
+          slide(1, 'Шестой вес', outlier, 0, 100, 0.25) +
             table(
               ['Вес', 'Код', 'Назад', 'Ошибка'],
               weights.map((v) => [v, code(v), restored(v), restored(v) - v]),
@@ -1134,8 +1386,55 @@ const atlas = (() => {
         ),
       ) +
       note(
-        'Симметричная равномерная шкала из 203. На графике показан участок от −1 до 1. Большой шестой вес меняет шаг даже для малых чисел.',
+        `Умножаем вес 0.25 на 4, остальные входы нулевые. Точный выход 1, после округления ${fmt(4 * restored(0.25), 5)}. Попробуй INT8 и шестой вес 100: он не участвует в сумме, но задаёт шаг для всех весов. На графике виден участок от −1 до 1.`,
       )
+    )
+  }
+  function importanceLoss([amplitude, linked]) {
+    const inputs = [[amplitude, -1], [-amplitude, linked ? 1 : -1]]
+    const rows = [[0, 1], [0.5, 0]].map(([a, b], i) => {
+      const error = [0.4 - a, 0.6 - b]
+      const estimate = (amplitude * error[0]) ** 2 + error[1] ** 2
+      const losses = inputs.map((x) => dot(x, error) ** 2)
+      return [i ? 'Б' : 'А', estimate, ...losses, mean(losses)]
+    })
+    const winner = (j) => rows[0][j] < rows[1][j] ? 'А' : 'Б'
+    return (
+      slide(0, 'Модуль первой координаты', amplitude, 1, 4) +
+      options(1, ['Меняем один знак', 'Меняем оба знака'], linked) +
+      note(`Точные веса [0.4, 0.6]. Код А даёт [0, 1], Б — [0.5, 0]. Входы ${print(inputs[0])} и ${print(inputs[1])}.`) +
+      duo(
+        caption('Оценка по квадратам и фактическая ошибка',
+          bars(['А: оценка', 'А: MSE', 'Б: оценка', 'Б: MSE'], rows.flatMap((r) => [r[1], r[4]]))),
+        caption('Квадраты ошибок на двух входах',
+          table(['Код', 'Оценка', '№1', '№2', 'MSE'], rows) +
+          equation(`По важности: ${winner(1)}. По MSE: ${winner(4)}.`)),
+      ) +
+      note(linked
+        ? 'При смене обоих знаков меняется знак всей ошибки. Её квадрат тот же. Оценка по отдельным координатам не учитывает, как ошибки усиливают друг друга или компенсируются. Попробуй модуль 1.'
+        : 'При смене одного знака перекрёстные слагаемые в квадратах ошибок взаимно уничтожаются. Поэтому сумма квадратов ошибок весов с важностями совпадает со средней ошибкой выхода.')
+    )
+  }
+  function nf4([index, hundredths]) {
+    // Уровни из l347, а не равномерная сетка INT4.
+    const levels = [-1, -0.696193, -0.525073, -0.394917, -0.284441, -0.184773, -0.09105, 0,
+      0.07958, 0.16093, 0.246112, 0.337915, 0.44071, 0.562617, 0.722957, 1]
+    const scale = hundredths / 100, code = round(hundredths / 10), restored = code / 10
+    const level = levels[index]
+    const p = plane([0, 15], [-1, 1], { x: 'индекс NF4', y: 'уровень', ticksX: [0, 3, 7, 11, 15] })
+    return (
+      slide(0, 'Индекс NF4', index, 0, 15) +
+      slide(1, 'Масштаб в сотых', hundredths, 100, 210) +
+      duo(
+        caption('16 уровней с разными интервалами',
+          p.graph(`Индекс ${index}, уровень ${level}`, levels.map((v, i) =>
+            p.pt(i, v, i === index ? orange : blue, i === index ? 7 : 4)).join(''))),
+        caption('Округляем только масштаб',
+          equation(`${scale} → код ${code} → ${restored}`) +
+          table(['Масштаб', 'Уровень', 'Вес'], [scale, restored].map((s) => [s, level, s * level])) +
+          equation(`Изменение веса = ${fmt((restored - scale) * level, 6)}`)),
+      ) +
+      note('Сравни индексы 7 и 15. Нулевой уровень нечувствителен к ошибке масштаба, а на уровне 1 она полностью переходит в вес. Шаг 0.1 для самого масштаба — учебный пример.')
     )
   }
   function rankUpdate([r, sel]) {
@@ -1209,7 +1508,9 @@ const atlas = (() => {
   study([115, 116, 117, 177, 245], 'Кривая отклика', [1, 0, 1, 0], activation)
   study([56, 58, 60, 144, 336], 'Кривая отклика', [1, 0, 1, 1], activation)
   study([198], 'Кривая отклика', [1, 0, 1, 3], activation)
-  study([203, 279, 347], 'Как общая шкала меняет ошибку', [2, 0], quantize)
+  study([203], 'Как общая шкала меняет ошибку', [2, 0], quantize)
+  study([279], 'Когда важность координат предсказывает ошибку выхода?', [3, 0], importanceLoss)
+  study([347], 'Как сжатие масштаба меняет веса NF4?', [15, 104], nf4)
   study([202, 346], 'Низкоранговая поправка (LoRA)', [2, 19], rankUpdate)
   study([200, 261, 294, 295, 318, 323, 344], 'Нагрузка на экспертов', [2, 12], routing)
 
@@ -1300,7 +1601,7 @@ const atlas = (() => {
         'Таблица векторов (embedding table)',
         table(
           ['ID', 'token', 'x', 'y', 'z'],
-          vec.map((row, i) => [{ html: pick(0, i, i, sel === i, 'Выбрать ' + names[i]) }, names[i], ...row]),
+          vec.map((row, i) => [{ html: pick(0, i, i, sel === i, `ID ${i} · выбрать ${names[i]}`) }, names[i], ...row]),
           sel,
         ),
       ),
@@ -1651,7 +1952,7 @@ const atlas = (() => {
         ? ['мама мыла', 'мама дома', 'Мама мыла', 'мама  мыла']
         : ['кот спит', 'кот 🐈 спит', 'кот играет', '🐈 спит', 'кот  спит']
     const { parts, rules, encode } = trainPairs(texts, id === 148 ? 16 : id === 149 ? 24 : 30)
-    const decoder = new TextDecoder('utf-8', { fatal: true })
+    const decoder = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true })
     const part = (i) => {
       try {
         return decoder.decode(new Uint8Array(parts[i])).replaceAll(' ', '␣')
@@ -1725,27 +2026,31 @@ const atlas = (() => {
   }
   for (const id of [148, 149, 151]) bpeStudy(id)
 
-  function docSearch([selected]) {
+  function searchDocuments(query) {
     const docs = ['rust cargo память', 'модель данные обучение', 'матрица числа строки']
-    const queries = ['модель данные', 'cargo', 'пирог', 'матрица модель', 'cargo cargo память']
     const dictionary = [...new Set(docs.flatMap((s) => s.split(' ')))].sort()
-    const rows = [...docs, queries[selected]].map((s) => s.split(' '))
+    const rows = [...docs, query].map(s => s.split(/\s+/).filter(Boolean))
     const features = rows.map((words) =>
       dictionary.map((word) => {
-        const tf = words.filter((w) => w === word).length / words.length
-        const df = rows.slice(0, 3).filter((ws) => ws.includes(word)).length
-        return tf * (1 + Math.log(4 / (1 + df)))
+        const tf = words.filter((w) => w === word).length / Math.max(1, words.length)
+        const df = rows.slice(0, docs.length).filter((ws) => ws.includes(word)).length
+        return tf * (1 + Math.log((docs.length + 1) / (1 + df)))
       }),
     )
     const q = features[3],
       products = features.slice(0, 3).map((v) => dot(v, q))
     const norms = features.map((v) => sqrt(dot(v, v)))
-    const score = products.map((v, i) => (norms[3] ? v / norms[i] / norms[3] : 0))
+    const score = products.map((v, i) => norms[3] && norms[i] ? v / (norms[i] * norms[3]) : null)
     const names = ['rust', 'ml', 'math']
     const results = names
       .map((v, j) => j)
-      .filter((j) => score[j] > 0)
+      .filter((j) => score[j] !== null && score[j] > 0)
       .sort((a, b) => score[b] - score[a])
+    return { docs, dictionary, features, products, norms, score, names, results, words: rows[3] }
+  }
+  function docSearch([selected]) {
+    const queries = ['модель данные', 'cargo', 'пирог', 'матрица модель', 'cargo cargo память', 'модель данные cargo матрица числа строки']
+    const { docs, dictionary, features, products, norms, score, names, results } = searchDocuments(queries[selected])
     return (
       options(0, queries, selected) +
       duo(
@@ -1764,24 +2069,25 @@ const atlas = (() => {
         ),
         caption(
           'cosine similarity',
-          bars(names, score, results[0], '', 1) +
+          (norms[3] ? bars(names, score, results[0], '', 1) : note('Косинус не определён: длина запроса равна нулю.')) +
             table(
               ['Документ', 'D · Q', '|D|', '|Q|'],
               names.map((n, j) => [n, products[j], norms[j], norms[3]]),
               results[0],
             ) +
-            equation(results.length ? results.map((i) => names[i]).join(' → ') : 'Нет совпадений') +
+            equation(results.length ? results.slice(0, 2).map((i) => names[i]).join(' → ') : 'Нет совпадений') +
+            (results.length > 2 ? note(`До ограничения: ${results.map(i => names[i]).join(' → ')}. В выдаче два места, поэтому ${names[results[2]]} не попадает в ответ.`) : '') +
             note(
               norms[3]
                 ? 'В словаре каждый термин встретился в одном из трёх документов. Частоту умножаем на 1 + ln(4/2). Делим D · Q на обе длины.'
-                : 'Все координаты запроса нулевые. В 166 в этом случае сходство принимают равным нулю.',
+                : 'В словаре нет слов запроса. В Rust пропускаем деление и оставляем выдачу пустой.',
             ),
         ),
       ) +
       note(
         'Данные из 166 · ' +
           docs.join(' / ') +
-          '. Последние два запроса добавлены для сравнения. В таблице два знака после точки.',
+          '. В таблице два знака после точки. При равных баллах сохраняется порядок документов.',
       )
     )
   }
@@ -2437,6 +2743,7 @@ const atlas = (() => {
     stable,
     corrMatrix,
     trainPairs,
+    searchDocuments,
     xorNetwork,
   }
 })()

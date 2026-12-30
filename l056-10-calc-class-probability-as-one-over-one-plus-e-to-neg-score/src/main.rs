@@ -8,14 +8,9 @@
 // положительный — выше 0.5. Значение всегда находится между 0 и 1.
 
 fn main() {
-    for (description, raw_model_score, expected_side) in [("отрицательный", -2.0, -1), ("нулевой", 0.0, 0), ("положительный", 2.0, 1)]
+    for (description, raw_model_score, expected_side) in [("отрицательный", -2.0_f64, -1), ("нулевой", 0.0, 0), ("положительный", 2.0, 1)]
     {
-        let mut term: f64 = 1.0;
-        let mut exponential: f64 = 1.0;
-        for term_index in 1..=30 {
-            term *= -raw_model_score / term_index as f64;
-            exponential += term;
-        }
+        let exponential = (-raw_model_score).exp();
         let positive_class_probability: f64 = 1.0 / (1.0 + exponential);
         assert!(positive_class_probability > 0.0 && positive_class_probability < 1.0);
         let side: i32 = if positive_class_probability < 0.5 {
@@ -27,7 +22,7 @@ fn main() {
         };
         assert_eq!(side, expected_side);
 
-        println!("{description} — логит {raw_model_score}, вероятность {positive_class_probability:.4}");
+        println!("{description} логит {raw_model_score}: exp(−логит) ≈ {exponential:.4}, вероятность ≈ {positive_class_probability:.4}");
     }
 }
 

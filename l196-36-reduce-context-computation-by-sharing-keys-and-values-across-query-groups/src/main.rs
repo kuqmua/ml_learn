@@ -16,9 +16,10 @@ fn main() {
     let attention_score_divisor = (keys[0][0].len() as f64).sqrt();
     for (head, query_vector) in queries.iter().enumerate() {
         let group = head / heads_per_group;
-        let attention_scores = keys[group].map(|key_vector| query_vector.iter().zip(key_vector).map(|(q, k)| q * k).sum::<f64>() / attention_score_divisor);
+        let attention_scores =
+            keys[group].map(|key_vector| query_vector.iter().zip(key_vector).map(|(query, key)| query * key).sum::<f64>() / attention_score_divisor);
         let weights = softmax_probabilities(&attention_scores);
-        let context: [f64; 3] = std::array::from_fn(|coordinate| weights.iter().zip(values[group]).map(|(w, v)| w * v[coordinate]).sum());
+        let context: [f64; 3] = std::array::from_fn(|coordinate| weights.iter().zip(values[group]).map(|(weight, value)| weight * value[coordinate]).sum());
         println!("Голова {head}, группа K/V {group}, веса {weights:.4?}, контекст {context:.4?}");
         // У третьего запроса три оценки равны, значит получаем среднее трёх V.
         if head == 2 {

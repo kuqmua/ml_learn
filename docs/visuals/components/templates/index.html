@@ -1,5 +1,9 @@
 <header><strong>ML / RUST</strong><span>{total} уроков</span></header>
 <h1>От вектора до DeepSeek</h1>
 <p>Выбери тему или пройди курс подряд. Номер рядом с названием совпадает с номером пакета Rust.</p>
-<label>Поиск по курсу <input type="search" id="search" placeholder="Например, 199 или RoPE"></label>
+<div class="course-search" role="search">
+<label>Поиск по курсу <input type="search" id="search" placeholder="Номер или термин, например RoPE"></label>
+<select aria-label="Раздел"><option value="">Все разделы</option></select>
+<div class="filter-result"><span role="status"></span><button type="button" disabled>Сбросить</button></div>
+</div>
 <p id="noresults" hidden>Ничего не найдено. Попробуй номер урока или другое слово.</p>

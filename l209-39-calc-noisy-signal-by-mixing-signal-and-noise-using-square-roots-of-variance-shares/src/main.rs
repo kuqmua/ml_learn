@@ -11,10 +11,13 @@ use l209_39_calc_noisy_signal_by_mixing_signal_and_noise_using_square_roots_of_v
 fn main() {
     let noise: f64 = -1.0;
     let clean: f64 = 2.0;
-    for original_signal_variance_share in [1.0, 0.75, 0.25, 0.0] {
+    for original_signal_variance_share in [1.0, 0.75, 0.64, 0.25, 0.2, 0.0] {
         let noisy: f64 = mix_signal_with_noise(clean, noise, original_signal_variance_share).unwrap();
-        println!("Доля дисперсии сигнала {original_signal_variance_share} → смесь {noisy:.4}");
+        let signal_part = original_signal_variance_share.sqrt() * clean;
+        let noise_part = (1.0 - original_signal_variance_share).sqrt() * noise;
+        println!("Доля {original_signal_variance_share}: сигнал {signal_part:.4} + шум ({noise_part:.4}) → смесь {noisy:.4}");
     }
+    println!("При доле 0,2 вклады взаимно уничтожаются: 2√0,2 = √0,8. Нулевая смесь не означает отсутствие шума.");
     assert_eq!(mix_signal_with_noise(clean, noise, 1.0).unwrap(), clean);
     assert_eq!(mix_signal_with_noise(clean, noise, 0.0).unwrap(), noise);
 }

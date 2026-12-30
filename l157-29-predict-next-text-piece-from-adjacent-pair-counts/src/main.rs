@@ -3,19 +3,22 @@
 
 fn main() {
     let transitions = [("я", "учу", 3), ("я", "пишу", 1), ("учу", "rust", 2)];
-    for current in ["я", "учу", "неизвестно"] {
-        let best = transitions
-            .iter()
-            .filter(|entry| entry.0 == current)
-            .max_by_key(|entry| entry.2)
-            .map(|entry| entry.1);
-        println!("После {current:?}: {best:?}");
-        if current == "я" {
-            assert_eq!(best, Some("учу"));
+    for (current, expected) in [("я", Some("учу")), ("учу", Some("rust")), ("неизвестно", None)] {
+        let candidates: Vec<_> = transitions.into_iter().filter(|entry| entry.0 == current).collect();
+        let total: usize = candidates.iter().map(|entry| entry.2).sum();
+        println!("После «{current}» наблюдений: {total}");
+        for &(_, word, count) in &candidates {
+            let probability = count as f64 / total as f64;
+            println!("  «{word}»: {count}/{total} = {probability:.2}");
         }
-        if current == "неизвестно" {
-            assert_eq!(best, None);
+        // Делитель у всех кандидатов один. Максимум можно искать по счётчику.
+        // При равенстве max_by_key оставит последнюю из одинаково частых пар.
+        let best = candidates.iter().max_by_key(|entry| entry.2).map(|entry| entry.1);
+        match best {
+            Some(word) => println!("Выбираем «{word}»."),
+            None => println!("Переходов нет: делить на ноль нельзя, продолжение не выбрано."),
         }
+        assert_eq!(best, expected);
     }
 }
 

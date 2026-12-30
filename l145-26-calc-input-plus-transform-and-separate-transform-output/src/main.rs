@@ -11,21 +11,27 @@ use lesson_float_comparison::check_f64_eq_1e_minus_12;
 /// Остаточная и пропускная связи: возвращаем (input + tanh(input·transform), tanh(input·transform)).
 
 fn residual_and_skip_outputs(input: f64, transform: f64) -> (f64, f64) {
-    let tanh_bounded_transform_between_minus_1_and_1: f64 = calculate_tanh(input * transform);
-    let input_plus_transformed_value: f64 = input + tanh_bounded_transform_between_minus_1_and_1;
-    let transformed_signal_passed_to_output_without_adding_input: f64 = tanh_bounded_transform_between_minus_1_and_1;
-    (input_plus_transformed_value, transformed_signal_passed_to_output_without_adding_input)
+    let correction = calculate_tanh(input * transform);
+    (input + correction, correction)
 }
 fn main() {
-    let mut state: f64 = 0.5;
-    let mut sum_of_transformed_signals_from_all_layers: f64 = 0.0;
-    for transform in [0.2, -0.4, 0.8] {
-        let (next, transformed_signal_passed_to_output_without_adding_input): (f64, f64) = residual_and_skip_outputs(state, transform);
+    let initial = 0.5;
+    let mut state = initial;
+    let mut skip_sum = 0.0;
+    let mut without_residual = initial;
+    for (index, transform) in [0.2, -0.4, 0.8].into_iter().enumerate() {
+        let (next, correction) = residual_and_skip_outputs(state, transform);
+        // Без остаточной связи следующий слой получает только результат преобразования.
+        // Он уже работает с другим входом, поэтому пересчитываем поправку отдельно.
+        without_residual = calculate_tanh(without_residual * transform);
+        skip_sum += correction;
+        println!(
+            "Слой {}: {state:.5} + ({correction:.5}) = {next:.5}, сумма поправок {skip_sum:.5}, без остаточной связи {without_residual:.5}",
+            index + 1
+        );
         state = next;
-        sum_of_transformed_signals_from_all_layers += transformed_signal_passed_to_output_without_adding_input;
+        assert!(check_f64_eq_1e_minus_12(state, initial + skip_sum));
     }
-    assert!(check_f64_eq_1e_minus_12(state, 0.5 + sum_of_transformed_signals_from_all_layers));
-    println!("Итоговое состояние {state}, сумма преобразований {sum_of_transformed_signals_from_all_layers}");
 }
 
 /// tanh сохраняет знак, равен 0 при нулевом входе и насыщается к −1 или 1.

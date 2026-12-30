@@ -54,12 +54,17 @@ fn main() {
                     total_text_units += 1;
                 }
             }
-            *score = approximate_natural_log_by_scaling_and_summing_odd_powers((class_documents.len() as f64 + 1.0) / (training_examples.len() as f64 + 2.0));
+            let prior = (class_documents.len() as f64 + 1.0) / (training_examples.len() as f64 + 2.0);
+            *score = prior.ln();
+            println!("Класс {classes_index}: ln({prior}) = {score:.4}");
             for text_unit in text.split_whitespace() {
                 if known_text_units.contains(text_unit) {
-                    *score += approximate_natural_log_by_scaling_and_summing_odd_powers(
-                        (*text_unit_counts.get(text_unit).unwrap_or(&0) as f64 + 1.0) / (total_text_units + known_text_units.len()) as f64,
-                    );
+                    let count = *text_unit_counts.get(text_unit).unwrap_or(&0);
+                    let probability = (count + 1) as f64 / (total_text_units + known_text_units.len()) as f64;
+                    *score += probability.ln();
+                    println!("  {text_unit}: частота {count}, после сглаживания {probability:.4}, сумма логарифмов {score:.4}");
+                } else {
+                    println!("  {text_unit}: вне словаря, оценка не меняется");
                 }
             }
         }
@@ -72,8 +77,10 @@ fn main() {
         ("плохой фильм", false),
         ("ужасный фильм", false),
     ];
-    let _ = &(choose_class_by_summed_log_probabilities_of_words(&training_examples, "хороший отличный"));
-    let _ = &(choose_class_by_summed_log_probabilities_of_words(&training_examples, "неизвестное"));
+    // Дополнительная проверка: сверяем ряд для ln с библиотечной функцией на вероятностях из примера.
+    for probability in [0.5_f64, 1.0 / 9.0, 2.0 / 9.0] {
+        assert!((approximate_natural_log_by_scaling_and_summing_odd_powers(probability) - probability.ln()).abs() < 1e-12);
+    }
 
     for (text, expected) in [("хороший отличный", true), ("плохой ужасный", false)] {
         let (class, scores) = choose_class_by_summed_log_probabilities_of_words(&training_examples, text);

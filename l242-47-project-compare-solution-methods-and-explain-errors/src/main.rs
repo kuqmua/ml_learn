@@ -29,11 +29,7 @@ fn main() {
         let machine_learning_score: usize = scores["ml"];
         (
             if machine_learning_score > code_score { "ml" } else { "code" },
-            if code_score > machine_learning_score {
-                code_score
-            } else {
-                machine_learning_score
-            },
+            code_score.max(machine_learning_score),
         )
     }
 
@@ -64,6 +60,35 @@ fn main() {
         choose_topic_and_count_matching_training_words("нейросетевая оптимизация", &TRAINING_EXAMPLES).0,
         "ml"
     );
+    // При ничьей приоритет code задан явно: перестановка обучающих строк не поможет.
+    let mut reversed = TRAINING_EXAMPLES;
+    reversed.reverse();
+    assert_eq!(
+        choose_topic_and_count_matching_training_words("нейросетевая оптимизация", &reversed),
+        ("code", 0)
+    );
+
+    // После разбора ошибки добавляем пример. Сравниваем правила на других запросах.
+    let mut extended = TRAINING_EXAMPLES.to_vec();
+    extended.push(("нейросетевая оптимизация", "ml"));
+    let fresh = [("cargo проект", "code"), ("нейросетевая сеть", "ml"), ("сбой сборщика", "code")];
+    for (name, examples, abstain) in [
+        ("исходное правило", TRAINING_EXAMPLES.as_slice(), false),
+        ("отказ при нуле", TRAINING_EXAMPLES.as_slice(), true),
+        ("новый словарь и отказ", extended.as_slice(), true),
+    ] {
+        let mut answered = 0;
+        let mut hits = 0;
+        for (text, target) in fresh {
+            let (prediction, matches) = choose_topic_and_count_matching_training_words(text, examples);
+            if abstain && matches == 0 {
+                continue;
+            }
+            answered += 1;
+            hits += usize::from(prediction == target);
+        }
+        println!("{name}: ответов {answered}/{}, верных среди ответов {hits}/{answered}", fresh.len());
+    }
 }
 
 // Чему учит этот урок:

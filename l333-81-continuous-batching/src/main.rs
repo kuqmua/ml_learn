@@ -22,6 +22,11 @@ fn main() {
         }
     }
     let fixed = requests.chunks(2).map(|batch| batch.iter().map(|row| row.1).max().unwrap()).sum::<i32>();
+    let useful = requests.iter().map(|row| row.1).sum::<i32>();
+    for duration in [fixed, ticks] {
+        let capacity = duration * slots.len() as i32;
+        println!("{duration} тактов: занято {useful} из {capacity} мест, простой {}", capacity - useful);
+    }
     println!("Фиксированный батч {fixed}, динамический {ticks}");
     assert_eq!((fixed, ticks), (5, 3));
 }

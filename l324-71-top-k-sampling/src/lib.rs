@@ -1,6 +1,7 @@
 /// Вход уже упорядочен по убыванию. Возвращаем ранг с нуля и условные вероятности.
 pub fn sample(sorted_probabilities: &[f64], token_count: usize, random_number: f64) -> (usize, Vec<f64>) {
     assert!((1..=sorted_probabilities.len()).contains(&token_count) && (0.0..1.0).contains(&random_number));
+    assert!(sorted_probabilities.iter().all(|value| (0.0..=1.0).contains(value)));
     assert!(sorted_probabilities.windows(2).all(|pair| pair[0] >= pair[1]) && sorted_probabilities[token_count - 1] > 0.);
     let retained_probabilities = &sorted_probabilities[..token_count];
     let retained_probability_sum = retained_probabilities.iter().sum::<f64>();

@@ -13,33 +13,58 @@ fn softmax_probabilities(raw_model_scores: &[f64; 4]) -> [f64; 4] {
     exponential_values.map(|patch_value| patch_value / sum_of_exponential_values)
 }
 fn main() {
-    let image: [[f64; 6]; 6] = std::array::from_fn(|r| std::array::from_fn(|c| (6 * r + c + 1) as f64));
-    let image_patch_representations: [[f64; 3]; 4] = extract_square_patches(&image, 3)
-        .unwrap()
-        .iter()
-        .map(|patch| {
-            let total = patch.iter().sum::<f64>();
-            std::array::from_fn(|row| patch[3 * row..3 * row + 3].iter().sum::<f64>() / total)
-        })
-        .collect::<Vec<_>>()
-        .try_into()
-        .expect("четыре патча 3×3");
-    let patch1_representation = image_patch_representations[0];
-    let weights: [f64; 4] = softmax_probabilities(&std::array::from_fn::<f64, 4, _>(|index| {
-        let patch_key_vector = image_patch_representations[index];
-        patch1_representation.iter().zip(patch_key_vector).map(|(q, k)| q * k).sum()
-    }));
-    assert!(weights[3] > 0.0);
+    // Сначала проверим упрощённый рисунок урока: четыре одинаковые оценки.
+    let equal_weights = softmax_probabilities(&[0.; 4]);
+    let example = [[1., 0., 0.], [0., 1., 0.], [0., 0., 1.], [1., 1., 1.]];
+    let average: [f64; 3] = std::array::from_fn(|column| example.iter().zip(equal_weights).map(|(row, weight)| row[column] * weight).sum());
+    println!("Равные веса {equal_weights:?} → контекст {average:?}");
+    assert_eq!(average, [0.5; 3]);
 
-    let mut context = [0.0; 3];
-    for (patch, weight) in image_patch_representations.iter().zip(weights) {
-        context[0] += weight * patch[0];
-        context[1] += weight * patch[1];
-        context[2] += weight * patch[2];
+    // Теперь вычислим оценки из самих участков картинки 6×6.
+    let image: [[f64; 6]; 6] = std::array::from_fn(|row| std::array::from_fn(|column| (6 * row + column + 1) as f64));
+    let mut patches = extract_square_patches(&image, 3).unwrap();
+    let row_shares = |patch: &[f64]| {
+        let total = patch.iter().sum::<f64>();
+        std::array::from_fn(|row| patch[3 * row..3 * row + 3].iter().sum::<f64>() / total)
+    };
+    let image_patch_representations: [[f64; 3]; 4] = std::array::from_fn(|index| row_shares(&patches[index]));
+    let attend = |patches: &[[f64; 3]; 4]| {
+        let query = patches[0];
+        let scores = patches.map(|key| query.iter().zip(key).map(|(left, right)| left * right).sum());
+        let weights = softmax_probabilities(&scores);
+        let context: [f64; 3] = std::array::from_fn(|column| patches.iter().zip(weights).map(|(row, weight)| row[column] * weight).sum());
+        (weights, context)
+    };
+    let (weights, context) = attend(&image_patch_representations);
+    for (index, row) in image_patch_representations.iter().enumerate() {
+        println!("Патч {index}: доли трёх строк {row:.5?}, вес внимания {:.5}", weights[index]);
     }
-    println!("Представления участков={image_patch_representations:?}; веса={weights:?}; контекст первого={context:?}");
+    println!("Контекст первого патча {context:.5?}");
     assert!(context[0] > 0.0 && context[1] > 0.0);
     assert!(check_f64_eq_1e_minus_12(context.iter().sum::<f64>(), 1.0));
+    // Запрос не трогаем. У двух других патчей вместе переставляем ключи и значения.
+    let mut reordered = image_patch_representations;
+    reordered.swap(1, 3);
+    let (new_weights, new_context) = attend(&reordered);
+    println!("После перестановки: веса {new_weights:.5?}, контекст {new_context:.5?}");
+    assert!(check_f64_eq_1e_minus_12(weights[1], new_weights[3]));
+    assert!(
+        context
+            .into_iter()
+            .zip(new_context)
+            .all(|(before, after)| check_f64_eq_1e_minus_12(before, after))
+    );
+    // Увеличим яркость нижнего правого пикселя 36 до 72, не меняя запрос.
+    let mut changed = image_patch_representations;
+    patches[3][8] = 72.;
+    changed[3] = row_shares(&patches[3]);
+    let (updated_weights, updated_context) = attend(&changed);
+    println!(
+        "Пиксель 36 → 72: патч 3 {:.5?}, веса {updated_weights:.5?}, контекст {updated_context:.5?}",
+        changed[3]
+    );
+    assert!(updated_weights[3] > weights[3]);
+    assert!(updated_context[2] > context[2]);
 }
 
 // Чему учит этот урок:

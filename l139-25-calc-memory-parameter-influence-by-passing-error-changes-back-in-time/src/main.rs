@@ -28,7 +28,12 @@ fn main() {
         let hidden_state: f64 = history[time_index];
         let preactivation_loss_rate_of_change: f64 = hidden_state_loss_rate_of_change * (1.0 - hidden_state * hidden_state);
         let previous: f64 = if time_index == 0 { 0.0 } else { history[time_index - 1] };
-        recurrent_weight_loss_rate_of_change += preactivation_loss_rate_of_change * previous;
+        let contribution = preactivation_loss_rate_of_change * previous;
+        recurrent_weight_loss_rate_of_change += contribution;
+        println!(
+            "Шаг {}: состояние {hidden_state:.5}, вклад в градиент веса {contribution:.6}, накоплено {recurrent_weight_loss_rate_of_change:.6}",
+            time_index + 1
+        );
         hidden_state_loss_rate_of_change = preactivation_loss_rate_of_change * recurrent_weight;
     }
     let epsilon: f64 = 1e-5;

@@ -24,6 +24,8 @@ impl BytePairEncoding {
                     *frequencies.entry((pair[0], pair[1])).or_default() += 1;
                 }
             }
+            // Сначала берём наибольшую частоту. Reverse при ничьей выбирает меньшую пару ID:
+            // сравниваем первые номера, затем вторые. В «bab» победит «ab», хотя «ba» встретилась раньше.
             let Some((&pair, _)) = frequencies.iter().max_by_key(|(pair, count)| (*count, std::cmp::Reverse(**pair))) else {
                 break;
             };
@@ -81,10 +83,18 @@ fn merge_adjacent_tokens(text_unit_identifiers: &[usize], pair: (usize, usize), 
 #[cfg(test)]
 mod tests {
     #[test]
+    fn ties_use_both_ids_and_overlapping_pairs_merge_only_once() {
+        for (text, expected) in [("bab", vec![98, 256]), ("acab", vec![97, 99, 256]), ("aaa", vec![256, 97])] {
+            let model = super::BytePairEncoding::train_tokenizer(&[text], 1);
+            assert_eq!(model.encode_text(text), expected);
+        }
+    }
+
+    #[test]
     /// Проверяем, что кодирование и декодирование возвращают исходный текст, включая незнакомые символы и эмодзи.
     fn encoding_then_decoding_restores_unseen_text_and_emoji() {
         let model: super::BytePairEncoding = super::BytePairEncoding::train_tokenizer(&["мама мыла", "мама дома"], 12);
-        for text in ["мама", "кот 🐈", "", "\0"] {
+        for text in ["мама", "кот 🐈", "", "\0", "\u{feff}кот 🐈", "е\u{308}"] {
             assert_eq!(
                 model.restore_text_by_joining_token_bytes_and_decoding_them(&model.encode_text(text)).unwrap(),
                 text

@@ -26,6 +26,6 @@ pub fn text_context_vectors(text_unit_identifiers: &[usize]) -> Vec<[f64; 3]> {
     states
         .iter()
         .zip(&causal_context(&states, &states, &states).unwrap())
-        .map(|(&state, &attended)| std::array::from_fn(|j| state[j] + attended[j]))
+        .map(|(&state, &attended)| std::array::from_fn(|axis| state[axis] + attended[axis]))
         .collect()
 }

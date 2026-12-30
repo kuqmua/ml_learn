@@ -1,7 +1,7 @@
 //! Несколько горизонтов прогноза
 fn main() {
     let tokens = ['А', 'Б', 'В', 'Г'];
-    for horizon in 1..=2 {
+    for horizon in 1..=3 {
         let pairs: Vec<_> = tokens.iter().zip(tokens.iter().skip(horizon)).collect();
         println!("Горизонт {horizon}, пары {pairs:?}");
         assert_eq!(pairs.len(), tokens.len() - horizon);

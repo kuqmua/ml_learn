@@ -25,10 +25,12 @@ fn main() {
             best = (neighbor_count, correct);
         }
     }
-    // Настройка уже выбрана. Только теперь используем внешние правильные ответы.
+    // Для k-NN переобучение означает, что в базу соседей войдут все доступные обучающие строки.
+    let outer_training = [training.as_slice(), inner_validation.as_slice()].concat();
+    println!("Выбор завершён: k={}, в базе теперь {} строк.", best.0, outer_training.len());
     let correct = outer_test
         .iter()
-        .filter(|&&(feature, target)| predict(&training, feature, best.0) == target)
+        .filter(|&&(feature, target)| predict(&outer_training, feature, best.0) == target)
         .count();
     println!("Выбрали соседей: {}; внешняя проверка={correct}/{}", best.0, outer_test.len());
     assert_eq!(best.0, 1);

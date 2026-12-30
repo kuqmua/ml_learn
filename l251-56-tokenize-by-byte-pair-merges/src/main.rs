@@ -20,9 +20,18 @@ fn encode(text: &str, token_ranks: &BTreeMap<Vec<u8>, u32>, trace: bool) -> Vec<
             .min_by_key(|(merge_rank, position, _)| (*merge_rank, *position));
         let Some((merge_rank, position, joined)) = best else { break };
         if trace {
-            println!("  ранг {merge_rank}: {:?} + {:?} -> {:?}", parts[position], parts[position + 1], joined);
+            println!(
+                "  ранг {merge_rank}, позиция {position}: {:?} + {:?} → {:?}",
+                String::from_utf8_lossy(&parts[position]),
+                String::from_utf8_lossy(&parts[position + 1]),
+                String::from_utf8_lossy(&joined)
+            );
         }
         parts.splice(position..position + 2, [joined]);
+        if trace {
+            let current: Vec<_> = parts.iter().map(|bytes| String::from_utf8_lossy(bytes)).collect();
+            println!("  После слияния: {current:?}");
+        }
     }
     parts.iter().map(|part| token_ranks[part]).collect()
 }
@@ -76,6 +85,15 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let token_ranks = train(&["banana", "banana", "bandana"], 4);
     println!("Применяем уже обученный словарь к {text:?}:");
     println!("ID: {:?}", encode(text, &token_ranks, true));
+    // В abc фрагменты ab и bc претендуют на один байт b. Ранги заданы до кодирования.
+    for (left_rank, right_rank, expected) in [(257, 256, [97, 256]), (256, 257, [256, 99])] {
+        let mut ranks = vocabulary();
+        ranks.insert(b"ab".to_vec(), left_rank);
+        ranks.insert(b"bc".to_vec(), right_rank);
+        let encoded = encode("abc", &ranks, true);
+        println!("Ранги ab={left_rank}, bc={right_rank}: abc → {encoded:?}");
+        assert_eq!(encoded, expected);
+    }
     let byte_pair_tokenizer = tiktoken_rs::cl100k_base()?;
     for text in ["banana", " banana", "Привет, мир!", "🦀", "hello  world"] {
         let token_indices = byte_pair_tokenizer.encode_ordinary(text);

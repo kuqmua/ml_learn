@@ -15,10 +15,12 @@ fn main() {
             sum = sum * correction + weight;
             numerator = numerator * correction + weight * values[owner];
             maximum = next;
-            println!("Узел {node}, блок {owner}, числитель {numerator:.3}, сумма {sum:.3}");
+            println!("Узел {node}, запрос {query}, блок {owner}, максимум {maximum:.3}, числитель {numerator:.3}, сумма {sum:.3}");
         }
         let output = numerator / sum;
-        println!("Выход {output}");
-        assert!((output - (4. + query)).abs() < 1e-12);
+        let ratio = 3_f64.powf(query);
+        let reference = (values[0] + ratio * values[1]) / (1. + ratio);
+        println!("Выход {output:.3}, обычное внимание {reference:.3}, среднее локальных ответов 4");
+        assert!((output - reference).abs() < 1e-12);
     }
 }

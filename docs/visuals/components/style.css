@@ -574,8 +574,191 @@ main.book {
   margin-right: 6px;
   vertical-align: middle;
 }
-.book :is(.chapter, .atlas, [id], [data-step]) {
-  scroll-margin-top: 24px;
+.book :is(.chapter, .atlas, [id], [data-step], [tabindex="-1"], :focus-visible):not(.lesson-jumps *) {
+  scroll-margin-top: 72px;
+}
+.lesson-completion {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 12px;
+  margin: 12px 0;
+  padding: 8px 12px;
+  background: #edf5f2;
+  color: #155546;
+  border-radius: 10px;
+  font: 500 15px/1.45 system-ui, sans-serif;
+}
+.lesson-completion label {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  gap: 8px;
+  cursor: pointer;
+}
+.lesson-completion .first-unfinished {
+  color: #155546;
+  padding-block: 10px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.lesson-completion input[type=checkbox] {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: #155546;
+}
+:is(.links, .grid) a.completed b::after {
+  content: ' ✓';
+  color: #166753;
+}
+.lesson-jumps,
+.resume-lesson {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 16px;
+  font: 600 15px/1.35 system-ui, sans-serif;
+}
+.lesson-jumps {
+  position: sticky;
+  top: 0;
+  z-index: 6;
+  background: #fff;
+  padding: 6px 0;
+  border-block: 1px solid var(--line);
+}
+.resume-lesson {
+  justify-content: space-between;
+  padding: 10px 12px;
+  background: #edf2ff;
+  border-radius: 12px;
+  overflow-wrap: anywhere;
+}
+.resume-lesson a {
+  color: #233f9c;
+  text-underline-offset: 3px;
+}
+.lesson-jumps :is(button, select),
+.resume-lesson button {
+  scroll-margin: 0;
+  min-height: 42px;
+  border: 1px solid #ccd6e7;
+  border-radius: 8px;
+  font: inherit;
+  padding: 6px 10px;
+  color: #28429f;
+  background: #f5f8ff;
+  cursor: pointer;
+}
+.lesson-jumps select {
+  min-width: 0;
+  flex: 1;
+  color: var(--ink);
+  background: white;
+  font-size: 16px;
+}
+.lesson-jumps .to-top {
+  min-width: 42px;
+  font-size: 20px;
+}
+.lesson-jumps :is(button, select):hover,
+.resume-lesson button:hover {
+  color: #18338a;
+  background: #e5ecff;
+}
+.lesson-jumps [role=status]:not(:empty) {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  padding: 10px 14px;
+  color: white;
+  background: #193357;
+  border-radius: 8px;
+  pointer-events: none;
+}
+.reader .scores > div > b {
+  flex-shrink: 0;
+}
+.reader .scores > div > span {
+  min-width: 0;
+}
+@media (max-width: 475px) {
+  .reader .scores > div {
+    flex-direction: column;
+    gap: 4px;
+  }
+}
+@media print {
+  .lesson-jumps, .resume-lesson {
+    display: none;
+  }
+}
+.catalog-shortcuts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 24px;
+  margin-bottom: 20px;
+}
+.course-search,
+.catalog .search {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: 6px 12px;
+  align-items: end;
+}
+.course-search select,
+.course-search input[type='search'] {
+  height: 48px;
+  margin: 4px 0 0;
+  width: 100%;
+  font: 400 16px system-ui, sans-serif;
+  color: var(--ink);
+  padding: 8px 12px;
+  background: white;
+  border: 1px solid #acbccb;
+  border-radius: 10px;
+}
+.catalog .cover[hidden] {
+  display: none;
+}
+.catalog .search {
+  padding-bottom: 8px;
+}
+.catalog .search input {
+  cursor: text;
+}
+.filter-result {
+  grid-column: 1/-1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font: 500 14px/1.5 system-ui, sans-serif;
+  color: #475974;
+}
+.filter-result button {
+  padding: 6px 8px;
+  background: transparent;
+  color: #29449f;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  border: 0;
+  font: inherit;
+}
+.filter-result button:disabled {
+  visibility: hidden;
+}
+@media (max-width: 650px) {
+  .course-search,
+  .catalog .search {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-height: 550px) {
+  .catalog .search {
+    position: static;
+  }
 }
 .related-links {
   display: grid;
@@ -1395,6 +1578,29 @@ course-math .mx-op {
 .book .rust-view h3 {
   margin: 0 0 14px;
 }
+.book .rs-note {
+  margin: 14px 0 20px;
+  max-width: 76ch;
+}
+.book .rs-note p {
+  margin: 0 0 10px;
+}
+.book .rs-note button {
+  border: 1px solid #c2d1ed;
+  background: #f3f6ff;
+  color: #233e97;
+  border-radius: 8px;
+  padding: 9px 14px;
+  font: 600 15px/1.5 system-ui, sans-serif;
+}
+.book .rs-note button:hover {
+  background: #e3ebff;
+}
+.book .rs-note [role=status]:not(:empty) {
+  margin-top: 12px;
+  padding: 4px 0 4px 14px;
+  border-left: 3px solid #177d70;
+}
 .book .rs-box {
   background: #142037;
   color: #e2eaf8;
@@ -1558,6 +1764,24 @@ course-math .mx-op {
 }
 .book .lesson-videos figure {
   margin: 16px 0 24px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow-wrap: anywhere;
+}
+.book .lesson-videos figcaption a {
+  font-size: 16px;
+  font-weight: 600;
+}
+.book .lesson-videos button {
+  margin: 10px 0;
+  padding: 10px 14px;
+  color: #213e80;
+  background: white;
+  border: 1px solid #8797bf;
+  border-radius: 8px;
+  font: 600 15px/1.4 system-ui, sans-serif;
+  cursor: pointer;
 }
 .book .lesson-videos figcaption,
 .book .lesson-videos p {

@@ -17,4 +17,16 @@ fn main() {
             assert_eq!(context, sequence[0]);
         }
     }
+
+    // У каждого ключа две координаты, но передаёт он три числа.
+    let query = [1., 0.];
+    let keys = [[1., 0.], [1., 1.]];
+    let values = [[2., 0., 4.], [0., 6., 4.]];
+    let (equal_weights, average) = attention_for_prefix(&query, &keys, &values);
+    println!("Одинаковые оценки разных ключей: {equal_weights:?} → {average:?}");
+    assert_eq!(average, [1., 3., 4.]);
+    let (weights, context) = attention_for_prefix(&query, &[[1., 0.], [2., 1.]], &values);
+    println!("Изменили только второй ключ: {weights:.4?} → {context:.4?}");
+    assert!(context[0] < average[0] && context[1] > average[1]);
+    assert!(check_f64_eq_1e_minus_10(context[2], 4.0));
 }

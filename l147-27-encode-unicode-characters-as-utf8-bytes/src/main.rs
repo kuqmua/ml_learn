@@ -12,8 +12,22 @@ fn main() {
     assert_eq!(String::from_utf8(bytes.to_vec()).unwrap(), text);
     let characters: Vec<char> = text.chars().collect();
     assert!(bytes.len() > characters.len());
-    let _ = (&(characters.len()), &(bytes.len()));
-    println!("Текст {text:?}, символы {characters:?}, байты UTF-8 {bytes:?}");
+    println!("Текст {text:?}, значений char: {}, байтов UTF-8: {}", characters.len(), bytes.len());
+    for (start, character) in text.char_indices() {
+        let end = start + character.len_utf8();
+        println!("{character:?}: байты [{start}..{end}] = {:?}", &bytes[start..end]);
+    }
+    assert!(text.get(..1).is_none());
+    assert_eq!(text.get(..2), Some("к"));
+
+    // У одинаково выглядящих букв может быть разная последовательность кодовых точек.
+    let composed = "ё";
+    let decomposed = "е\u{308}";
+    for spelling in [composed, decomposed] {
+        println!("{spelling}: значений char: {}, байты: {:?}", spelling.chars().count(), spelling.as_bytes());
+    }
+    assert_ne!(composed, decomposed);
+    println!("Во второй записи над буквой е стоит отдельный знак из двух точек. Rust сравнивает строки без нормализации.");
 }
 
 // Чему учит этот урок:

@@ -80,7 +80,9 @@ const courseUI = (() => {
     })
     const aria = label ? ` aria-label="${esc(label)}"` : ''
     const content = `<table${className ? ` class="${esc(className)}"` : ''}${aria}>${header ? `<thead><tr>${header}</tr></thead>` : ''}<tbody>${body.join('')}</tbody></table>`
-    return wrapper ? `<div class="${esc(wrapper)}">${content}</div>` : content
+    const focus = wrapper === 'scroll' || (wrapper === 'pl-over' && content.includes('data-kind="matrix"'))
+      ? ' tabindex="0"' : ''
+    return wrapper ? `<div class="${esc(wrapper)}"${focus}>${content}</div>` : content
   }
   // The atlas and worked examples share structure and semantics, with their
   // own style hooks for controls and for print-sized tables respectively.

@@ -5,7 +5,9 @@
 <title>PPO-Clip · Интерактивный график</title>
 <style>
   body { margin: 2rem auto; max-width: 46rem; padding: 0 1rem; font: 1rem/1.5 system-ui, sans-serif; color: #172534; background: #f7fafc; }
-  canvas { display: block; width: 100%; background: white; border: 1px solid #d5dee7; }
+  canvas { display: block; width: 100%; height: clamp(256px, 50vw, 340px); background: white; border: 1px solid #d5dee7; box-sizing: border-box; }
+  h1 { font-size: clamp(1.5rem, 5vw, 2rem); line-height: 1.2; }
+  input { min-height: 24px; vertical-align: middle; }
   label { display: block; margin-top: .75rem; }
   input[type=range] { display: block; width: 100%; accent-color: #007460; }
   fieldset { margin: 1rem 0; border: 1px solid #d5dee7; }
@@ -15,23 +17,27 @@
   .unclipped { color: #46596c; }
 </style>
 <main>
+  <a href="visual.html">← Урок 254</a>
   <h1>Целевая функция PPO-Clip</h1>
+  <p>При сборе опыта вероятность действия была 0,5. Отношение r показывает, во сколько раз она изменилась. Сравни два знака преимущества A при r = 1,4, затем при r = 0,6.</p>
   <fieldset>
-    <legend>Advantage</legend>
+    <legend>Преимущество A (advantage)</legend>
     <label><input type="radio" name="advantage" value="1" checked> +1</label>
     <label><input type="radio" name="advantage" value="-1"> −1</label>
   </fieldset>
   <label for="ratio">Отношение вероятностей (ratio) <output id="ratio-value" for="ratio"></output></label>
   <input id="ratio" type="range" min="0" max="2" step="0.01" value="1.40">
-  <label for="epsilon">Epsilon (ε) <output id="epsilon-value" for="epsilon"></output></label>
+  <label for="epsilon">Допуск ε <output id="epsilon-value" for="epsilon"></output></label>
   <input id="epsilon" type="range" min="0" max="0.5" step="0.01" value="0.20">
   <p><span class="clipped">Сплошная — PPO-Clip</span> · <span class="unclipped">Пунктир — без clipping</span> · Голубая область — интервал clipping</p>
   <canvas id="graph" width="720" height="340" role="img" aria-label="График целевой функции от отношения вероятностей"></canvas>
   <p aria-live="polite">
+    <span id="calculation"></span><br>
     Без clipping <output id="plain-value"></output> · PPO-Clip <output id="clipped-value"></output><br>
     <span id="gradient"></span>
   </p>
-  <p><a href="README.md">Урок 254</a></p>
+  <p>Ограничиваем копию отношения, умножаем обе версии на A и лишь потом выбираем минимум. При отрицательном A большему отношению соответствует меньшее произведение.</p>
+  <p><a href="README.md">Разбор формул</a> · <a href="src/main.rs">Код Rust</a></p>
 </main>
 <script>
   const ratioInput = document.getElementById("ratio");
@@ -42,15 +48,22 @@
   function draw() {
     const advantage = Number(document.querySelector('input[name="advantage"]:checked').value);
     const ratio = Number(ratioInput.value);
-    const epsilon = Number(epsilonInput.value);
-    const low = 1 - epsilon;
-    const high = 1 + epsilon;
+    // Both sliders use hundredths. Compute the bounds on that same grid.
+    const ticks = Math.round(Number(epsilonInput.value) * 100);
+    const epsilon = ticks / 100;
+    const low = (100 - ticks) / 100;
+    const high = (100 + ticks) / 100;
     const threshold = advantage > 0 ? high : low;
     const plainObjective = (r) => r * advantage;
     // The minimum is taken after multiplication because the sign matters.
     const objective = (r) => Math.min(plainObjective(r), Math.max(low, Math.min(high, r)) * advantage);
 
-    const left = 54, right = 692, top = 18, bottom = 290;
+    const width = canvas.clientWidth, height = canvas.clientHeight;
+    const scale = window.devicePixelRatio || 1;
+    if (canvas.width !== Math.round(width * scale)) canvas.width = Math.round(width * scale);
+    if (canvas.height !== Math.round(height * scale)) canvas.height = Math.round(height * scale);
+    context.setTransform(scale, 0, 0, scale, 0, 0);
+    const left = 34, right = width - 18, top = 16, bottom = height - 50;
     const x = (r) => left + r / 2 * (right - left);
     const y = (value) => bottom - (value + 2.2) / 4.4 * (bottom - top);
     function line(points, color, width, dash = []) {
@@ -67,16 +80,17 @@
     context.clearRect(0, 0, canvas.width, canvas.height);
     context.fillStyle = "#def2fb";
     context.fillRect(x(low), top, x(high) - x(low), bottom - top);
-    context.font = "16px system-ui";
+    context.font = "14px system-ui";
+    context.textAlign = "center";
     for (const value of [-2, -1, 0, 1, 2]) {
       line([[0, value], [2, value]], "#cbd5df", value === 0 ? 2 : 1);
       context.fillStyle = "#46596c";
       context.fillText(String(value), 16, y(value) + 5);
     }
     for (const r of [0, 0.5, 1, 1.5, 2]) {
-      context.fillText(String(r), x(r) - 7, bottom + 20);
+      context.fillText(String(r), x(r), bottom + 20);
     }
-    context.fillText("Отношение вероятностей", x(1) - 97, bottom + 44);
+    context.fillText("Отношение вероятностей", x(1), bottom + 42);
     line([[ratio, -2.2], [ratio, 2.2]], "#8b9aaa", 1, [4, 4]);
     line([0, threshold, 2].map((r) => [r, objective(r)]), "#007460", 4);
     line([0, 2].map((r) => [r, plainObjective(r)]), "#46596c", 2, [7, 6]);
@@ -87,6 +101,10 @@
 
     document.getElementById("ratio-value").value = ratio.toFixed(2);
     document.getElementById("epsilon-value").value = epsilon.toFixed(2);
+    const bounded = Math.max(low, Math.min(high, ratio));
+    document.getElementById("calculation").textContent =
+      `Новая вероятность ${(0.5 * ratio).toFixed(3)}. Интервал [${low.toFixed(2)}; ${high.toFixed(2)}]. Минимум из ${plainObjective(ratio).toFixed(2)} и ${plainObjective(bounded).toFixed(2)}.`;
+    canvas.setAttribute("aria-label", `При A = ${advantage} плоский участок ${advantage > 0 ? "правее" : "левее"} ${threshold.toFixed(2)}. При r = ${ratio.toFixed(2)} вклад ${objective(ratio).toFixed(2)}.`);
     document.getElementById("plain-value").value = plainObjective(ratio).toFixed(3);
     document.getElementById("clipped-value").value = objective(ratio).toFixed(3);
     document.getElementById("gradient").textContent =
@@ -98,6 +116,7 @@
   }
 
   document.querySelectorAll("input").forEach((input) => input.addEventListener("input", draw));
+  new ResizeObserver(draw).observe(canvas);
   draw();
 </script>
 </html>

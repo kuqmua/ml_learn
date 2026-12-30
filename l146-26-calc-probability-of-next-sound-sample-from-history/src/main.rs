@@ -11,6 +11,7 @@ fn sigmoid(input_value: f64) -> f64 {
 
 // Текущий вход содержит только уже известные отсчёты.
 fn next_sample_probability(history: &[u8]) -> f64 {
+    assert!(!history.is_empty() && history.iter().all(|&sample| sample <= 1));
     let input: Vec<f64> = history.iter().map(|&sample| f64::from(sample) * 2.0 - 1.0).collect();
 
     let layer1_bounded_signals_after_gating: Vec<f64> = apply_causal_filter(&input, 0.8, 0.4, 1)
@@ -28,9 +29,17 @@ fn next_sample_probability(history: &[u8]) -> f64 {
 fn main() {
     let mut samples: Vec<u8> = vec![1, 0, 1, 1];
     for _ in 0..4 {
-        samples.push(u8::from(next_sample_probability(&samples) >= 0.5));
+        let probability = next_sample_probability(&samples);
+        let next = u8::from(probability >= 0.5);
+        println!(
+            "История {samples:?}: для индекса {} вероятность единицы {probability:.4}, по порогу выбрали {next}",
+            samples.len()
+        );
+        samples.push(next);
     }
     assert_eq!(samples.len(), 8);
+    // Два слоя с отступами 1 и 2 читают не более четырёх последних входов.
+    assert_eq!(next_sample_probability(&samples), next_sample_probability(&samples[4..]));
 
     let low = next_sample_probability(&[0, 0, 0, 0]);
     let high = next_sample_probability(&[1, 1, 1, 1]);

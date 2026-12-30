@@ -6,34 +6,28 @@ use l030_06_calc_mean_by_summing_values_and_dividing_by_count::arithmetic_mean;
 use l032_06_calc_sample_variance_from_squared_diffs_from_mean_divided_by_count_minus_one::sample_variance;
 
 fn main() {
-    let values: [f64; 4] = [2.0, 4.0, 6.0, 8.0];
-    let average_value: f64 = arithmetic_mean(&values).unwrap();
-
-    let estimated_variance_of_sample_mean: f64 = sample_variance(&values).unwrap() / values.len() as f64;
-    let mut estimated_standard_deviation_of_sample_mean: f64 = estimated_variance_of_sample_mean;
-    for _ in 0..80 {
-        estimated_standard_deviation_of_sample_mean =
-            (estimated_standard_deviation_of_sample_mean + estimated_variance_of_sample_mean / estimated_standard_deviation_of_sample_mean) / 2.0;
+    for values in [[2.0, 4.0, 6.0, 8.0], [5.0; 4]] {
+        let average = arithmetic_mean(&values).unwrap();
+        let sample_deviation = sample_variance(&values).unwrap().sqrt();
+        // Для независимых наблюдений делим разброс на корень из их числа.
+        let standard_error = sample_deviation / (values.len() as f64).sqrt();
+        let half_width = 1.96 * standard_error;
+        println!("Данные: {values:?}. Стандартное отклонение={sample_deviation:.3}; стандартная ошибка среднего={standard_error:.3}");
+        println!(
+            "Среднее={average}; приближённый интервал=[{:.3}, {:.3}]",
+            average - half_width,
+            average + half_width
+        );
+        if half_width == 0.0 {
+            println!("Все измерения одинаковы. Нулевая оценка разброса ещё не доказывает, что в генеральной совокупности нет различий.");
+        } else {
+            println!(
+                "При вчетверо большем числе независимых наблюдений и том же разбросе полуширина стала бы {:.3}",
+                half_width / 2.0
+            );
+        }
+        assert!(half_width.is_finite() && half_width >= 0.0);
     }
-    let approximate_95_percent_confidence_interval_half_width: f64 = 1.96 * estimated_standard_deviation_of_sample_mean;
-    let _ = (
-        &(average_value - approximate_95_percent_confidence_interval_half_width),
-        &(average_value + approximate_95_percent_confidence_interval_half_width),
-    );
-
-    let _ = (values, average_value, approximate_95_percent_confidence_interval_half_width);
-
-    let half_width = approximate_95_percent_confidence_interval_half_width;
-    println!(
-        "Среднее={average_value}; приближённый интервал=[{}, {}]",
-        average_value - half_width,
-        average_value + half_width
-    );
-    println!(
-        "При вчетверо большем числе независимых наблюдений и том же разбросе полуширина стала бы {}",
-        half_width / 2.0
-    );
-    assert!(half_width > 0.0);
     println!("Это нормальное приближение, а не гарантия для выборки из четырёх чисел.");
 }
 
