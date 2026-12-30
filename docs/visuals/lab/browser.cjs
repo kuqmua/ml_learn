@@ -42,19 +42,14 @@ async function checkVideoPlayer(p) {
   await p.setViewportSize({ width: 350, height: 800 })
   for (const path of ['docs/visuals/lab/index.html#1/guide/0/0', 'l001-01-multiply-matching-coords-then-add-results/visual.html']) {
     await p.goto(origin + path)
-    const toggle = p.locator('.lesson-videos button').first()
-    const player = p.locator('.lesson-videos iframe')
-    await toggle.focus()
-    assert.equal(await player.count(), 0)
-    const request = p.waitForRequest('https://www.youtube-nocookie.com/embed/**')
-    await toggle.press('Enter')
-    assert.equal((await request).url(), await p.evaluate(() =>
-      'https://www.youtube-nocookie.com/embed/' + lessonVideos[1][0] + '?hl=ru&rel=0'))
+    const player = p.locator('.lesson-videos iframe').first()
+    await player.scrollIntoViewIfNeeded()
+    assert.equal(await p.locator('.lesson-videos button').count(), 0)
+    const src = await p.evaluate(() => 'https://www.youtube-nocookie.com/embed/' + lessonVideos[1][0] + '?hl=ru&rel=0')
+    const frame = await (await player.elementHandle()).contentFrame()
+    await frame.waitForURL(src)
     assert.ok(await player.evaluate(frame => frame.clientHeight >= 200 && frame.clientWidth >= 200 &&
       frame.clientWidth <= frame.parentElement.clientWidth && frame.title === videoCatalog[lessonVideos[1][0]][0]))
-    await toggle.press('Space')
-    assert.equal(await player.count(), 0)
-    assert.equal(await toggle.getAttribute('aria-expanded'), 'false')
   }
   await p.unroute(origin + '**')
   await p.setViewportSize(viewport)

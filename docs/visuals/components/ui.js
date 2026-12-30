@@ -1358,28 +1358,13 @@ function showVideos(after, id) {
     caption.append(link, document.createElement('br'), channel + ' · ' + duration)
     figure.append(caption)
     if (location.protocol !== 'file:') {
-      const toggle = document.createElement('button')
-      toggle.type = 'button'
-      toggle.textContent = 'Показать плеер'
-      toggle.setAttribute('aria-expanded', 'false')
-      toggle.setAttribute('aria-label', toggle.textContent + ' · ' + title)
-      toggle.onclick = () => {
-        const player = figure.querySelector('iframe')
-        if (player) {
-          player.remove()
-        } else {
-          const frame = document.createElement('iframe')
-          frame.title = title
-          frame.allow = 'encrypted-media; picture-in-picture; fullscreen'
-          frame.referrerPolicy = 'strict-origin-when-cross-origin'
-          frame.src = 'https://www.youtube-nocookie.com/embed/' + key + '?hl=ru&rel=0'
-          figure.append(frame)
-        }
-        toggle.textContent = player ? 'Показать плеер' : 'Закрыть плеер'
-        toggle.setAttribute('aria-expanded', String(!player))
-        toggle.setAttribute('aria-label', toggle.textContent + ' · ' + title)
-      }
-      figure.append(toggle)
+      const frame = document.createElement('iframe')
+      frame.title = title
+      frame.loading = 'lazy'
+      frame.allow = 'encrypted-media; picture-in-picture; fullscreen'
+      frame.referrerPolicy = 'strict-origin-when-cross-origin'
+      frame.src = 'https://www.youtube-nocookie.com/embed/' + key + '?hl=ru&rel=0'
+      figure.prepend(frame)
     }
     section.append(figure)
   }

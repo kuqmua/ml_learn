@@ -1812,16 +1812,6 @@ course-math .mx-op {
   font-size: 16px;
   font-weight: 600;
 }
-.book .lesson-videos button {
-  margin: 10px 0;
-  padding: 10px 14px;
-  color: #213e80;
-  background: white;
-  border: 1px solid #8797bf;
-  border-radius: 8px;
-  font: 600 15px/1.4 system-ui, sans-serif;
-  cursor: pointer;
-}
 .book .lesson-videos figcaption,
 .book .lesson-videos p {
   color: var(--dim);
