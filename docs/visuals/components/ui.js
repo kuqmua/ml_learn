@@ -2119,7 +2119,7 @@ if (typeof document !== 'undefined' && !document.querySelector('#app')) {
           find('main > .example .case-work').insertAdjacentHTML('afterend', workedExamples.draw(currentId))
           find('main > .example .viz-legacy').insertAdjacentHTML(
             'afterend',
-            traces.lesson(currentId) + dependence.render(currentId),
+            dependence.render(currentId),
           )
           const example = find('main > .example')
           example.querySelector('.walk').insertAdjacentHTML('beforebegin', guidebook.intro(currentId))

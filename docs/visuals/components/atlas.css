@@ -140,52 +140,6 @@
   line-height: 1.54;
   margin-top: 12px;
 }
-.atlas .at-scroll {
-  max-width: 100%;
-  min-width: 0;
-  overflow: auto;
-  scrollbar-width: thin;
-}
-.book .atlas table.at-table {
-  width: 100%;
-  border-collapse: collapse;
-  border: 0;
-  margin: 0;
-  background: none;
-  table-layout: auto;
-  border-spacing: 0;
-  white-space: normal;
-  line-height: 1.33;
-  min-width: 0;
-}
-.book .at-table :is(td, th) {
-  font:
-    500 14px/1.45 system-ui,
-    sans-serif;
-  font-variant-numeric: tabular-nums;
-  background: transparent;
-  border: 0;
-  color: #203052;
-  padding: 8px 7px;
-  text-align: right;
-  border-radius: 0;
-  min-width: 0;
-  overflow-wrap: normal;
-  word-break: normal;
-  white-space: normal;
-}
-.book .at-table th:first-child {
-  text-align: left;
-}
-.book .at-table thead th {
-  font-size: 13px;
-  color: #475f7f;
-  background: #f2f5fa;
-  font-weight: 650;
-}
-.book .at-table tbody tr {
-  border-bottom: 1px solid #e4e9f4;
-}
 .book .at-table tbody tr.at-em {
   background: #ddf4ef;
 }
@@ -258,37 +212,25 @@
   margin-bottom: 14px;
 }
 .atlas .at-map {
-  position: relative;
-  background: var(--math-paper);
-  border-radius: 4px;
-  padding: 5px 7px;
-  font-family: var(--math-font);
-  display: grid;
-  grid-template-columns: repeat(var(--at-cols), minmax(0, 1fr));
+  display: block;
   width: 100%;
-  gap: 2px;
-  max-width: min(375px, calc(42px * var(--at-cols) + 14px));
-  margin: 0 auto;
-  container-type: inline-size;
+  min-width: 0;
+  max-width: 100%;
 }
-.atlas .at-axis,
-.atlas .at-cell {
-  display: grid;
-  place-items: center;
-  aspect-ratio: 1.05;
-  line-height: 1;
-  font-size: clamp(11px, calc(46cqi / var(--at-cols)), 16px);
-  font-weight: 600;
-}
-.atlas .at-axis {
-  color: #536680;
-  font-size: clamp(11px, calc(39cqi / var(--at-cols)), 14px);
-  font-weight: 500;
+.atlas .at-map td {
+  padding: 0;
 }
 .atlas .at-cell {
+  display: block;
+  width: 100%;
+  min-width: 35px;
+  padding: 7px 4px;
+  font: inherit;
+  text-align: center;
+  white-space: nowrap;
   background: var(--at-bg);
   color: var(--at-ink);
-  border-radius: 4px;
+  border-radius: 0;
   font-variant-numeric: tabular-nums;
   position: relative;
 }
@@ -307,6 +249,7 @@
   z-index: 1;
 }
 .atlas .at-ops .at-cell {
+  border-radius: 4px;
   background: var(--math-paper);
   color: var(--math-ink);
   font-weight: 550;
@@ -377,9 +320,6 @@
     grid-column: 1/-1;
     text-align: center;
   }
-  .atlas .at-ops > :nth-child(5) .at-map {
-    max-width: 310px;
-  }
   .atlas .at-samples {
     grid-template-columns: repeat(6, minmax(0, 1fr));
   }
@@ -399,9 +339,6 @@
   .atlas .at-ops .at-pane {
     margin-bottom: 0;
   }
-  .atlas .at-ops .at-map {
-    max-width: 310px;
-  }
   .atlas .at-ops b {
     font-size: 16px;
   }
@@ -409,41 +346,12 @@
     padding: 7px 9px;
     font-size: 13px;
   }
-  .book .at-table :is(td, th),
-  .book .at-table thead th {
-    font-size: 13px;
-    padding: 7px 4px;
-  }
   .atlas .at-range {
     gap: 6px;
   }
   .atlas .at-cap {
     text-align: center;
   }
-}
-.atlas .at-cell {
-  white-space: nowrap;
-  letter-spacing: -0.02em;
-}
-.atlas .at-cell[data-digits='3'] {
-  font-size: clamp(10px, calc(34cqi / var(--at-cols)), 15px);
-}
-.atlas .at-cell[data-digits='4'] {
-  font-size: clamp(10px, calc(28cqi / var(--at-cols)), 15px);
-}
-.atlas .at-cell[data-digits='5'] {
-  font-size: clamp(10px, calc(24cqi / var(--at-cols)), 15px);
-}
-.atlas[data-atlas='220'] .at-map {
-  max-width: 360px;
-  grid-template-columns: 1.5rem repeat(4, minmax(0, 1fr));
-}
-.atlas[data-atlas='220'] :is(.at-axis, .at-cell) {
-  aspect-ratio: auto;
-  min-height: 36px;
-}
-.atlas[data-atlas='220'] .at-cell {
-  font-size: clamp(10px, 5cqi, 15px);
 }
 .atlas .at-divider {
   border-top: 1px solid #d5dfe9;
@@ -455,20 +363,6 @@
 .book .atlas + .reading-step {
   border-top: 0;
   padding-top: 0;
-}
-.atlas .at-lowrank .at-map {
-  grid-template-columns: repeat(var(--at-cols), 1fr);
-  justify-content: center;
-}
-.atlas .at-lowrank .at-cell {
-  aspect-ratio: auto;
-  min-height: min(26px, calc(100cqi / var(--at-cols) - 2px));
-}
-.atlas .at-lowrank .at-pane:first-child .at-map {
-  max-width: calc(30px * var(--at-cols) + 14px);
-}
-.atlas .at-lowrank .at-pane:last-child .at-map {
-  max-width: 260px;
 }
 @container visual (min-width:731px) {
   .atlas .at-lowrank {
@@ -492,9 +386,6 @@
 }
 .atlas .at-index button {
   padding: 8px 0;
-}
-.atlas .at-map.at-words .at-axis {
-  font-size: clamp(10px, 3.3cqi, 14px);
 }
 .atlas .at-table .at-key {
   padding: 3px 8px;
@@ -527,16 +418,6 @@
 }
 .atlas .at-segments small {
   font-size: 12px;
-}
-.atlas .at-map.at-words {
-  grid-template-columns: 30% repeat(calc(var(--at-cols) - 1), minmax(0, 1fr));
-}
-.atlas .at-map.at-words :is(.at-cell, .at-axis) {
-  aspect-ratio: auto;
-  min-height: 32px;
-}
-.book .atlas .at-table thead th {
-  white-space: nowrap;
 }
 .atlas .at-key + .at-key:not(.at-choices *) {
   margin-left: 6px;

@@ -91,14 +91,14 @@
   font-size: var(--lesson-math);
   font-weight: 600;
 }
-.reader .sheet :is(.tile, td) {
+.reader .sheet .tile {
   border: 0;
   border-radius: 0;
   background: none;
   padding: 6px 9px;
   font-size: var(--lesson-math);
 }
-.reader .sheet :is(.live, td.marked) {
+.reader .sheet .live {
   color: #1e50ae;
   background: #dfebff;
   box-shadow: none;
@@ -188,14 +188,7 @@
 .reader .worked h3 {
   margin-top: 0;
 }
-.reader .trace-step {
-  border-bottom: 1px solid var(--line);
-  padding-bottom: 5px;
-}
-.reader .trace-step .traceline {
-  border-bottom: 0;
-}
-.reader .trace-step .equation {
+.reader .table-detail .equation {
   margin: 0 0 8px 40px;
   padding: 6px 12px;
   font-size: 16px;
@@ -323,7 +316,7 @@
   .reader .workspace .board {
     padding: 14px 5px;
   }
-  .reader .sheet :is(.tile, td) {
+  .reader .sheet .tile {
     font-size: 15px;
     padding: 6px 4px;
   }
@@ -338,7 +331,7 @@
   .reader .challenge button {
     width: 100%;
   }
-  .reader .trace-step .equation {
+  .reader .table-detail .equation {
     margin-left: 0;
     font-size: 14px;
   }
@@ -367,12 +360,6 @@
   max-width: 80ch;
 }
 @media (max-width: 640px) {
-  .reader .solve .traceline {
-    grid-template-columns: 18px minmax(0, 1fr);
-  }
-  .reader .solve .traceline > :last-child {
-    grid-column: 2;
-  }
   .reader .trace .mx-inline {
     font-size: 14px;
     --mx-size: 1.55em;
@@ -424,19 +411,6 @@
   grid-template-columns: repeat(var(--mx-cols), minmax(var(--mx-size), max-content));
 }
 @media (max-width: 640px) {
-  .traceline:has(.mx-wide) .trace-value {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    grid-column: 2 / -1 !important;
-    gap: 4px 12px;
-  }
-  .traceline:has(.mx-wide) .trace-value::before {
-    content: attr(data-input);
-    color: var(--dim);
-    min-width: 56px;
-    font-size: 13px;
-  }
   .reader .trace .mx-wide .mx-cell {
     padding-inline: 0.32em;
   }
@@ -453,32 +427,8 @@
   }
 }
 @media (min-width: 641px) and (max-width: 1100px) {
-  .reader .traceline:has(.mx-wide) {
-    gap: 6px;
-    padding-inline: 4px;
-  }
   .reader .trace-value .mx-wide .mx-cell {
     padding-inline: 0.18em;
-  }
-}
-@media (max-width: 480px) {
-  .reader .story-content .norm-row {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 6px 12px;
-  }
-  .reader .story-content .norm-row > :first-child {
-    grid-column: 1 / -1;
-    color: var(--dim);
-    font-size: 14px;
-  }
-  .reader .story-content .norm-row.head {
-    margin-top: 12px;
-  }
-  .reader .story-content .norm-row.head span {
-    font-size: 15px;
-  }
-  .reader .story-content .norm-row .mx-window {
-    justify-self: start;
   }
 }
 .reader .crumb a {

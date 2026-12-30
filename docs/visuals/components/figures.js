@@ -3353,10 +3353,20 @@ const figures = (() => {
       }
       return 0
     }
-    root.innerHTML = html(id, read(), base)
+    const initial = read()
+    root.innerHTML = html(id, initial, base)
+    const changes = document.createElement('div')
+    root.append(changes)
+    const showChanges = k => {
+      changes.innerHTML = traces.lesson(id, inputValue(id, k))
+      courseMath.decorate(changes)
+    }
+    showChanges(initial)
     window.addEventListener('hashchange', () => {
       const focused = root.querySelector('a:focus')?.dataset.variant
-      adjust(root, id, read(), base)
+      const k = read()
+      adjust(root, id, k, base)
+      showChanges(k)
       if (focused) root.querySelector(`[data-variant="${focused}"]`)?.focus({ preventScroll: true })
     })
     root.oninput = (e) => {
@@ -3364,6 +3374,7 @@ const figures = (() => {
       if (!free(id, k)) return
       history.replaceState(null, '', `#${id}/figure/0/${k}`)
       adjust(root, id, k, base)
+      showChanges(k)
     }
   }
   return { specs, html, adjust, attach }

@@ -78,8 +78,7 @@ const architecture = (() => {
     `<div class="ds-path">${pairs.map(([title, text]) => `<div><small>${title}</small><b>${text}</b></div>`).join('')}</div>`
   const rows = (headers, data) =>
     courseUI.table(headers, data, {
-      wrapper: headers.length > 4 || ['После внимания', 'Форма'].includes(headers[2]) ? 'ds-tbl ds-small-rows' : 'ds-tbl',
-      responsive: true,
+      wrapper: 'ds-tbl',
       cell: (html) => ({ html }),
     })
   const source = (file, line, item) =>

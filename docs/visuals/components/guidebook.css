@@ -147,68 +147,17 @@
   color: #3047ac;
   text-decoration: underline;
 }
-.book .pr table {
-  width: 100%;
-  table-layout: fixed;
-  border-collapse: collapse;
-  font: 15px/1.4 system-ui, sans-serif;
-  background: white;
-}
-.book .pr :is(td, th) {
-  white-space: normal;
-  text-align: left;
-  padding: 7px;
-  overflow-wrap: anywhere;
-  border: 1px solid #d4dcef;
-}
 .book .pr strong {
   color: #076451;
 }
 .book .pr-value {
   white-space: nowrap;
 }
-@media (max-width: 560px) {
-  .book .pr .pr-comparison {
-    table-layout: auto;
-  }
-  .book .pr .pr-comparison :is(th, td) {
-    padding: 6px 3px;
-  }
-}
-.book .pr-rent th:first-child {
-  width: 25%;
-}
-.book .pr .pr-rent :is(th, td) {
-  padding: 6px 3px;
-  text-align: center;
-  font-variant-numeric: tabular-nums;
-}
-.book .pr-rent caption {
-  text-align: left;
-  padding-bottom: 6px;
-}
-.book .pr .pr-pool :is(th, td) {
-  padding: 6px 1px;
-  white-space: nowrap;
-  text-align: center;
-  font-variant-numeric: tabular-nums;
-}
-.book .pr .pr-indexed th:first-child {
-  width: 12%;
-}
-.book .pr .pr-utf td:last-child {
-  white-space: normal;
-  overflow-wrap: normal;
-}
-.book .pr-pool caption {
-  text-align: left;
-  padding-bottom: 8px;
-}
-.book .pr-pool .in-window {
+.book .course-table .in-window {
   background: #e3ebff;
   border-color: #647ba9;
 }
-.book .pr-pool strong {
+.book .course-table .in-window strong {
   color: #104c40;
   text-decoration: underline 2px;
   text-underline-offset: 3px;

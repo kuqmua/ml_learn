@@ -161,43 +161,26 @@ const plates = (() => {
         mark: (i, j) => active === i * n + j ? 'mx-out' : mark(i, j) ? highlight : '',
       })
     const peak = scale || max(...values.flat().filter(Number.isFinite).map(abs), 1e-8)
-    const left = rows ? min(108, max(34, ...rows.map((l) => String(l).length * 10 + 20))) : 8
-    const top = cols ? 27 : 4,
-      width = (392 - left) / n,
-      height = min(48, max(13, Math.min(width, 365 / m)))
-    let body = cols
-      ? cols.map((c, j) => label(left + (j + 0.5) * width, 18, c, gray, 'middle', width - 3)).join('')
-      : ''
-    body += courseMath.svgGrid(
-      values,
-      { left, top, width, height, frame: showNumbers && m > 1 && n > 1 },
-      (v, i, j, x, y) => {
-        let cell = rows && j === 0 ? label(left - 9, y + height / 2 + 5, rows[i], gray, 'end', left - 14) : ''
-        const on = mark(i, j) || active === i * n + j
+    return courseUI.table(
+      ['№', ...many(n, j => cols?.[j] === '' ? j : cols?.[j] ?? j)],
+      values.map((row, i) => [rows?.[i] === '' ? i : rows?.[i] ?? i, ...row]),
+      { label: name, cell(v, i, column) {
+        if (!column) return { html: esc(v) }
+        const j = column - 1
+        const selected = active === i * n + j
         const t = Number.isFinite(v) ? min(1, abs(v) / peak) : 0
         const palette =
           v < 0
             ? ['#fff2e8', '#ffd5b5', '#ffa868', '#b84913', '#87300f']
             : ['#ecf1fa', '#d3e2ff', '#98bbff', '#325dc4', '#183786']
-        cell += box(x + 1, y + 1, width - 2, height - 2, v === null ? '#e5e9ef' : palette[Math.round(4 * t)])
-        if (on)
-          cell += `<rect x="${x + 1.5}" y="${y + 1.5}" width="${width - 3}" height="${height - 3}" stroke="${teal}" stroke-width="3" rx="3" fill="none"/>`
-        if (active === i * n + j)
-          cell += `<rect x="${x - 0.6}" y="${y - 0.6}" width="${width + 1.2}" height="${height + 1.2}" stroke="${ink}" stroke-width="2.5" rx="3" fill="none"/>`
-        if (showNumbers || on)
-          cell += label(
-            x + width / 2,
-            y + height / 2 + 5,
-            v === null ? '×' : fmt(v, 2),
-            t >= 0.625 ? 'white' : ink,
-            'middle',
-            width - 7,
-            min(16, height * 0.65),
-          )
-        return cell
-      },
+        const bg = v === null ? '#e5e9ef' : palette[Math.round(4 * t)]
+        return {
+          html: esc(v === null ? '×' : fmt(v, 2)),
+          className: selected ? 'heat-selected' : mark(i, j) ? 'heat-mark' : '',
+          style: ` style="background:${bg};color:${t >= 0.625 ? 'white' : ink}"`,
+        }
+      } },
     )
-    return svg(400, top + m * height + 6, name + ' · ' + notes(rows || many(m, (j) => j), values), body)
   }
   const units = (items, focus = -1) =>
     `<div class="pl-route">${items.map(([t, v], i) => `<div class="${focus === i ? 'pl-mark' : ''}"><small>${esc(t)}</small><b>${esc(fmt(v))}</b></div>`).join('')}</div>`
@@ -220,15 +203,12 @@ const plates = (() => {
     ]
     const select = courseUI.choices
     const values = span(-9, 9, 36)
-    const axis = many(16, (j) => ([0, 3, 7, 9, 12, 15].includes(j) ? String(j) : ''))
     return layout(
       pair(
         panel(
           '1 · Адрес по двум последним ID',
           select(0, cell, ids) +
             heat(contents, {
-              rows: axis,
-              cols: axis,
               active: cell,
               name: 'Таблица пар',
               showNumbers: false,
@@ -434,18 +414,24 @@ const traces = (() => {
     const chosen =
       points.length <= 9
         ? points
-        : [...new Set([...many(8, (j) => points[Math.round(((points.length - 1) * j) / 7)]), x])].sort(
+        : [...new Set([...many(8, (j) => points[Math.round(((points.length - 1) * j) / 7)]), inputs[0], x])].sort(
             (a, b) => a - b,
           )
-    const matrix = chosen.map((t) => runs[points.indexOf(t)].map((v, j) => (equal(v, base[j]) ? 0 : 1)))
+    const matrix = chosen.map((t) => {
+      const values = t === inputs[0] ? base : runs[points.indexOf(t)]
+      return [fmt(t), ...values.map((v, j) => (equal(v, base[j]) ? 0 : 1))]
+    })
     return panel(
       'Изменения относительно x = ' + inputs[0],
-      heat(matrix, {
-        rows: chosen.map((t) => 'x=' + fmt(t)),
-        cols: labels.map((_, j) => '№ ' + (j + 1)),
-        name: 'Отличия от первого опыта',
-        mark: (r) => chosen[r] === x,
-      }) + key([blue, '1 · другое значение'], ['#e1e9fa', '0 · совпало']),
+      courseUI.table(['Вход x', ...labels.map((_, j) => `№ ${j + 1}`)], matrix, {
+        label: `Изменения относительно x = ${inputs[0]}`,
+        className: 'pl-table pl-changes',
+        rowClass: r => chosen[r] === x ? 'pl-mark' : '',
+        cell: (v, r, c) => ({
+          html: (!c && chosen[r] === x ? '→ ' : '') + esc(v),
+          className: c && v ? 'pl-different' : '',
+        }),
+      }) + key([blue, '1 · другое значение'], ['#d9e2ef', '0 · совпало']),
     )
   }
   function lesson(i, x = labs[i].inputs[1]) {

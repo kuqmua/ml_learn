@@ -104,11 +104,10 @@ const atlas = (() => {
         const detail = v === null ? 'закрыто' : String(aria(v))
         const name = `${value}${detail === value ? '' : ` (${detail})`}, ${title}, строка ${rows?.[i] ?? i}, столбец ${cols?.[j] ?? j}`
         const attr = `class="at-cell${active ? ' at-selected' : ''}${on ? ' at-on' : ''}${v === null ? ' at-off' : ''}" aria-label="${esc(name)}" style="--at-bg:${v === null ? '#f4f6fa' : heat(v, high)};--at-ink:${foreground(v, high)}"`
-        const val = esc(value),
-          fit = value.length >= 3 ? ' data-digits="' + value.length + '"' : ''
+        const val = esc(value)
         return slot >= 0
-          ? `<button type="button" ${attr}${fit} data-at="${slot}" data-choice="${k}" tabindex="${active ? 0 : -1}" aria-pressed="${active}">${val}</button>`
-          : `<span ${attr}${fit}>${val}</span>`
+          ? `<button type="button" ${attr} data-at="${slot}" data-choice="${k}" tabindex="${active ? 0 : -1}" aria-pressed="${active}">${val}</button>`
+          : `<span ${attr}>${val}</span>`
       },
     )
   }
@@ -2696,6 +2695,8 @@ const atlas = (() => {
     } else {
       root.replaceWith(next)
       replacement?.focus({ preventScroll: true })
+      if (replacement?.matches('.at-cell'))
+        replacement.scrollIntoView({ block: 'nearest', inline: 'nearest', container: 'nearest' })
       if (replacement) scrollBy(0, replacement.getBoundingClientRect().top - anchor)
     }
     history.replaceState(null, '', `#${id}/guide/0/0/plot/${next.dataset.settings}`)

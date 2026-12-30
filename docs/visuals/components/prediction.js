@@ -1,6 +1,6 @@
 // The same exercise runs in the reader and in a standalone visual.html.
 const prediction = (() => {
-  const { esc } = courseUI
+  const { esc, table } = courseUI
   // Preparation before a prediction. Each numbered lesson has its own explanation.
   const methods = {
     math: 'Отметь, что измеряем и в каких единицах.',
@@ -95,13 +95,17 @@ const prediction = (() => {
     const { base, changed, correct } = trial(id, variant)
     const rows = labels.map((label, j) => {
       const a = display(base[j]), b = display(changed[j])
-      return `<tr><th scope="row">${cell(label)}</th><td>${cell(a)}</td><td>${a === b ? cell(b) : `<strong>${cell(b)}</strong>`}</td></tr>`
-    }).join('')
+      return [label, a, b]
+    })
+    const comparison = table(['Шаг', `x = ${input(inputs[0])}`, `x = ${input(inputs[variant])}`], rows, {
+      className: 'pr-comparison', heading: cell,
+      cell: (v, i, j) => ({ html: j === 2 && v !== rows[i][1] ? `<strong>${cell(v)}</strong>` : cell(v) }),
+    })
     const explanation = inventory.course[id].forecast[variant - 1]
     const power = [...base, ...changed].map(display).join(' ').match(/(-?\d+(?:\.\d+)?)e-(\d+)/)
     const notation = power ? `<p>Как читать числа: ${power[0]} означает ${power[1]} × 10<sup>−${power[2]}</sup>. Число после минуса показывает, на сколько позиций сдвинуть десятичную запятую влево.</p>` : ''
     return `<p><b>${guess === correct ? 'Прогноз подтвердился.' : 'Сверь прогноз с расчётом.'}</b> ${esc(display(base.at(-1)))} → ${esc(display(changed.at(-1)))}</p>
-      <table class="pr-comparison"><thead><tr><th scope="col">Шаг</th><th scope="col">x = ${cell(input(inputs[0]))}</th><th scope="col">x = ${cell(input(inputs[variant]))}</th></tr></thead><tbody>${rows}</tbody></table>
+      ${comparison}
       ${notation}<p><b>Почему так.</b> ${esc(explanation)}</p>
       ${experiment(id, inputs[variant]) || ''}`
   }
@@ -146,9 +150,8 @@ const prediction = (() => {
       const fraction = (numerator, denominator) => denominator
         ? `${numerator}/${denominator} ≈ ${display(numerator / denominator)}`
         : 'не определена: нет положительных прогнозов'
-      const rows = outcomes.map((result, index) =>
-        `<tr><td>${scores[index]}</td><td>${truth[index]}</td><td>${result}</td></tr>`).join('')
-      return `<table><thead><tr><th>Оценка</th><th>Метка</th><th>Исход</th></tr></thead><tbody>${rows}</tbody></table>
+      const rows = outcomes.map((result, index) => [scores[index], truth[index], result])
+      return `${table(['Оценка', 'Метка', 'Исход'], rows)}
         <p>Accuracy: ${fraction(tp + tn, outcomes.length)}. Precision: ${fraction(tp, tp + fp)}. Recall: ${fraction(tp, tp + fn)}.</p>
         <p>F1: ${tp ? fraction(2 * tp, 2 * tp + fp + fn) : 'не вычисляем: в этом примере нет срабатываний, precision не определена'}.</p>`
     },
@@ -177,12 +180,12 @@ const prediction = (() => {
       for (let round = 0; round <= 3; round++) {
         const residuals = groups.map((rents, i) => rents.map(rent => rent - predictions[i]))
         const mse = mean(residuals.flat().map(error => error ** 2))
-        rows.push(`<tr><th scope="row">${round}</th><td>${predictions.map(display).join('<br>')}</td><td>${display(mse)}</td></tr>`)
+        rows.push([round, predictions.map(display).join('\n'), display(mse)])
         if (round < 3) residuals.forEach((values, i) => { predictions[i] += rate * mean(values) })
       }
       const [left, right] = groups.map(mean)
       return `<p>Начинаем со среднего ${start}. Первый левый лист: ${start} + ${rate} × (${left} − ${start}) = ${display(start + rate * (left - start))}. Справа средняя аренда ${right}.</p>
-        <table class="pr-rent"><caption>Прогнозы: сверху до 55 м² включительно, снизу — свыше 55 м². MSE в (тыс. руб.)².</caption><thead><tr><th>Раунд</th><th>Прогнозы</th><th>MSE</th></tr></thead><tbody>${rows.join('')}</tbody></table>
+        ${table(['Раунд', 'Прогнозы', 'MSE'], rows, { caption: 'Прогнозы: сверху до 55 м² включительно, снизу — свыше 55 м². MSE в (тыс. руб.)².' })}
         <p>${rate === 1 ? 'После первого дерева средний остаток в каждом листе равен нулю. Но слева остаются ошибки −6, −2, 2, 6. Справа те же ошибки. Поэтому MSE = (36 + 4 + 4 + 36) / 4 = 20. Чтобы опуститься ниже, нужно другое разбиение.' : rate === 0 ? 'Остатки есть, но шаг обнуляет каждую поправку. Прогнозы застыли.' : 'После каждого раунда заново вычитаем прогнозы из цен. Расстояния до средних 26 и 54 сокращаются. Поставь шаг 1 и проверь, исчезнет ли ошибка.'}</p>`
     },
   })
@@ -205,9 +208,9 @@ const prediction = (() => {
         const past = targets.slice(0, index).filter((_, j) => categories[j] === category)
         const sum = past.reduce((a, b) => a + b, 1)
         const count = past.length + 2
-        return `<tr><th scope="row">${index + 1} · ${category}</th><td>${targets[index]}</td><td>${sum}/${count}</td></tr>`
-      }).join('')
-      return `<table><thead><tr><th>Строка</th><th>Метка</th><th>Код до записи</th></tr></thead><tbody>${rows}</tbody></table>
+        return [`${index + 1} · ${category}`, targets[index], `${sum}/${count}`]
+      })
+      return `${table(['Строка', 'Метка', 'Код до записи'], rows)}
         <p>Код строки 3 остаётся 2/3: у A была только одна настоящая метка, единица. Для строки 4 уже видны обе: (1 + 1 + ${target}) / 4 = ${display((2 + target) / 4)}. У B своя история, поэтому её код не меняется.</p>`
     },
   })
@@ -220,9 +223,9 @@ const prediction = (() => {
         const prediction = sum / (i + 1)
         const residual = value - prediction
         sum += value
-        return `<tr><th scope="row">${i + 1}</th><td>${prediction}</td><td>${value} − ${prediction}<br>= <span class="pr-value">${residual}</span></td></tr>`
-      }).join('')
-      return `<table class="pr-comparison"><thead><tr><th>№</th><th>Прогноз</th><th>Остаток</th></tr></thead><tbody>${rows}</tbody></table>
+        return [i + 1, prediction, `${value} − ${prediction}\n= ${residual}`]
+      })
+      return `${table(['№', 'Прогноз', 'Остаток'], rows, { cell: v => ({ html: cell(v) }) })}
         <p>В строке 3 прогноз остаётся 0,5, но остаток сразу меняется вместе с целью. Только в строке 4 эта цель впервые участвует в прогнозе: (0,5 + 1 + 0 + ${target}) / 4 = ${(1.5 + target) / 4}.</p>`
     },
   })
@@ -728,9 +731,9 @@ const prediction = (() => {
       }
       const error = ([x, noise]) => (weight * x - noise) ** 2
       const mse = test.reduce((sum, pair) => sum + error(pair), 0) / test.length
-      const rows = test.map(([x, noise]) => `<tr><td>${x.toFixed(1)}</td><td>${noise}</td><td>${(weight * x).toFixed(3)}</td><td>${error([x, noise]).toFixed(4)}</td></tr>`)
+      const rows = test.map(([x, noise]) => [x.toFixed(1), noise, (weight * x).toFixed(3), error([x, noise]).toFixed(4)])
       return `<p>Вес: ${weight.toFixed(6)}. На каждом шаге вычитаем 0,1 × среднюю производную квадрата ошибки по весу.</p>
-        <table class="pr-pool"><caption>Проверочные пары Rust. x — вход, ε — шум, e — разность прогноза и шума.</caption><thead><tr><th>x</th><th>ε</th><th>Прогноз</th><th>e²</th></tr></thead><tbody>${rows.join('')}</tbody></table>
+        ${table(['x', 'ε', 'Прогноз', 'e²'], rows, { caption: 'Проверочные пары Rust. x — вход, ε — шум, e — разность прогноза и шума.' })}
         <p>MSE: ${mse.toFixed(4)}. У нулевого прогноза 0,2500. ${steps ? 'В среднем стало лучше. Сравни ошибки на входах ±0,1 с исходными 0,25: там стало хуже.' : 'Пока вес равен нулю, оба правила совпадают.'}</p>
         <p>Один вход −0,7 допускает разные цели. В первой строке −0,5 × 0,8 − 0,5 × 0,6 = −0,7. В задаче выше можно взять сигнал −0,125 и шум −1: −0,125 × 0,8 − 1 × 0,6 = −0,7. При том же весе квадрат ошибки для этой пары равен ${error([-0.7, -1]).toFixed(4)}.</p>`
     },
@@ -753,9 +756,9 @@ const prediction = (() => {
     draw(index) {
       const cells = Array.from({ length: 7 }, (_, i) => i === index ? 'X' : '·')
       const edges = cells.map((value, i) => i < 2 || i > 4 ? value : '—')
-      const row = values => `<tr>${values.map(v => `<td>${v}</td>`).join('')}</tr>`
-      return `<table class="pr-pool"><caption>Сверху весь вход, снизу видимые позиции. Тире — пропуск.</caption>
-        <thead><tr>${cells.map((_, i) => `<th scope="col">${i}</th>`).join('')}</tr></thead><tbody>${row(cells)}${row(edges)}</tbody></table>
+      return `${table(cells.map((_, i) => i), [cells, edges], {
+        rowHeader: false, caption: 'Сверху весь вход, снизу видимые позиции. Тире — пропуск.',
+      })}
         <p>Полный просмотр: ${cells.includes('X') ? 'нашли' : 'пропустили'}. Только края: ${edges.includes('X') ? 'нашли' : 'пропустили'}.</p>
         <p>Все семь записей поместились. ${edges.includes('X') ? 'Факт оказался в одной из четырёх проверяемых позиций.' : 'Факт не потерян при передаче: его пропустило правило чтения.'} Это искусственный читатель, у реальной модели эффект нужно измерять.</p>`
     },
@@ -812,8 +815,10 @@ const prediction = (() => {
       const winner = inputs.indexOf(maximum)
       const gradients = inputs.map((_, i) => i === winner ? 6 : 0)
       const grid = (title, values) => {
-        const cells = values.map((number, i) => `<td>${i === winner ? `<strong><u>${number}</u></strong>` : number}</td>`)
-        return `<table><caption>${title}</caption><tbody><tr>${cells[0]}${cells[1]}</tr><tr>${cells[2]}${cells[3]}</tr></tbody></table>`
+        return table([], [values.slice(0, 2), values.slice(2)], {
+          caption: title, rowHeader: false,
+          cell: (v, i, j) => ({ html: 2 * i + j === winner ? `<strong><u>${v}</u></strong>` : v }),
+        })
       }
       return `${grid('Прямой проход: четыре отклика', inputs)}
         <p>Максимум ${maximum}. Индекс внутри окна с нуля: ${winner}. ${value === 4 ? 'Ничья. Строгое сравнение оставляет первый максимум.' : 'Сохраняем адрес единственного победителя.'}</p>
@@ -930,14 +935,16 @@ const prediction = (() => {
         const cells = Array.from({ length: stages }, (_, stage) => {
           const batch = batches[tick - stage]
           if (batch) busy++
-          return batch ? `<td class="in-window">${batch}</td>` : '<td>·</td>'
+          return batch || '·'
         })
-        return `<tr><th scope="row">${tick + 1}</th>${cells.join('')}</tr>`
+        return [tick + 1, ...cells]
       })
       const capacity = ticks * stages
-      const headers = Array.from({ length: stages }, (_, i) => `<th scope="col">${i + 1}</th>`)
-      return `<table class="pr-pool"><caption>По столбцам — стадии, точка — простой.</caption>
-        <thead><tr><th>Такт</th>${headers.join('')}</tr></thead><tbody>${rows.join('')}</tbody></table>
+      const headers = Array.from({ length: stages }, (_, i) => i + 1)
+      return `${table(['Такт', ...headers], rows, {
+        caption: 'По столбцам — стадии, точка — простой.',
+        cell: (v, i, j) => ({ html: v, className: j && v !== '·' ? 'in-window' : '' }),
+      })}
         <p>А выходит в конце такта ${stages}, Б — через такт, В — в конце такта ${ticks}. Пустых ячеек: ${capacity - busy}. Загрузка: ${busy}/${capacity} = ${display(100 * busy / capacity)}%.</p>
         <p>Чем больше стадий, тем больше тактов уходит на заполнение и завершение. После заполнения по-прежнему выходит одна группа за такт. Длительность такта в этой модели фиксирована.</p>`
     },
@@ -1030,8 +1037,8 @@ const prediction = (() => {
     label: 'Координата первого запроса', min: 0, max: 10, step: 0.1, start: 4.9,
     draw(x) {
       const { distances, ids } = rankedPoints(x)
-      const rows = ids.map(id => `<tr><th scope="row">${id}</th><td>${searchPoints[id]}</td><td>${display(distances[id])}</td><td>${display(distances[id] ** 2)}</td></tr>`)
-      return `<table class="pr-pool"><caption>Все четыре точки в порядке близости</caption><thead><tr><th>ID</th><th>Точка</th><th>d</th><th>d²</th></tr></thead><tbody>${rows.join('')}</tbody></table>
+      const rows = ids.map(id => [id, searchPoints[id], display(distances[id]), display(distances[id] ** 2)])
+      return `${table(['ID', 'Точка', 'd', 'd²'], rows, { caption: 'Все четыре точки в порядке близости' })}
         <p>Первые три ID: ${display(ids.slice(0, 3))}. Последний ID ${ids[3]} не попадает в тройку.</p>
         <p>Расстояния неотрицательны, поэтому квадрат сохраняет порядок. При равенстве берём меньший ID. Числа d и d² различаются: прежде чем сравнивать результаты, проверь шкалу.</p>`
     },
@@ -1123,13 +1130,15 @@ const prediction = (() => {
       const window = responses.slice(top, top + 3).flatMap(row => row.slice(left, left + 3))
       const strongest = Math.max(...window)
       const winners = window.filter(value => value === strongest).length
-      const rows = responses.map((row, i) => `<tr><th scope="row">${i}</th>${row.map((value, j) => {
-        const inside = i >= top && i < top + 3 && j >= left && j < left + 3
-        const winner = inside && value === strongest
-        return `<td class="${inside ? 'in-window' : ''}">${winner ? `<strong>${value}</strong>` : value}</td>`
-      }).join('')}</tr>`).join('')
-      return `<table class="pr-pool"><caption>Отклики 5 × 5. Окно начинается в строке ${top}, столбце ${left}. Максимумы подчёркнуты.</caption>
-        <thead><tr><th>№</th>${[0, 1, 2, 3, 4].map(j => `<th scope="col">${j}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>
+      const rows = responses.map((row, i) => [i, ...row])
+      return `${table(['№', 0, 1, 2, 3, 4], rows, {
+        caption: `Отклики 5 × 5. Окно начинается в строке ${top}, столбце ${left}. Максимумы подчёркнуты.`,
+        cell(value, i, column) {
+          const j = column - 1
+          const inside = i >= top && i < top + 3 && j >= left && j < left + 3
+          return { html: inside && value === strongest ? `<strong>${value}</strong>` : value, className: inside ? 'in-window' : '' }
+        },
+      })}
         <p>Первый отклик окна: ${pixel(top, left)} − ${pixel(top + 2, left + 2)} = ${responses[top][left]}. В выходную ячейку [${top}, ${left}] записываем максимум ${strongest}.</p>
         <p>${winners === 9 ? 'Все девять значений совпали. Внутри изображения разность противоположных углов всегда равна −12.' : winners > 1 ? `Максимум встречается ${winners} раз. Записываем его один раз.` : strongest < 0 ? 'Все отклики отрицательны. Если начать поиск с нуля, он ошибочно победит, хотя в окне его нет.' : 'На краю нижний правый угол фильтра попадает в нулевую рамку. Поэтому положительный отклик равен верхнему левому пикселю.'}</p>`
     },
@@ -1211,10 +1220,10 @@ const prediction = (() => {
         state += correction
         sum += correction
         plain = Math.tanh(plain * weight)
-        return `<tr><th scope="row">${i + 1}</th><td>${state.toFixed(4)}</td><td>${plain.toFixed(4)}</td></tr>`
-      }).join('')
+        return [i + 1, state.toFixed(4), plain.toFixed(4)]
+      })
       return `<p>С остаточной связью к входу прибавляем tanh(вход × вес). Без связи передаём только tanh(вход × вес). У каждой цепочки свой вход следующего слоя.</p>
-        <table><thead><tr><th>Слой</th><th>Со связью</th><th>Без связи</th></tr></thead><tbody>${rows}</tbody></table>
+        ${table(['Слой', 'Со связью', 'Без связи'], rows)}
         <p>Сумма поправок первой цепочки: ${sum.toFixed(5)}. Состояние с исходным входом: ${state.toFixed(5)}. Без связи: ${plain.toFixed(5)}.</p>
         <p>${x === 0 ? 'Во втором слое поправка нулевая. Первая цепочка сохраняет вход, во второй остаётся ноль. У третьего слоя нет смещения, поэтому и на выходе ноль.' : 'Сумма поправок не равна выходу второй цепочки: уже после первого слоя преобразования получают разные входы.'}</p>`
     },
@@ -1237,11 +1246,11 @@ const prediction = (() => {
         const signal = Math.tanh(latest + 0.5 * earlier) * gate(0.1 * latest + 0.6 * earlier)
         const probability = gate(2 * signal)
         const next = +(probability >= 0.5)
-        rows.push(`<tr><th scope="row">${history.length}</th><td>${tail}</td><td>${probability.toFixed(4)}</td><td>${next}</td></tr>`)
+        rows.push([history.length, tail, probability.toFixed(4), next])
         history += next
       }
       return `<p>Первый слой обрабатывает две соседние пары, второй соединяет их с отступом 2. До более ранних битов нет пути. После выбора бита окно сдвигается на одну позицию.</p>
-        <table class="pr-pool"><caption>Индексы с нуля. P(1) — вероятность единицы.</caption><thead><tr><th>Индекс</th><th>Окно</th><th>P(1)</th><th>Бит</th></tr></thead><tbody>${rows.join('')}</tbody></table>
+        ${table(['Индекс', 'Окно', 'P(1)', 'Бит'], rows, { caption: 'Индексы с нуля. P(1) — вероятность единицы.' })}
         <p>Продолжение: ${history.slice(-4)}. Порог задаёт однозначный выбор. При случайной выборке из тех же вероятностей продолжение могло бы отличаться.</p>`
     },
   })
@@ -1256,11 +1265,11 @@ const prediction = (() => {
         const start = offset
         offset += bytes.length
         const code = char.codePointAt(0).toString(16).toUpperCase().padStart(4, '0')
-        return `<tr><th scope="row">U+${code}</th><td>${start}..${offset}</td><td>${bytes.join(' ')}</td></tr>`
+        return [`U+${code}`, `${start}..${offset}`, bytes.join(' ')]
       })
       if (!rows.length) return '<p>Пустая строка: 0 значений char и 0 байтов.</p>'
       return `<p>Значений char: ${rows.length}. Байтов UTF-8: ${offset}. Диапазон включает начало, но не конец.</p>
-        <table class="pr-pool pr-utf"><caption>Кодовые точки и их байты по порядку</caption><thead><tr><th>Код</th><th>От..до</th><th>Байты</th></tr></thead><tbody>${rows.join('')}</tbody></table>
+        ${table(['Код', 'От..до', 'Байты'], rows, { caption: 'Кодовые точки и их байты по порядку' })}
         <p>Один char в Rust — одно скалярное значение Unicode. Букву ё можно записать одним U+0451 или двумя значениями: е (U+0435) и знаком двух точек (U+0308). ${text !== text.normalize('NFC') ? 'Нормализация NFC изменит введённую строку. В таблице показан исходный ввод.' : 'Таблица не объединяет кодовые точки по внешнему виду.'}</p>`
     },
   })
@@ -1329,9 +1338,9 @@ const prediction = (() => {
         }
         const p = predict()
         if (target !== null) loss -= Math.log(target ? p : 1 - p)
-        return `<tr><th scope="row">${word}</th><td>${display(row.map(v => +v.toFixed(4)))}</td><td>${p.toFixed(4)}</td></tr>`
-      }).join('')
-      return `<table><caption>Строки таблицы и вероятность класса «животное»</caption><thead><tr><th>Слово</th><th>Вектор</th><th>P(1)</th></tr></thead><tbody>${rows}</tbody></table>
+        return [word, display(row.map(v => +v.toFixed(4))), p.toFixed(4)]
+      })
+      return `${table(['Слово', 'Вектор', 'P(1)'], rows, { caption: 'Строки таблицы и вероятность класса «животное»' })}
         <p>Средняя потеря на трёх обучающих словах: ${(loss / 3).toFixed(6)}. ${epochs === 0 ? 'Пока все строки нулевые. Скалярное произведение равно 0, а sigmoid(0) = 0,5.' : 'У «кот» и «пёс» одни и те же старт, цель и веса классификатора. Поэтому совпадают все обновления. У «спит» цель противоположная.'}</p>
         <p>UNK не встречается при обучении. Вероятность 0,5 получается из нулевой строки, а не из наблюдений о неизвестных словах.</p>`
     },
@@ -1384,11 +1393,11 @@ const prediction = (() => {
           <p>Замени слово на «ест». Пара «пёс ест» не встречалась, но оба слова входят в словарь.</p>`
         const loss = -Math.log(probability)
         total += loss
-        rows.push(`<tr><td>${previous === '<s>' ? 'Начало' : esc(previous)} → ${word === '</s>' ? 'конец' : esc(word)}</td><td>${count + 1}/${denominator}</td><td>${loss.toFixed(4)}</td></tr>`)
+        rows.push([`${previous === '<s>' ? 'Начало' : previous} → ${word === '</s>' ? 'конец' : word}`, `${count + 1}/${denominator}`, loss.toFixed(4)])
         previous = word
       }
       const mean = total / words.length
-      return `<table><caption>Считаем каждый переход, включая конец фразы</caption><thead><tr><th>Переход</th><th>Доля</th><th>−ln p</th></tr></thead><tbody>${rows.join('')}</tbody></table>
+      return `${table(['Переход', 'Доля', '−ln p'], rows, { caption: 'Считаем каждый переход, включая конец фразы' })}
         <p>Сумма потерь ≈ ${total.toFixed(4)}. Делим на число переходов ${words.length}, получаем ${mean.toFixed(4)}. Perplexity ≈ ${Math.exp(mean).toFixed(3)}.</p>
         <p>В числителе счётчик пары плюс 1. В знаменателе число наблюдений после предыдущего слова плюс 5. Проверочная фраза не меняет счётчики.</p>`
     },
@@ -2170,9 +2179,8 @@ const prediction = (() => {
         }
       }
       if (!passes) return '<p>Все оценки равны нулю. Пока агент не сделал ни одного шага, награда за вход в клетку 4 ему неизвестна.</p>'
-      const body = rows.map(({ state, before, target }) => `<tr><th scope="row">${state}</th><td>${before.toFixed(4)}</td><td>${target.toFixed(4)}</td><td>${q[state].toFixed(4)}</td></tr>`)
-      return `<table class="pr-pool pr-indexed"><caption>Проход ${passes}. Оценки хода вправо из клетки s</caption>
-        <thead><tr><th>s</th><th>Было</th><th>Цель</th><th>Стало</th></tr></thead><tbody>${body.join('')}</tbody></table>
+      const body = rows.map(({ state, before, target }) => [state, before.toFixed(4), target.toFixed(4), q[state].toFixed(4)])
+      return `${table(['s', 'Было', 'Цель', 'Стало'], body, { caption: `Проход ${passes}. Оценки хода вправо из клетки s` })}
         <p>Цель из 2: −0,01 + 0,95 × ${rows[3].before.toFixed(4)} = ${rows[2].target.toFixed(4)}. Берём оценку из 3 до её обновления: ход из 3 ещё впереди.</p>
         <p>Для промежуточного шага берём максимум двух оценок следующей клетки. Влево не ходили, поэтому эта оценка остаётся нулевой и выигрывает у отрицательной. У финиша продолжения нет.</p>
         <p>${q[0] > 0 ? 'Впервые оценка вправо из 0 стала положительной. Потребовалось шесть проходов.' : 'В клетке 0 оценка пока отрицательна. Прибавляем только пятую часть разницы, а каждый промежуточный шаг стоит 0,01.'}</p>`
@@ -2227,17 +2235,17 @@ const prediction = (() => {
       for (const pair of cases) bins[Math.min(count - 1, Math.floor(pair[0] * count / 10))].push(pair)
       const correct = cases.filter(([p, y]) => +(p >= 5) === y).length
       let total = 0
-      const rows = bins.map((bin, i) => {
-        if (!bin.length) return ''
+      const rows = []
+      bins.forEach((bin, i) => {
+        if (!bin.length) return
         const sum = bin.reduce((acc, [p]) => acc + p, 0)
         const events = bin.reduce((acc, [, y]) => acc + y, 0)
         const error = Math.abs(sum - 10 * events)
         total += error
-        return `<tr><th scope="row">${i + 1}</th><td>${(sum / (10 * bin.length)).toFixed(3)}</td><td>${events}/${bin.length}</td><td>${(error / (10 * bin.length)).toFixed(3)}</td></tr>`
+        rows.push([i + 1, (sum / (10 * bin.length)).toFixed(3), `${events}/${bin.length}`, (error / (10 * bin.length)).toFixed(3)])
       })
       return `<p>Точность: ${correct}/${cases.length}. Средний взвешенный разрыв (ECE): ${(total / (10 * cases.length)).toFixed(4)}.</p>
-        <table class="pr-pool pr-indexed"><caption>Непустые интервалы слева направо. p — средний прогноз, Δ — модуль разности p и частоты единиц.</caption>
-        <thead><tr><th>№</th><th>p</th><th>Единиц</th><th>Δ</th></tr></thead><tbody>${rows.join('')}</tbody></table>
+        ${table(['№', 'p', 'Единиц', 'Δ'], rows, { caption: 'Непустые интервалы слева направо. p — средний прогноз, Δ — модуль разности p и частоты единиц.' })}
         <p>Граничное значение идёт в правый интервал, 1 — в последний. Для ECE умножаем каждый Δ на число примеров в строке, складываем и делим на 8.</p>
         <details><summary>Проверить по исходным парам «прогноз → класс»</summary>${bins.map((bin, i) => bin.length ? `<p>№ ${i + 1}: ${bin.map(([p, y]) => `${p / 10} → ${y}`).join('; ')}.</p>` : '').join('')}</details>
         <p>${total === 0 ? 'Расхождения внутри интервалов компенсировались. Проверь более узкие интервалы.' : 'Изменились группы для расчёта, а не прогнозы модели.'} ${bins.some(bin => bin.length === 1) ? 'Там, где пример один, частота может быть только 0 или 1. По ней трудно судить о будущих прогнозах.' : ''}</p>`
@@ -2565,9 +2573,9 @@ const prediction = (() => {
         const output = sum + weight * second
         const target = Number(bits[0] !== bits[1])
         if (output === target) correct++
-        return `<tr><td>${bits}</td><td>${sum}</td><td>${second}</td><td>${output} ${output === target ? '✓' : '≠ ' + target}</td></tr>`
-      }).join('')
-      return `<table><thead><tr><th>Биты</th><th>h₁</th><th>h₂</th><th>h₁ + w·h₂</th></tr></thead><tbody>${rows}</tbody></table>
+        return [bits, sum, second, `${output} ${output === target ? '✓' : '≠ ' + target}`]
+      })
+      return `${table(['Биты', 'h₁', 'h₂', 'h₁ + w·h₂'], rows)}
         <p><b>Совпало: ${correct} из 4.</b> Только у пары 11 второй нейрон активен. ${correct === 4
           ? 'Его вклад −2 погасил двойку. Без ReLU на входе 00 второй нейрон выдал бы −1, а вся сеть — 2 вместо нуля.'
           : `Для неё нужно получить 0. Сейчас 2 + (${weight}) × 1 = ${2 + weight}.`}</p>`
@@ -2583,11 +2591,11 @@ const prediction = (() => {
         velocity = 0.9 * velocity + gradient
         plain -= 0.1 * gradient
         momentum -= 0.1 * velocity
-        return `<tr><td>${gradient}</td><td>${display(plain)}</td><td>${display(velocity)}</td><td>${display(momentum)}</td></tr>`
-      }).join('')
+        return [gradient, display(plain), display(velocity), display(momentum)]
+      })
       const motion = value => value > 0 ? 'уменьшает' : value < 0 ? 'увеличивает' : 'не меняет'
       return `<p>Память v сначала равна 0. На каждом шаге v ← 0,9v + g. SGD вычитает 0,1g, а momentum вычитает 0,1v.</p>
-        <table><thead><tr><th>g</th><th>Вес SGD</th><th>v</th><th>Вес с инерцией</th></tr></thead><tbody>${rows}</tbody></table>
+        ${table(['g', 'Вес SGD', 'v', 'Вес с инерцией'], rows)}
         <p>На третьем шаге SGD ${motion(last)} вес, а momentum ${motion(velocity)}. В памяти осталось 0,9 × 1,9 = 1,71. Для разворота нужен градиент меньше −1,71.</p>`
     },
   }
@@ -2604,10 +2612,10 @@ const prediction = (() => {
           saved = i + 1
           waiting = 0
         } else waiting++
-        rows.push(`<tr><th scope="row">${i + 1}</th><td>${loss}</td><td>${best}</td><td>${waiting}</td></tr>`)
+        rows.push([i + 1, loss, best, waiting])
         if (waiting === 2) break
       }
-      return `<table class="pr-comparison"><thead><tr><th>Эпоха</th><th>Потеря</th><th>Лучшее</th><th>Ждём</th></tr></thead><tbody>${rows.join('')}</tbody></table>
+      return `${table(['Эпоха', 'Потеря', 'Лучшее', 'Ждём'], rows)}
         <p>${waiting === 2 ? 'Остановка на эпохе 4. Пятый результат не использован.' : 'На эпохе 4 обновили минимум и сбросили счётчик. Доходим до эпохи 5.'} Возвращаем веса эпохи ${saved}.</p>
         <p>${x === 0.5 ? 'Повтор минимума не считается улучшением.' : 'Сравниваем с лучшим результатом за все эпохи, а не только с предыдущей потерей 0,6.'}</p>`
     },
@@ -2658,15 +2666,13 @@ const prediction = (() => {
           ['E4M3', 8, labs[314].run(1 + steps / 8)[2][0]],
           ['E5M2', 4, labs[314].run(1 + steps / 4)[2][1]],
         ]
-        const rows = formats.map(([format, count, value]) =>
-          `<tr><th scope="row">${format}<br>шаг 1/${count}</th><td>${1 + steps / count}</td><td>${value}</td></tr>`,
-        ).join('')
+        const rows = formats.map(([format, count, value]) => [`${format}\nшаг 1/${count}`, 1 + steps / count, value])
         const index = nearestEvenStep(steps)
         const rule = halves % 2
           ? `Между шагами ${Math.floor(steps)} и ${Math.ceil(steps)} выбираем чётный номер ${index}. Округление ${index < steps ? 'вниз' : 'вверх'}.`
           : `Ровно на узле ${index}. Округлять не нужно.`
         return `<p>Отсчитываем шаги от 1. В каждом формате свой размер шага, поэтому входные числа разные.</p>
-          <table><thead><tr><th>Формат</th><th>Вход</th><th>Записано</th></tr></thead><tbody>${rows}</tbody></table>
+          ${table(['Формат', 'Вход', 'Записано'], rows)}
           <p><b>${halves}/2 = ${steps}.</b> ${rule}</p>`
       },
     })
@@ -3298,7 +3304,7 @@ const prediction = (() => {
     return `<section class="pr pr-transfer" data-transfer="${id}"><h3>Теперь самостоятельно</h3>
       ${workshop.calculation(id)}
       <p>${esc(item.question)}</p><button type="button" aria-expanded="false">Сверить объяснение</button>
-      <div role="status"></div><p><b>Запуск из корня проекта:</b> <code>cargo lesson ${id}</code></p></section>`
+      <div role="status"></div></section>`
   }
   if (typeof document !== 'undefined') {
     document.addEventListener('click', event => {

@@ -316,7 +316,7 @@ function experiment(i, m, k) {
         (lastChanged
           ? `В конце вместо ${val(a.at(-1))} получаем ${val(b.at(-1))}.`
           : `Последняя строка ${val(b.at(-1))} совпала. Проверь, от каких входов зависит именно она.`)
-  let table = labels
+  const rows = labels
     .map((l, j) => {
       const mode = debug
         ? j === missing
@@ -327,16 +327,21 @@ function experiment(i, m, k) {
           : changed[j]
             ? 'Изменилось'
             : 'Без изменений'
-      const work = dataPath(i, x, b, j)
-      const values = (v, prior, input) =>
-        `<div class="trace-value" data-input="x = ${esc(input)}">${changeCell(v, prior)}</div>`
-      return `<div class="trace-step" data-step="${j + 1}">
-      <div class="traceline"><a class="ordinal" href="${href(i, m, j + 1, k)}" aria-label="Шаг ${j + 1}">${j + 1}</a>
-      <div>${esc(l)}${mode ? `<small>${mode}</small>` : ''}</div>
-      ${debug ? '' : values(a[j], a[j], inputs[0])}${values(b[j], debug ? b[j] : a[j], x)}</div>${work}</div>`
+      return [
+        `<a class="ordinal" href="${href(i, m, j + 1, k)}" aria-label="Шаг ${j + 1}">${j + 1}</a>`,
+        `${esc(l)}${mode ? `<small>${mode}</small>` : ''}`,
+        ...(debug ? [] : [changeCell(a[j], a[j])]),
+        changeCell(b[j], debug ? b[j] : a[j]),
+      ]
     })
-    .join('')
-  let panel = `<div class="trace ${debug ? 'solve' : ''}"><div class="traceline head"><span></span><span>Действие</span>${debug ? '' : `<span>x = ${esc(inputs[0])}</span>`}<span>x = ${esc(x)}</span></div>${table}</div>`
+  const headings = ['№', 'Действие', ...(debug ? [] : [`x = ${inputs[0]}`]), `x = ${x}`]
+  let panel = courseUI.table(headings, rows, {
+    wrapper: 'trace',
+    rowClass: () => 'traceline',
+    step: j => j + 1,
+    detail: j => dataPath(i, x, b, j),
+    cell: (html, i, j) => ({ html, className: j >= 2 ? 'trace-value' : '' }),
+  })
 
   let answers = [...labels, 'Все результаты совпадут'],
     correct = first < 0 ? labels.length : first

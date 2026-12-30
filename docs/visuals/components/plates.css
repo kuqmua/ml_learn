@@ -49,50 +49,6 @@
   font-weight: 500;
   letter-spacing: normal;
 }
-.book .pl-over {
-  max-width: 100%;
-  min-width: 0;
-  overflow: auto;
-  scrollbar-width: thin;
-}
-.book table.pl-table {
-  margin: 0;
-  border-collapse: collapse;
-  border: 0;
-  width: 100%;
-  background: white;
-  min-width: 0;
-  table-layout: auto;
-  white-space: normal;
-}
-.book .pl-table :is(td, th) {
-  font:
-    500 14px/1.47 system-ui,
-    sans-serif;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: normal;
-  min-width: 0;
-  color: #192f54;
-  padding: 10px 8px;
-  text-align: right;
-  white-space: normal;
-  overflow-wrap: anywhere;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-}
-.book .pl-table th:first-child {
-  text-align: left;
-}
-.book .pl-table thead th {
-  font-size: 13px;
-  font-weight: 650;
-  background: #edf2fa;
-  color: #3c547b;
-}
-.book .pl-table tr {
-  border-bottom: 1px solid #dfe6f2;
-}
 .book .pl-table :is(.pl-mark, .pl-hot) {
   background-color: #d6f1eb;
   color: #005947;
@@ -172,13 +128,6 @@
   color: #405673;
   font-size: 14px;
 }
-.book .pl-set .pl-table.pl-small :is(td, th) {
-  padding: 8px 5px;
-  font-size: 13px;
-}
-.book .pl-set .pl-table th:first-child {
-  max-width: 18ch;
-}
 .book .pl-series {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -197,10 +146,6 @@
   padding: 10px;
 }
 @container plate (max-width:615px) {
-  .book .pl-table :is(td, th) {
-    font-size: 13px;
-    padding: 9px 5px;
-  }
 }
 
 .book .pl-check {
@@ -258,16 +203,6 @@
 .book .viz-probe .pl-over {
   margin-top: 10px;
 }
-.book .pl-table th {
-  overflow-wrap: normal;
-  hyphens: auto;
-}
-.book .pl-table td {
-  word-break: normal;
-}
-.book .pl-table thead th {
-  line-height: 1.28;
-}
 @media (max-width: 850px) {
   .book .viz-probe {
     grid-row: auto;
@@ -276,39 +211,6 @@
 
 .book .pl-correlations {
   scroll-margin-top: 90px;
-}
-.book .pl-set table.pl-r {
-  width: 100%;
-  border: 0;
-  min-width: 0;
-  table-layout: fixed;
-  border-collapse: separate;
-  border-spacing: 2px;
-  background: transparent;
-  margin: 0;
-  font:
-    500 14px/1.2 system-ui,
-    sans-serif;
-}
-.book .pl-r :is(th, td) {
-  font: inherit;
-  min-width: 0;
-  width: auto;
-  max-width: none;
-  padding: 0;
-  text-align: center;
-  vertical-align: middle;
-  border: 0;
-  background: transparent;
-}
-.book .pl-r th {
-  font-size: 13px;
-  font-weight: 650;
-  color: #425671;
-  height: 26px;
-}
-.book .pl-r th:first-child {
-  width: 27px;
 }
 .book .pl-r button {
   font:
@@ -351,7 +253,22 @@
   .book .pl-r button {
     font-size: 12px;
   }
-  .book .pl-r th:first-child {
-    width: 23px;
-  }
+}
+.course-table .heat-mark {
+  box-shadow: inset 0 0 0 2px #007568;
+}
+.course-table .heat-selected {
+  box-shadow: inset 0 0 0 2px #15274b, inset 0 0 0 4px white;
+}
+.pl-changes :is(th, td) {
+  white-space: nowrap;
+}
+.pl-changes .pl-different {
+  color: #284ec4;
+  font-weight: 700;
+  background: #e6edff;
+}
+.pl-changes .pl-mark .pl-different {
+  background: #284ec4;
+  color: white;
 }

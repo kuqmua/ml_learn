@@ -569,8 +569,7 @@ footer a {
 }
 .tile,
 .equation,
-.value,
-td {
+.value {
   font: 600 var(--lesson-body)/1.5 var(--mono);
   font-variant-numeric: tabular-nums;
   background: #eef0fb;
@@ -578,8 +577,7 @@ td {
   min-width: 40px;
   padding: 7px 10px;
 }
-.tile,
-.board td {
+.tile {
   background: white;
   border: 1px solid #ced5f0;
   padding: 9px 13px;
@@ -656,16 +654,6 @@ td {
   overflow: auto;
   max-width: 100%;
 }
-table {
-  border-spacing: 5px;
-  text-align: center;
-}
-.board table {
-  margin: auto;
-}
-td {
-  min-width: 44px;
-}
 meter {
   display: block;
   width: 100%;
@@ -675,7 +663,7 @@ meter {
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
 }
-:not(.row) > .value {
+* > .value {
   padding: 2px 5px;
 }
 .task nav {
@@ -686,31 +674,6 @@ meter {
   display: inline-block;
   text-align: center;
   padding: 7px 13px;
-  font-size: 16px;
-}
-.row {
-  display: grid;
-  grid-template-columns: 2fr 1fr 1fr;
-  gap: 12px;
-  align-items: center;
-  padding: 12px 0;
-  border-bottom: 1px solid var(--line);
-}
-.row > * {
-  min-width: 0;
-}
-@media (max-width: 480px) {
-  .row.attention-row {
-    grid-template-columns: 1fr 1fr;
-  }
-  .attention-row > :first-child {
-    grid-column: 1 / -1;
-  }
-}
-.row.head {
-  display: grid;
-}
-.row .value {
   font-size: 16px;
 }
 .bar {
@@ -934,16 +897,9 @@ form input {
   .layers {
     grid-template-columns: repeat(5, 1fr);
   }
-  .row {
-    gap: 6px;
-    grid-template-columns: 1.35fr 1fr 1fr;
-  }
-  .row .value,
   .value,
-  td,
   .tile,
-  .equation,
-  .board td {
+  .equation {
     font-size: 15px;
     padding: 6px 5px;
     min-width: 32px;
@@ -1077,23 +1033,10 @@ form input {
   text-align: center;
   margin: 15px auto;
 }
-.sensor table {
-  table-layout: fixed;
-  width: 100%;
-  border-spacing: 3px;
-}
 .sensor .skip {
   color: #495473;
   text-decoration: line-through;
   background: #f4f4f6;
-}
-.sensor th {
-  font-size: 14px;
-  width: 62px;
-  text-align: left;
-}
-.sensor td {
-  padding-inline: 1px;
 }
 .sensor p {
   font-size: 14px;
@@ -1279,18 +1222,6 @@ form input {
 .trace {
   margin: 12px 0;
 }
-.traceline {
-  display: grid;
-  grid-template-columns: 24px minmax(0, 1.35fr) repeat(2, minmax(0, 1fr));
-  gap: 10px;
-  align-items: center;
-  font-size: 16px;
-  border-bottom: 1px solid var(--line);
-  padding: 13px 10px;
-}
-.traceline.head {
-  font-size: 14px;
-}
 .traceline .value {
   padding: 4px 8px;
   justify-self: start;
@@ -1317,9 +1248,6 @@ form input {
   color: var(--blue);
   font: 600 16px var(--mono);
 }
-.solve .traceline {
-  grid-template-columns: 24px minmax(0, 1.3fr) minmax(0, 1fr);
-}
 .unknown {
   color: var(--dim);
   font-size: 15px;
@@ -1334,15 +1262,6 @@ form input {
   }
 }
 @media (max-width: 590px) {
-  .traceline,
-  .solve .traceline {
-    font-size: 14px;
-    gap: 5px;
-    padding: 10px 0;
-  }
-  .traceline {
-    grid-template-columns: 14px minmax(0, 1.1fr) repeat(2, minmax(0, 1fr));
-  }
   .traceline .value {
     font-size: 14px;
     padding: 2px 4px;
@@ -1405,13 +1324,6 @@ svg.figure {
   margin-top: 24px;
   padding-top: 20px;
 }
-.trainer table {
-  font-size: 15px;
-  width: 100%;
-}
-.trainer td {
-  font-size: 15px;
-}
 .trainer .equation {
   margin: 12px auto;
 }
@@ -1453,9 +1365,6 @@ svg.figure {
 .deepview details {
   padding: 9px 0;
 }
-.deepview table {
-  margin: auto;
-}
 .trainer nav {
   gap: 4px;
 }
@@ -1496,10 +1405,6 @@ svg.figure {
 .sheet > .matrix {
   width: fit-content;
 }
-.scroll th,
-.scroll td {
-  overflow-wrap: normal;
-}
 .threshold span {
   z-index: 1;
   background: #f6f7ff;
@@ -1523,62 +1428,6 @@ input {
   scroll-margin: 80px 0;
 }
 @media (max-width: 600px) {
-  .deepview .experts {
-    width: 100%;
-    border-spacing: 3px;
-  }
-  .experts tr {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 4px;
-    margin-bottom: 8px;
-  }
-  .experts td:first-child {
-    grid-column: span 3;
-  }
-  .experts tr:first-child {
-    display: none;
-  }
-  .experts td {
-    font-size: 13px;
-  }
-  .experts td:before {
-    display: block;
-    font: 600 13px/1.5 system-ui;
-    color: var(--dim);
-  }
-  .experts td:nth-child(1):before {
-    content: 'Эксперт ';
-    display: inline;
-  }
-  .experts td:nth-child(2):before {
-    content: 'Ответ';
-  }
-  .experts td:nth-child(3):before {
-    content: 'Вес';
-  }
-  .experts td:nth-child(4):before {
-    content: 'Вклад';
-  }
-  .traceline {
-    grid-template-columns: 18px minmax(0, 1fr) minmax(0, 1fr);
-  }
-  .traceline:not(.head) > div:nth-child(2),
-  .traceline.head > span:nth-child(2) {
-    grid-column: 2/-1;
-  }
-  .trace:not(.solve) .traceline > :nth-child(3) {
-    grid-column: 2;
-  }
-  .traceline.head > span:nth-child(2) {
-    display: none;
-  }
-  .solve .traceline:not(.head) > div:nth-child(2) {
-    grid-column: auto;
-  }
-  .solve .traceline.head > span:last-child {
-    grid-column: 3;
-  }
   .traceline small {
     display: inline;
     margin-left: 10px;

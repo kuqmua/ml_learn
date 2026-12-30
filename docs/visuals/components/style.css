@@ -7,6 +7,64 @@
   --lesson-math: 1.0625rem;
 }
 
+/* Keep column relationships intact, even when the data needs more room. */
+.table-scroll {
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.table-scroll:focus-visible {
+  outline: 2px solid #344fc3;
+  outline-offset: 2px;
+}
+.table-scroll > .course-table {
+  width: 100%;
+  margin: 0;
+  border-collapse: collapse;
+  background: white;
+  color: #203052;
+  font: 500 14px/1.45 system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  text-align: left;
+}
+.course-table caption {
+  text-align: left;
+  padding-bottom: 8px;
+  font-weight: 600;
+}
+.course-table :is(td, th) {
+  border: 1px solid #d5deed;
+  padding: 8px 10px;
+  text-align: left;
+  vertical-align: middle;
+  white-space: pre-line;
+  overflow-wrap: normal;
+  word-break: normal;
+}
+.course-table th {
+  font-weight: 650;
+  color: #364d70;
+}
+.course-table thead th {
+  background: #edf2fa;
+}
+.course-table tbody tr:nth-child(even) {
+  background: #f7f9fd;
+}
+.course-table .table-detail td {
+  white-space: normal;
+}
+.course-table .traceline small {
+  display: block;
+}
+@media (max-width: 600px) {
+  .course-table :is(td, th) {
+    padding: 6px 5px;
+  }
+}
+
 /* Generated pages, including the built-in Rust preview. */
 :where(html:not(.lab-ui)) {
   .notation {
@@ -895,13 +953,13 @@ course-math .mx-op {
   font-weight: 700;
   padding-inline: 0.06em;
 }
-.reader .trace-step .equation:has(> .mx-work),
+.reader .table-detail .equation:has(> .mx-work),
 .reader .sheet .equation:has(> .mx-work) {
   background: transparent;
   border: 0;
   padding: 0;
 }
-.reader .trace-step .mx-work {
+.reader .table-detail .mx-work {
   margin-inline: 0;
 }
 .mx-expression .mx-op,
@@ -922,25 +980,6 @@ course-math .mx-op {
   overflow: auto;
   background: var(--math-paper);
   border-radius: 4px;
-}
-.book .mx-records table {
-  width: auto;
-  margin: 0;
-  border-collapse: separate;
-  border-spacing: 2px;
-}
-.book .mx-records table td {
-  min-width: 0;
-  font: 550 1rem/1.45 var(--math-font);
-  font-variant-numeric: tabular-nums;
-  white-space: normal;
-  overflow-wrap: anywhere;
-  padding: 0.32em 0.54em;
-  border: 0;
-  border-radius: 4px;
-  text-align: center;
-  background: var(--math-paper);
-  color: var(--math-ink);
 }
 .mx-compact .value {
   font: inherit;
@@ -986,8 +1025,8 @@ course-math .mx-op {
   width: max-content;
   margin: 0 auto;
 }
-:is(.mx-array, .mx-compact, .at-map)::before,
-:is(.mx-array, .mx-compact, .at-map)::after {
+:is(.mx-array, .mx-compact)::before,
+:is(.mx-array, .mx-compact)::after {
   content: '';
   position: absolute;
   top: 0;
@@ -998,10 +1037,10 @@ course-math .mx-op {
   pointer-events: none;
   border-width: 1.8px 0 1.8px 1.8px;
 }
-:is(.mx-array, .mx-compact, .at-map)::before {
+:is(.mx-array, .mx-compact)::before {
   left: 0;
 }
-:is(.mx-array, .mx-compact, .at-map)::after {
+:is(.mx-array, .mx-compact)::after {
   right: 0;
   transform: rotate(180deg);
 }

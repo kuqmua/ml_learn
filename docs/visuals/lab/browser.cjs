@@ -408,7 +408,9 @@ async function checkPrediction(p) {
     if (id === 113) {
       assert.match(await exercise.innerText(), /Как читать числа/)
       const table = exercise.locator('.pr-comparison')
-      assert.ok(await table.evaluate(el => el.offsetWidth <= el.parentElement.clientWidth &&
+      assert.ok(await table.evaluate(el => el.parentElement.matches('.table-scroll') &&
+        getComputedStyle(el.parentElement).overflowX === 'auto' &&
+        el.parentElement.offsetWidth <= el.closest('[data-predict]').clientWidth &&
         [...el.querySelectorAll('.pr-value')].every(number => number.getClientRects().length === 1)))
     }
     const slider = exercise.getByRole('slider')
@@ -692,7 +694,7 @@ async function checkInlineCharts(p) {
         const init = atlas.render(i)
         f.innerHTML = init
         const root = f.querySelector('.atlas')
-        for (const win of f.querySelectorAll('.at-cell,.at-axis,.at-scroll,.atlas,.at-map,.at-pane')) {
+        for (const win of f.querySelectorAll('.at-cell,.atlas,.at-map,.at-pane')) {
           if (
             win.scrollWidth > win.clientWidth + 1 ||
             (win.clientHeight > win.clientWidth * 1.1 && win.matches('.at-cell'))
@@ -964,7 +966,7 @@ async function checkInlineCharts(p) {
             chart.querySelector('.viz-calc').hash !== href(i, 'compare', 0, 'v' + n)
           )
             throw Error('chart range ' + i)
-          const header = app.querySelector('.traceline.head span:last-child').textContent
+          const header = app.querySelector('.trace thead th:last-child').textContent
           if (
             header !== 'x = ' + n ||
             app.querySelector('form input').value != n ||
@@ -1000,7 +1002,7 @@ async function checkInlineCharts(p) {
     let linksChecked = 0
     const prerequisitePaths = (page) => {
       const source = require('node:fs').readFileSync(new URL(page), 'utf8')
-      const block = source.split('<div class="history">')[1]?.split('<footer>')[0] || ''
+      const block = source.split('<div class="history">')[1]?.split(/<footer>|<nav>/)[0] || ''
       const found = [
         ...new Set([...block.matchAll(/href="([^"]+\/visual\.html)"/g)].map((m) => new URL(m[1], page).href)),
       ]
@@ -1009,6 +1011,13 @@ async function checkInlineCharts(p) {
       return found.sort()
     }
     const original = (n) => legacy.find(([page]) => page.includes('/l' + String(n).padStart(3, '0') + '-'))[0]
+    await p.goto(original(16) + '#16/figure/0/v10.5')
+    const changes = p.locator('.viz-legacy table.course-table.pl-changes')
+    await changes.waitFor()
+    assert.deepEqual(await changes.locator('.pl-mark > *').allTextContents(), ['→ 10.5', '1', '1', '1'])
+    assert.deepEqual(await changes.locator('tr').filter({ has: p.getByText('3', { exact: true }) }).locator('td').allTextContents(), ['0', '0', '0'])
+    await p.locator('.viz-slide input').press('ArrowRight')
+    assert.equal(await changes.locator('.pl-mark th').textContent(), '→ 10.6')
     await p.goto(original(11))
     const result = p.locator('.matrix-demo .mx-array a')
     assert.deepEqual(await result.allTextContents(), ['21', '26', '11', '44', '52', '14', '20', '26', '13'])

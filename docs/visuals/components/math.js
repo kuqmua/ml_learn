@@ -16,16 +16,19 @@ const courseMath = (() => {
     `<course-math data-kind="${kind}" class="${classes}"${attributes}>${body}</course-math>`
   function heatmap(values, { title, rows, cols }, renderCell) {
     const n = values[0].length
-    const label = (v) => `<span class="at-axis">${escape(v)}</span>`
-    const header = cols ? (rows ? label('') : '') + cols.map(label).join('') : ''
-    const cells = values
-      .map((row, i) => (rows ? label(rows[i]) : '') + row.map((v, j) => renderCell(v, i, j)).join(''))
-      .join('')
+    const table = courseUI.table(
+      ['№', ...values[0].map((_, j) => cols?.[j] ?? j)],
+      values.map((row, i) => [rows?.[i] ?? i, ...row]),
+      {
+        label: title,
+        cell: (v, i, j) => j ? { html: renderCell(v, i, j - 1) } : { html: escape(v) },
+      },
+    )
     return component(
       'heatmap',
-      header + cells,
-      `at-map${rows?.some((v) => String(v).length > 3) ? ' at-words' : ''}`,
-      ` role="group" data-stride="${n}" aria-label="${escape(title)}" style="--at-cols:${n + (rows ? 1 : 0)}"`,
+      table,
+      'at-map',
+      ` data-stride="${n}"`,
     )
   }
   // SVG plots need their own coordinate space, but use the same frame and

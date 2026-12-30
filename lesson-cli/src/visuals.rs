@@ -420,14 +420,9 @@ pub fn generate(lessons: &Catalog, check: bool) -> Result<()> {
                 _ => "",
             };
             let reading = if matches!(number,167..=178|185..=201) {
-                r#"<a href="../docs/attention.md">Разбор внимания</a>"#
+                r#"<footer><a href="../docs/attention.md">Разбор внимания</a></footer>"#
             } else if Path::new(directory).join("README.md").is_file() {
-                r#"<a href="README.md">Разбор</a>"#
-            } else {
-                ""
-            };
-            let library = if Path::new(directory).join("src/lib.rs").is_file() {
-                r#"<a href="src/lib.rs">Формула на Rust</a>"#
+                r#"<footer><a href="README.md">Разбор</a></footer>"#
             } else {
                 ""
             };
@@ -443,7 +438,6 @@ pub fn generate(lessons: &Catalog, check: bool) -> Result<()> {
                     example = card.html,
                     extra = extra,
                     history = history(number, &cards, lessons, &traces)?,
-                    library = library,
                     reading = reading,
                     back = link(-1, "← Назад"),
                     next = link(1, "Далее →")

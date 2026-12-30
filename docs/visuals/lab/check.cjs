@@ -768,7 +768,7 @@ for (const id of courseIds) {
     )
   } else {
     assert.equal((html.match(/class="at-shape"/g) || []).length, 2)
-    assert.match(html, /class="at-table"/)
+    assert.match(html, /class="course-table at-table"/)
     const drawings = [...html.matchAll(/<svg[\s\S]*?<\/svg>/g)]
     assert.notEqual(drawings[0][0], drawings[1][0], id)
     assert.match(html, /class="at-changed"/, id)

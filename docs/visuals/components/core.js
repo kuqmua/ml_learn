@@ -56,36 +56,37 @@ const courseUI = (() => {
     titles,
     rows,
     {
-      wrapper = 'scroll',
+      wrapper = '',
       className = '',
       label = '',
+      caption = '',
+      heading = title => esc(title).replaceAll('\n', '<br>'),
       rowHeader = true,
       rowClass = () => '',
+      step = () => null,
+      detail = () => '',
       cell = (value) => ({ html: courseMath.text(value) }),
-      responsive = false,
     } = {},
   ) {
     const header = titles
-      .map((title) => `<th scope="col">${esc(title).replaceAll('\n', '<br>')}</th>`)
+      .map((title) => `<th scope="col">${heading(title)}</th>`)
       .join('')
     const body = rows.map((row, i) => {
       const state = rowClass(i)
       const cells = row.map((value, j) => {
         const { html, className = '', style = '' } = cell(value, i, j)
         const tag = rowHeader && j === 0 ? 'th' : 'td'
-        const attr = responsive ? ` data-label="${esc(titles[j])}"` : ''
-        return `<${tag}${attr}${tag === 'th' ? ' scope="row"' : ''}${className ? ` class="${esc(className)}"` : ''}${style}>${html}</${tag}>`
+        return `<${tag}${tag === 'th' ? ' scope="row"' : ''}${className ? ` class="${esc(className)}"` : ''}${style}>${html}</${tag}>`
       })
-      return `<tr${state ? ` class="${esc(state)}"` : ''}>${cells.join('')}</tr>`
+      const number = step(i), extra = detail(i)
+      return `<tr${number == null ? '' : ` data-step="${esc(number)}"`}${state ? ` class="${esc(state)}"` : ''}>${cells.join('')}</tr>` +
+        (extra ? `<tr class="table-detail"><td colspan="${row.length}">${extra}</td></tr>` : '')
     })
     const aria = label ? ` aria-label="${esc(label)}"` : ''
-    const content = `<table${className ? ` class="${esc(className)}"` : ''}${aria}>${header ? `<thead><tr>${header}</tr></thead>` : ''}<tbody>${body.join('')}</tbody></table>`
-    const focus = wrapper === 'scroll' || (wrapper === 'pl-over' && content.includes('data-kind="matrix"'))
-      ? ' tabindex="0"' : ''
-    return wrapper ? `<div class="${esc(wrapper)}"${focus}>${content}</div>` : content
+    const content = `<table class="course-table${className ? ` ${esc(className)}` : ''}"${aria}>${caption ? `<caption>${esc(caption)}</caption>` : ''}${header ? `<thead><tr>${header}</tr></thead>` : ''}<tbody>${body.join('')}</tbody></table>`
+    return `<course-table-scroll class="table-scroll${wrapper ? ` ${esc(wrapper)}` : ''}" tabindex="0">${content}</course-table-scroll>`
   }
-  // The atlas and worked examples share structure and semantics, with their
-  // own style hooks for controls and for print-sized tables respectively.
+  // The atlas and worked examples retain their own interactive highlights.
   function panels(prefix) {
     const atlas = prefix === 'at'
     const tag = atlas ? 'div' : 'figure'
@@ -171,3 +172,22 @@ const courseUI = (() => {
     svg: Object.freeze({ plot, label, line, rect, dot, bars }),
   })
 })()
+
+// Only overflowing tables need a keyboard stop. Watch both the available
+// width and the content: a new experiment or a loaded font can change either.
+if (typeof customElements !== 'undefined' && typeof ResizeObserver !== 'undefined') {
+  customElements.define('course-table-scroll', class extends HTMLElement {
+    connectedCallback() {
+      this.resize = new ResizeObserver(() => {
+        if (this.scrollWidth > this.clientWidth) this.tabIndex = 0
+        else this.removeAttribute('tabindex')
+      })
+      this.resize.observe(this)
+      if (this.firstElementChild) this.resize.observe(this.firstElementChild)
+    }
+
+    disconnectedCallback() {
+      this.resize.disconnect()
+    }
+  })
+}

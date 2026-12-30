@@ -602,34 +602,6 @@
   overflow: auto;
   margin: 12px 0;
 }
-.ds-tbl table {
-  width: 100%;
-  margin: 0;
-  border-collapse: collapse;
-  font-size: 15px;
-}
-.ds-tbl th,
-.ds-tbl td {
-  text-align: center;
-  background: none;
-  border: none;
-  border-bottom: 1px solid var(--line);
-  padding: 9px 5px;
-  border-radius: 0;
-  color: var(--ink);
-  font: 500 14px/1.4 var(--mono);
-  min-width: 0;
-  white-space: normal;
-  overflow-wrap: normal;
-}
-.ds-tbl th {
-  font-family: inherit;
-  font-weight: 600;
-}
-.ds-tbl thead th {
-  background: #edf0fb;
-  color: #3a476b;
-}
 .ds-ring {
   display: grid;
   grid-template-columns: repeat(32, 1fr);
@@ -827,10 +799,6 @@
   .ds-stage .controls {
     gap: 5px;
   }
-  .ds-tbl th,
-  .ds-tbl td {
-    font-size: 13px;
-  }
   .ds-patches,
   .ds-wheel {
     flex-direction: column;
@@ -948,54 +916,6 @@
   }
   .ds-stage .controls {
     position: static;
-  }
-}
-@media (max-width: 540px) {
-  .ds-body .ds-small-rows table,
-  .ds-small-rows tbody,
-  .ds-small-rows tr {
-    display: block;
-    width: 100%;
-  }
-  .ds-small-rows thead {
-    position: absolute;
-    clip-path: inset(50%);
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-  }
-  .ds-small-rows tr {
-    margin-bottom: 10px;
-    border: 1px solid var(--line);
-    border-radius: 8px;
-    overflow: hidden;
-  }
-  .ds-small-rows tbody :is(td, th) {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    text-align: right;
-    padding: 5px 9px;
-    gap: 7px;
-    overflow-wrap: anywhere;
-    border: 0;
-    font-size: 14px;
-  }
-  .ds-small-rows tbody th {
-    background: var(--sky);
-  }
-  .ds-small-rows tbody :is(td, th):before {
-    content: attr(data-label);
-    font:
-      500 13px/1.3 'Segoe UI',
-      Arial,
-      sans-serif;
-    color: var(--dim);
-    text-align: left;
-  }
-  .ds-tbl:not(.ds-small-rows) :is(td, th) {
-    padding: 8px 3px;
-    overflow-wrap: anywhere;
   }
 }
 .ds-wiring {
